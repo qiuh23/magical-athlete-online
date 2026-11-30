@@ -34,7 +34,7 @@ test('a decision is a nonmodal, independently labelled dock with separate 44px c
   assert.match(markup, /role="region" aria-labelledby=/);
   assert.match(markup, /data-testid="skill-choice" data-choice-id="choice-1"/);
   assert.match(markup, /aria-label="查看完整技能说明：教练：选择目标"/);
-  assert.match(markup, /aria-label="收起选项"[^>]*aria-expanded="true"/);
+  assert.match(markup, /aria-label="暂收看盘面"[^>]*aria-expanded="true"/);
   assert.doesNotMatch(markup, /modal-backdrop|aria-modal|role="dialog"|class="choice-panel/);
   assert.equal(html({ ...room(), pending: undefined }), '');
 });

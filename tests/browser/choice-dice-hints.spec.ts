@@ -40,8 +40,8 @@ for (const phone of [false, true]) test(`opponent dice cues survive refresh and 
       const face = kind === 'critic' ? '5 点' : '6 点';
       await expect(hint).toHaveAttribute('aria-label', `1号 投骰选手的香蕉 · 刚才骰面 ${face}`); await expect(hint.locator('b')).toHaveText(face.split(' ')[0]!);
       await page.reload(); await expect(hint.locator('b')).toHaveText(face.split(' ')[0]!);
-      await choice.getByRole('button', { name: '收起选项', exact: true }).click(); await expect(hint.locator('b')).toHaveText(face.split(' ')[0]!);
-      await choice.getByRole('button', { name: '展开选项', exact: true }).click(); await expect(hint.locator('b')).toHaveText(face.split(' ')[0]!);
+      await choice.getByRole('button', { name: '暂收看盘面', exact: true }).click(); await expect(hint.locator('b')).toHaveText(face.split(' ')[0]!);
+      await choice.getByRole('button', { name: '继续选择', exact: true }).click(); await expect(hint.locator('b')).toHaveText(face.split(' ')[0]!);
       await expect(page.getByTestId('board-minimap')).toBeVisible();
       const related = page.getByTestId('choice-related-racers');
       await expect(related).toBeVisible();

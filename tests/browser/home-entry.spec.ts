@@ -65,11 +65,13 @@ for (const [name, viewport] of [
     await neutralHome(page);
     await expect(page.getByRole('tab', { name: '人机对战', exact: true })).toBeFocused();
 
-    await page.getByRole('tab', { name: '自己练习', exact: true }).click();
-    await expect(page.getByRole('button', { name: '开始自己练习', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '返回首页，保留设置', exact: true }).click();
+    await page.getByRole('button', { name: '单人练习', exact: true }).click();
+    const practice = page.getByRole('dialog', { name: '单人练习', exact: true });
+    await practice.getByRole('button', { name: '纯单人练习', exact: true }).click();
+    await expect(practice.getByRole('button', { name: '开始游戏', exact: true })).toBeVisible();
+    await practice.getByRole('button', { name: '关闭', exact: true }).click();
     await neutralHome(page);
-    await expect(page.getByRole('tab', { name: '自己练习', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: '单人练习', exact: true })).toBeFocused();
 
     await page.getByRole('tab', { name: '创建房间', exact: true }).click();
     await expect(page.getByLabel('你的昵称')).toHaveValue('入口草稿同学');

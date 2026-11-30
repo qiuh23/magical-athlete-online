@@ -28,9 +28,9 @@ test('independent character packs persist, synchronize to peers, reset readiness
   }finally{await Promise.all(contexts.map(context=>context.close()));}
 });
 test('practice can choose four completed racers across enabled packs and complete public logs remain reviewable',async({page})=>{
-  await page.setViewportSize({width:390,height:844});await page.goto(url);await page.getByRole('tab',{name:'自己练习',exact:true}).click();
+  await page.setViewportSize({width:390,height:844});await page.goto(url);await page.getByRole('button',{name:'单人练习',exact:true}).click();
   for(const name of ['Extra Mile','Leaf’s Fan Expansion'])await page.getByRole('checkbox',{name,exact:true}).check();
-  await page.getByRole('button',{name:'开始自己练习',exact:true}).click();await expect(page.locator('.connection.is-online')).toBeVisible();
+  await page.getByRole('button',{name:'开始游戏',exact:true}).click();await expect(page.locator('.connection.is-online')).toBeVisible();
   await expect(page.locator('.practice-pool .character-card')).toHaveCount(CHARACTERS.filter(card=>card.edition!=='wurstii').length);
   const selected=[CHARACTERS.find(card=>!card.edition||card.edition==='original')!,CHARACTERS.find(card=>card.edition==='second-wind')!,CHARACTERS.find(card=>card.edition==='extra-mile')!,CHARACTERS.find(card=>card.edition==='leaf')!];
   for(const card of selected){await page.getByLabel('搜索角色',{exact:true}).fill(card.nameEn);await page.getByRole('button',{name:`选择${card.nameZh}`,exact:true}).click();}

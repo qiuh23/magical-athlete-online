@@ -12,7 +12,7 @@ test('ordinary match menu has no modal backdrop or modal semantics',()=>{
  const html=renderToStaticMarkup(createElement(RaceMenuPanel,{onClose(){},children:'设置'}));
  assert.match(html,/<aside[^>]*id="presentation-settings-panel"/);assert.match(html,/aria-labelledby="race-menu-title"/);assert.match(html,/aria-label="关闭比赛菜单"/);
  assert.doesNotMatch(html,/aria-modal|modal-backdrop|role="dialog"/);
- const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');assert.match(app,/settingsOpen && <RaceMenuPanel/);assert.match(app,/endRoom &&[^\n]*<Modal title="解散房间？"/);assert.match(app,/leaving &&[^\n]*<Modal title="离开这个房间？"/);
+ const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');assert.match(app,/settingsOpen && <RaceMenuPanel/);assert.match(app,/endRoom &&[^\n]*<Modal title="解散房间？"/);assert.match(app,/leaving &&[^\n]*<Modal title="退出房间？"/);
  assert.match(app,/setRacePanel\(previous => previous === 'menu' \? undefined : previous\), \[pendingChoice\?\.id, room.code, room.phase\]/);
  const css=readFileSync(new URL('../src/client/ui-theme.css',import.meta.url),'utf8');assert.match(css,/\.race-menu-panel-scroll \{[^}]*overflow:auto/);assert.match(css,/\.race-menu-panel-header \.close-button \{[^}]*width:44px;height:44px/);
 });

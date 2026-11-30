@@ -87,10 +87,12 @@ test('custom maps, duplicate entries and ordering survive preset switches and en
   await expect(page.getByRole('button',{name:'添加 Mild Mile',exact:true})).toContainText('已添加 ×3');
   await page.getByRole('radio',{name:/官方巡回/}).check();
   await expect(page.getByRole('status').filter({hasText:'自定义草稿已保留'})).toBeVisible();
-  await page.getByRole('tab',{name:'自己练习',exact:true}).click();
+  await page.getByRole('dialog',{name:'创建房间',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
+  await page.getByRole('button',{name:'单人练习',exact:true}).click();
   await expect(page.getByRole('radio',{name:/经典赛/})).toBeChecked();
   await expect(page.getByRole('checkbox',{name:'Extra Mile',exact:true})).not.toBeChecked();
-  await page.getByRole('tab',{name:'创建房间',exact:true}).click();
+  await page.getByRole('dialog',{name:'单人练习',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
+  await page.getByRole('button',{name:'创建房间',exact:true}).click();
   await page.getByRole('button',{name:/返回首页（保留设置）/}).click();
   await page.getByRole('tab',{name:'创建房间',exact:true}).click();
   await page.getByRole('radio',{name:'自定义积分赛',exact:true}).check();

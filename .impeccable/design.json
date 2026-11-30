@@ -157,7 +157,7 @@
         "title": {
           "fontFamily": "\"ZCOOL QingKe HuangYou\", var(--ui-font)",
           "fontSize": "32px",
-          "fontWeight": 700
+          "fontWeight": 400
         }
       },
       "rounded": {

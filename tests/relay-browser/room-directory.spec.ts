@@ -216,9 +216,13 @@ test('Home returns to the retained owner room in every mode without creating ano
     try {
       await page.goto(url);await page.getByRole('tab',{name:'创建房间',exact:true}).click();await page.getByLabel('你的昵称').fill('返回原房主');
       if(mode==='multiplayer')await page.getByLabel('房间人数上限').selectOption('2');
-      else await page.getByRole('tab',{name:mode==='practice'?'自己练习':'人机对战',exact:true}).click();
+      else {
+        await page.getByRole('dialog',{name:'创建房间',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
+        await page.getByRole('button',{name:'单人练习',exact:true}).click();
+        if(mode==='ai')await page.getByRole('button',{name:'人机对战',exact:true}).click();
+      }
       if(mode==='ai')await page.getByLabel('AI 人数',{exact:true}).selectOption('1');
-      await page.getByRole('button',{name:mode==='multiplayer'?'创建房间，召集朋友':mode==='practice'?'开始自己练习':'开始人机对战',exact:true}).click();
+      await page.getByRole('button',{name:mode==='multiplayer'?'创建房间，召集朋友':'开始游戏',exact:true}).click();
       await expect(page.locator('.connection.is-online')).toBeVisible();const code=page.url().split('/').at(-1)!,original=await identity(page,code);
       expect(await page.evaluate(()=>localStorage.getItem('magical-athlete:owned-rooms:v1'))).not.toContain(original.token);
       const duplicate=await context.newPage();await duplicate.goto(`${url}/room/${code}`);await expect(duplicate.locator('.connection.is-online')).toBeVisible();

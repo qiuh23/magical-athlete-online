@@ -25,7 +25,7 @@ export async function aiExitScenario(browser:Browser,url:string,backend:'node'|'
     await expect(page.locator('.connection.is-online')).toBeVisible();const code=page.url().split('/').at(-1)!,original=await identity(page,code);
     await expect(page.locator('.phase-draft')).toBeVisible();
     await page.locator('.room-actions').getByRole('button',{name:'退出房间',exact:true}).click();
-    const leave=page.getByRole('dialog',{name:'离开这个房间？',exact:true});await expect(leave.getByRole('button',{name:'解散房间',exact:true})).toBeEnabled();
+    const leave=page.getByRole('dialog',{name:'退出房间？',exact:true});await expect(leave.getByRole('button',{name:'解散房间',exact:true})).toBeEnabled();
     await expect(leave.getByRole('heading',{name:'退出，保留房间',exact:true})).toBeVisible();await expect(leave.getByRole('heading',{name:'解散，立即关闭',exact:true})).toBeVisible();
     await expect(leave).toContainText('30 分钟');await expect(leave).toContainText('不再保留房间');await page.screenshot({path:`${evidence}/ai-exit-draft-${suffix}.png`,fullPage:true});
     await leave.getByRole('button',{name:/^(确认退出房间|保留房间，退出)$/}).click();await expect(page).toHaveURL(`${url}/`);

@@ -72,9 +72,9 @@ test('all expansion pickers use flat SVG at desktop and mobile sizes without ren
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   const imageRequests:string[]=[];
   page.on('request',r=>{if(/\/(?:avatars\/|models\/[^/]+\/avatars\/)/.test(r.url()))imageRequests.push(r.url());});
-  await page.goto(url);await page.getByRole('tab',{name:'自己练习',exact:true}).click();
+  await page.goto(url);await page.getByRole('button',{name:'单人练习',exact:true}).click();
   for(const name of ['Extra Mile','Leaf’s Fan Expansion','Wurstii A'])await page.getByRole('checkbox',{name,exact:true}).check();
-  await page.getByRole('button',{name:'开始自己练习',exact:true}).click();await expect(page.locator('.connection.is-online')).toBeVisible();
+  await page.getByRole('button',{name:'开始游戏',exact:true}).click();await expect(page.locator('.connection.is-online')).toBeVisible();
   const packs=[['extra-mile',31],['leaf',18],['wurstii',30]] as const;
   for(const [pack,count] of packs){
     await page.getByLabel('角色版本筛选').selectOption(pack);

@@ -50,6 +50,16 @@ export async function generateLobbyStyle() {
   return generated;
 }
 
+export function projectLobbyConfig(source, siteEdition) {
+  const server = siteEdition === 'cn' ? 'aliyun' : 'cloudflare';
+  return {
+    version: 2,
+    siteEdition,
+    lobbies: { [server]: source.lobbies[server] },
+    entries: Object.fromEntries(Object.entries(source.entries).map(([game, entries]) => [game, { [server]: entries[server] }])),
+  };
+}
+
 // The same static files are served at CF /lobby/ and directly at the ECS apex.
 export async function buildLobby(targets = ['dist/client/lobby', 'dist/browser/lobby']) {
   await generateLobbyStyle();
@@ -59,9 +69,9 @@ export async function buildLobby(targets = ['dist/client/lobby', 'dist/browser/l
     await mkdir(dirname(output), { recursive: true });
     await rm(output, { recursive: true, force: true });
     await cp(resolve(root, 'lobby'), output, { recursive: true });
-    const siteEdition=target.includes('browser')?'global':'cn',server=siteEdition==='cn'?'aliyun':'cloudflare';
-    const config=validateConfig({version:2,siteEdition,lobbies:{[server]:source.lobbies[server]},entries:Object.fromEntries(Object.entries(source.entries).map(([game,entries])=>[game,{[server]:entries[server]}]))});
-    await (await import('node:fs/promises')).writeFile(resolve(output,'config.json'),JSON.stringify(config)+'\n');
+    const siteEdition = target.includes('browser') ? 'global' : 'cn';
+    const config = validateConfig(projectLobbyConfig(source, siteEdition));
+    await writeFile(resolve(output, 'config.json'), JSON.stringify(config) + '\n');
     await writeBuildInfo(output);
   }
   console.log(`Lobby copied to ${targets.join(', ')} (domestic HTTPS activation is explicit).`);

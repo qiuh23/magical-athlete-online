@@ -92,16 +92,16 @@ for (const pool of ['second-wind','mixed','fans'] as const) test(`${pool}: ${poo
 });
 
 test('practice has 72 searchable cards and edition filters preserve four selected cards',async({page})=>{
-  await page.goto(url);await page.getByRole('tab',{name:'自己练习',exact:true}).click();await page.getByRole('button',{name:'开始自己练习',exact:true}).click();await online(page);await expect(page.locator('.practice-pool .character-card')).toHaveCount(72);
+  await page.goto(url);await page.getByRole('button',{name:'单人练习',exact:true}).click();await page.getByRole('button',{name:'开始游戏',exact:true}).click();await online(page);await expect(page.locator('.practice-pool .character-card')).toHaveCount(72);
   await page.getByLabel('角色版本筛选').selectOption('second-wind');await expect(page.locator('.practice-pool .character-card')).toHaveCount(36);await page.getByLabel('搜索角色').fill('Mr. Dice Guy');await expect(page.locator('.practice-pool .character-card')).toHaveCount(1);await page.locator('.practice-pool .character-art').click();
   await page.getByLabel('搜索角色').fill('');await page.getByLabel('角色版本筛选').selectOption('original');await expect(page.locator('.practice-pool .character-card')).toHaveCount(36);await page.locator('.practice-pool .character-art').nth(0).click();await page.locator('.practice-pool .character-art').nth(1).click();await page.locator('.practice-pool .character-art').nth(2).click();await expect(page.getByRole('status')).toContainText('已选 4 / 4 张');await page.getByRole('button',{name:'确认练习阵容',exact:true}).click();await expect(page.locator('.hand-selection .character-card')).toHaveCount(4);
 });
 
 for(const allPacks of [false,true])test(`explicit Wurstii practice has ${allPacks?151:102} cards and a 30-card Wurstii filter`,async({page})=>{
-  await page.goto(url);await page.getByRole('tab',{name:'自己练习',exact:true}).click();
+  await page.goto(url);await page.getByRole('button',{name:'单人练习',exact:true}).click();
   await page.getByRole('checkbox',{name:/Wurstii/}).check();
   if(allPacks){await page.getByRole('checkbox',{name:'Extra Mile',exact:true}).check();await page.getByRole('checkbox',{name:/Leaf/}).check();}
-  await page.getByRole('button',{name:'开始自己练习',exact:true}).click();await online(page);
+  await page.getByRole('button',{name:'开始游戏',exact:true}).click();await online(page);
   await expect(page.locator('.practice-pool .character-card')).toHaveCount(allPacks?151:102);
   await page.getByLabel('角色版本筛选').selectOption('wurstii');await expect(page.locator('.practice-pool .character-card')).toHaveCount(30);
   await page.getByLabel('搜索角色').fill('Knuckles');await expect(page.locator('.practice-pool .character-card')).toHaveCount(1);
@@ -122,7 +122,7 @@ test('Node visual fixture: mobile were form and transferred mount retain actiona
   try{
   await page.setViewportSize({width:390,height:844});const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{localStorage.setItem('magical-athlete:reduced-motion','true');localStorage.setItem('magical-athlete:muted','true');});
-  await page.goto(`http://127.0.0.1:${address.port}`);await page.getByRole('tab',{name:'自己练习',exact:true}).click();await page.getByRole('button',{name:'开始自己练习',exact:true}).click();await online(page);
+  await page.goto(`http://127.0.0.1:${address.port}`);await page.getByRole('button',{name:'单人练习',exact:true}).click();await page.getByRole('button',{name:'开始游戏',exact:true}).click();await online(page);
   const code=page.url().split('/').at(-1)!.replace(/^[CA]-/,'');
       const room=fixtureApp.rooms.get(code),g=room.game,p=g.players[0]!;room.version++;room.deadline=null;g.phase='race';g.round=1;g.track='mild';g.turn=0;g.turnCount=1;g.currentRacerId='visual-bite';g.queue=[];g.logs=[];g.results=[];g.flags={awaitRoll:false};
       g.racers=['bite-mark','hog-knight','coach','null'].map((characterId,i)=>({id:['visual-bite','visual-hog','visual-coach','visual-null'][i],identityPlayerId:p.id,playerId:p.id,characterId,position:[10,13,16,20][i],tripped:false,finished:false,eliminated:false,flags:i===0?{form:'were-mouth'}:i===2?{hogOwnerId:'visual-hog'}:{}}));g.baseTurnOrder=g.racers.map((r:any)=>r.id);

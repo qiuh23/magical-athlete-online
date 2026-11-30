@@ -187,12 +187,12 @@ for (const [device, viewport] of [
       await page.getByRole('button', { name: '关闭', exact: true }).click();
       expect(app.rooms.get(f.room.code).game.pending).toEqual(pending); expect(app.rooms.get(f.room.code).version).toBe(version);
       publish(f.room); await expect(panel).toBeVisible();
-      await panel.getByRole('button', { name: '收起选项', exact: true }).click();
+      await panel.getByRole('button', { name: '暂收看盘面', exact: true }).click();
       await fits(page, panel);
       await page.locator('.floating-racer[data-racer-id="r0"]').click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await page.getByRole('button', { name: '关闭', exact: true }).click();
-      await panel.getByRole('button', { name: '展开选项', exact: true }).click();
+      await panel.getByRole('button', { name: '继续选择', exact: true }).click();
       expect(app.rooms.get(f.room.code).game.pending).toEqual(pending);
       const spectator = await open(browser, f.watcher, viewport);
       try { await expect(spectator.page.getByTestId('skill-choice')).toHaveCount(0); expect(spectator.errors).toEqual([]); }

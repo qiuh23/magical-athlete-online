@@ -168,8 +168,8 @@ test('ordinary HTTP entry: practice can submit a valid dice roll and AI can star
     await expect(page.locator('.current-line')).toContainText('阿里云内地');
     await context.route(workerOrigin+'/**',route=>route.abort('internetdisconnected'));
     await context.routeWebSocket('wss://127.0.0.1:8797/**',ws=>ws.close());
-    await page.getByRole('tab', { name: '自己练习', exact: true }).click();
-    await page.getByRole('button', { name: '开始自己练习', exact: true }).click();
+    await page.getByRole('button', { name: '单人练习', exact: true }).click();
+    await page.getByRole('button', { name: '开始游戏', exact: true }).click();
     await online(page);
     const code = new URL(page.url()).pathname.split('/').at(-1)!.replace(/^A-/, '');
     for (const name of ['炼金术士', '飞艇', '半人马', '啦啦队长']) {

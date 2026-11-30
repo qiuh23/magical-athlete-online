@@ -150,10 +150,11 @@ for (const backend of ['cloudflare', 'aliyun'] as const) {
       for (const mode of ['practice', 'ai'] as const) {
         await page.goto((backend === 'cloudflare' ? workerOrigin : aliyunOrigin)+'/');
         await expect(page.locator('.current-line')).toContainText(backend==='cloudflare'?'Cloudflare':'阿里云内地');
-        await page.getByRole('tab', {name: mode === 'practice' ? '自己练习' : '人机对战', exact: true}).click();
+        await page.getByRole('button', {name: '单人练习', exact: true}).click();
+        if (mode === 'ai') await page.getByRole('button', {name: '人机对战', exact: true}).click();
         await page.getByLabel('你的昵称').fill(`冒烟${mode}`);
         if (mode === 'ai') await page.getByLabel('AI 人数', {exact: true}).selectOption('1');
-        await page.getByRole('button', {name: mode === 'practice' ? '开始自己练习' : '开始人机对战', exact: true}).click();
+        await page.getByRole('button', {name: '开始游戏', exact: true}).click();
         await online(page);
         expect(new URL(page.url()).pathname).toMatch(backend === 'cloudflare' ? /\/C-/ : /\/A-/);
         await expect(page.getByRole('heading', {name: '组建你的队伍', exact: true})).toBeVisible();

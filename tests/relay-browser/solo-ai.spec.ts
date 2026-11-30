@@ -19,9 +19,10 @@ async function setup(page: Page, mode: 'practice' | 'ai', aiCount = 3) {
     localStorage.setItem('magical-athlete:reduced-motion', 'true');
   } catch { /* Opaque initial page. */ } });
   await page.goto(url);await page.getByRole('tab',{name:'创建房间',exact:true}).click(); await page.getByLabel('你的昵称').fill(mode === 'practice' ? '独自练习' : '人机验收玩家');
-  await page.getByRole('tab', { name: mode === 'practice' ? '自己练习' : '人机对战', exact: true }).click();
+  await page.getByRole('button', { name: '单人练习', exact: true }).click();
+  if (mode === 'ai') await page.getByRole('button', { name: '人机对战', exact: true }).click();
   if (mode === 'ai') await page.getByLabel('AI 人数', { exact: true }).selectOption(String(aiCount));
-  await page.getByRole('button', { name: mode === 'practice' ? '开始自己练习' : '开始人机对战', exact: true }).click();
+  await page.getByRole('button', { name: '开始游戏', exact: true }).click();
   await expect(page).toHaveURL(/\/room\/[CA]-[A-Z2-9]{6}$/);
   await expect(page.locator('.connection.is-online')).toBeVisible();
   const code = page.url().split('/').at(-1)!.replace(/^[CA]-/,'');

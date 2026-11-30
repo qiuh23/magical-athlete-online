@@ -220,8 +220,8 @@ test('practice offers the enabled pool, supports inspection/reselection, stays p
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   try {
-    await page.goto(url); await page.getByRole('tab', { name: '自己练习', exact: true }).click();
-    await page.getByRole('button', { name: '开始自己练习', exact: true }).click();
+    await page.goto(url); await page.getByRole('button', { name: '单人练习', exact: true }).click();
+    await page.getByRole('button', { name: '开始游戏', exact: true }).click();
     await expect(page.locator('.connection.is-online')).toBeVisible();
     const code = parseRoomCode(page.url().split('/').at(-1)!)!.code;
     const room = application.rooms.get(code);
