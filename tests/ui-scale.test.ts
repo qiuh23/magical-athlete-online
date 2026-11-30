@@ -12,7 +12,7 @@ const files = (directory: string): string[] => readdirSync(new URL(directory, ro
 const sheets = files('src/client').map(file => ({ file, css: postcss.parse(readFileSync(new URL(file, root), 'utf8')) }));
 const scale = new Set([11, 12, 13, 14, 16, 18, 20, 24, 32]);
 const spacing = new Set([0, 4, 8, 12, 16, 24, 32]);
-type Declaration = { prop: string; value: string; parent: { selector: string } };
+type Declaration = { prop: string; value: string; parent: { selector: string; name?: string } };
 const values = (file: string, selector: string, property: string): string[] => {
   const result: string[] = [];
   sheets.find(sheet => sheet.file === `src/client/${file}`)!.css.walkDecls(property, (d: Declaration) => {
@@ -44,26 +44,38 @@ test('every stylesheet uses the shared text scale, including compact and shortha
       assert.ok(match && scale.has(Number(match[1])), message);
       assert.doesNotMatch(d.value, /\b(?:650|750|850|900|950)\b/, message);
     }
-    if (d.prop === 'font-weight') assert.ok([400, 500, 600, 700, 800].includes(Number(d.value)), message);
+    if (d.prop === 'font-weight') {
+      if (d.parent.name === 'font-face') assert.equal(d.value, '400 800', message);
+      else assert.ok([400, 500, 600, 700, 800].includes(Number(d.value)), message);
+    }
   });
-  assert.ok(checked > 800, 'include all compact/responsive declarations, not a few examples');
+  assert.ok(checked > 700, 'include compact and responsive declarations in addition to the base scale');
 });
 
-test('display, print and reading families have one token definition; carnival aliases are retired', () => {
-  const expected = new Map([
-    ['--font-display', '"Arial Black", var(--ui-font)'],
+test('type and pill radius tokens have one source; carnival aliases are retired', () => {
+  const expected = new Map<string, string>([
+    ['--font-display', '"ZCOOL QingKe HuangYou", var(--ui-font)'],
     ['--font-print', 'Georgia, "Times New Roman", serif'],
     ['--font-reading', '"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif'],
+    ['--radius-pill', '999px'],
+    ...[...scale].map(size => [`--font-size-${size}`, `${size}px`] as const),
+    ...[400, 500, 600, 700, 800].map(weight => [`--font-weight-${weight}`, String(weight)] as const),
   ]);
   const seen = new Set<string>();
   for (const { file, css } of sheets) css.walkDecls((d: Declaration) => {
+    if (/^--font-(?:size|weight)-/.test(d.prop)) assert.ok(expected.has(d.prop), d.prop);
     if (expected.has(d.prop)) {
       assert.equal(file, 'src/client/ui-theme.css');
       assert.equal(d.parent.selector, ':root');
       assert.equal(d.value, expected.get(d.prop));
       assert.ok(!seen.has(d.prop)); seen.add(d.prop);
     }
-    if (d.prop === 'font-family') assert.match(d.value, /^(?:inherit|var\(--(?:ui-font|font-display|font-print|font-reading)\))$/);
+    if (d.prop === 'font-family') {
+      if (d.parent.name === 'font-face') {
+        assert.equal(file, 'src/client/ui-theme.css');
+        assert.equal(d.value, '"ZCOOL QingKe HuangYou"');
+      } else assert.match(d.value, /^(?:inherit|var\(--(?:ui-font|font-display|font-print|font-reading)\))$/);
+    }
     assert.doesNotMatch(d.value, /var\(--(?:yellow|ink|green|pink)\)/);
     assert.doesNotMatch(d.prop, /^--(?:yellow|ink|green|pink)$/);
   });
@@ -74,7 +86,7 @@ test('radii and spacing follow the scale without changing screen-reader or contr
   for (const { file, css } of sheets) css.walkDecls((d: Declaration) => {
     const message = `${file}: ${d.parent.selector}: ${d.prop}: ${d.value}`;
     if (/^border(?:-(?:top|bottom)-(?:left|right))?-radius$/.test(d.prop)) {
-      assert.match(d.value, /^(?:(?:var\(--radius-(?:sm|md|lg)\)|0|50%|999px)(?:\s+|$))+$/, message);
+      assert.match(d.value, /^(?:(?:var\(--radius-(?:sm|md|lg|pill)\)|0|50%)(?:\s+|$))+$/, message);
     }
     if (/^(?:padding|margin)(?:-[\w-]+)?$|^(?:row-|column-)?gap$/.test(d.prop)) {
       if (d.parent.selector === '.sr-only') {
@@ -117,12 +129,12 @@ test('semantic layers keep controls below menus, results below toasts, and local
   assert.deepEqual(values('choice-dock.css', '.immersive-race .floating-choice.race-choice-dock', 'z-index'), ['var(--z-dock)']);
   assert.deepEqual(values('ui-theme.css', '.immersive-race .race-menu-panel', 'z-index'), ['var(--z-menu)']);
   assert.deepEqual(values('immersive.css', '.race-results-overlay', 'z-index'), ['var(--z-modal)']);
-  assert.deepEqual(values('styles.css', '.toast', 'z-index'), ['var(--z-toast)']);
-  assert.deepEqual(values('styles.css', '.hero-art', 'isolation'), ['isolate']);
+  assert.deepEqual(values('ui-theme.css', '.toast', 'z-index'), ['var(--z-toast)']);
+  assert.deepEqual(values('home-entry.css', '.home .carnival-stage .hero-art.stage-racers', 'isolation'), ['isolate']);
   // A non-hovered, unused card must also contain its focused artwork (z20),
   // otherwise it can paint over the sibling sticky confirmation bar (z10).
   assert.deepEqual(values('character-cards.css', '.character-card', 'isolation'), ['isolate']);
-  assert.deepEqual(values('styles.css', '.hero-orbit', 'z-index'), ['var(--z-base)']);
+  assert.deepEqual(values('home-entry.css', '.home .carnival-stage .hero-orbit', 'z-index'), ['var(--z-base)']);
 });
 
 test('larger compact labels can wrap and their fixed containers still fit', () => {

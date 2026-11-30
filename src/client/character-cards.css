@@ -20,8 +20,8 @@ body:has(.character-grid){background:var(--paper)}
 @media(hover:hover){
  .character-avatar-detail:hover .avatar{transform:translateY(-3px) rotate(-2deg)}
 }
-@media(max-width:1000px){.character-grid{gap:16px}}
-@media(max-width:650px){
+@media(max-width:1024px){.character-grid{gap:16px}}
+@media(max-width:640px){
  .character-grid{gap:12px}
  .card-print-line{font-size:11px;letter-spacing:.04em}
  .card-print-line>span:last-child{font-size:11px}
@@ -63,7 +63,7 @@ html[data-motion=reduce] .character-avatar-detail:hover .avatar{transform:none}
 .character-card.used .character-art {
   filter: grayscale(1);
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .character-card {
     box-shadow: var(--shadow-1);
   }
@@ -203,8 +203,8 @@ html[data-motion=reduce] .character-avatar-detail:hover .avatar{transform:none}
   z-index: var(--z-sticky);
 }
 .character-card button:focus-visible {
-  outline: 2px solid var(--ui-focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
   z-index: var(--z-dock);
 }
 @media (hover:hover) {
@@ -230,7 +230,7 @@ html[data-motion=reduce] .character-avatar-detail:hover .avatar{transform:none}
 .character-card .character-pick:active:not(:disabled) {
   transform: translateY(1px);
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .character-card {
     padding: 4px;
     border-radius: var(--radius-lg);

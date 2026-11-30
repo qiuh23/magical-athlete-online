@@ -1,12 +1,26 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-16T08:07:32.839556+00:00",
+  "generatedAt": "2026-11-30T06:30:00.000Z",
   "title": "胡闹运动会 · 纸面嘉年华",
   "extensions": {
     "source": {
       "repository": "qiuh23/magical-athlete-online",
-      "commit": "7e542f72d6affae64a7bed39e723dd89d36d5898",
       "path": "src/client/ui-theme.css"
+    },
+    "displayFont": {
+      "family": "ZCOOL QingKe HuangYou",
+      "files": [
+        "/fonts/zcool-qingke-huangyou-display.woff2",
+        "/fonts/zcool-qingke-huangyou-display.woff"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "fontDisplay": "swap"
+    },
+    "breakpoints": {
+      "mobileMax": "640px",
+      "tabletRange": "641px-1024px",
+      "desktopMin": "1025px",
+      "shortLandscape": "(orientation: landscape) and (max-height: 600px)"
     },
     "shadows": [
       {
@@ -42,9 +56,23 @@
     ],
     "tokens": {
       "--ui-font": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif",
-      "--font-display": "\"Arial Black\", var(--ui-font)",
+      "--font-display": "\"ZCOOL QingKe HuangYou\", var(--ui-font)",
       "--font-print": "Georgia, \"Times New Roman\", serif",
       "--font-reading": "\"Noto Serif SC\", \"Songti SC\", \"STSong\", \"SimSun\", serif",
+      "--font-size-11": "11px",
+      "--font-size-12": "12px",
+      "--font-size-13": "13px",
+      "--font-size-14": "14px",
+      "--font-size-16": "16px",
+      "--font-size-18": "18px",
+      "--font-size-20": "20px",
+      "--font-size-24": "24px",
+      "--font-size-32": "32px",
+      "--font-weight-400": "400",
+      "--font-weight-500": "500",
+      "--font-weight-600": "600",
+      "--font-weight-700": "700",
+      "--font-weight-800": "800",
       "--ui-text": "#25464c",
       "--ui-text-muted": "#5b7268",
       "--paper": "#fffdf4",
@@ -68,6 +96,7 @@
       "--radius-sm": "8px",
       "--radius-md": "12px",
       "--radius-lg": "14px",
+      "--radius-pill": "999px",
       "--ui-space": "4px",
       "--shadow-1": "0 2px 8px rgba(35,73,65,.10)",
       "--shadow-2": "0 8px 24px rgba(35,73,65,.18)",
@@ -103,13 +132,13 @@
       }
     },
     "focus": {
-      "selector": ":is(button, a, input, select, textarea, summary):focus-visible",
-      "outline": "2px solid var(--ui-focus)",
-      "outlineOffset": "2px"
+      "selector": ":is(button, a, input, select, textarea, summary, [tabindex]):focus-visible",
+      "outline": "3px solid var(--ui-focus)",
+      "outlineOffset": "3px"
     },
     "frontmatter": {
       "name": "胡闹运动会 · 纸面嘉年华",
-      "description": "以角色和赛道为主体，用纸面面板、明亮品牌色和硬阴影组织比赛信息。",
+      "description": "以角色和赛道为主体，用暖纸面、鲜明品牌色、自托管圆润海报字体和偏移硬阴影组织比赛信息。",
       "colors": {
         "primary": "#f44735",
         "text": "#25464c",
@@ -121,18 +150,30 @@
       },
       "typography": {
         "body": {
-          "fontFamily": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif"
+          "fontFamily": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": 1.5
         },
         "title": {
-          "fontFamily": "\"Arial Black\", var(--ui-font)"
+          "fontFamily": "\"ZCOOL QingKe HuangYou\", var(--ui-font)",
+          "fontSize": "32px",
+          "fontWeight": 700
         }
       },
       "rounded": {
         "control": "14px",
-        "panel": "14px"
+        "panel": "14px",
+        "pill": "999px"
       },
       "spacing": {
-        "base": "4px"
+        "base": "4px",
+        "sm": "8px",
+        "md": "16px",
+        "lg": "24px"
+      },
+      "focus": {
+        "width": "3px",
+        "offset": "3px"
       },
       "components": {
         "button-primary": {
@@ -156,12 +197,25 @@
       "gap": "calc(var(--ui-space) * 2)"
     },
     {
+      "name": "lobby-return-chip",
+      "selector": ".lobby-return-chip",
+      "width": "var(--ui-touch-size)",
+      "height": "var(--ui-touch-size)",
+      "borderRadius": "var(--radius-md)"
+    },
+    {
+      "name": "room-code-chip",
+      "selector": ".room-code-chip",
+      "minHeight": "var(--ui-touch-size)",
+      "borderRadius": "var(--radius-md)"
+    },
+    {
       "name": "modal-title",
-      "selector": ".modal-header h2",
-      "font": "600 20px/1.4 var(--ui-font)",
+      "selector": "dialog.modal-panel .modal-header h2",
+      "font": "700 20px/1.4 var(--ui-font)",
       "responsive": [
         {
-          "query": "(max-width: 650px)",
+          "query": "(max-width: 640px)",
           "fontSize": "18px"
         }
       ]
@@ -174,20 +228,22 @@
   ],
   "narrative": {
     "northStar": "角色与赛道优先的纸面嘉年华",
-    "overview": "以角色和赛道为主体，用纸面面板、明亮品牌色和硬阴影组织比赛信息。",
+    "overview": "以起跑线角色群像与立体赛道为主体，用暖纸面板、鲜明品牌色、自托管圆润海报字体、偏移硬阴影与家族统一交互文法组织比赛。",
     "keyCharacteristics": [
-      "鲜明品牌色",
-      "纸面面板",
-      "偏移硬阴影",
-      "贴边比赛菜单"
+      "纸面嘉年华视觉与自托管圆润海报展示字体",
+      "四层一屏首页与严格三格浮岛动作坞",
+      "全局唯一左上归航芯片与可点击复制房间码牌券",
+      "双频道通知队列与统一轮到你脉冲信号"
     ],
     "dos": [
-      "界面语义色使用对应 token",
-      "保留角色与赛道的视觉主次"
+      "界面语义色与字阶圆角使用 ui-theme.css 唯一 token",
+      "保留角色与赛道的视觉主次与 3px/3px 焦点环",
+      "保持返回游戏大厅安全暂离不触发退房协议"
     ],
     "donts": [
       "不把场景美术色当作控件语义色",
-      "不把局部组件尺寸当作全站默认值"
+      "不在首页平铺长表单或线路大横框",
+      "不擅改统一大厅 lobby/ 视觉基线"
     ]
   }
 }

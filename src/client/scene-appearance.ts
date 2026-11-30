@@ -5,7 +5,7 @@ export type SceneAppearance = AthleteLightMode | 'auto';
 /** Local presentation only. Existing stored fixed presets are retained, even if
  * written by the earlier default. Missing/invalid preferences start in auto. */
 export const SCENE_APPEARANCES: ReadonlyArray<{value: SceneAppearance; label: string}> = [
-  {value: 'auto', label: '自动（约3分钟）'},
+  {value: 'auto', label: '自动（约9分钟）'},
   {value: 'day', label: '白天'},
   {value: 'dusk', label: '黄昏'},
   {value: 'night', label: '夜晚'},

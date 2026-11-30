@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 const paths = {
   back: <><path d="M21 12H4m6-7-7 7 7 7" /></>,
+  settings: <><path d="M10 3h4l.7 2.6 1.7 1 2.6-.7 2 3.4-1.9 1.9v2l1.9 1.9-2 3.4-2.6-.7-1.7 1-.7 2.6h-4l-.7-2.6-1.7-1-2.6.7-2-3.4 1.9-1.9v-2L3 9.3l2-3.4 2.6.7 1.7-1Z" /><circle cx="12" cy="12" r="3" /></>,
   refresh: <><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5" /></>,
   eye: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></>,
   dice: <><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="8" cy="8" r="1" /><circle cx="16" cy="8" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="8" cy="16" r="1" /><circle cx="16" cy="16" r="1" /></>,

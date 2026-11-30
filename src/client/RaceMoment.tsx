@@ -9,10 +9,14 @@ import { raceCue } from './race-cue.js';
 
 const name = (id: string) => CHARACTERS.find(card => card.id === id)?.nameZh ?? id;
 
+export function showsRaceMoment(beat: PresentationBeat) {
+  return !['intro', 'dice', 'duel-dice'].includes(beat.kind) && !beat.abilityReveal;
+}
+
 /** One card for the active beat of the existing queue. No independent timers,
  * event subscriptions or replay state: pause, skip and reconnect stay atomic. */
 export function RaceMoment({ room, beat, racers, onDetail }: { room: RoomView; beat?: PresentationBeat; racers: Racer[]; onDetail: (id: string, racerId?: string) => void }) {
-  if (!beat || ['intro', 'dice', 'duel-dice'].includes(beat.kind) || beat.abilityReveal) return null;
+  if (!beat || !showsRaceMoment(beat)) return null;
   const cue = raceCue(beat, room);
   const source = racers.find(racer => racer.id === beat.source);
   const affected = (beat.targets.length ? beat.targets : source ? [source.id] : []).flatMap(id => {
