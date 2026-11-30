@@ -42,8 +42,16 @@ test('retired DOM board and choice-panel selectors are absent while live choice 
 
 test('elevations use canonical tokens, and modal surfaces always use dialog elevation', () => {
   let checked = 0, modalSurfaces = 0;
-  for (const { file, css } of sheets) css.walkDecls('box-shadow', (declaration: { value: string; parent: { selector: string } }) => {
+  for (const { file, css } of sheets) css.walkDecls('box-shadow', (declaration: { value: string; parent: { selector: string; parent?: { name?: string; params?: string } } }) => {
     checked++;
+    const { selector, parent } = declaration.parent;
+    if (file === 'src/client/ui-theme.css' && (
+      (parent?.name === 'keyframes' && parent.params === 'your-turn-pulse') ||
+      selector.startsWith('html[data-motion="reduce"] .floating-roll[data-your-turn="true"]')
+    )) {
+      assert.match(declaration.value, /^var\(--turn-cue-base-shadow\), 0 0 0 \d+px /);
+      return;
+    }
     assert.match(declaration.value, /^(none|var\(--shadow-(1|2|3|hard)\))$/, `${file}: ${declaration.parent.selector}`);
     if (/^dialog\.modal-panel(?:$|:has\(\.character-detail\)$)/.test(declaration.parent.selector)) {
       modalSurfaces++;

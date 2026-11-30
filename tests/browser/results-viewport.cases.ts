@@ -74,7 +74,7 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:84
           }
           if (form === 'guest' || form === 'spectator') {
             await expect(panel.locator('.results-actions button')).toHaveCount(0);
-            await expect(panel.locator('.results-actions')).toContainText('等待房主进入下一场');
+            await expect(panel.locator('.results-actions')).toContainText('等待房主前往下一场');
           } else {
             await expect(panel.getByRole('button',{name:form==='final'?'原房间，再来一局':'前往下一场',exact:true})).toBeEnabled();
             await expect(panel.getByRole('button',{name:'解散房间',exact:true})).toBeVisible();

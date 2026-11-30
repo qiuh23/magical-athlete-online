@@ -65,7 +65,7 @@ function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn }: { room: Room
         <strong>{state.detail ? state.detail.number ? `选项 ${state.detail.number}` : '技能说明' : title}</strong><small>{operator}{!state.collapsed && !state.detail && <> · {choice.options.length}项 <span aria-hidden="true">↔</span></>}</small>
       </button>
       {state.collapsed && <ChoiceDiceHint room={room} compact />}
-      <button ref={collapse} type="button" className="choice-dock-toggle" aria-label={state.collapsed ? '展开选项' : '收起选项'} title={state.collapsed ? '展开选项' : '收起选项'} aria-expanded={!state.collapsed} aria-controls={contentId} onClick={() => { returnFocus.current = null; dispatch({ type: 'toggle' }); }}><Icon kind={state.collapsed ? 'expand' : 'collapse'} size={20} /></button>
+      <button ref={collapse} type="button" className="choice-dock-toggle" aria-label={state.collapsed ? '继续选择' : '暂收看盘面'} title={state.collapsed ? '继续选择' : '暂收看盘面'} aria-expanded={!state.collapsed} aria-controls={contentId} onClick={() => { returnFocus.current = null; dispatch({ type: 'toggle' }); }}><Icon kind={state.collapsed ? 'expand' : 'collapse'} size={20} /></button>
     </div>
     {!state.collapsed && <div className="choice-dock-body" id={contentId}>
       {state.detail ? <div className="choice-dock-explanation" tabIndex={0} role="region" aria-label="选项详情"><p>{state.detail.label}</p><small>{duel ? '双方各掷一次，完成后一起揭晓。' : '返回选项后选择；地图仍可拖动。'}</small></div> : <>

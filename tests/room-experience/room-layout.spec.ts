@@ -45,7 +45,7 @@ test('建房草稿和可见玩法在连续旋转后保留，创建只提交一�
 
 test('练习完整选角流程保留选牌与弹窗；比赛横竖屏、聊天和技能可操作',async({page,application},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');await page.getByRole('tab',{name:'自己练习',exact:true}).click();await page.getByRole('button',{name:'开始自己练习',exact:true}).click();
+  await page.goto('/');await page.getByRole('button',{name:'单人练习',exact:true}).click();await page.getByRole('button',{name:'开始游戏',exact:true}).click();
   await expect(page.locator('.practice-pool')).toBeVisible();const code=parseRoomCode(page.url().split('/').at(-1)!)!.code;
   for(const id of ['alchemist','legs','banana','genius'])await page.locator(`[data-character-id="${id}"] .character-pick`).click();
   await landscapeCycle(page,page.locator('[data-landscape-control]').first());
@@ -84,7 +84,7 @@ test('练习完整选角流程保留选牌与弹窗；比赛横竖屏、聊天�
 test('安全区与键盘视觉视口收缩后聊天草稿和发送按钮仍可用',async({page,application},info)=>{
   await page.route(/\/assets\/.*\.css$/,async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replaceAll('env(safe-area-inset-left)','44px').replaceAll('env(safe-area-inset-right)','44px').replaceAll('env(safe-area-inset-bottom)','21px')});});
   await page.addInitScript(()=>{const viewport=new EventTarget() as EventTarget&{height:number;offsetTop:number};Object.assign(viewport,{height:844,offsetTop:0});Object.defineProperty(window,'visualViewport',{configurable:true,value:viewport});(window as any).__keyboard=(height:number)=>{viewport.height=height;viewport.dispatchEvent(new Event('resize'));};});
-  await page.goto('/');await page.locator('[data-screen-direction]').tap();await page.getByRole('tab',{name:'自己练习',exact:true}).click();await page.getByRole('button',{name:'开始自己练习',exact:true}).click();await expect(page.locator('.practice-pool')).toBeVisible();
+  await page.goto('/');await page.locator('[data-screen-direction]').tap();await page.getByRole('button',{name:'单人练习',exact:true}).click();await page.getByRole('button',{name:'开始游戏',exact:true}).click();await expect(page.locator('.practice-pool')).toBeVisible();
   for(const id of ['legs','alchemist','banana','genius'])await page.locator(`[data-character-id="${id}"] .character-pick`).click();
   await page.getByRole('button',{name:'确认练习阵容',exact:true}).click();await page.locator('[data-character-id="legs"] .character-pick').click();
   await page.getByRole('button',{name:'锁定上场角色',exact:true}).click();await expect(page.getByTestId('board-3d')).toBeVisible();

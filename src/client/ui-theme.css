@@ -1018,27 +1018,32 @@ dialog.modal-panel .modal-header h2 {
 /* 5. Family Motif #3: Unified "Your Turn" Multimodal Pulse */
 @keyframes your-turn-pulse {
   0%, 100% {
-    outline: 3px solid color-mix(in srgb, var(--brand-yellow) 90%, var(--brand-red));
-    outline-offset: 2px;
+    box-shadow: var(--turn-cue-base-shadow), 0 0 0 3px color-mix(in srgb, var(--brand-yellow) 90%, var(--brand-red));
   }
   45% {
-    outline: 3px solid var(--brand-red);
-    outline-offset: 6px;
+    box-shadow: var(--turn-cue-base-shadow), 0 0 0 8px var(--brand-red);
   }
 }
 .floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled) {
+  --turn-cue-base-shadow: var(--shadow-hard);
+  transition-property: transform;
   animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1;
 }
 .immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] {
+  --turn-cue-base-shadow: var(--shadow-2);
   border: 2px solid var(--brand-red);
   animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1;
 }
 html[data-motion="reduce"] .floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled),
 html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] {
   animation: none;
-  outline: 3px solid var(--brand-red);
-  outline-offset: 3px;
+  box-shadow: var(--turn-cue-base-shadow), 0 0 0 3px var(--brand-red);
 }
+
+.continuation-vote-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;pointer-events:auto}
+.continuation-vote-status .button{min-height:var(--ui-touch-size);padding:4px 12px;white-space:nowrap}
+.continuation-vote-status [role="timer"]{padding:4px 8px;border:1px solid var(--ui-border);border-radius:var(--radius-sm);background:var(--ui-surface);color:var(--ui-text);font-size:12px}
+.race-status-stack > .modal-panel{pointer-events:auto}
 
 /* 6. Dual-Channel Notice Queue: Channel A (Toast z60) & Channel B (Public Event z30) */
 .toast {

@@ -81,10 +81,10 @@ for (const phone of [false, true]) {
       for (const peer of [other, watcher]) { await expect(peer.page.getByTestId('skill-choice')).toHaveCount(0); await expect(peer.page.getByTestId('offered-character')).toHaveCount(0); }
       await inspect(owner.page, 'sisyphus'); await inspect(owner.page, 'coach');
       expect(app.rooms.get(f.room.code).version).toBe(version); expect(app.rooms.get(f.room.code).game.pending!.id).toBe(pending.id);
-      await panel.getByRole('button', { name: '收起选项', exact: true }).click();
+      await panel.getByRole('button', { name: '暂收看盘面', exact: true }).click();
       await expect(panel).toHaveClass(/is-collapsed/);
       await expect(panel.getByTestId('offered-character')).toHaveCount(0);
-      await expect(panel.getByRole('button', { name: '展开选项', exact: true })).toHaveAttribute('aria-expanded', 'false');
+      await expect(panel.getByRole('button', { name: '继续选择', exact: true })).toHaveAttribute('aria-expanded', 'false');
       const collapsedBounds = await panel.boundingBox(); expect(collapsedBounds!.height).toBeLessThan(130);
       await owner.page.locator('.floating-racers').getByRole('button', { name: /^教练，/ }).click();
       const currentDetail = owner.page.getByRole('dialog', { name: '教练', exact: true });
@@ -93,7 +93,7 @@ for (const phone of [false, true]) {
       await expect(panel).toHaveClass(/is-collapsed/);
       expect(app.rooms.get(f.room.code).version).toBe(version); expect(app.rooms.get(f.room.code).game.pending!.id).toBe(pending.id);
       await owner.page.screenshot({ path: `${output}/collapsed-${device}.png` });
-      await panel.getByRole('button', { name: '展开选项', exact: true }).click();
+      await panel.getByRole('button', { name: '继续选择', exact: true }).click();
       await expect(panel.getByTestId('offered-character')).toContainText(card('sisyphus').nameZh);
       await owner.page.reload(); await expect(owner.page.getByTestId('offered-character')).toContainText(card('sisyphus').nameZh); await inspect(owner.page, 'sisyphus');
       await expect(owner.page.getByTestId('board-3d')).toHaveAttribute('data-loaded-models', '4');

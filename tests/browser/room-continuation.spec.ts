@@ -31,7 +31,7 @@ test('Scout main roll is animated once across the teleport choice and confirmed 
   expect(app.rooms.get(code).game.randomLog).toHaveLength(1);
 });
 
-test('online humans vote across refresh, spectator only watches, current race displays before everyone closes',async({browser},info)=>{
+test('players can hide and reopen voting, spectators can watch, and the room closes after results',async({browser},info)=>{
   const host=app.rooms.create('离线房主',3,0),code=host.identity.roomCode;
   const joins=[app.rooms.join(code,'继续甲'),app.rooms.join(code,'继续乙'),app.rooms.join(code,'观众','spectator')];
   const room=app.rooms.get(code),g=createGame(room.game.players,42);
@@ -46,14 +46,37 @@ test('online humans vote across refresh, spectator only watches, current race di
       const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));pages.push(page);await page.goto(`${url}/room/${code}`);await expect(page.locator('.connection.is-online')).toBeVisible();
     }
     const current=app.rooms.get(code);current.hostLeftAt=Date.now()-ROOM_OWNER_AWAY_MS;app.rooms.expire(code);
-    for(const page of pages)await expect(page.getByRole('dialog',{name:'房主已离开，是否继续？'})).toBeVisible();
-    await expect(pages[2]!.getByRole('button',{name:'继续比赛',exact:true})).toHaveCount(0);
+    const dialog = (page: Page) => page.getByRole('dialog', { name: '房主已离开，是否继续？' });
+    const [player, phone, spectator] = pages as [Page, Page, Page];
+    for (const page of [player, phone]) await expect(dialog(page)).toBeVisible();
+    await expect(dialog(spectator)).toHaveCount(0);
+    const review = spectator.getByRole('button', { name: '查看投票', exact: true });
+    await review.click();
+    await expect(dialog(spectator)).toBeVisible();
+    await expect(dialog(spectator).getByRole('button', { name: '继续本局', exact: true })).toHaveCount(0);
+    await expect(dialog(spectator).getByRole('button', { name: '结束并离开', exact: true })).toHaveCount(0);
+    await dialog(spectator).getByRole('button', { name: '暂收看盘面', exact: true }).click();
+    await expect(review).toBeFocused();
+    await expect(dialog(spectator)).toHaveCount(0);
     await pages[1]!.screenshot({path:info.outputPath('vote-mobile.png'),fullPage:true});
     expect(await pages[1]!.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    await pages[0]!.getByRole('button',{name:'继续比赛',exact:true}).click();await pages[0]!.reload();
+    const { deadline } = app.rooms.get(code).continuation!;
+    await dialog(phone).getByRole('button', { name: '暂收看盘面', exact: true }).click();
+    await expect(dialog(phone)).toHaveCount(0);
+    await expect(phone.getByTestId('roll-button')).toBeDisabled();
+    const status = phone.locator('.race-status-stack');
+    const reopen = status.getByRole('button', { name: '继续投票', exact: true });
+    await expect(reopen).toBeFocused();
+    const initialTime = await status.getByRole('timer').innerText();
+    await expect(status.getByRole('timer')).not.toHaveText(initialTime);
+    await reopen.press('Enter');
+    await expect(dialog(phone)).toBeVisible();
+    await expect(dialog(phone).getByRole('timer')).toContainText('已同意 0/2 人');
+    expect(app.rooms.get(code).continuation).toMatchObject({ deadline, accepted: [] });
+    await pages[0]!.getByRole('button',{name:'继续本局',exact:true}).click();await pages[0]!.reload();
     await expect(pages[0]!.getByRole('button',{name:'已同意，等待其他人',exact:true})).toBeDisabled();
     expect(app.rooms.get(code).continuation!.stage).toBe('voting');
-    await pages[1]!.getByRole('button',{name:'继续比赛',exact:true}).click();
+    await pages[1]!.getByRole('button',{name:'继续本局',exact:true}).click();
     for(const page of pages)await expect(page.getByRole('dialog',{name:'房主已离开，是否继续？'})).toHaveCount(0);
     expect(app.rooms.get(code).continuation!.stage).toBe('playing');
     // Actual engine finishes and scores this round; no synthetic result screen.

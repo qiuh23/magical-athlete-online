@@ -4,12 +4,13 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateConfig } from '../lobby/routing.mjs';
-import { generateLobbyStyle } from './build-lobby.mjs';
+import { generateLobbyStyle, projectLobbyConfig } from './build-lobby.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, process.argv[2] || '.local/https-lobby');
 // Keep generated deployment drafts away from source, secrets, and system paths.
 if (!output.startsWith(resolve(root,'.local') + (process.platform === 'win32' ? '\\' : '/'))) throw Error('Output must be a child of this checkout .local/ directory.');
-const config = validateConfig(JSON.parse(await readFile(resolve(root,'lobby/config.json'),'utf8')));
+const source = JSON.parse(await readFile(resolve(root, 'lobby/config.json'), 'utf8'));
+const config = validateConfig(projectLobbyConfig(source, 'cn'));
 if (process.argv.includes('--activate-domestic')) {
   config.lobbies.aliyun.enabled = true;
   for (const game of ['athlete','wizard']) config.entries[game].aliyun.enabled = true;

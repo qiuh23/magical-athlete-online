@@ -19,7 +19,7 @@ async function connect(browser:Browser,identity:Identity,mobile=false){
 }
 async function fit(page:Page){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  for(const item of [page.getByRole('button',{name:'恢复比赛',exact:true}),page.locator('.room-pause-description')])if(await item.count()){
+  for(const item of [page.getByRole('button',{name:'继续对局',exact:true}),page.locator('.room-pause-description')])if(await item.count()){
     await expect(item).toBeVisible();const box=await item.boundingBox();expect(box).not.toBeNull();expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
   if(await page.locator('.immersive-race .room-pause-description').count()){
@@ -29,8 +29,8 @@ async function fit(page:Page){
     }
   }
 }
-async function pause(page:Page){await page.getByRole('button',{name:'暂停比赛',exact:true}).click();await expect(page.getByTestId('room-pause-notice')).toBeVisible();await expect(page.getByRole('button',{name:'恢复比赛',exact:true})).toHaveCSS('background-color','rgb(52, 121, 108)');}
-async function resume(page:Page){await page.getByRole('button',{name:'恢复比赛',exact:true}).click();await expect(page.getByTestId('room-pause-notice')).toHaveCount(0);}
+async function pause(page:Page){await page.getByRole('button',{name:'暂停对局',exact:true}).click();await expect(page.getByTestId('room-pause-notice')).toBeVisible();await expect(page.getByRole('button',{name:'继续对局',exact:true})).toHaveCSS('background-color','rgb(52, 121, 108)');}
+async function resume(page:Page){await page.getByRole('button',{name:'继续对局',exact:true}).click();await expect(page.getByTestId('room-pause-notice')).toHaveCount(0);}
 function gameFixture(code:string,ids=['magician','banana','banana'],positions=[2,14,22]){
   const room=app.rooms.get(code),game=createGame(room.game.players,123,'multiplayer','mixed');game.phase='race';game.round=1;game.currentRacerId='r0';
   game.racers=ids.map((characterId,i)=>({id:`r${i}`,playerId:game.players[i]!.id,characterId,position:positions[i]!,tripped:false,finished:false,eliminated:false,flags:{}}));game.baseTurnOrder=game.racers.map(r=>r.id);game.flags.testDice=[3,5];room.game=game;room.version++;room.updatedAt=Date.now();room.deadline=null;return room;
@@ -41,14 +41,14 @@ test('draft and secret selection pause for host, mobile guest and spectator, ret
   const clients=await Promise.all([connect(browser,host.identity),connect(browser,guest.identity,true),connect(browser,watch.identity,true)]);
   try{
     const [owner,other,spectator]=clients.map(c=>c.page) as [Page,Page,Page];
-    await expect(owner.getByRole('button',{name:'暂停比赛',exact:true})).toHaveCount(0);expect(await other.getByRole('button',{name:'暂停比赛',exact:true}).count()).toBe(0);
+    await expect(owner.getByRole('button',{name:'暂停对局',exact:true})).toHaveCount(0);expect(await other.getByRole('button',{name:'暂停对局',exact:true}).count()).toBe(0);
     const room=app.rooms.get(code);room.game.players.forEach(p=>{p.ready=true;p.connected=true;});command(code,host.identity.playerId,{type:'start',threePlayerMode:'single'});publish(app.rooms.get(code));
-    await expect(owner.getByRole('button',{name:'暂停比赛',exact:true})).toBeEnabled();await pause(owner);
+    await expect(owner.getByRole('button',{name:'暂停对局',exact:true})).toBeEnabled();await pause(owner);
     for(const page of [other,spectator])await expect(page.getByTestId('room-pause-notice')).toBeVisible();
     const frozen=structuredClone(app.rooms.get(code).game);app.rooms.tick(Date.now()+60_000);expect(app.rooms.get(code).game).toEqual(frozen);
     for(const page of [owner,other])for(const button of await page.getByRole('button',{name:/^选择.+/}).all())await expect(button).toBeDisabled();
     await fit(owner);await owner.screenshot({path:'docs/qa/host-match-pause/draft-desktop.png'});
-    await other.reload();await expect(other.getByTestId('room-pause-notice')).toBeVisible();await expect(spectator.getByRole('button',{name:'恢复比赛',exact:true})).toHaveCount(0);await resume(owner);
+    await other.reload();await expect(other.getByTestId('room-pause-notice')).toBeVisible();await expect(spectator.getByRole('button',{name:'继续对局',exact:true})).toHaveCount(0);await resume(owner);
     while(app.rooms.get(code).game.phase==='draft'){const r=app.rooms.get(code),d=r.game.draft!;command(code,d.order[d.cursor]!,{type:'draft',characterId:d.market[0]!});}publish(app.rooms.get(code));
     const picked=app.rooms.get(code).game.players[0]!.hand[0]!;await owner.getByRole('button',{name:`选择${name(picked)}`,exact:true}).click();await pause(owner);
     await expect(owner.getByRole('button',{name:`取消选择${name(picked)}`,exact:true})).toBeDisabled();await expect(owner.getByRole('button',{name:'锁定上场角色',exact:true})).toBeDisabled();
@@ -69,7 +69,7 @@ test('dice throw, result reading and movement freeze then resume without a rerol
     await page.waitForTimeout(1_300);await expect(board).toHaveAttribute('data-phase','dice');await expect(page.locator('.dice-spotlight')).toHaveAttribute('data-up-face','3');await resume(page);await expect(page.getByTestId('skill-choice')).toBeVisible();
     const pending=app.rooms.get(code).game.pending!;expect(pending.kind).toBe('reroll');await pause(page);for(const b of await page.getByTestId('skill-choice').locator('.choice-options button').all())await expect(b).toBeDisabled();await resume(page);expect(app.rooms.get(code).game.pending!.id).toBe(pending.id);
     // Catch the short movement window before any screenshots or remote waits.
-    await page.evaluate(()=>{const observer=new MutationObserver(()=>{if(document.querySelector('[data-testid="board-3d"]')?.getAttribute('data-phase')==='move'){observer.disconnect();(document.querySelector('button[aria-label="暂停比赛"]') as HTMLButtonElement)?.click();}});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-phase']});});
+    await page.evaluate(()=>{const observer=new MutationObserver(()=>{if(document.querySelector('[data-testid="board-3d"]')?.getAttribute('data-phase')==='move'){observer.disconnect();(document.querySelector('button[aria-label="暂停对局"]') as HTMLButtonElement)?.click();}});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-phase']});});
     const keep=pending.options.find(o=>o.id==='keep')!;await page.getByTestId('skill-choice').getByRole('button',{name:keep.label,exact:true}).click();await expect(page.getByTestId('room-pause-notice')).toBeVisible();await expect(board).toHaveAttribute('data-phase','move');await expect(board).toHaveAttribute('data-frameloop','demand');
     const positions=()=>page.locator('.pawn-seat').evaluateAll(items=>items.map(e=>[e.getAttribute('data-racer-id'),(e as HTMLElement).dataset.worldX,(e as HTMLElement).dataset.worldY,(e as HTMLElement).dataset.worldZ]));
     await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));const before=await positions();await page.waitForTimeout(1_200);expect(await positions()).toEqual(before);const draws=app.rooms.get(code).game.randomLog.length;expect(draws).toBe(1);await resume(page);await expect(board).toHaveAttribute('data-phase','idle');expect(app.rooms.get(code).game.randomLog.length).toBe(draws);expect(app.rooms.get(code).game.logs.filter(e=>e.type==='die')).toHaveLength(1);expect(client.errors).toEqual([]);

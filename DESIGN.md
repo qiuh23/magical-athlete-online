@@ -17,7 +17,7 @@ typography:
   title:
     fontFamily: '"ZCOOL QingKe HuangYou", var(--ui-font)'
     fontSize: "32px"
-    fontWeight: 700
+    fontWeight: 400
 rounded:
   control: 14px
   panel: 14px

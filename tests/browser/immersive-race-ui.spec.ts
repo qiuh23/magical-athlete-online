@@ -128,9 +128,9 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['landsc
     await page.keyboard.press('Escape'); await expect(page.getByRole('button', { name: '查看选项4详情', exact: true })).toBeFocused();
     await expect(page.getByRole('button', { name: '查看选项4详情', exact: true })).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: '查看选项4详情', exact: true }).blur();
-    await panel.getByRole('button', { name: '收起选项' }).click();
+    await panel.getByRole('button', { name: '暂收看盘面' }).click();
     expect((await panel.boundingBox())!.height).toBe(44);
-    await panel.getByRole('button', { name: '展开选项' }).click();
+    await panel.getByRole('button', { name: '继续选择' }).click();
     expect((await panel.boundingBox())!.height).toBeLessThanOrEqual(viewport.height * (name === 'phone' ? .3 : .4) + 1);
     await screenshot(page, `numeric-choice-${name}`);
     if (!process.env.CI) await panel.screenshot({ path: `docs/qa/immersive-race-ui/numeric-choice-${name}-detail.png` });
