@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
+import {LobbyReturnChip, RoomCodeChip} from '../src/client/FamilyChrome.js';
+import {Modal} from '../src/client/Modal.js';
 import {RaceMenuPanel} from '../src/client/RaceMenuPanel.js';
 import {installRaceMenuDismissal} from '../src/client/race-menu-dismissal.js';
 
@@ -10,7 +12,7 @@ test('ordinary match menu has no modal backdrop or modal semantics',()=>{
  const html=renderToStaticMarkup(createElement(RaceMenuPanel,{onClose(){},children:'设置'}));
  assert.match(html,/<aside[^>]*id="presentation-settings-panel"/);assert.match(html,/aria-labelledby="race-menu-title"/);assert.match(html,/aria-label="关闭比赛菜单"/);
  assert.doesNotMatch(html,/aria-modal|modal-backdrop|role="dialog"/);
- const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');assert.match(app,/settingsOpen && <RaceMenuPanel/);assert.match(app,/endRoom &&[^\n]*<Modal title="结束此房间？"/);assert.match(app,/leaving &&[^\n]*<Modal title="离开这个房间？"/);
+ const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');assert.match(app,/settingsOpen && <RaceMenuPanel/);assert.match(app,/endRoom &&[^\n]*<Modal title="解散房间？"/);assert.match(app,/leaving &&[^\n]*<Modal title="离开这个房间？"/);
  assert.match(app,/setRacePanel\(previous => previous === 'menu' \? undefined : previous\), \[pendingChoice\?\.id, room.code, room.phase\]/);
  const css=readFileSync(new URL('../src/client/ui-theme.css',import.meta.url),'utf8');assert.match(css,/\.race-menu-panel-scroll \{[^}]*overflow:auto/);assert.match(css,/\.race-menu-panel-header \.close-button \{[^}]*width:44px;height:44px/);
 });
@@ -43,7 +45,7 @@ test('all menu exits keep unsaved settings on cancel and block a submitting form
  const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');
  const menu=app.slice(app.indexOf('{settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
  assert.doesNotMatch(menu.slice(menu.indexOf('<div className="race-menu-content">')),/setSettingsOpen\(false\)/);
- for(const label of ['onRules','onRename','onLobby','onLeave','onEnd'])assert.ok(menu.includes(`leaveMenu(${label})`));
+ for(const label of ['onRules','onRename','onLeave','onEnd'])assert.ok(menu.includes(`leaveMenu(${label})`));
 });
 
 test('menu groups are initially folded and expose only three quick actions',()=>{
@@ -66,7 +68,10 @@ test('host end-room action is a direct menu item, never nested in more actions',
  const menu=app.slice(app.indexOf('{settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
  const end=menu.indexOf('className="race-menu-danger"');
  assert.ok(end>menu.lastIndexOf('</details>'));
- assert.equal((menu.match(/>结束房间<\/button>/g)??[]).length,1);
+ assert.doesNotMatch(menu, /返回游戏大厅/);
+ assert.match(app, /className="race-hud-buttons"[^>]*>\s*<LobbyReturnChip/);
+ assert.match(app, /title="解散房间？".*'解散房间'/);
+ assert.equal((menu.match(/>解散房间<\/button>/g)??[]).length,1);
  assert.match(menu,/!spectator && room.hostId === room.selfId && <div className="race-menu-danger"><button className="end-room-button" disabled=\{leavingBusy \|\| !canClose\} onClick=\{\(\) => leaveMenu\(onEnd\)\}/);
 });
 
@@ -80,7 +85,19 @@ test('quick mode is a non-practice editable config field and updates lobby start
  assert.match(playerSettings,/disabled=\{disabled\}/);assert.match(playerSettings,/quick-mode-toggle/);
  assert.match(config,/config.quickMode \? '快速模式' : '选秀模式'/);
  const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');
- assert.match(app,/quickMode\?'分配队伍并选人':'开始选秀'/);
- assert.match(app,/quickMode\?'确认玩法并分配队伍':'确认玩法并开始选秀'/);
+ assert.match(app,/onClick=\{start\}><Icon kind="flag" \/>开始游戏<\/Button>/);
+ assert.match(app,/className="three-player-actions".*取消<\/Button>.*>开始游戏<\/Button>/);
  assert.match(app,/room.mode!=='practice'&&room.config\?\.quickMode===true/);
+});
+
+test('family chrome supplies accessible navigation, code copying and a native modal shell', () => {
+ const returnChip=renderToStaticMarkup(createElement(LobbyReturnChip,{href:'/lobby/',disabled:true,inRoom:true}));
+ assert.match(returnChip,/<a class="lobby-return-chip" href="\/lobby\/" aria-label="返回游戏大厅"[^>]*aria-disabled="true"/);
+ assert.equal((returnChip.match(/rx="1.2"/g)??[]).length,4);
+ const ticket=renderToStaticMarkup(createElement(RoomCodeChip,{code:'C-ABC234',compact:true,onCopy(){}}));
+ assert.match(ticket,/<button type="button" class="room-code-chip is-compact" aria-label="复制房间码"[^>]*><span>C-ABC234<\/span>/);
+ const dialog=renderToStaticMarkup(createElement(Modal,{title:'加入房间',descriptionId:'join-description',fitVisualViewport:true,children:'房间码'}));
+ assert.match(dialog,/<dialog[^>]*closedby="any"[^>]*aria-labelledby="([^"]+)"[^>]*aria-describedby="join-description"[^>]*>.*<h2 id="\1">加入房间<\/h2>/);
+ assert.match(dialog,/aria-label="关闭"/);
+ assert.doesNotMatch(dialog,/aria-modal|role="dialog"|<dialog[^>]*\sopen[\s=>]/);
 });

@@ -17,23 +17,17 @@
 .server-choice { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; min-height: 48px; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: var(--radius-sm); background: var(--paper); text-align: left; font-size: 13px; line-height: 1.5; }
 .server-choice small { font-size: 11px; font-weight: 400; }
 .server-choice[data-current="true"] { color: var(--ui-text); border-color: var(--ui-control-border); background: var(--ui-control); opacity: 1; }
-.server-choice:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.server-choice:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
 @media (hover: hover) { .server-choice:not(:disabled):hover { border-color: var(--brand-blue); background: var(--paper); } }
 .server-choice:not(:disabled):active { background: var(--brand-blue); transform: translateY(1px); }
 .backend-line .backend-help, .backend-line .backend-failure { flex: 1 0 100%; margin: 0; }
 .backend-line .backend-help, .backend-line .backend-failure { line-height: 1.8; }
 .backend-line .backend-failure { color: var(--brand-red); }
 .room-switch-server { margin-left: 16px; min-height: 44px; }
-@media (max-width: 650px) {
+@media (max-width: 640px) {
   .backend-line { margin-bottom: 16px; gap: 0 8px; font-size: 11px; }
   .current-line { gap: 4px; }
   .current-line small { font-size: 11px; }
 }
 .target-backend-note { font-size: 12px; line-height: 1.8; color: var(--ui-text); }
-.legacy-backend-choice { min-width: 0; padding: 12px; border: 1px solid var(--ui-border); border-radius: var(--radius-sm); }
-.legacy-backend-choice legend { font-size: 12px; font-weight: 700; padding: 0 4px; }
-.legacy-backend-choice label { display: flex; align-items: center; gap: 8px; min-height: 42px; }
-.legacy-backend-choice input { width: auto; }
 .directory-backend { color: var(--brand-blue); font-size: 11px; }
-.pending-creation { margin-bottom: 24px; padding: 16px; background: var(--paper); border: 1px solid var(--ui-gold); border-radius: var(--radius-md); }
-.pending-creation p { margin: 0 0 12px; font-size: 13px; line-height: 1.8; }

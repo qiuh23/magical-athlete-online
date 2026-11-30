@@ -11,11 +11,11 @@ import { routeChoice } from './scene/math.js';
 
 /** A pending decision owns only this dock, never the rest of the map. A new
  * choice key remounts local UI so previous collapsed/details state cannot leak. */
-export function ChoiceDock(props: { room: RoomView; busy: boolean; act: (action: GameAction) => void; onDetail: (id: string, racerId?: string) => void }) {
+export function ChoiceDock(props: { room: RoomView; busy: boolean; isMyTurn?: boolean; act: (action: GameAction) => void; onDetail: (id: string, racerId?: string) => void }) {
   const choice = props.room.pending;
-  return choice ? <PendingChoiceDock key={`${props.room.code}:${props.room.round}:${choice.id}`} {...props} /> : null;
+  return choice ? <PendingChoiceDock key={`${props.room.code}:${props.room.round}:${choice.id}`} {...props} isMyTurn={!!props.isMyTurn} /> : null;
 }
-function PendingChoiceDock({ room, busy, act, onDetail }: { room: RoomView; busy: boolean; act: (action: GameAction) => void; onDetail: (id: string, racerId?: string) => void }) {
+function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn }: { room: RoomView; busy: boolean; isMyTurn: boolean; act: (action: GameAction) => void; onDetail: (id: string, racerId?: string) => void }) {
   const choice = room.pending!;
   const [state, dispatch] = useReducer(choiceDockReducer, initialChoiceDockState);
   const panel = useRef<HTMLDivElement>(null), heading = useRef<HTMLButtonElement>(null), collapse = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -53,7 +53,7 @@ function PendingChoiceDock({ room, busy, act, onDetail }: { room: RoomView; busy
     }
   }, [state.detail]);
   const context = !!(route && room.lastRoll) || !!choice.diceHint || !!offered || !!choice.relatedRacerIds?.some(id => id !== choice.racerId && !choice.options.some(option => (option.racerId ?? option.id) === id));
-  return <div ref={panel} className={`floating-choice race-choice-dock ${state.collapsed ? 'is-collapsed' : ''} ${characterChoice ? 'character-choice-panel' : ''} ${route ? 'route-choice-panel' : ''}`} role="region" aria-labelledby={headingId} data-testid="skill-choice" data-choice-id={choice.id} onKeyDown={event => {
+  return <div ref={panel} className={`floating-choice race-choice-dock ${state.collapsed ? 'is-collapsed' : ''} ${characterChoice ? 'character-choice-panel' : ''} ${route ? 'route-choice-panel' : ''}`} role="region" aria-labelledby={headingId} data-testid="skill-choice" data-your-turn={isMyTurn ? 'true' : undefined} data-choice-id={choice.id} onKeyDown={event => {
     if (event.key !== 'Escape') return;
     event.stopPropagation();
     if (state.detail) closeDetail();

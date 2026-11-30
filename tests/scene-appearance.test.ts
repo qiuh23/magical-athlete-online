@@ -5,6 +5,7 @@ import { SCENE_APPEARANCES, sceneAppearance } from '../src/client/scene-appearan
 
 test('local scene selection exposes auto plus fixed real light modes; missing/invalid preferences default to auto', () => {
   assert.deepEqual(SCENE_APPEARANCES.map(option=>option.value),['auto','day','dusk','night']);
+  assert.equal(SCENE_APPEARANCES[0].label, '自动（约9分钟）');
   for(const value of ['auto','day','dusk','night'])assert.equal(sceneAppearance(value),value);
   for(const value of [null,'','noon','Night'])assert.equal(sceneAppearance(value),'auto');
 });

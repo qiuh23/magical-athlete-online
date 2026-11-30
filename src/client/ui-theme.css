@@ -23,11 +23,33 @@
   "--duration-2": "150ms"
 }
 @end-lobby-baseline */
+@font-face {
+  font-family: "ZCOOL QingKe HuangYou";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/zcool-qingke-huangyou-display.woff2") format("woff2"),
+       url("/fonts/zcool-qingke-huangyou-display.woff") format("woff");
+}
 :root {
   --ui-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --font-display: "Arial Black", var(--ui-font);
+  --font-display: "ZCOOL QingKe HuangYou", var(--ui-font);
   --font-print: Georgia, "Times New Roman", serif;
   --font-reading: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-size-11: 11px;
+  --font-size-12: 12px;
+  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-16: 16px;
+  --font-size-18: 18px;
+  --font-size-20: 20px;
+  --font-size-24: 24px;
+  --font-size-32: 32px;
+  --font-weight-400: 400;
+  --font-weight-500: 500;
+  --font-weight-600: 600;
+  --font-weight-700: 700;
+  --font-weight-800: 800;
   --ui-text: #25464c;
   --ui-text-muted: #5b7268;
   --paper: #fffdf4;
@@ -51,6 +73,7 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 14px;
+  --radius-pill: 999px;
   --ui-space: 4px;
   --shadow-1: 0 2px 8px rgba(35,73,65,.10);
   --shadow-2: 0 8px 24px rgba(35,73,65,.18);
@@ -80,9 +103,9 @@ button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 button {
   transition: background-color var(--duration-2) cubic-bezier(.2,.7,.3,1), border-color var(--duration-2) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-2) cubic-bezier(.2,.7,.3,1);
 }
-:is(button, a, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--ui-focus);
-  outline-offset: 2px;
+:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
 }
 button:active:not(:disabled) { filter: brightness(.96); }
 .ui-icon { stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -116,50 +139,6 @@ button:active:not(:disabled) { filter: brightness(.96); }
 
 /* Nicknames remain an overseas-only field. Domestic random-name markup and
    behavior are unchanged. The form owner preserves native submit validation. */
-.entry-identity { margin: 0 0 16px; display: grid; gap: calc(var(--ui-space) * 2); }
-.entry-identity label { color: var(--ui-text); font-size: 14px; font-weight: 600; }
-.entry-identity input {
-  width: 100%; min-height: 48px; padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--ui-text) 50.196%, transparent); border-radius: var(--radius-lg);
-  background: var(--paper); color: var(--ui-text); font-size: 16px;
-}
-.home .entry-tabs { gap: calc(var(--ui-space) * 3); }
-.home .entry-tabs button { border-width: 1px; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
-.home .entry-tabs button:hover:not(:disabled) { box-shadow: var(--shadow-1); }
-.home .entry-tabs button[aria-selected="true"] { box-shadow: none; border-color: var(--brand-blue); background: var(--paper); color: var(--ui-text); }
-.home .entry-tabs .entry-icon { width: 40px; height: 40px; border: 0; background: transparent; }
-.home .entry-tabs .entry-icon .ui-icon { width: 24px; height: 24px; }
-.home .entry-panel.configuring { border-radius: var(--radius-lg); border-width: 1px; box-shadow: var(--shadow-2); }
-.home .entry-panel.configuring .entry-tabs { gap: calc(var(--ui-space) * 2); padding: calc(var(--ui-space) * 3); }
-.home .entry-panel.configuring .entry-tabs button { border-radius: var(--radius-md); }
-.home .entry-panel :is(input:not([type="radio"]):not([type="checkbox"]), select) { min-height: 44px; border-width: 1px; border-radius: var(--radius-md); }
-.home .entry-panel .setup-back { border-radius: var(--radius-lg); }
-.home .meet-racers { border-top-width: 1px; }
-
-/* Retain the artwork as the home anchor, with all four ways to play visible. */
-@media (min-width: 1000px) {
-  .home:not(:has(.entry-panel.configuring)) {
-    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 0 32px; align-items: start; padding-top: 32px;
-  }
-  .home:not(:has(.entry-panel.configuring)) > .hero {
-    grid-column: 1; grid-row: 1 / 5; display: block; padding: 0; min-height: 390px;
-  }
-  .home:not(:has(.entry-panel.configuring)) .hero h1 { font-size: clamp(32px, 5vw, 96px); position: relative; z-index: var(--z-sticky); }
-  .home:not(:has(.entry-panel.configuring)) .hero-art { height: 280px; margin-top: -32px; margin-left: 32px; }
-  .home:not(:has(.entry-panel.configuring)) .hero-stamp { left: auto; right: 8px; top: -24px; transform: rotate(6deg); }
-  .home:not(:has(.entry-panel.configuring)) > :is(.backend-line, .entry-identity, .fixed-nickname, .entry-panel) { grid-column: 2; }
-  .home:not(:has(.entry-panel.configuring)) > .backend-line { margin-top: 8px; }
-  .home:not(:has(.entry-panel.configuring)) > :is(.owned-room-return, .pending-creation, .meet-racers) { grid-column: 1 / -1; }
-  .home:not(:has(.entry-panel.configuring)) > .owned-room-return { grid-row: 5; }
-  .home:not(:has(.entry-panel.configuring)) > .meet-racers { margin-top: 32px; }
-  .home:not(:has(.entry-panel.configuring)) .entry-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home:not(:has(.entry-panel.configuring)) .entry-tabs button { min-height: 80px; padding: 12px; gap: 8px; }
-  .home:not(:has(.entry-panel.configuring)) .entry-tabs strong { font-size: 16px; }
-  .home:not(:has(.entry-panel.configuring)) .entry-arrow { display: none; }
-}
-.home:has(.entry-panel.configuring) > .hero { display: none; }
-.home:has(.entry-panel.configuring) > .backend-line { margin-top: 16px; }
 
 /* Rooms use the same surfaces and readable action labels as the game menu. */
 .room-bar { border-bottom-width: 1px; }
@@ -209,28 +188,18 @@ button:active:not(:disabled) { filter: brightness(.96); }
 .room-community .room-chat textarea { font-size: 16px; border-radius: var(--radius-md); }
 .room-community .room-chat form button { min-height: 44px; border-radius: var(--radius-md); }
 
-@media (max-width: 650px) {
-  .home { padding-inline: 16px; }
-  .home .entry-tabs { gap: 8px; }
-  .home .entry-tabs button { min-height: 72px; padding: 8px; }
-  .home .entry-tabs .entry-icon { width: 32px; height: 36px; }
-  .home .entry-panel.configuring .entry-tabs { gap: 4px; padding: 8px; }
-  .home .entry-panel.configuring .entry-tabs strong { font-size: 13px; }
-  .home .entry-panel.configuring form { padding: 12px; }
-  .home:has(.entry-panel.configuring) > .backend-line { margin-top: 12px; }
-  .entry-identity { margin-bottom: 12px; }
+@media (max-width: 640px) {
   .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
   .immersive-race .floating-racer-score small { font-size: 11px; }
   .immersive-race .race-match-label { font-size: 12px; line-height: 18px; }
   .immersive-race .race-status-copy { font-size: 12px; line-height: 18px; }
   .race-menu-content { padding: 12px; }
 }
-@media (orientation: landscape) and (max-height: 570px) {
-  .home:not(:has(.entry-panel.configuring)) > .entry-identity { grid-column: 2; margin: 0 0 8px; }
+@media (orientation: landscape) and (max-height: 600px) {
   .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
   .immersive-race .race-status-copy { font-size: 12px; line-height: 18px; }
 }
-@media (orientation: landscape) and (max-width: 1000px) and (max-height: 570px) {
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
   html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
   /* The notice and trigger share the left column, beside the map. A zero
      height cap based on the right-hand map used to draw them over each other. */
@@ -242,7 +211,7 @@ button:active:not(:disabled) { filter: brightness(.96); }
   html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race :is(.chat-personal, .chat-report) { display: none; }
   html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race .chat-messages { padding: 4px 8px; }
 }
-@media (max-width: 650px) and (orientation: portrait) {
+@media (max-width: 640px) and (orientation: portrait) {
   /* Overseas chat publishes its actual occupied height. A phone gets separate
      rows for the controls, scores, map/status, decision and bottom composer. */
   html[data-race-chat-open="true"] .immersive-race {
@@ -276,7 +245,7 @@ button:active:not(:disabled) { filter: brightness(.96); }
   html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .room-chat header { min-height: 50px; }
   html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .room-chat header button { top: 3px; }
 }
-@media (orientation: landscape) and (max-width: 650px) and (max-height: 350px) {
+@media (orientation: landscape) and (max-width: 640px) and (max-height: 350px) {
   /* Leave the enlarged score strip above this collapsed summary. The full
      prompt remains available in the expanded choice, with a 44px trigger. */
 }
@@ -325,7 +294,7 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 .race-menu-panel .race-menu-section > summary > .ui-icon { flex:none;width:20px;height:20px;color:var(--ui-text-muted); }
 .race-menu-panel .race-menu-section-body { min-width:0;padding:4px 0 12px; }
 .race-menu-panel .race-menu-section-body h3 { margin:8px 0;font:600 13px/1.5 var(--ui-font); }
-.race-menu-panel :is(button,summary,select):focus-visible { outline:2px solid var(--ui-focus);outline-offset:2px; }
+.race-menu-panel :is(button,summary,select):focus-visible { outline:3px solid var(--ui-focus);outline-offset:3px; }
 .race-menu-panel .presentation-settings { display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0 0 8px;padding:0;border:0;background:transparent; }
 .race-menu-panel .presentation-settings > label { display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:4px 0;font:400 14px/1.5 var(--ui-font); }
 .race-menu-panel .presentation-settings > label:has(select) { flex-wrap:wrap;justify-content:space-between; }
@@ -365,49 +334,20 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 .race-menu-panel .config-actions p { margin:0; }
 .race-menu-panel .locked-race-order { margin:0 0 12px; }
 /*  Header, button and modal styles consolidated in original cascade order. Responsive and state conditions stay attached to their rules.  */
-@media (max-width:650px) {
-  .site-header nav .header-link {
-    white-space: nowrap;
-  }
-  .site-header nav:has(.landscape-help:not([hidden])) {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 0 12px;
-  }
-  .site-header nav:has(.landscape-help:not([hidden])) .landscape-control {
-    order: 1;
-    flex-basis: 100%;
-  }
-  .site-header .landscape-help {
-    max-width: none;
-  }
-}
 .config-actions .button {
   font-size: 12px;
   padding: 8px 16px;
   white-space: nowrap;
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .config-actions .button {
     white-space: normal;
-  }
-}
-.entry-panel.configuring form>.button {
-  grid-column: 1/-1;
-  grid-row: auto;
-  justify-self: end;
-  min-width: 260px;
-}
-@media (max-width:650px) {
-  .entry-panel.configuring form>.button {
-    justify-self: stretch;
-    min-width: 0;
   }
 }
 .three-player-actions .button {
   min-height: 46px;
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .three-player-actions .button {
     width: 100%;
   }
@@ -416,49 +356,10 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   flex: none;
   margin: 0;
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .character-detail .character-identity .modal-avatar {
     padding: 4px;
   }
-}
-.site-header a.header-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.site-header a.header-link[aria-disabled="true"] {
-  opacity: .55;
-}
-.site-header a.header-link:focus-visible {
-  outline-color: var(--ui-focus);
-}
-@media (max-width: 650px) {
-  .site-header > nav {
-    margin-left: auto;
-    gap: 12px;
-  }
-  .site-header a.header-link {
-    font-size: 11px;
-  }
-}
-.site-header button:focus-visible {
-  outline-color: var(--ui-focus);
-}
-.site-header {
-  background: var(--paper);
-  color: var(--ui-text);
-  padding: 16px max(4vw,16px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--ui-border);
-  gap: 16px;
-}
-.site-header nav {
-  display: flex;
-  align-items: center;
 }
 .button {
   background: var(--brand-red);
@@ -485,14 +386,6 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 }
 .button:disabled {
   box-shadow: var(--shadow-1);
-}
-.entry-panel .button {
-  grid-column: 2;
-  grid-row: 3;
-  min-height: 48px;
-}
-.entry-panel .form-error+.button {
-  grid-row: auto;
 }
 .lobby-actions .button {
   flex: 1;
@@ -521,21 +414,6 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 .choice-options .button-secondary {
   background: var(--brand-yellow);
 }
-.modal-backdrop {
-  position: fixed;
-  z-index: var(--z-modal);
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.modal-panel {
-  background: var(--paper);
-  width: 100%;
-  max-width: 620px;
-  overflow: auto;
-  outline: none;
-}
 .modal-header {
   position: sticky;
   top: 0;
@@ -557,22 +435,7 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   border-radius: 50%;
   padding: 12px;
 }
-@media (max-width:1000px) {
-  .entry-panel .button {
-    font-size: 12px;
-    padding: 12px 12px;
-  }
-}
-@media (max-width:650px) {
-  .site-header {
-    padding: 12px 16px;
-  }
-  .entry-panel .button {
-    font-size: 14px;
-    width: 100%;
-    margin-top: 4px;
-    min-height: 50px;
-  }
+@media (max-width:640px) {
   .lobby-actions .button {
     padding: 12px;
   }
@@ -611,14 +474,6 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
     width: 100%;
     min-height: 47px;
   }
-  .modal-backdrop {
-    padding: 16px;
-  }
-  .modal-panel {
-    max-height: calc(100dvh - 36px);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-3);
-  }
   .modal-avatar {
     height: 185px;
     width: 185px;
@@ -628,34 +483,11 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   background: var(--brand-red);
   color: var(--paper);
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .end-room-confirm-actions .button {
     flex: 1;
     min-height: 46px;
     font-size: 12px;
-  }
-}
-.entry-panel .join-entry-form>.button {
-  align-self: stretch;
-}
-.entry-panel .directory-room-actions .button {
-  grid-area: auto;
-  padding: 8px 12px;
-  margin: 0;
-  white-space: nowrap;
-}
-.entry-panel .directory-room-actions .button-secondary {
-  background: var(--brand-yellow);
-}
-@media (max-width: 650px) {
-  .entry-panel .directory-room-actions .button {
-    flex: 1;
-  }
-}
-@media (max-width:650px) {
-  .entry-panel .directory-room-actions .button {
-    font-size: 11px;
-    min-height: 45px;
   }
 }
 .duo-selection-action .selection-order>.button {
@@ -671,7 +503,7 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   min-width: 210px;
   min-height: 48px;
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .selection-confirm>.button {
     min-width: 0;
     min-height: 48px;
@@ -689,23 +521,13 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   padding: 12px 12px;
   font-size: 13px;
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .leave-room-options .button {
     font-size: 12px;
   }
   .results-host-actions>.button {
     min-height: 50px;
     padding: 8px 12px;
-  }
-}
-.owned-room-list .button {
-  flex: none;
-}
-@media (max-width:650px) {
-  .owned-room-list .button {
-    width: 100%;
-    min-height: 48px;
-    font-size: 13px;
   }
 }
 .floating-choice .button {
@@ -727,10 +549,10 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   font-size: 12px;
   padding: 8px 16px;
 }
-html[data-view="race"] .modal-panel {
+html[data-view="race"] dialog.modal-panel {
   color: var(--ui-text);
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .floating-choice .button {
     min-height: 44px;
     padding: 8px 12px;
@@ -739,55 +561,6 @@ html[data-view="race"] .modal-panel {
   .race-menu-links .button {
     font-size: 11px;
     padding: 8px;
-  }
-}
-body:has(.home) .site-header {
-  background: var(--paper);
-  color: var(--ui-text);
-  border-bottom: 1px solid var(--ui-border);
-  padding: 16px max(4vw, 24px);
-}
-body:has(.home) .site-header nav {
-  gap: 16px;
-}
-body:has(.home) .site-header .header-link {
-  font-size: 13px;
-  font-weight: 600;
-  min-height: 44px;
-}
-body:has(.home) .site-header :is(a, button):focus-visible {
-  outline-color: var(--ui-focus);
-}
-.home .entry-panel .button {
-  background: var(--ui-text);
-  color: var(--paper);
-  border: 1px solid var(--ui-text);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-hard);
-  min-height: 48px;
-  font-size: 14px;
-}
-.home .entry-panel .button:hover:not(:disabled) {
-  background: var(--ui-text);
-  color: var(--paper);
-  filter: none;
-}
-.home .entry-panel .button:disabled {
-  opacity: 1;
-  background: var(--ui-control);
-  color: var(--ui-text);
-  border-color: var(--ui-border);
-  box-shadow: none;
-}
-.home .entry-panel .join-entry-form > .button {
-  align-self: stretch;
-}
-@media (max-width: 650px) {
-  body:has(.home) .site-header {
-    gap: 8px 12px;
-  }
-  body:has(.home) .site-header .header-link {
-    font-size: 12px;
   }
 }
 .character-detail .character-identity .modal-avatar {
@@ -802,71 +575,36 @@ body:has(.home) .site-header :is(a, button):focus-visible {
 .character-detail .modal-avatar .portrait-scene {
   background: var(--portrait-paper);
 }
-.modal-panel:has(.character-detail) {
+dialog.modal-panel:has(.character-detail) {
   border: 1px solid var(--ui-control-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-3);
   background: var(--paper);
 }
-.modal-panel:has(.character-detail) .modal-header {
+dialog.modal-panel:has(.character-detail) .modal-header {
   background: var(--paper);
   border-bottom: 1px solid var(--ui-border);
   color: var(--ui-text);
 }
-.modal-panel:has(.character-detail) .modal-header h2 {
+dialog.modal-panel:has(.character-detail) .modal-header h2 {
   font-size: 18px;
   letter-spacing: .03em;
 }
-.modal-panel:has(.character-detail) .close-button {
+dialog.modal-panel:has(.character-detail) .close-button {
   background: var(--paper);
   border: 1px solid var(--ui-control-border);
   color: var(--ui-text);
 }
-@media (max-width:650px) {
+@media (max-width:640px) {
   .character-detail .character-identity .modal-avatar {
     width: 86px;
     height: 86px;
   }
 }
-.entry-submit>.button {
-  min-height: 48px;
-  margin-left: auto;
-  order: 1;
-}
 .lobby-actions .button {
   min-height: 44px;
 }
-.site-header nav .header-link {
-  min-height: 44px;
-}
-@media (max-width:650px) {
-  .entry-submit>.button {
-    width: 100%;
-    order: 0;
-  }
-  .site-header {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .site-header nav {
-    gap: 8px;
-    margin-left: auto;
-  }
-  .site-header .wordmark small {
-    display: none;
-  }
-  .site-header nav .header-link {
-    font-size: 12px;
-  }
-}
-@media (orientation:landscape) and (max-height:570px) and (max-width:1000px) {
-  .entry-submit>.button {
-    width: auto;
-    order: 1;
-  }
-  .site-header {
-    padding-block: 8px;
-  }
+@media (orientation:landscape) and (max-height:600px) and (max-width:1024px) {
   .floating-choice .button {
     min-height: 44px;
     padding: 8px;
@@ -878,44 +616,6 @@ body:has(.home) .site-header :is(a, button):focus-visible {
   min-height: 44px;
   gap: 4px;
 }
-.site-header nav .header-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 8px;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-md);
-}
-.site-header .lobby-return {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 8px;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-md);
-}
-.site-header .sound-toggle {
-  min-width: 44px;
-  min-height: 44px;
-}
-.site-header .wordmark {
-  gap: 8px;
-}
-.home .fixed-nickname .button {
-  padding: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  box-shadow: none;
-}
-.home .entry-submit>.button {
-  min-width: 180px;
-}
-.entry-panel .directory-room-actions .button {
-  font-size: 14px;
-  min-height: 44px;
-}
 .lobby-invite>.button {
   width: 100%;
   font-size: 14px;
@@ -925,25 +625,15 @@ body:has(.home) .site-header :is(a, button):focus-visible {
   min-height: 48px;
   font-size: 14px;
 }
-.modal-panel .close-button {
+dialog.modal-panel .close-button {
   font-size: 24px;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1024px) {
   .lobby-invite>.button {
     width: auto;
   }
 }
-@media (max-width:650px) {
-  .site-header nav .header-icon {
-    width: 44px;
-    height: 44px;
-    padding: 8px;
-  }
-  .site-header .lobby-return {
-    width: 44px;
-    height: 44px;
-    padding: 8px;
-  }
+@media (max-width:640px) {
   .lobby-invite>.button {
     width: 100%;
     font-size: 14px;
@@ -963,40 +653,6 @@ body:has(.home) .site-header :is(a, button):focus-visible {
   padding: 12px 16px;
   gap: calc(var(--ui-space) * 2);
 }
-.site-header {
-  min-height: 64px;
-  padding-block: 8px;
-  border-bottom-width: 1px;
-}
-.site-header .wordmark {
-  font-size: 20px;
-}
-.site-header .logo-dice {
-  width: 36px;
-  height: 36px;
-  padding: 4px;
-  border-radius: var(--radius-md);
-}
-.site-header nav {
-  gap: calc(var(--ui-space) * 2);
-}
-.site-header :is(.header-link, .sound-toggle) {
-  height: 44px;
-  padding: 8px;
-  border: 1px solid var(--ui-border);
-  background: var(--ui-surface);
-}
-.site-header .sound-toggle .ui-icon {
-  width: 22px;
-  height: 22px;
-}
-.site-header :is(.header-link, .sound-toggle):hover {
-  background: var(--ui-control-hover);
-}
-.home .entry-panel.configuring .entry-submit > .button {
-  min-height: 48px;
-  font-size: 16px;
-}
 .results-panel .results-actions .button {
   min-height: 44px;
   padding: 8px 12px;
@@ -1005,18 +661,6 @@ body:has(.home) .site-header :is(a, button):focus-visible {
 .immersive-race .floating-choice .button {
   font-size: 14px;
   border-radius: var(--radius-md);
-}
-.modal-backdrop {
-  padding: calc(var(--ui-space) * 3);
-  background: color-mix(in srgb, var(--ui-text) 40.000%, transparent);
-  backdrop-filter: blur(5px);
-}
-.modal-panel {
-  max-height: calc(100dvh - 24px);
-  border: 1px solid var(--ui-control-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-3);
-  overscroll-behavior: contain;
 }
 .modal-header {
   padding: 12px 16px;
@@ -1043,38 +687,12 @@ body:has(.home) .site-header :is(a, button):focus-visible {
 .race-menu-links .button {
   min-height: 44px;
 }
-@media (max-width: 650px) {
-  body:has(.home) .site-header {
-    padding: 8px 12px;
-  }
-  .site-header .wordmark {
-    font-size: 16px;
-    gap: 4px;
-  }
-  .site-header .logo-dice {
-    width: 30px;
-    height: 32px;
-    padding: 4px;
-  }
-  body:has(.home) .site-header nav {
-    gap: 4px;
-  }
-  .site-header .landscape-control {
-    display: none;
-  }
+@media (max-width: 640px) {
   .modal-header {
     padding: 8px 12px;
   }
   .modal-header h2 {
     font-size: 18px;
-  }
-}
-@media (orientation: landscape) and (max-height: 570px) {
-  .modal-panel {
-    max-height: calc(100dvh - 16px);
-  }
-  .modal-backdrop {
-    padding: 8px;
   }
 }
 .race-menu-panel .race-menu-shortcuts .button {
@@ -1137,6 +755,398 @@ body:has(.home) .site-header :is(a, button):focus-visible {
 .button-secondary {
   box-shadow: var(--shadow-1);
 }
-.home .entry-panel .button-secondary {
+
+/* ==========================================================================
+   Stage 3: Family Craft — Left-Top Home Chip, Ticket Room Code Chip,
+   Native Dialog Modal, Dual-Channel Notices, and Your-Turn Pulse
+   ========================================================================== */
+
+/* 1. Site header: left cluster holds [←] home chip BEFORE brand + edition tag */
+/* Shared safe-area origin for the header and race HUD. */
+:root {
+  --family-chrome-top: max(8px, env(safe-area-inset-top));
+  --family-chrome-left: max(16px, env(safe-area-inset-left));
+}
+.site-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: var(--family-chrome-top) max(16px, env(safe-area-inset-right)) 8px var(--family-chrome-left);
+  gap: 8px;
+  background: var(--paper);
+  color: var(--ui-text);
+  border-bottom: 1px solid var(--ui-border);
+}
+.site-header nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.site-header :is(.header-icon, .sound-toggle) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-md);
+  background: var(--ui-surface);
+}
+.site-header :is(.header-icon, .sound-toggle):hover {
+  background: var(--ui-control-hover);
+}
+.site-header .logo-dice {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 4px;
+}
+.site-header .logo-dice .ui-icon {
+  width: 100%;
+  height: 100%;
+}
+.site-header-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.site-header .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ui-touch-size);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.site-header .site-edition-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ui-border);
+  background: var(--ui-control);
+  color: var(--ui-text-muted);
+  font-family: var(--ui-font);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.site-header .site-edition-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ui-gold);
+  flex: none;
+}
+.site-header .site-edition-dot.is-ready { background: #2e7d52; }
+.site-header .site-edition-dot.is-error { background: var(--brand-red); }
+
+/* 2. Family Motif #1: Unique Left-Top Home Chip (44x44px, ← + 4-tile micro-mark) */
+.lobby-return-chip {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--ui-touch-size);
+  height: var(--ui-touch-size);
+  min-width: var(--ui-touch-size);
+  min-height: var(--ui-touch-size);
+  padding: 8px;
+  border: 1px solid var(--ui-control-border);
+  border-radius: var(--radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
   box-shadow: var(--shadow-1);
+  text-decoration: none;
+  pointer-events: auto;
+  transition: background-color var(--duration-1) cubic-bezier(.2,.7,.3,1), border-color var(--duration-1) cubic-bezier(.2,.7,.3,1), transform var(--duration-1) cubic-bezier(.2,.7,.3,1);
+}
+.lobby-return-chip:hover:not([aria-disabled="true"]):not(:disabled) {
+  background: var(--ui-control-hover);
+  border-color: var(--ui-text);
+}
+.lobby-return-chip:active:not([aria-disabled="true"]):not(:disabled) {
+  transform: translateY(1px);
+}
+.lobby-return-chip[aria-disabled="true"],
+.lobby-return-chip:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.lobby-family-mark {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  transform: rotate(-9deg);
+  opacity: .52;
+  pointer-events: none;
+  transition: opacity var(--duration-2) cubic-bezier(.2,.7,.3,1), transform var(--duration-2) cubic-bezier(.2,.7,.3,1);
+}
+.lobby-return-chip:is(:hover, :focus-visible) .lobby-family-mark {
+  opacity: 1;
+  transform: rotate(-9deg) scale(1.12);
+}
+html[data-motion="reduce"] .lobby-return-chip:is(:hover, :focus-visible) .lobby-family-mark {
+  transform: rotate(-9deg);
+}
+
+/* 3. Family Motif #2: Tactile Ticket-Stub Copyable Room Code Chip */
+.room-code-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-height: var(--ui-touch-size);
+  padding: 8px 12px;
+  border: 1.5px solid var(--ui-text);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--brand-yellow) 24%, var(--paper));
+  color: var(--ui-text);
+  box-shadow: var(--shadow-1);
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color var(--duration-1) cubic-bezier(.2,.7,.3,1), transform var(--duration-1) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-1) cubic-bezier(.2,.7,.3,1);
+}
+.room-code-chip::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed color-mix(in srgb, var(--ui-text) 34%, transparent);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+.room-code-chip:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-yellow) 45%, var(--paper));
+  box-shadow: var(--shadow-2);
+}
+.room-code-chip:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.room-code-chip.is-compact {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+/* 4. Native <dialog> Modal: top-layer, overscroll containment, crisp paper shell */
+dialog.modal-panel {
+  margin: auto;
+  padding: 0;
+  width: min(560px, calc(100vw - 24px));
+  max-width: 620px;
+  --dialog-clearance: 24px;
+  max-height: calc(var(--dialog-viewport-height, 100dvh) - var(--dialog-clearance));
+  border: 1px solid var(--ui-control-border);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ui-text);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+dialog.modal-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.modal-panel[data-fit-viewport] {
+  position: fixed;
+  inset-block: calc(var(--dialog-viewport-top, 0px) + var(--dialog-viewport-height, 100dvh) / 2) auto;
+  margin-block: 0;
+  translate: 0 -50%;
+}
+dialog.modal-panel:modal {
+  overscroll-behavior: contain;
+}
+dialog.modal-panel::backdrop {
+  background: color-mix(in srgb, var(--ui-text) 40.000%, transparent);
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+dialog.modal-panel .modal-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.modal-panel .modal-header {
+  flex: none;
+}
+dialog.modal-panel .modal-header h1,
+dialog.modal-panel .modal-header h2 {
+  margin: 0;
+  font: 700 20px/1.4 var(--ui-font);
+  color: var(--ui-text);
+}
+@media (max-width: 640px) {
+  dialog.modal-panel {
+    width: calc(100vw - 16px);
+    --dialog-clearance: 16px;
+  }
+  dialog.modal-panel .modal-header h1,
+  dialog.modal-panel .modal-header h2 {
+    font-size: 18px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  dialog.modal-panel {
+    --dialog-clearance: 16px;
+  }
+}
+
+/* 5. Family Motif #3: Unified "Your Turn" Multimodal Pulse */
+@keyframes your-turn-pulse {
+  0%, 100% {
+    outline: 3px solid color-mix(in srgb, var(--brand-yellow) 90%, var(--brand-red));
+    outline-offset: 2px;
+  }
+  45% {
+    outline: 3px solid var(--brand-red);
+    outline-offset: 6px;
+  }
+}
+.floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled) {
+  animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1;
+}
+.immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] {
+  border: 2px solid var(--brand-red);
+  animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1;
+}
+html[data-motion="reduce"] .floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled),
+html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] {
+  animation: none;
+  outline: 3px solid var(--brand-red);
+  outline-offset: 3px;
+}
+
+/* 6. Dual-Channel Notice Queue: Channel A (Toast z60) & Channel B (Public Event z30) */
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1.5px solid var(--ui-text);
+  border-radius: var(--radius-lg);
+  background: var(--ui-text);
+  color: var(--paper);
+  box-shadow: var(--shadow-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+.event-notice-banner {
+  position: fixed;
+  z-index: var(--z-banner);
+  top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+  min-height: var(--ui-touch-size);
+  padding: 8px 12px;
+  border: 1.5px solid var(--ui-control-border);
+  border-radius: var(--radius-lg);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: var(--shadow-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.event-notice-banner:hover {
+  background: var(--ui-control-hover);
+  border-color: var(--ui-text);
+}
+.event-notice-badge {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-yellow);
+  color: var(--ui-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.event-notice-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  :root {
+    --family-chrome-left: max(12px, env(safe-area-inset-left));
+  }
+  .site-header {
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .site-header-start {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 0 4px;
+    align-self: start;
+  }
+  .site-header-start .lobby-return-chip {
+    grid-row: span 2;
+  }
+  .site-header .wordmark {
+    min-height: 0;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .site-header .logo-dice {
+    width: 24px;
+    height: 24px;
+  }
+  .site-header .site-edition-meta {
+    padding: 0 4px;
+  }
+  .event-notice-banner {
+    position: absolute;
+    inset: auto 0 calc(max(12px, env(safe-area-inset-bottom)) + 164px);
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+    transform: none;
+    font-size: 12px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .event-notice-banner {
+    position: absolute;
+    inset: auto 0 88px;
+    width: max-content;
+    max-width: min(360px, calc(100% - 24px));
+    margin-inline: auto;
+    transform: none;
+  }
 }

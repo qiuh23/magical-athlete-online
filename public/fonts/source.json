@@ -1,0 +1,22 @@
+{
+  "family": "ZCOOL QingKe HuangYou",
+  "displayFamily": "ZCOOL QingKe HuangYou",
+  "license": "SIL Open Font License 1.1 (OFL.txt)",
+  "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+  "sourceSha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+  "characterCountRequested": 1239,
+  "characterCountIncluded": 1230,
+  "missingFallbackCharacters": "·←↑→↓★✓✕✦",
+  "files": {
+    "woff2": {
+      "path": "/fonts/zcool-qingke-huangyou-display.woff2",
+      "bytes": 176604,
+      "sha256": "5647c4009ecc00f41eb8f4c5c551c0c1c4a52e622822fa74e23165bf78bd0483"
+    },
+    "woff": {
+      "path": "/fonts/zcool-qingke-huangyou-display.woff",
+      "bytes": 228896,
+      "sha256": "f46fa2b1bd81fffb041f4893b5188546145ee209028a9f72b455643917d2991f"
+    }
+  }
+}

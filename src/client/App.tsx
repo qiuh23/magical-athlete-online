@@ -13,7 +13,7 @@ import { ScreenDirection } from './ScreenDirection.js';
 import './screen-direction.css';
 import { TrackInfo, TrackDetails } from './TrackInfo.js';
 import { TrackPreview } from './TrackPreview.js';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameAction, Identity, PlayerView, Racer, RoomRole, RoomSummary, RoomView } from '../shared/types.js';
 import { RoomChat, RenameForm } from './RoomChat.js';
 import { STATIONMASTER_CONTACT } from '../shared/security.js';
@@ -34,9 +34,14 @@ import { MAPS_RULES_VERSION, SCHEDULE_RULES_VERSION, FAN_V3_RULES_VERSION } from
 import { SECOND_WIND_PROJECT_NOTES } from '../shared/second-wind.js';
 import { Avatar } from './avatars.js';
 import { Icon, IconButton } from './Icons.js';
+import { LobbyReturnChip, RoomCodeChip } from './FamilyChrome.js';
+import { Modal, ModalCount } from './Modal.js';
+import { createEventQueue, createToastQueue, type EventNotice } from './notice-queue.js';
+import { actionableTurnKey, nextTurnCue, playTurnCueSound } from './turn-cue.js';
 import { PortraitScene, portraitStyle } from './PortraitScene.js';
 import { CharacterOwnership, StepdadTarget, characterContext, currentController } from './character-context.js';
 import { RaceOrder } from './RaceOrder.js';
+import { showsRaceMoment } from './RaceMoment.js';
 import { EggAbility, EffectiveAbilities } from './CharacterAbilities.js';
 import { ChoiceDock } from './ChoiceDock.js';
 import './choice-dock.css';
@@ -85,10 +90,6 @@ type ShowCharacter = (id: string, racerId?: string) => void;
 interface CharacterDetail { id: string; racerId?: string; roomCode?: string; round?: number; }
 const phaseLabels = { lobby: '赛前集合', draft: '组建你的队伍', selection: '秘密选择运动员', race: '比赛进行中', results: '单场成绩', finished: '总成绩', paused: '比赛已暂停' };
 function currentCode() { return /^\/room\/([a-z0-9-]+)/i.exec(location.pathname)?.[1]?.toUpperCase() ?? ''; }
-function uniqueSavedIdentity(code: string, role: RoomRole): Identity | null {
-  const candidates = ([SITE_BACKEND_ID] as const).map(id => readIdentity(code,role,id)).filter((identity): identity is Identity => !!identity);
-  return candidates.length === 1 ? candidates[0]! : null;
-}
 function routeClosedStatus(code: string) {
   const identity = readRouteIdentity(code);
   // A bare legacy code without credentials can refer to either server.
@@ -102,7 +103,11 @@ function Button({ children, secondary = false, className = '', ...props }: React
 function LandscapeControl({ className }: { className: string }) {
   return <span className="landscape-control" data-landscape-control><button type="button" className={className} data-screen-direction aria-pressed="false">横屏</button><small className="landscape-help" data-landscape-help role="status" aria-live="polite" hidden /></span>;
 }
-function Footer() { if(IS_CN_SITE)return <footer className="footer"><span>非官方同好项目</span><a href="https://www.cmyk.games/products/magical-athlete" target="_blank" rel="noreferrer">认识 CMYK 原作 ↗</a></footer>; return <footer className="footer"><span>非官方同好项目</span><a href="https://www.cmyk.games/products/magical-athlete" target="_blank" rel="noreferrer">认识 CMYK 原作 ↗</a><details><summary>隐私与举报</summary><p>{IS_CN_SITE ? '本站使用固定随机昵称，不提供玩家聊天、快捷短句或表情交流。' : '昵称和最近100条聊天用于房间互动，随房间业务存档清理；不为六个月网络日志保存全部聊天。'}网络连接来源、时间、房间/成员编号和安全操作记录用于运行安全，保留至少六个日历月；站长处置及指定证据默认90天，依法保全可延长。站长可隐藏消息、处理昵称、限制聊天改名或关闭房间。请勿发布违法信息或他人个人资料。</p><p>举报请发送服务器、房间码、消息编号、时间和原因至 <a href={`mailto:${STATIONMASTER_CONTACT}`}>{STATIONMASTER_CONTACT}</a>。不要提供密码、令牌或证件。身份核验等适用要求仍待属地确认，当前浏览器重连凭据并非实名核验。</p></details></footer>; }
+function ProjectLinks({ settings = false }: { settings?: boolean }) {
+  return <><span>非官方同好项目</span><a href="https://www.cmyk.games/products/magical-athlete" target="_blank" rel="noreferrer">认识 CMYK 原作 ↗</a>{(settings || !IS_CN_SITE) && <details><summary>隐私与举报</summary><p>{IS_CN_SITE ? '本站使用固定随机昵称，不提供玩家聊天、快捷短句或表情交流。' : '昵称和最近100条聊天用于房间互动，随房间业务存档清理；不为六个月网络日志保存全部聊天。'}网络连接来源、时间、房间/成员编号和安全操作记录用于运行安全，保留至少六个日历月；站长处置及指定证据默认90天，依法保全可延长。站长可隐藏消息、处理昵称、限制聊天改名或关闭房间。请勿发布违法信息或他人个人资料。</p><p>举报请发送服务器、房间码、消息编号、时间和原因至 <a href={`mailto:${STATIONMASTER_CONTACT}`}>{STATIONMASTER_CONTACT}</a>。不要提供密码、令牌或证件。身份核验等适用要求仍待属地确认，当前浏览器重连凭据并非实名核验。</p></details>}</>;
+}
+
+type EntryConnection = 'checking' | 'ready' | 'error';
 
 export function App() {
   useEffect(() => { document.body.dataset.gameTheme = 'athlete'; return () => { delete document.body.dataset.gameTheme; }; }, []);
@@ -116,6 +121,16 @@ export function App() {
   const [code, setCode] = useState(currentCode);
   const [entryBackend, setEntryBackend] = useState(currentBackendId);
   const [entryBusy, setEntryBusy] = useState(false);
+  const [entryConnection, setEntryConnection] = useState<EntryConnection>('checking');
+  const [homeSettingsOpen, setHomeSettingsOpen] = useState(false);
+  const [modalCount, setModalCount] = useState(0);
+  const countModal = useCallback((delta: number) => setModalCount(count => count + delta), []);
+  const [pageVisible, setPageVisible] = useState(() => document.visibilityState === 'visible');
+  useEffect(() => {
+    const update = () => setPageVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
   const [identity, setIdentity] = useState<Identity | null>(() => readRouteIdentity(currentCode()));
   const [room, setRoom] = useState<RoomView | null>(null);
   useRaceIntroReset(room);
@@ -126,7 +141,14 @@ export function App() {
   const [connection, setConnection] = useState<ConnectionState>(()=>routeClosedStatus(currentCode())??'connecting');
   const [connectionError, setConnectionError] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+  const [toastQueue] = useState(() => createToastQueue(setToast));
+  const [eventNotice, setEventNotice] = useState<EventNotice | null>(null);
+  const eventQueue = useMemo(() => createEventQueue(setEventNotice), [identity]);
+  // Silence the actionable turn contained in the first authoritative snapshot.
+  const [turnBaseline, setTurnBaseline] = useState<RoomView | null>(null);
+  const cueState = useRef<{ baseline: RoomView | null; key: string | null }>({ baseline: null, key: null });
+  useEffect(() => () => toastQueue.clear(), [toastQueue]);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const socket = useRef<RoomConnection | null>(null);
@@ -136,18 +158,28 @@ export function App() {
   const [renameOpen, setRenameOpen] = useState(false);
   const [community, setCommunity] = useState<CommunityState>({messages: [], latestId: 0, connected: false});
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
-  const [muted, setMuted] = useState(() => setting('muted', true));
+  const [muted, setMutedPreference] = useState(() => setting('muted', true));
   const [reduceMotion, setReduceMotion] = useState(() => setting('reduced-motion', matchMedia('(prefers-reduced-motion: reduce)').matches));
   const [lowQuality, setLowQuality] = useState(() => setting('low-quality', false));
   useRacetrackPreload(room, lowQuality);
   const [animationSpeed, setAnimationSpeed] = useState(() => { try { return [1, 2, 4].includes(Number(localStorage.getItem('magical-athlete:animation-speed'))) ? Number(localStorage.getItem('magical-athlete:animation-speed')) : 1; } catch { return 1; } });
   useEffect(() => { try { localStorage.setItem('magical-athlete:low-quality', String(lowQuality)); localStorage.setItem('magical-athlete:animation-speed', String(animationSpeed)); } catch { /* Optional local preferences. */ } }, [lowQuality, animationSpeed]);
   const soundRef = useRef<AudioContext | null>(null);
+  const setMuted = (value: boolean) => {
+    if (!value) {
+      // Unlock audio from the user's button or checkbox gesture.
+      try {
+        const ctx = soundRef.current ??= new AudioContext();
+        void ctx.resume().catch(() => {});
+      } catch { /* The visual turn cue also works without Web Audio. */ }
+    }
+    setMutedPreference(value);
+  };
   const sound = useCallback(() => {
     if (muted) return;
     try {
       const ctx = soundRef.current ??= new AudioContext();
-      void ctx.resume();
+      void ctx.resume().catch(() => {});
       const oscillator = ctx.createOscillator(); const gain = ctx.createGain();
       oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(480, ctx.currentTime); oscillator.frequency.exponentialRampToValueAtTime(700, ctx.currentTime + .08);
       gain.gain.setValueAtTime(.04, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .14);
@@ -157,18 +189,61 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.motion = reduceMotion ? 'reduce' : 'full'; try { localStorage.setItem('magical-athlete:reduced-motion', String(reduceMotion)); localStorage.setItem('magical-athlete:muted', String(muted)); } catch { /* Preferences are optional. */ } }, [reduceMotion, muted]);
   useEffect(() => { const pop = () => { prepareSceneEntry(); const next = currentCode(); setCode(next); setIdentity(readRouteIdentity(next)); setRoom(null); setError(''); setEndRoom(false); setLobbyNavigation(null); setConnection(routeClosedStatus(next)??'connecting'); }; addEventListener('popstate', pop); return () => removeEventListener('popstate', pop); }, []);
   useEffect(() => {
+    setTurnBaseline(null);
     if (!identity) return;
     saveIdentity(identity);
     setConnection('connecting'); setConnectionError('');
-    let firstSnapshot=true;
-    const client = connectRoom(identity, (next) => { rememberOwnedRoom(next,identity,firstSnapshot);firstSnapshot=false;setRoom(previous => previous?.code === next.code && previous.backendId === next.backendId && ((next.contentRevision??0)<(previous.contentRevision??0)||(previous.version > next.version&&(next.contentRevision??0)<=(previous.contentRevision??0))) ? previous : next); }, (state, message) => { if(state==='closed'||state==='expired')forgetClosedRoom(identity.roomCode,state,identity.backendId);if(state==='kicked')forgetIdentity(identity.roomCode,identity);setConnection(state); setConnectionError(message ?? ''); });
+    let firstSnapshot = true;
+    let needsSeed = true;
+    let lastStatus: ConnectionState = 'connecting';
+    let accepted: RoomView | undefined;
+    const client = connectRoom(identity, next => {
+      if (accepted && ((next.contentRevision ?? 0) < (accepted.contentRevision ?? 0)
+        || (accepted.version > next.version && (next.contentRevision ?? 0) <= (accepted.contentRevision ?? 0)))) return;
+      // A rematch restarts the event IDs even though the room and seat stay the same.
+      if ((next.logs.at(-1)?.id ?? 0) < (accepted?.logs.at(-1)?.id ?? 0)) {
+        eventQueue.reset();
+        needsSeed = true;
+      }
+      accepted = next;
+      rememberOwnedRoom(next, identity, firstSnapshot);
+      firstSnapshot = false;
+      if (needsSeed || next.authorityOnline === false) {
+        eventQueue.seedSeen(next.logs);
+        if (next.authorityOnline !== false) {
+          needsSeed = false;
+          setTurnBaseline(next);
+        }
+      } else if (next.phase === 'race' || next.phase === 'results' || next.phase === 'finished') {
+        for (const event of next.logs) eventQueue.push(event);
+      } else {
+        eventQueue.seedSeen(next.logs);
+      }
+      setRoom(next);
+    }, (state, message) => {
+      if (state !== 'online' && lastStatus === 'online') {
+        needsSeed = true;
+        eventQueue.clear();
+        setTurnBaseline(null);
+      }
+      lastStatus = state;
+      if (state === 'closed' || state === 'expired') forgetClosedRoom(identity.roomCode, state, identity.backendId);
+      if (state === 'kicked') forgetIdentity(identity.roomCode, identity);
+      setConnection(state); setConnectionError(message ?? '');
+    });
     socket.current = client;
     const unsubscribeCommunity = IS_CN_SITE ? undefined : client.subscribeCommunity?.(setCommunity);
     const sync = () => { if (document.visibilityState === 'visible' && client.connected) client.emit('sync'); };
     document.addEventListener('visibilitychange', sync); addEventListener('focus', sync); addEventListener('online', sync); addEventListener('pageshow', sync);
-    return () => { unsubscribeCommunity?.(); client.disconnect(); socket.current = null; setCommunity({messages: [], latestId: 0, connected: false}); document.removeEventListener('visibilitychange', sync); removeEventListener('focus', sync); removeEventListener('online', sync); removeEventListener('pageshow', sync); };
-  }, [identity]);
-  useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(timer); }, [notice]);
+    return () => {
+      unsubscribeCommunity?.();
+      client.disconnect();
+      eventQueue.clear();
+      socket.current = null;
+      setCommunity({messages: [], latestId: 0, connected: false});
+      document.removeEventListener('visibilitychange', sync); removeEventListener('focus', sync); removeEventListener('online', sync); removeEventListener('pageshow', sync);
+    };
+  }, [identity, eventQueue]);
   useEffect(() => { if (connection === 'expired') document.title = '房间已到期 | 胡闹运动会'; else if (connection === 'closed' || room?.closedAt) document.title = '房间已关闭 | 胡闹运动会'; else if (room) document.title = `${formatRoomCode(room.code,room.backendId??'cloudflare')} · ${phaseLabels[room.phase]} | 胡闹运动会`; else document.title = '胡闹运动会 · 好友联机'; }, [room, connection]);
   const act = useCallback(async (action: GameAction) => {
     const client = socket.current;
@@ -181,8 +256,9 @@ export function App() {
   }, [room, sound]);
   const enter = (next: { identity: Identity; room: RoomView }) => { const route = formatRoomCode(next.room.code,next.identity.backendId??'cloudflare'); history.pushState({}, '', sceneEntryPath(`/room/${route}${next.identity.role==='spectator'?'?spectate=1':''}`, location.search)); setCode(route); setRoom(next.room); setIdentity(next.identity); setError(''); setConnection('connecting'); };
   const resume = (saved: Identity) => { saveIdentity(saved); const route = formatRoomCode(saved.roomCode,saved.backendId??'cloudflare'); history.pushState({}, '', sceneEntryPath(`/room/${route}${saved.role==='spectator'?'?spectate=1':''}`, location.search)); setCode(route); setRoom(null); setIdentity(saved); setError(''); setConnection('connecting'); };
-  const copy = async (value: string, label: string) => { try { await navigator.clipboard.writeText(value); setNotice(`${label}已复制`); } catch { setCopyFallback(value); } };
-  const home = () => { history.pushState({}, '', sceneEntryPath('/', location.search)); setCode(''); setIdentity(null); setRoom(null); setError(''); setEndRoom(false); setLeaving(false); setLobbyNavigation(null); setConnection('connecting'); setConnectionError(''); };
+  const copy = async (value: string, label: string) => { try { await navigator.clipboard.writeText(value); toastQueue.push(`已复制${label}`); } catch { setCopyFallback(value); } };
+  const copyCode = (value: string) => void copy(value, '房间码');
+  const home = () => { setHomeSettingsOpen(false); history.pushState({}, '', sceneEntryPath('/', location.search)); setCode(''); setIdentity(null); setRoom(null); setError(''); setEndRoom(false); setLeaving(false); setLobbyNavigation(null); setConnection('connecting'); setConnectionError(''); };
   const leave = async () => {
     if (!identity || busyRef.current) return;
     busyRef.current = true; setBusy(true); setError('');
@@ -196,7 +272,7 @@ export function App() {
     finally { busyRef.current = false; setBusy(false); }
   };
   const requestLeave = () => { if ((!!room && (room.ownerId ?? room.hostId) === room.selfId) || (room?.hosting === 'browser' && room.authorityId === room.selfId)) setLeaving(true); else void leave(); };
-  const online = connection === 'online' && room?.authorityOnline !== false;
+  const online = connection === 'online' && turnBaseline !== null && room?.authorityOnline !== false;
   const canCloseRoom = !!(socket.current?.connected || socket.current?.canClose);
   const presentation = usePresentation(room, { speed: animationSpeed, reducedMotion: reduceMotion, reconnect: !online });
   useEffect(()=>{const cursor=presentation.state?.eventCursor;if(cursor!==undefined)socket.current?.acknowledgeEvents?.(cursor);},[presentation.state?.eventCursor]);
@@ -211,7 +287,25 @@ export function App() {
   const invite = room ? roomEntryUrl(getBackend(identity?.backendId??room.backendId??'cloudflare'),room.code,room.role==='spectator') : '';
   const visiblePhase = visibleRoom?.phase ?? room?.phase;
   const immersive = !closed && !!room && !!visiblePhase && ['race', 'results', 'finished'].includes(visiblePhase);
-  useRaceHudGeometry(IS_CN_SITE && immersive,room?.round);
+  const homePage = !identity && !closed;
+  const sameStage = !!room && visibleRoom?.phase === room.phase && visibleRoom?.round === room.round;
+  const turnKey = actionableTurnKey(room, { playing: presentation.playing, sameStage, busy, online: online && !closed });
+  const turnPending = !!room?.pending && room.pending.playerId === room.selfId;
+  const canRoll = !!turnKey && !turnPending;
+  const eventObscured = !!presentation.beat && (!!presentation.beat.abilityReveal || showsRaceMoment(presentation.beat));
+  const eventsPaused = modalCount > 0 || !pageVisible || !immersive || eventObscured;
+  useLayoutEffect(() => eventQueue.pause(eventsPaused), [eventQueue, eventsPaused]);
+  useEffect(() => {
+    if (!turnBaseline || !online) return;
+    if (cueState.current.baseline !== turnBaseline) {
+      const initialKey = actionableTurnKey(turnBaseline, { playing: false, sameStage: true, busy: false, online: true });
+      cueState.current = { baseline: turnBaseline, key: nextTurnCue(initialKey, null, true).key };
+    }
+    const next = nextTurnCue(turnKey, cueState.current.key, false);
+    cueState.current.key = next.key;
+    if (next.play) playTurnCueSound(soundRef, muted);
+  }, [muted, online, turnBaseline, turnKey]);
+  useRaceHudGeometry(immersive, room?.round);
   useEffect(() => { document.documentElement.dataset.matchPaused = String(!!room?.pause); return () => { delete document.documentElement.dataset.matchPaused; }; }, [!!room?.pause]);
   useEffect(() => { document.documentElement.dataset.view = immersive ? 'race' : 'page'; return () => { delete document.documentElement.dataset.view; }; }, [immersive]);
   const lobbyURL = gameLobbyURL(identity?.backendId ?? room?.backendId ?? entryBackend);
@@ -219,10 +313,22 @@ export function App() {
   const requestLobby = () => { if (!busyRef.current && !readPendingCreation()) setLobbyNavigation('return'); };
   const requestServer = (target: BackendId) => { if (!busyRef.current && !readPendingCreation() && target !== currentServer && backendEntryUrl(getBackend(target))) setLobbyNavigation(target); };
   const switchingServer = lobbyNavigation && lobbyNavigation !== 'return' ? lobbyNavigation : null;
-  return <PublicEventConnection value={socket.current}>
-    {!immersive && <header className="site-header"><button className="wordmark" disabled={busy} onClick={identity && !closed ? requestLeave : home} aria-label="胡闹运动会首页"><span className="logo-dice"><Icon kind="dice" size={28} /></span><span>胡闹运动会</span></button><nav><a className="header-link lobby-return" href={lobbyURL} aria-disabled={busy || entryBusy || !!readPendingCreation() || undefined} onClick={event => { if (busy || entryBusy || readPendingCreation() || (identity && !closed)) { event.preventDefault(); if (identity && !closed) requestLobby(); } }} title="返回游戏大厅" aria-label="返回游戏大厅"><Icon kind="back" /></a><LandscapeControl className="header-link" /><button className="header-link header-icon" aria-label="规则" title="规则" onClick={() => setRules(true)}><Icon kind="rules" /></button><button className="sound-toggle" onClick={() => setMuted(!muted)} aria-label={muted ? '开启提示音' : '关闭提示音'} aria-pressed={!muted}><Icon kind={muted ? 'mute' : 'sound'} /></button></nav></header>}
-    {kicked ? <main className="restore-screen" data-testid="room-kicked"><h1>你已被房主踢出房间</h1><p>原席位和准备状态已清除，原身份不能继续操作或重连占位。<br />可返回首页重新加入房间。</p><Button onClick={home}>返回首页</Button></main> : closed ? <main className="restore-screen room-closed" data-room-closed="true"><div className="large-dice"><Icon kind="flag" size={68} /></div><h1>{expired ? '房间已到期' : awayClosed ? '房间已关闭' : '房间已解散'}</h1><p>{expired || awayClosed ? <>房主最后一个有效连接离线后，个人练习保留 10 分钟，人机与普通好友房保留 30 分钟，主动暂停的好友房最多保留 4 小时。<br />返回首页即可创建或加入新的房间。</> : <>此房间已关闭，所有玩家和观战者已退出。<br />此房间不能恢复。</>}</p><Button onClick={home}>返回首页</Button></main> : !identity ? <Home code={code} onBackend={setEntryBackend} onBusy={setEntryBusy} onEnter={enter} onResume={resume} onHome={home} onDetail={showCharacter} /> : !room ? <main className="restore-screen"><div className="large-dice"><Icon kind="dice" size={68} /></div><h1>{connectionError.includes('计算房主网页离线') ? '等待计算房主返回' : '正在回到赛场…'}</h1><p>{connectionError || '正在恢复你的座位与对局进度。'}</p>{connection === 'offline' && <Button secondary onClick={() => socket.current?.connect()}>重新同步</Button>}{connection === 'error' && <><Button onClick={() => socket.current?.connect()}>重新连接</Button><Button secondary onClick={() => { forgetIdentity(code,identity); setIdentity(null); }}>{IS_CN_SITE ? '返回首页' : '重新输入昵称'}</Button></>}<Button secondary disabled={busy} onClick={requestLeave}>{identity.role === 'spectator' ? '退出观看' : '退出房间'}</Button>{error && <p className="form-error" role="alert">{error}</p>}</main> : <>
-      {!immersive && <div className="room-bar"><div className="room-label">房间 <button onClick={() => void copy(externalCode, '房间码')} title="复制房间码">{externalCode}<Icon kind="copy" size={15} /></button>{spectator && <span className="spectator-badge">正在观战</span>}<span className={`connection ${online ? 'is-online' : ''}`}><i />{online ? '已连接' : connection === 'connecting' ? '连接中' : '重连中'}</span></div><div className="room-actions"><RoomPauseControl room={room} busy={busy || !online} act={act} compact /><button className="invite-button" onClick={() => void copy(invite, '邀请链接')}><Icon kind="copy" size={17} />邀请朋友</button><button className="leave-room-button" disabled={busy} onClick={requestLeave}>{spectator ? '退出观看' : '退出房间'}</button>{!spectator && room.hostId === room.selfId && <button className="end-room-button" disabled={busy || !canCloseRoom} onClick={() => setEndRoom(true)}>结束房间</button>}</div></div>}
+  const editionStatus = homePage ? entryConnection : online ? 'ready' : connection === 'connecting' ? 'checking' : 'error';
+  return <ModalCount.Provider value={countModal}><PublicEventConnection value={socket.current}>
+    {!immersive && <header className="site-header">
+      <div className="site-header-start">
+        <LobbyReturnChip href={lobbyURL} inRoom={!!identity && !closed} disabled={busy || entryBusy || !!readPendingCreation()} onConfirmRequest={requestLobby} />
+        <span className="wordmark"><span className="logo-dice"><Icon kind="dice" size={28} /></span><span>胡闹运动会</span></span>
+        <span className="site-edition-meta" title={editionStatus === 'ready' ? '已连接' : editionStatus === 'error' ? '连接失败' : '连接中'}><i className={`site-edition-dot is-${editionStatus}`} aria-hidden="true" />{IS_CN_SITE ? '国内站' : '海外站'}</span>
+      </div>
+      <nav aria-label="页面工具">
+        <button type="button" className="header-link header-icon" aria-label="玩法规则" title="玩法规则" onClick={() => setRules(true)}><Icon kind="rules" /></button>
+        <button type="button" className="sound-toggle" onClick={() => setMuted(!muted)} aria-label={muted ? '开启提示音' : '关闭提示音'} title={muted ? '开启提示音' : '关闭提示音'} aria-pressed={!muted}><Icon kind={muted ? 'mute' : 'sound'} /></button>
+        {homePage && <button type="button" className="header-link header-icon" aria-label="设置" title="设置" aria-haspopup="dialog" onClick={() => setHomeSettingsOpen(true)}><Icon kind="settings" /></button>}
+      </nav>
+    </header>}
+    {kicked ? <main className="restore-screen" data-testid="room-kicked"><h1>你已被房主踢出房间</h1><p>原席位和准备状态已清除，原身份不能继续操作或重连占位。<br />可返回首页重新加入房间。</p><Button onClick={home}>返回首页</Button></main> : closed ? <main className="restore-screen room-closed" data-room-closed="true"><div className="large-dice"><Icon kind="flag" size={68} /></div><h1>{expired ? '房间已到期' : awayClosed ? '房间已关闭' : '房间已解散'}</h1><p>{expired || awayClosed ? <>房主最后一个有效连接离线后，个人练习保留 10 分钟，人机与普通好友房保留 30 分钟，主动暂停的好友房最多保留 4 小时。<br />返回首页即可创建或加入新的房间。</> : <>此房间已关闭，所有玩家和观战者已退出。<br />此房间不能恢复。</>}</p><Button onClick={home}>返回首页</Button></main> : !identity ? <Home code={code} onBackend={setEntryBackend} onBusy={setEntryBusy} onConnection={setEntryConnection} onEnter={enter} onResume={resume} onHome={home} onDetail={showCharacter} paused={modalCount > 0 || !pageVisible} settingsOpen={homeSettingsOpen} onCloseSettings={() => setHomeSettingsOpen(false)} preferences={{ lowQuality, setLowQuality, reduceMotion, setReduceMotion, muted, setMuted }} /> : !room ? <main className="restore-screen"><div className="large-dice"><Icon kind="dice" size={68} /></div><h1>{connectionError.includes('计算房主网页离线') ? '等待计算房主返回' : '正在回到赛场…'}</h1><p>{connectionError || '正在恢复你的座位与对局进度。'}</p>{connection === 'offline' && <Button secondary onClick={() => socket.current?.connect()}>重新同步</Button>}{connection === 'error' && <><Button onClick={() => socket.current?.connect()}>重新连接</Button><Button secondary onClick={() => { forgetIdentity(code,identity); setIdentity(null); }}>{IS_CN_SITE ? '返回首页' : '重新输入昵称'}</Button></>}<Button secondary disabled={busy} onClick={requestLeave}>退出房间</Button>{error && <p className="form-error" role="alert">{error}</p>}</main> : <>
+      {!immersive && <div className="room-bar"><div className="room-label"><RoomCodeChip code={externalCode} onCopy={copyCode} />{spectator && <span className="spectator-badge">正在观战</span>}<span className={`connection ${online ? 'is-online' : ''}`}><i />{online ? '已连接' : connection === 'connecting' ? '连接中' : '重连中'}</span></div><div className="room-actions"><RoomPauseControl room={room} busy={busy || !online} act={act} compact /><button className="invite-button" onClick={() => void copy(invite, '邀请链接')}><Icon kind="copy" size={17} />邀请朋友</button><button className="leave-room-button" disabled={busy} onClick={requestLeave}>退出房间</button>{!spectator && room.hostId === room.selfId && <button className="end-room-button" disabled={busy || !canCloseRoom} onClick={() => setEndRoom(true)}>解散房间</button>}</div></div>}
       <RoomPauseNotice room={room} immersive={immersive} />
       {!online && <div className="connection-banner" role="status">{connectionError || '连接暂时中断，恢复后会自动同步。'}<button onClick={() => { socket.current?.connect(); socket.current?.emit('sync'); }}>立即重连</button></div>}
       {error && !endRoom && <div className="error-banner" role="alert"><span>{error}</span><button onClick={() => setError('')} aria-label="关闭错误提示">×</button></div>}
@@ -230,37 +336,57 @@ export function App() {
         {!immersive && <div className={`room-session-note ${spectator ? 'is-spectating' : ''}`}>{spectator && <strong>你正在观战 · 可查看公开赛况，不参与选人和操作</strong>}<span aria-label={`${room.spectators?.filter(spectator => spectator.connected).length ?? 0} 人观战`}><Icon kind="eye" size={18} />{room.spectators?.filter(spectator => spectator.connected).length ?? 0}{!!room.expiresAt && room.expiresAt !== Number.MAX_SAFE_INTEGER && <> · <RoomLifetime expiresAt={room.expiresAt} mode={room.mode} /></>}</span></div>}
         {!immersive && room.hosting === 'browser' && <div className="authority-notice"><strong>计算房主：{room.players.find(player => player.id === room.authorityId)?.name ?? '创建者'}</strong><span>{room.authorityId === room.selfId ? '请保持负责计算的原浏览器标签页打开。对局存档保存在这个浏览器中。' : '计算房主页面在线时对局继续；关闭后等待其用原浏览器返回。'}</span></div>}
         {!immersive && <div className="stage-heading"><div><p className="stage-kicker">{room.phase === 'lobby' ? '候场' : room.phase === 'draft' ? `第 ${(room.draft?.batch ?? 0) + 1} 次选秀` : `第 ${Math.max(1, room.round)} / ${matchRaceCount(room)} 场 · ${TRACKS[room.track].name}`}</p><h1>{phaseLabels[visibleRoom?.phase ?? room.phase]}</h1></div><span className="mode-tag">{room.mode === 'practice' ? '自己练习' : room.mode === 'ai' ? '人机对战' : multiplayerModeLabel(room)}</span></div>}
-        {visiblePhase === 'lobby' ? <Lobby room={room} busy={busy || !online} act={act} copy={copy} /> : <>
+        {visiblePhase === 'lobby' ? <Lobby room={room} busy={busy || !online} act={act} copy={copy} copyCode={copyCode} /> : <>
           {visiblePhase === 'draft' && <Draft room={visibleRoom ?? room} busy={busy || !online || !!room.pause} act={act} onDetail={showCharacter} />}
           {visiblePhase === 'selection' && <Selection room={visibleRoom ?? room} busy={busy || !online || !!room.pause} act={act} onDetail={showCharacter} />}
-          {visiblePhase && ['race', 'results', 'finished'].includes(visiblePhase) && <Race lightingClock={lighting.clock} lightingRunning={lighting.running} room={room} busy={busy || !online} leavingBusy={busy} canClose={canCloseRoom} act={act} onDetail={showCharacter} presentation={presentation} lowQuality={lowQuality} setLowQuality={setLowQuality} reduceMotion={reduceMotion} setReduceMotion={setReduceMotion} muted={muted} setMuted={setMuted} animationSpeed={animationSpeed} setAnimationSpeed={setAnimationSpeed} online={online} onRename={() => setRenameOpen(true)} onRules={() => setRules(true)} onEnd={() => setEndRoom(true)} onLeave={requestLeave} onInvite={() => void copy(invite, '邀请链接')} onLobby={requestLobby} onServer={requestServer} />}
+          {visiblePhase && ['race', 'results', 'finished'].includes(visiblePhase) && <Race lightingClock={lighting.clock} lightingRunning={lighting.running} room={room} busy={busy || !online} leavingBusy={busy} canClose={canCloseRoom} act={act} onDetail={showCharacter} presentation={presentation} lowQuality={lowQuality} setLowQuality={setLowQuality} reduceMotion={reduceMotion} setReduceMotion={setReduceMotion} muted={muted} setMuted={setMuted} animationSpeed={animationSpeed} setAnimationSpeed={setAnimationSpeed} online={online} onRename={() => setRenameOpen(true)} onRules={() => setRules(true)} onEnd={() => setEndRoom(true)} onLeave={requestLeave} onInvite={() => void copy(invite, '邀请链接')} lobbyURL={lobbyURL} requestLobby={requestLobby} externalCode={externalCode} onCopyCode={copyCode} onServer={requestServer} canRoll={canRoll} sameStage={sameStage} isMyTurn={!!turnKey && turnPending} eventNotice={eventsPaused || !online ? null : eventNotice} />}
           {visiblePhase === 'paused' && <div className="paper-panel"><h2>比赛已保存</h2><p>需要处理规则状态后继续，当前对局与所有分数均已保留。</p><p>{room.rulesStatus}</p><Button secondary onClick={() => socket.current?.emit('sync')}>重新同步</Button></div>}
           {!immersive && <><div className="below-game"><Scoreboard room={room} /><EventLog room={room} /></div><MyTeam room={room} onDetail={showCharacter} /></>}
         </>}
-        {!immersive && <details className="room-details"><summary>房间设置与扩展说明</summary><p>最多 {room.maxPlayers} 人 · 操作时限 {room.timeoutSeconds === 0 ? '不限时' : `${room.timeoutSeconds} 秒`}。超时会自动代选，可选技能默认放弃。</p><button className="text-button" onClick={() => setRules(true)}>查看规则与操作说明</button><ServerChoices current={currentServer} disabled={busy || !!readPendingCreation()} onSelect={requestServer} /></details>}
+        {!immersive && <details className="room-details"><summary>房间设置与扩展说明</summary><p>最多 {room.maxPlayers} 人 · 操作时限 {room.timeoutSeconds === 0 ? '不限时' : `${room.timeoutSeconds} 秒`}。超时会自动代选，可选技能默认放弃。</p><button className="text-button" onClick={() => setRules(true)}>查看规则与操作说明</button><LandscapeControl className="text-button" /><ServerChoices current={currentServer} disabled={busy || !!readPendingCreation()} onSelect={requestServer} /></details>}
       </main>
     </>}
-    {!immersive && <Footer />}
+    {!homePage && !immersive && <footer className="footer"><ProjectLinks /></footer>}
     {!IS_CN_SITE && room && !closed && <RoomChat key={externalCode} room={room} community={community} connection={socket.current} immersive={immersive} onRename={() => setRenameOpen(true)} />}
-    {!IS_CN_SITE && renameOpen && room && !closed && !spectator && <Modal title="修改昵称" onClose={() => setRenameOpen(false)}><RenameForm room={room} community={community} connection={socket.current} onSuccess={name => { setRenameOpen(false); setNotice(`昵称已更新为 ${name}`); }} /></Modal>}
-    {notice && <div className="toast" role="status">{notice}</div>}
+    {!IS_CN_SITE && renameOpen && room && !closed && !spectator && <Modal title="修改昵称" onClose={() => setRenameOpen(false)}><RenameForm room={room} community={community} connection={socket.current} onSuccess={name => { setRenameOpen(false); toastQueue.push(`昵称已更新为 ${name}`); }} /></Modal>}
+    {toast && <div className="toast" role="status">{toast}</div>}
     {room && !closed && <RoomContinuationNotice room={room} busy={busy || !online} resultsVisible={!!visiblePhase&&['results','finished'].includes(visiblePhase)&&visibleRoom?.round===room.continuation?.round&&!presentation.playing} act={act} />}
     {detail && !closed && <CharacterModal id={detail.id} racerId={detail.racerId} room={room&&detail.roomCode===room.code?room:undefined} onDetail={showCharacter} onClose={() => setDetail(null)} />}
-    {copyFallback && !closed && <Modal title="手动复制" onClose={() => setCopyFallback(null)}><div className="manual-copy"><p>长按或选中下方内容，复制后发给朋友。</p><input aria-label="待复制的邀请内容" value={copyFallback} readOnly onFocus={event => event.target.select()} /><Button secondary onClick={() => setCopyFallback(null)}>完成</Button></div></Modal>}
-    {rules && !closed && <Modal title="怎么玩" onClose={() => setRules(false)}><RulesContent browser={BROWSER_HOST_MODE} /></Modal>}
-    {lobbyNavigation && identity && !closed && <Modal title={switchingServer ? '切换服务器？' : '返回游戏大厅？'} busy={busy} descriptionId="lobby-navigation-description" onClose={() => setLobbyNavigation(null)}><div className="end-room-confirm"><p id="lobby-navigation-description">{switchingServer ? `即将打开${backendLabel(switchingServer)}的独立游戏入口。` : '即将返回当前线路的统一游戏大厅。'}当前房间仍属于 {backendLabel(identity.backendId ?? room?.backendId)}，切换线路不会迁移房间或身份。</p><p>请用原浏览器从原邀请链接返回此房间。{room?.hosting === 'browser' && room.authorityId === room.selfId ? '你是计算房主，离开此页后对局会等待你返回。' : '离开期间按原房间保留规则处理。'}</p><div className="end-room-confirm-actions"><Button secondary data-modal-focus="" disabled={busy} onClick={() => setLobbyNavigation(null)}>继续留在房间</Button><Button disabled={busy || !!readPendingCreation()} onClick={() => { if (busyRef.current || readPendingCreation()) return; const target = switchingServer ? backendEntryUrl(getBackend(switchingServer)) : lobbyURL; if (target) { setLobbyNavigation(null); location.assign(target); } }}>{switchingServer ? '确认切换服务器' : '确认返回游戏大厅'}</Button></div></div></Modal>}
-    {endRoom && !closed && room && !spectator && room.hostId === room.selfId && <Modal title="结束此房间？" busy={busy} descriptionId="end-room-description" onClose={() => { if (!busyRef.current) setEndRoom(false); }}><div className="end-room-confirm"><p id="end-room-description">确认后将解散整个房间，所有玩家都会退出，观战者也将离开。此操作不能撤销，房间和对局不能恢复。</p>{error && <p className="end-room-error" role="alert">{error}</p>}<div className="end-room-confirm-actions"><Button secondary data-modal-focus="" disabled={busy} onClick={() => setEndRoom(false)}>取消</Button><Button className="button-danger" disabled={busy || !canCloseRoom} onClick={async () => { if (await act({ type: 'close' })) setEndRoom(false); }}>{busy ? '正在结束…' : '确认结束'}</Button></div></div></Modal>}
-    {leaving && !closed && <Modal title="离开这个房间？" busy={busy} descriptionId="leave-room-description" onClose={() => { if (!busyRef.current) setLeaving(false); }}><div className="end-room-confirm"><p id="leave-room-description">选择暂时离开，或立即解散这个房间。</p>{error && <p className="end-room-error" role="alert">{error}</p>}<div className="leave-room-options"><section><h3>退出，保留房间</h3><p>房主所有标签页离开后最多保留 {ownerAwayLabel(room??{})}。{room?.pause?.offlineExpiresAt!==undefined&&<>本次暂停离线保留截止：{new Date(room.pause.offlineExpiresAt).toLocaleString('zh-CN')}，刷新或短暂重连不会顺延。</>}{room?.hosting === 'browser' && '计算房主退出后比赛暂停。'}</p><p>到期时，尚未完成且有真人在线的比赛会发起 60 秒全员续赛投票；全员同意后仅打完本场，否则关闭房间。</p><p>用原浏览器打开原邀请链接，或从首页「返回刚才创建的房间」返回。房主在房间正式关闭前返回可解除续赛限制；暂停中的比赛仍需点击「恢复比赛」。已关闭的房间无法恢复。</p><Button disabled={busy} onClick={() => void leave()}>{busy ? '正在退出…' : '确认退出房间'}</Button></section>{room && !spectator && room.hostId === room.selfId && <section><h3>解散，立即关闭</h3><p>关闭对局并让所有人退出，不再保留房间。点击后需要再次确认。</p><Button className="button-danger" disabled={busy || !canCloseRoom} onClick={() => { setLeaving(false); setEndRoom(true); }}>解散房间</Button></section>}</div><div className="end-room-confirm-actions"><Button secondary data-modal-focus="" disabled={busy} onClick={() => setLeaving(false)}>继续留在房间</Button></div></div></Modal>}
-  </PublicEventConnection>;
+    {copyFallback && !closed && <Modal title="手动复制" onClose={() => setCopyFallback(null)}><div className="manual-copy"><p>长按或选中下方内容，复制后发给朋友。</p><input aria-label="待复制内容" value={copyFallback} readOnly onFocus={event => event.target.select()} /><Button secondary onClick={() => setCopyFallback(null)}>完成</Button></div></Modal>}
+    {rules && <Modal title="玩法规则" onClose={() => setRules(false)}><RulesContent browser={BROWSER_HOST_MODE} /></Modal>}
+    {lobbyNavigation && identity && !closed && <Modal title={switchingServer ? '切换服务器？' : '返回游戏大厅？'} busy={busy} descriptionId="lobby-navigation-description" onClose={() => setLobbyNavigation(null)}><div className="end-room-confirm"><p id="lobby-navigation-description">{switchingServer ? `即将打开${backendLabel(switchingServer)}的独立游戏入口。当前房间仍属于 ${backendLabel(identity.backendId ?? room?.backendId)}。` : '仅暂时返回大厅，当前房间与座位保留，稍后可通过首页继续或原链接回来；若要放弃座位请使用「退出房间」。'}</p>{room?.hosting === 'browser' && room.authorityId === room.selfId && <p>你是计算房主，离开此页后对局会等待你返回。</p>}<div className="end-room-confirm-actions"><Button secondary data-modal-focus="" disabled={busy} onClick={() => setLobbyNavigation(null)}>继续留在房间</Button><Button disabled={busy || !!readPendingCreation()} onClick={() => { if (busyRef.current || readPendingCreation()) return; const target = switchingServer ? backendEntryUrl(getBackend(switchingServer)) : lobbyURL; if (target) location.assign(target); }}>{switchingServer ? '确认切换服务器' : '确认返回游戏大厅'}</Button></div></div></Modal>}
+    {endRoom && !closed && room && !spectator && room.hostId === room.selfId && <Modal title="解散房间？" busy={busy} descriptionId="end-room-description" onClose={() => { if (!busyRef.current) setEndRoom(false); }}><div className="end-room-confirm"><p id="end-room-description">确认后将解散整个房间，所有玩家都会退出，观战者也将离开。此操作不能撤销，房间和对局不能恢复。</p>{error && <p className="end-room-error" role="alert">{error}</p>}<div className="end-room-confirm-actions"><Button secondary data-modal-focus="" disabled={busy} onClick={() => setEndRoom(false)}>取消</Button><Button className="button-danger" disabled={busy || !canCloseRoom} onClick={async () => { if (await act({ type: 'close' })) setEndRoom(false); }}>{busy ? '正在解散…' : '解散房间'}</Button></div></div></Modal>}
+    {leaving && !closed && <Modal title="离开这个房间？" busy={busy} descriptionId="leave-room-description" onClose={() => { if (!busyRef.current) setLeaving(false); }}><div className="end-room-confirm"><p id="leave-room-description">选择暂时离开，或立即解散这个房间。</p>{error && <p className="end-room-error" role="alert">{error}</p>}<div className="leave-room-options"><section><h3>退出，保留房间</h3><p>房主所有标签页离开后最多保留 {ownerAwayLabel(room??{})}。{room?.pause?.offlineExpiresAt!==undefined&&<>本次暂停离线保留截止：{new Date(room.pause.offlineExpiresAt).toLocaleString('zh-CN')}，刷新或短暂重连不会顺延。</>}{room?.hosting === 'browser' && '计算房主退出后比赛暂停。'}</p><p>到期时，尚未完成且有真人在线的比赛会发起 60 秒全员续赛投票；全员同意后仅打完本场，否则关闭房间。</p><p>用原浏览器打开原邀请链接，或从首页「继续上次房间」返回。房主在房间正式关闭前返回可解除续赛限制；暂停中的比赛仍需点击「恢复比赛」。已关闭的房间无法恢复。</p><Button disabled={busy} onClick={() => void leave()}>{busy ? '正在退出…' : '确认退出房间'}</Button></section>{room && !spectator && room.hostId === room.selfId && <section><h3>解散，立即关闭</h3><p>关闭对局并让所有人退出，不再保留房间。点击后需要再次确认。</p><Button className="button-danger" disabled={busy || !canCloseRoom} onClick={() => { setLeaving(false); setEndRoom(true); }}>解散房间</Button></section>}</div><div className="end-room-confirm-actions"><Button secondary data-modal-focus="" disabled={busy} onClick={() => setLeaving(false)}>继续留在房间</Button></div></div></Modal>}
+  </PublicEventConnection></ModalCount.Provider>;
 }
 
-function Home({ code, onBackend, onBusy, onEnter, onResume, onHome, onDetail }: { code: string; onBackend: (backend: BackendId) => void; onBusy: (busy: boolean) => void; onEnter: (reply: { identity: Identity; room: RoomView }) => void; onResume: (identity: Identity) => void; onHome: () => void; onDetail: ShowCharacter }) {
+type EntryMode = 'create' | 'join' | 'practice' | 'ai';
+
+function Home({ code, onBackend, onBusy, onConnection, onEnter, onResume, onHome, onDetail, paused, settingsOpen, onCloseSettings, preferences }: {
+  code: string;
+  onBackend: (backend: BackendId) => void;
+  onBusy: (busy: boolean) => void;
+  onConnection: (status: EntryConnection) => void;
+  onEnter: (reply: { identity: Identity; room: RoomView }) => void;
+  onResume: (identity: Identity) => void;
+  onHome: () => void;
+  onDetail: ShowCharacter;
+  paused: boolean;
+  settingsOpen: boolean;
+  onCloseSettings: () => void;
+  preferences: {
+    lowQuality: boolean; setLowQuality: (value: boolean) => void;
+    reduceMotion: boolean; setReduceMotion: (value: boolean) => void;
+    muted: boolean; setMuted: (value: boolean) => void;
+  };
+}) {
   const pendingCreation = readPendingCreation();
   // Home is only mounted without an active identity. A pending receipt also
   // stays here until its original idempotent request has been resolved.
   const servers = useBackendSelection(pendingCreation ? '' : code);
   useEffect(() => { if (servers.selected) onBackend(servers.selected); }, [servers.selected, onBackend]);
-  const [legacyBackend, setLegacyBackend] = useState<BackendId | null>(null);
+  const entryConnection = servers.checking ? 'checking' : servers.available ? 'ready' : 'error';
+  useEffect(() => onConnection(entryConnection), [entryConnection, onConnection]);
   const [fixedNickname, setFixedNickname] = useState(randomNickname);
   const [name, setName] = useState(() => { if(IS_CN_SITE){try{localStorage.removeItem('magical-athlete:name');}catch{} return '';} try { return localStorage.getItem('magical-athlete:name') ?? ''; } catch { return ''; } });
   const [joinCode, setJoinCode] = useState(code);
@@ -269,120 +395,216 @@ function Home({ code, onBackend, onBusy, onEnter, onResume, onHome, onDetail }: 
   const [aiCount, setAiCount] = useState(3);
   const [configDrafts, setConfigDrafts] = useState(() => Object.fromEntries((['create','practice','ai'] as const).map(kind=>[kind,{...legacyRoomConfig(kind==='practice'?'mixed':'original'),competition:presetCompetition()}])) as Record<'create'|'practice'|'ai', ReturnType<typeof legacyRoomConfig>>);
   const [customCompetitionDrafts,setCustomCompetitionDrafts] = useState<Partial<Record<'create'|'practice'|'ai',CustomCompetitionDraft>>>({});
-  const [configuring,setConfiguring] = useState(!!code);
   const creationRequest = useRef<{signature:string;id:string}|null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { onBusy(busy); return () => onBusy(false); }, [busy, onBusy]);
   const [error, setError] = useState('');
-  const [mode, setMode] = useState<'create' | 'join' | 'practice' | 'ai'>(code ? 'join' : 'create');
-  const [entryFocus, setEntryFocus] = useState(mode);
-  const [role, setRole] = useState<RoomRole>(()=>spectatorInvite()?'spectator':'player');
-  const setupHeading = useRef<HTMLHeadingElement>(null);
-  const draftKind=mode==='join'?'create':mode,roomConfig=configDrafts[draftKind];
-  const setRoomConfig=(config:ReturnType<typeof legacyRoomConfig>)=>setConfigDrafts(previous=>({...previous,[draftKind]:config}));
-  useEffect(() => { setJoinCode(code); if (code) {setMode('join');setEntryFocus('join');setConfiguring(true);} }, [code]);
-  useEffect(() => { if (configuring) setupHeading.current?.focus(); }, [configuring, mode]);
-  function closeSetup() {
-    setConfiguring(false); setError('');
+  const [retryError, setRetryError] = useState('');
+  const [entry, setEntry] = useState<'create' | 'join' | 'practice' | null>(code ? 'join' : null);
+  const [practiceMode, setPracticeMode] = useState<'practice' | 'ai'>('practice');
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const directory = useRoomDirectory();
+  const [role, setRole] = useState<RoomRole>(() => spectatorInvite() ? 'spectator' : 'player');
+  const mode: EntryMode = entry === 'practice' ? practiceMode : entry ?? 'create';
+  const draftKind = mode === 'join' ? 'create' : mode;
+  const roomConfig = configDrafts[draftKind];
+  const playerCount = mode === 'practice' ? 1 : mode === 'ai' ? aiCount + 1 : maxPlayers;
+  const setRoomConfig = (config: ReturnType<typeof legacyRoomConfig>) => setConfigDrafts(previous => ({ ...previous, [draftKind]: config }));
+  useEffect(() => {
+    setJoinCode(code);
+    if (code) { setEntry('join'); setRole(spectatorInvite() ? 'spectator' : 'player'); }
+  }, [code]);
+  function openEntry(next: typeof entry) {
+    setError('');
+    setEntry(next);
+  }
+  function closeEntry() {
+    openEntry(null);
     if (code) onHome();
-    document.getElementById(`${mode}-tab`)?.focus();
   }
-  function navigateEntries(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
-    if (current < 0 || busy) return;
-    event.preventDefault();
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-    tabs[next]?.focus();
-  }
-  async function enterSelected(selectedCode?: string, selectedRole = role) {
-    if (busy) return; setBusy(true); setError('');
+  async function enterSelected(entryMode: EntryMode = mode, enteredCode = joinCode, entryRole = role) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
     try {
-      const nickname = IS_CN_SITE ? fixedNickname.name : name.trim() || (mode === 'practice' || mode === 'ai' ? '胡闹选手' : '');
-      if (!nickname) { document.querySelector<HTMLInputElement>('[name="name"]')?.focus(); throw new Error('先给自己取个昵称，再选择房间。'); }
-      const targetCode = mode === 'join' ? (selectedCode ?? joinCode).trim().toUpperCase() : null;
-      if (mode === 'join' && !targetCode) throw new Error('请选择列表中的房间，或输入朋友发来的房间码。');
+      const joining = entryMode === 'join';
+      const solo = entryMode === 'practice' || entryMode === 'ai';
+      const targetCode = joining ? enteredCode : null;
+      if (joining && !targetCode) throw new Error('请选择列表中的房间，或输入朋友发来的房间码。');
       const parsed = targetCode ? parseRoomCode(targetCode) : null;
       if (targetCode && !parsed) throw new Error('请输入完整房间码，例如 C-ABC234 或 A-XYZ678。');
-      const enabled = servers.statuses.filter(status => status.backend.enabled);
-      const knownIdentity = targetCode && !parsed?.backendId && !legacyBackend ? uniqueSavedIdentity(targetCode,selectedRole) : null;
-      if(parsed?.backendId && parsed.backendId !== SITE_BACKEND_ID) throw Error(FOREIGN_INVITATION_ERROR);
+      if (parsed?.backendId && parsed.backendId !== SITE_BACKEND_ID) throw new Error(FOREIGN_INVITATION_ERROR);
       const targetBackend = SITE_BACKEND_ID;
-      if (!targetBackend) throw new Error(targetCode ? '这是六位旧房间码，请先选择房间所属服务器。' : '请先选择可用服务器。');
-      const saved = targetCode ? readIdentity(targetCode, selectedRole, targetBackend) : null;
+      const saved = targetCode ? readIdentity(targetCode, entryRole, targetBackend) : null;
       if (saved) { onResume(saved); return; }
-      const entry = backendEntryUrl(getBackend(targetBackend),targetCode??undefined,undefined,selectedRole==='spectator');
-      if (entry) {
-        if (pendingCreation) throw new Error('请先确认原服务器的建房请求，再切换入口。');
-        location.assign(entry); return;
+      const nickname = IS_CN_SITE ? fixedNickname.name : name.trim() || (solo ? '胡闹选手' : '');
+      if (!nickname) {
+        document.getElementById('modal-entry-name')?.focus();
+        throw new Error('先给自己取个昵称，再选择房间。');
       }
-      if (!servers.statuses.some(status => status.backend.id === targetBackend && status.state === 'available')) throw new Error(`${backendLabel(targetBackend)}连接失败或尚未开放，请重新检测后重试。`);
-      const creation={ name: nickname, ...(IS_CN_SITE ? {nicknameId:fixedNickname.id} : {}), backendId: targetBackend, maxPlayers, timeoutSeconds: mode === 'practice' || mode === 'ai' ? 0 : timeoutSeconds, mode: mode === 'practice' || mode === 'ai' ? mode : 'multiplayer' as const, aiCount, characterPool: legacyPoolForConfig(roomConfig), config:roomConfig, ...(mode === 'join' ? { role: selectedRole } : {}) };
-      const signature=JSON.stringify(creation);if(creationRequest.current?.signature!==signature)creationRequest.current={signature,id:randomId()};
-      const reply = await enterRoom(targetCode, {...creation,requestId:creationRequest.current.id});
-      try { if(!IS_CN_SITE)localStorage.setItem('magical-athlete:name', nickname); } catch { /* Optional. */ }
+      const entryURL = backendEntryUrl(getBackend(targetBackend), targetCode ?? undefined, undefined, joining && entryRole === 'spectator');
+      if (entryURL) {
+        if (pendingCreation) throw new Error('请先确认原服务器的建房请求，再切换入口。');
+        location.assign(entryURL);
+        return;
+      }
+      if (!servers.statuses.some(status => status.backend.id === targetBackend && status.state === 'available')) {
+        throw new Error(`${backendLabel(targetBackend)}连接失败或尚未开放，请重新检测后重试。`);
+      }
+      const config = configDrafts[joining ? 'create' : entryMode];
+      const creation = {
+        name: nickname,
+        ...(IS_CN_SITE ? { nicknameId: fixedNickname.id } : {}),
+        backendId: targetBackend,
+        maxPlayers,
+        timeoutSeconds: solo ? 0 : timeoutSeconds,
+        mode: solo ? entryMode : 'multiplayer' as const,
+        aiCount,
+        characterPool: legacyPoolForConfig(config),
+        config,
+        ...(joining ? { role: entryRole } : {}),
+      };
+      const signature = JSON.stringify(creation);
+      if (creationRequest.current?.signature !== signature) creationRequest.current = { signature, id: randomId() };
+      const reply = await enterRoom(targetCode, { ...creation, requestId: creationRequest.current.id });
+      try { if (!IS_CN_SITE) localStorage.setItem('magical-athlete:name', nickname); } catch { /* Optional. */ }
       onEnter(reply);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '无法进入房间，请重试。');
+    } finally {
+      setBusy(false);
     }
-    catch (cause) { setError(cause instanceof Error ? cause.message : '无法进入房间，请重试。'); }
-    finally { setBusy(false); }
   }
-  function submit(event: React.FormEvent) { event.preventDefault(); void enterSelected(); }
   async function retryPendingCreation() {
     if (busy || !pendingCreation) return;
-    setBusy(true);setError('');
-    try { onEnter(await enterRoom(null,{name:name.trim()||'胡闹选手',backendId:pendingCreation.backendId,requestId:pendingCreation.requestId})); }
-    catch(cause){setError(cause instanceof Error?cause.message:'原服务器尚未确认建房，请重试。');}
-    finally{setBusy(false);}
+    setBusy(true);
+    setRetryError('');
+    try {
+      onEnter(await enterRoom(null, { name: name.trim() || '胡闹选手', backendId: pendingCreation.backendId, requestId: pendingCreation.requestId }));
+    } catch (cause) {
+      setRetryError(cause instanceof Error ? cause.message : '原服务器尚未确认建房，请重试。');
+    } finally {
+      setBusy(false);
+    }
   }
-  const heroIds = ['banana', 'rocket-scientist', 'egg', 'huge-baby', 'centaur'];
-  const roomDirectory = <RoomDirectory busy={busy||servers.checking} onJoin={(roomCode, nextRole) => { setJoinCode(roomCode); setRole(nextRole); void enterSelected(roomCode, nextRole); }} />;
-  const joinTarget = parseRoomCode(joinCode);
-  const ambiguousLegacy = mode === 'join' && !!joinTarget && !joinTarget.backendId && !uniqueSavedIdentity(joinCode,role) && servers.statuses.filter(status => status.backend.enabled).length > 1;
-  return <main className="home">
-    <OwnedRoomReturn onResume={onResume} />
-    <section className="hero"><div className="hero-title"><h1>胡闹<br />运动会</h1></div><div className="hero-art" aria-hidden="true"><div className="hero-orbit" /><div className="hero-finish"><Icon kind="flag" size={58} /></div>{heroIds.map((id, index) => <div className={`hero-racer hero-racer-${index}`} key={id}><Avatar id={id} /></div>)}<div className="hero-stamp"><Icon kind="people" /><strong>1–8</strong></div></div></section>
-    <BackendSelector statuses={servers.statuses} selected={servers.selected} checking={servers.checking} disabled={busy||!!pendingCreation} onSelect={servers.choose} onRefresh={() => void servers.refresh()} />
-    {pendingCreation && <section className="pending-creation" aria-label="确认原建房请求"><p>上次在 {backendLabel(pendingCreation.backendId)} 的建房请求尚未确认。超时可能已经建房，请先重试原请求。</p><Button secondary disabled={busy} onClick={() => void retryPendingCreation()}>重试原服务器建房</Button>{error && <p className="form-error" role="alert">{error}</p>}</section>}
-    {IS_CN_SITE && <section className="fixed-nickname" aria-label="你的随机昵称"><span><strong>{fixedNickname.name}</strong></span><Button secondary disabled={busy || !!pendingCreation} onClick={() => setFixedNickname(previous => { let next = randomNickname(); while(next.id === previous.id)next = randomNickname(); return next; })} aria-label="更换随机昵称" title="更换随机昵称"><Icon kind="refresh" /></Button></section>}
-    {!IS_CN_SITE && <section className="entry-identity"><label htmlFor="entry-name">你的昵称</label><input id="entry-name" form="entry-form" name="name" placeholder={mode === 'practice' || mode === 'ai' ? '胡闹选手（可直接开始）' : '比如：跑不动同学'} autoComplete="nickname" maxLength={20} value={name} onChange={event => setName(event.target.value)} required={configuring && (mode === 'create' || mode === 'join')} disabled={busy} /></section>}
-    <section className={`entry-panel${configuring?' configuring':''}`}>
 
-      <div className="entry-tabs" role="tablist" aria-label="进入游戏方式" onKeyDown={navigateEntries}>{([
-        ['create', '创建房间', 'flag'],
-        ['join', '加入房间', 'people'],
-        ['practice', '自己练习', 'dice'],
-        ['ai', '人机对战', 'bot'],
-      ] as const).map(([value, label, icon]) => <button type="button" key={value} id={`${value}-tab`} role="tab" aria-label={label} aria-controls={configuring && mode === value ? 'entry-content' : undefined} aria-selected={configuring && mode === value} tabIndex={entryFocus === value ? 0 : -1} disabled={busy} onFocus={() => setEntryFocus(value)} onClick={() => { setMode(value);setConfiguring(true);setError(''); }}><span className="entry-icon" aria-hidden="true"><Icon kind={icon} size={26} /></span><strong>{label}</strong><span className="entry-arrow" aria-hidden="true"><Icon kind="arrow" size={19} /></span></button>)}</div>
-      {configuring&&<div id="entry-content" role="tabpanel" aria-labelledby={`${mode}-tab`}><form id="entry-form" className={mode === 'join' ? 'join-entry-form' : undefined} aria-labelledby={`${mode}-tab`} onSubmit={submit}>
-        <div className="setup-heading"><button type="button" className="text-button setup-back" disabled={busy} onClick={closeSetup} aria-label="返回首页，保留设置" title="返回首页，保留设置"><Icon kind="back" /></button><h2 ref={setupHeading} tabIndex={-1}>{mode === 'practice' ? '自己练习' : mode === 'ai' ? '人机对战' : mode === 'create' ? '创建房间' : code ? `加入 ${code}` : '加入房间'}</h2></div>
-        {mode === 'join' && !code && <>{roomDirectory}<div className="join-code-heading"><h3>房间码</h3></div></>}
-        {mode === 'join' ? <><fieldset className="join-role"><legend>加入身份</legend><label><input type="radio" name="roomRole" value="player" checked={role === 'player'} onChange={() => setRole('player')} /><span>参赛</span></label><label><input type="radio" name="roomRole" value="spectator" checked={role === 'spectator'} onChange={() => setRole('spectator')} /><span>观战</span></label></fieldset><label>房间码<input name="roomCode" className="room-code-input" placeholder="输入朋友发来的房间码" autoCapitalize="characters" maxLength={12} value={joinCode} onChange={event => setJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))} required /></label></> : mode === 'practice' ? <div className="solo-intro"><Icon kind="dice" /><strong>{matchRaceCount({config:roomConfig})} 场 · 不限时</strong></div> : mode === 'ai' ? <label>AI 人数<select aria-label="AI 人数" value={aiCount} onChange={event => setAiCount(Number(event.target.value))}>{Array.from({ length: 7 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n} 位 AI{n === 1 ? ' · 两人双角色' : n >= 6 ? ' · 扩展规则' : ''}</option>)}</select></label> : <div className="form-split"><label>房间人数上限<select value={maxPlayers} onChange={event => setMaxPlayers(Number(event.target.value))}>{Array.from({ length: 7 }, (_, i) => i + 2).map(n => <option key={n} value={n}>{n} 人{n >= 7 ? ' · 扩展规则' : n === 2 ? ' · 双角色' : ' · 标准'}</option>)}</select></label><label>每次操作时限<select value={timeoutSeconds} onChange={event => setTimeoutSeconds(Number(event.target.value))}><option value={0}>不限时</option><option value={60}>60 秒</option><option value={90}>90 秒</option><option value={120}>120 秒</option><option value={180}>180 秒</option></select></label></div>}
-        {mode === 'join' && joinTarget?.backendId && joinTarget.backendId !== SITE_BACKEND_ID && <p className="form-error" role="alert">{FOREIGN_INVITATION_ERROR}</p>}
-        {ambiguousLegacy && <fieldset className="legacy-backend-choice"><legend>六位旧房间码所属服务器</legend>{servers.statuses.filter(status => status.backend.enabled).map(status => <label key={status.backend.id}><input type="radio" name="legacyBackend" checked={legacyBackend === status.backend.id} disabled={!['available','entry'].includes(status.state)} onChange={() => setLegacyBackend(status.backend.id)} />{backendLabel(status.backend.id)}</label>)}<p className="target-backend-note">请向房主确认服务器，避免进入另一端的同码房间。</p></fieldset>}
-        {mode === 'create' && <label>房间可见性<select aria-label="房间可见性" value={roomConfig.visibility??'public'} onChange={e=>setRoomConfig({...roomConfig,visibility:e.target.value as 'public'|'private'})}><option value="public">公开 · 房间列表可见</option><option value="private">私密 · 凭邀请或房间码加入</option></select></label>}
-        {mode !== 'join' && <RoomConfigFields key={draftKind} config={roomConfig} onChange={setRoomConfig} disabled={busy} players={mode==='practice'?1:mode==='ai'?aiCount+1:maxPlayers} practice={mode==='practice'} customDraft={customCompetitionDrafts[draftKind]} onRememberCustom={draft=>setCustomCompetitionDrafts(previous=>({...previous,[draftKind]:draft}))} />}
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="entry-submit"><Button type="submit" disabled={busy||servers.checking||(mode!=='join'&&(!!pendingCreation||!servers.available||!!roomConfigError(roomConfig,mode==='ai'?aiCount+1:mode==='practice'?1:maxPlayers,mode==='practice')))}>{busy ? '正在进入…' : mode === 'practice' ? '开始自己练习' : mode === 'ai' ? '开始人机对战' : mode === 'create' ? '创建房间' : role === 'spectator' ? '观战' : '加入'}<Icon kind="arrow" /></Button></div>
-        {mode === 'join' && code && roomDirectory}
-      </form></div>}
+  const joinTarget = parseRoomCode(joinCode);
+  const foreignCode = !!joinTarget?.backendId && joinTarget.backendId !== SITE_BACKEND_ID;
+  const nicknameInput = (id: string, required = false) => <input id={id} name="name" placeholder="比如：跑不动同学" autoComplete="nickname" maxLength={20} value={name} onChange={event => setName(event.target.value)} required={required} disabled={busy} />;
+  const blocked = busy || !!pendingCreation;
+  const unavailable = entryConnection === 'error';
+
+  return <main className="home home-stage-shell">
+    <section className={`hero carnival-stage${paused ? ' is-paused' : ''}`}>
+      <div className="carnival-stage-backdrop" aria-hidden="true">
+        <div className="stage-bunting">{Array.from({ length: 12 }, (_, index) => <i key={index} />)}</div>
+        <div className="hero-orbit" />
+        <div className="stage-start-line" />
+        <div className="hero-finish"><Icon kind="flag" size={58} /></div>
+      </div>
+      <div className="hero-title">
+        <div className="hero-title-row"><h1>胡闹运动会</h1><span className="hero-stamp"><strong>1–8人</strong></span></div>
+        <p className="stage-hint">点击起跑线选手查看技能</p>
+      </div>
+      <div className="hero-art stage-racers">
+        {characters.slice(0, 6).map((character, index) => <button key={character.id} type="button" className={`stage-racer stage-racer-${index}`} onClick={() => onDetail(character.id)} aria-label={`查看${character.nameZh}的技能`}>
+          <span className="stage-racer-figure"><Avatar id={character.id} /></span><span className="stage-racer-name">{character.nameZh}</span>
+        </button>)}
+      </div>
     </section>
-    <section className="meet-racers"><div className="sample-racers">{characters.slice(0, 6).map(character => <button key={character.id} onClick={() => onDetail(character.id)}><Avatar id={character.id} /><strong>{character.nameZh}</strong></button>)}</div></section>
+    <div className="home-dock-column">
+      <section className="home-action-dock" aria-label="进入游戏">
+        {IS_CN_SITE ? <div className="dock-nickname dock-nickname-cn">
+          <span className="dock-nickname-label">昵称</span><strong className="dock-nickname-value">{fixedNickname.name}</strong>
+          <button type="button" className="dock-reroll-button" disabled={blocked} aria-label="更换随机昵称" title="更换随机昵称" onClick={() => setFixedNickname(previous => { let next = randomNickname(); while (next.id === previous.id) next = randomNickname(); return next; })}><Icon kind="dice" size={20} /></button>
+        </div> : <div className="dock-nickname dock-nickname-global"><label className="dock-nickname-label" htmlFor="entry-name">昵称</label>{nicknameInput('entry-name')}</div>}
+        <div className="home-dock-actions">
+          {([['create', '创建房间', 'flag'], ['join', '加入房间', 'people'], ['practice', '单人练习', 'dice']] as const).map(([kind, label, icon]) =>
+            <button key={kind} id={`${kind}-tab`} type="button" className={`home-dock-tile${kind === 'create' ? ' home-dock-primary' : ''}`} disabled={busy || (kind !== 'join' && !!pendingCreation)} aria-haspopup="dialog" onClick={() => openEntry(kind)}>
+              <span className="dock-tile-icon"><Icon kind={icon} size={24} /></span><strong>{label}</strong>
+            </button>)}
+        </div>
+      </section>
+      <div className="home-meta-strip">
+        {pendingCreation && <button type="button" className="home-meta-link is-alert" disabled={busy} onClick={() => void retryPendingCreation()}>{retryError || (busy ? '正在确认建房…' : '重试原建房请求')}</button>}
+        <OwnedRoomReturn onResume={onResume} disabled={busy} />
+        <button type="button" className="home-meta-link" aria-haspopup="dialog" onClick={() => { setError(''); setDirectoryOpen(true); }}>公开房间 <span className="home-meta-count">{directory.rooms.length}</span></button>
+        {unavailable && <button type="button" className="home-meta-link is-alert" disabled={busy} onClick={() => void servers.refresh()}>连接失败 · 重新检测</button>}
+      </div>
+    </div>
+    {entry && <Modal key={entry} title={entry === 'create' ? '创建房间' : entry === 'join' ? '加入房间' : '单人练习'} busy={busy} fitVisualViewport={entry === 'join'} onClose={closeEntry}>
+      <form className="home-modal-form" onSubmit={event => { event.preventDefault(); void enterSelected(); }}>
+        {entry === 'practice' && <div className="practice-mode-switch" role="group" aria-label="练习模式">
+          {([['practice', '纯单人练习'], ['ai', '人机对战']] as const).map(([kind, label]) => <button type="button" className="practice-mode-option" key={kind} aria-pressed={practiceMode === kind} disabled={busy} onClick={() => { setPracticeMode(kind); setError(''); }}><strong>{label}</strong></button>)}
+        </div>}
+        {entry === 'join' ? <>
+          <fieldset className="join-role" disabled={busy}><legend>加入身份</legend>{([['player', '参赛'], ['spectator', '观战']] as const).map(([value, label]) => <label key={value}><input type="radio" name="roomRole" value={value} checked={role === value} onChange={() => setRole(value)} /><span>{label}</span></label>)}</fieldset>
+          <label>房间码<input name="roomCode" className="room-code-input" data-modal-focus="" placeholder="输入朋友发来的房间码" autoCapitalize="characters" maxLength={12} value={joinCode} onChange={event => { setJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '')); setError(''); }} required disabled={busy} /></label>
+          {foreignCode && <p className="form-error" role="alert">{FOREIGN_INVITATION_ERROR}</p>}
+          {joinTarget && !joinTarget.backendId && <p className="target-backend-note">这是六位旧房间码，将在{IS_CN_SITE ? '国内站' : '海外站'}查询。请与房主确认所属站点。</p>}
+        </> : mode === 'ai' ? <label>AI 人数<select aria-label="AI 人数" value={aiCount} disabled={busy} onChange={event => setAiCount(Number(event.target.value))}>{Array.from({ length: 7 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n} 位 AI{n === 1 ? ' · 两人双角色' : n >= 6 ? ' · 扩展规则' : ''}</option>)}</select></label>
+          : mode === 'create' && <>
+            <div className="form-split">
+              <label>房间人数上限<select value={maxPlayers} disabled={busy} onChange={event => setMaxPlayers(Number(event.target.value))}>{Array.from({ length: 7 }, (_, i) => i + 2).map(n => <option key={n} value={n}>{n} 人{n >= 7 ? ' · 扩展规则' : n === 2 ? ' · 双角色' : ' · 标准'}</option>)}</select></label>
+              <label>每次操作时限<select value={timeoutSeconds} disabled={busy} onChange={event => setTimeoutSeconds(Number(event.target.value))}><option value={0}>不限时</option><option value={60}>60 秒</option><option value={90}>90 秒</option><option value={120}>120 秒</option><option value={180}>180 秒</option></select></label>
+            </div>
+            <label>房间可见性<select value={roomConfig.visibility ?? 'public'} disabled={busy} onChange={event => setRoomConfig({ ...roomConfig, visibility: event.target.value as 'public' | 'private' })}><option value="public">公开 · 房间列表可见</option><option value="private">私密 · 凭邀请或房间码加入</option></select></label>
+          </>}
+        {!IS_CN_SITE && entry !== 'practice' && <label htmlFor="modal-entry-name">昵称{nicknameInput('modal-entry-name', true)}</label>}
+        {entry !== 'join' && <RoomConfigFields key={draftKind} config={roomConfig} onChange={setRoomConfig} disabled={busy} players={playerCount} practice={mode === 'practice'} customDraft={customCompetitionDrafts[draftKind]} onRememberCustom={draft => setCustomCompetitionDrafts(previous => ({ ...previous, [draftKind]: draft }))} />}
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="home-modal-submit"><Button type="submit" disabled={busy || servers.checking || (entry === 'join' ? foreignCode : !!pendingCreation || unavailable || !!roomConfigError(roomConfig, playerCount, mode === 'practice'))}>{busy ? '正在进入…' : entry === 'create' ? '创建房间' : entry === 'practice' ? '开始游戏' : role === 'spectator' ? '观战' : '加入房间'}</Button></div>
+      </form>
+    </Modal>}
+    {directoryOpen && <Modal title="公开房间" busy={busy} onClose={() => setDirectoryOpen(false)}>
+      <div className="home-directory-modal">
+        <RoomDirectory {...directory} busy={busy || servers.checking} onJoin={(roomCode, nextRole) => {
+          if (IS_CN_SITE || name.trim() || readIdentity(roomCode, nextRole, SITE_BACKEND_ID)) {
+            void enterSelected('join', roomCode, nextRole);
+          } else {
+            setJoinCode(roomCode);
+            setRole(nextRole);
+            setDirectoryOpen(false);
+            openEntry('join');
+          }
+        }} />
+        {error && <p className="directory-error" role="alert">{error}</p>}
+      </div>
+    </Modal>}
+    {settingsOpen && <Modal title="设置" onClose={onCloseSettings}>
+      <div className="home-settings-body">
+        <section className="home-settings-section">
+          <h3>线路连接</h3>
+          <BackendSelector statuses={servers.statuses} selected={servers.selected} checking={servers.checking} disabled={blocked} onSelect={servers.choose} onRefresh={() => void servers.refresh()} />
+          {servers.available && !servers.checking && <Button secondary disabled={blocked} onClick={() => void servers.refresh()}>重新检测</Button>}
+        </section>
+        <section className="home-settings-section">
+          <h3>画面与声音</h3>
+          <label className="home-settings-toggle"><input type="checkbox" checked={preferences.lowQuality} onChange={event => preferences.setLowQuality(event.target.checked)} />低画质</label>
+          <label className="home-settings-toggle"><input type="checkbox" checked={preferences.reduceMotion} onChange={event => preferences.setReduceMotion(event.target.checked)} />减少动效</label>
+          <label className="home-settings-toggle"><input type="checkbox" checked={!preferences.muted} onChange={event => preferences.setMuted(!event.target.checked)} />提示音</label>
+          <LandscapeControl className="button button-secondary" />
+        </section>
+        <div className="home-settings-footer"><ProjectLinks settings /></div>
+      </div>
+    </Modal>}
   </main>;
 }
 
-function OwnedRoomReturn({ onResume }: { onResume: (identity: Identity) => void }) {
+function OwnedRoomReturn({ onResume, disabled }: { onResume: (identity: Identity) => void; disabled: boolean }) {
   const [rooms, setRooms] = useState<OwnedRoom[]>([]), [checking, setChecking] = useState(false), [returning, setReturning] = useState(''), [error, setError] = useState('');
-  const [revision, setRevision] = useState(0), checkingRef = useRef(false);
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
+    let fetching = false;
     const refresh = async () => {
-      if (checkingRef.current) return;
+      if (fetching) return;
       const candidates = ownedRoomCandidates();
-      if (!candidates.length) { if(active){setRooms([]);setError('');}return; }
-      checkingRef.current = true;if(active)setChecking(true);
+      if (!candidates.length) { setRooms([]); setError(''); setChecking(false); return; }
+      fetching = true;
+      setChecking(true);
       const results = await Promise.allSettled(candidates.map(identity => checkOwnedRoom(identity)));
-      checkingRef.current = false;
+      fetching = false;
       if (!active) return;
       setRooms(results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []).sort((a,b) => b.lastVisitedAt-a.lastVisitedAt||b.createdAt-a.createdAt));
       setError(results.some(result => result.status === 'rejected') ? '暂时无法确认部分原房间，连接恢复后会重新检查。' : '');setChecking(false);
@@ -402,8 +624,13 @@ function OwnedRoomReturn({ onResume }: { onResume: (identity: Identity) => void 
     }catch(cause){setError(cause instanceof Error?cause.message:'暂时无法返回原房间，请稍后重试。');}
     finally{setReturning('');}
   }
-  if(!rooms.length&&!error&&!checking)return null;
-  return <section className="owned-room-return" aria-label="返回创建的房间"><div className="owned-room-heading"><div><h2>继续游戏</h2></div>{checking&&<span role="status">正在确认房间…</span>}</div>{rooms.length>0&&<div className="owned-room-list">{rooms.slice(0,3).map((room,index)=>{ const external = formatRoomCode(room.code,room.backendId??'cloudflare');return <article key={external} data-testid={`owned-room-${external}`}><div><strong>房间 {external}</strong><span>{backendLabel(room.backendId)} · {room.mode==='practice'?'自己练习':room.mode==='ai'?'人机对战':'好友联机'} · {phaseLabels[room.phase]}</span><small><RoomLifetime expiresAt={room.expiresAt} mode={room.mode} /></small></div><Button disabled={!!returning} onClick={()=>void resume(room)}>{returning===external?'正在返回…':index===0?'返回刚才创建的房间':`返回房间 ${external}`}</Button></article>;})}</div>}{error&&<div className="owned-room-error" role="status"><span>{error}</span><button type="button" className="text-button" disabled={checking} onClick={()=>setRevision(value=>value+1)}>重新检查</button></div>}</section>;
+  return <>
+    {rooms.slice(0, 2).map(room => {
+      const external = formatRoomCode(room.code, room.backendId ?? 'cloudflare');
+      return <button key={external} type="button" className="home-meta-link is-resume" data-testid={`owned-room-${external}`} disabled={disabled || !!returning} onClick={() => void resume(room)}>{returning === external ? '正在返回…' : `继续上次房间 ${external}`}</button>;
+    })}
+    {error && rooms.length > 0 && <button type="button" className="home-meta-link is-alert" disabled={disabled || checking} title={error} onClick={() => setRevision(value => value + 1)}>重新检查房间</button>}
+  </>;
 }
 
 function RoomLifetime({ expiresAt }: { expiresAt?: number; mode?: RoomView['mode'] }) {
@@ -414,7 +641,7 @@ function RoomLifetime({ expiresAt }: { expiresAt?: number; mode?: RoomView['mode
   return <span title={`到期时间：${new Date(expiresAt).toLocaleString('zh-CN')}`}>{minutes ? `剩余 ${minutes >= 60 ? `${Math.floor(minutes / 60)} 小时 ` : ''}${minutes % 60} 分钟` : '即将到期'} · 截止 {new Date(expiresAt).toLocaleString('zh-CN')}</span>;
 }
 
-function RoomDirectory({ busy, onJoin }: { busy: boolean; onJoin: (code: string, role: RoomRole) => void }) {
+function useRoomDirectory() {
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [backends, setBackends] = useState<Awaited<ReturnType<typeof listRoomDirectory>>['backends']>([]);
   const [capacity,setCapacity]=useState<{used:number;limit:number}|undefined>();
@@ -438,7 +665,14 @@ function RoomDirectory({ busy, onJoin }: { busy: boolean; onJoin: (code: string,
     addEventListener('focus', focus);
     return () => { current = false; clearInterval(timer); removeEventListener('focus', focus); };
   }, [revision]);
-  return <section className="room-directory" aria-label="现有房间"><div className="room-directory-heading"><div><h3>现有房间</h3>{capacity&&<p className={`room-capacity${capacity.used>=capacity.limit?' is-full':''}`} role="status">对战房间 {capacity.used} / {capacity.limit}</p>}</div><IconButton icon="refresh" label="刷新列表" disabled={loading} onClick={() => setRevision(value => value + 1)} /></div>{backends?.filter(backend=>!backend.available).map(backend=><p key={backend.backendId} className="directory-error" role="status">{backendLabel(backend.backendId)}：{backend.error||'暂不可用，房间列表读取失败'}</p>)}{error && <p className="directory-error" role="alert">{error}</p>}{!rooms.length ? <p className="directory-empty" role="status">{loading ? '正在寻找赛场…' : error||backends?.some(backend=>!backend.available) ? '部分服务器列表未确认，请稍后刷新或通过房间码加入。' : '还没有房间，快去创建第一场运动会吧。'}</p> : <div className="room-directory-list">{rooms.map(room => {
+  return { rooms, backends, capacity, loading, error, refresh: () => setRevision(value => value + 1) };
+}
+
+function RoomDirectory({ busy, onJoin, rooms, backends, capacity, loading, error, refresh }: ReturnType<typeof useRoomDirectory> & {
+  busy: boolean;
+  onJoin: (code: string, role: RoomRole) => void;
+}) {
+  return <section className="room-directory" aria-label="房间列表"><div className="room-directory-heading"><div>{capacity&&<p className={`room-capacity${capacity.used>=capacity.limit?' is-full':''}`} role="status">对战房间 {capacity.used} / {capacity.limit}</p>}</div><IconButton icon="refresh" label="刷新列表" disabled={loading} onClick={refresh} /></div>{backends?.filter(backend=>!backend.available).map(backend=><p key={backend.backendId} className="directory-error" role="status">{backendLabel(backend.backendId)}：{backend.error||'暂不可用，房间列表读取失败'}</p>)}{error && <p className="directory-error" role="alert">{error}</p>}{!rooms.length ? <p className="directory-empty" role="status">{loading ? '正在寻找赛场…' : error||backends?.some(backend=>!backend.available) ? '部分服务器列表未确认，请稍后刷新或通过房间码加入。' : '暂无公开房间'}</p> : <div className="room-directory-list">{rooms.map(room => {
     const external = formatRoomCode(room.code,room.backendId??'cloudflare');
     const returning = !!readIdentity(room.code, 'player',room.backendId);
     const canJoin = returning || (room.phase === 'lobby' && (!room.mode || room.mode === 'multiplayer') && room.playerCount < room.maxPlayers && room.authorityOnline !== false);
@@ -446,7 +680,7 @@ function RoomDirectory({ busy, onJoin }: { busy: boolean; onJoin: (code: string,
   })}</div>}</section>;
 }
 
-function Lobby({ room, busy, act, copy }: { room: RoomView; busy: boolean; act: (action: GameAction) => void; copy: (value: string, label: string) => void }) {
+function Lobby({ room, busy, act, copy, copyCode }: { room: RoomView; busy: boolean; act: (action: GameAction) => void; copy: (value: string, label: string) => void; copyCode: (value: string) => void }) {
   const self = room.role === 'spectator' ? undefined : room.players.find(player => player.id === room.selfId);
   const ready = room.players.length >= (room.mode==='practice'?1:2) && room.players.every(player => player.ready && player.connected);
   const isHost = room.selfId === room.hostId;
@@ -462,9 +696,9 @@ function Lobby({ room, busy, act, copy }: { room: RoomView; busy: boolean; act: 
     <p id="three-player-description">当前实际入座 3 人，请选择本局每位玩家控制的角色数量。选择将用于全部 {matchRaceCount(room)} 场比赛。</p>
     <fieldset disabled={busy}><legend>每位玩家上场角色</legend>{(['single','double'] as const).map(mode=><label key={mode}><input type="radio" name="threePlayerMode" value={mode} checked={threePlayerMode===mode} onChange={()=>setThreePlayerMode(mode)} /><span><strong>{mode==='single'?'每人单角色':'每人双角色'}</strong><small>{mode==='single'?'共 3 名选手，每场暗选 1 名。':'共 6 名选手，每场暗选 2 名，并安排先后行动顺序。'}</small></span></label>)}</fieldset>
     {modeError&&<p className="form-error" role="alert">{modeError}</p>}
-    <div className="three-player-actions"><Button secondary disabled={busy} onClick={()=>setChoosingMode(false)}>返回大厅</Button><Button disabled={busy||!threePlayerMode||!!modeError} onClick={()=>act({type:'start',threePlayerMode})}>{quickMode?'确认玩法并分配队伍':'确认玩法并开始选秀'}</Button></div>
+    <div className="three-player-actions"><Button secondary disabled={busy} onClick={()=>setChoosingMode(false)}>取消</Button><Button disabled={busy||!threePlayerMode||!!modeError} onClick={()=>act({type:'start',threePlayerMode})}>开始游戏</Button></div>
   </div></Modal>;
-  return <>{modeDialog}<div className="lobby-layout"><section className="player-area"><div className="lobby-count"><span>{room.players.length}<small> / {room.maxPlayers} 人已入座</small></span><span className="ready-count">{room.players.filter(p => p.ready).length} 人已准备</span></div><div className="lobby-seats">{Array.from({ length: room.maxPlayers }, (_, index) => { const player = room.players.find(p => p.seat === index); return player ? <div className={`seat ${player.id === room.selfId ? 'self-seat' : ''}`} key={player.id} style={{ '--player-color': player.color } as CSSProperties}><span className="seat-avatar">{player.name.slice(0, 1)}<span>{player.seat + 1}</span></span><div><strong>{player.name}{player.id === room.selfId && <small>你</small>}{player.isAI && <small>电脑</small>}{!!player.nicknameBadge && <small>#{player.nicknameBadge}</small>}</strong><p>{player.id === room.hostId ? '房主' : '运动员'} · {player.connected ? '在线' : '暂时离线'}</p></div>{isHost&&self&&player.id!==room.hostId&&<button type="button" className="seat-kick" aria-label={`踢出 ${player.name}`} disabled={busy} onClick={()=>{if(window.confirm(`确认将「${player.name}」踢出房间？席位和准备状态将清除，原身份无法继续操作或重连。`))act({type:'kick',playerId:player.id});}}>踢出</button>}<span className={`ready-badge ${player.ready ? 'is-ready' : ''}`}>{player.ready ? '已准备 ✓' : '等准备'}</span></div> : <div className="seat empty-seat" key={index}><span className="empty-avatar">＋</span><span>空位</span></div>; })}</div>{self && <div className="lobby-actions"><Button secondary={self.ready} disabled={busy} onClick={() => act({ type: 'ready', ready: !self.ready })}>{self.ready ? '取消准备' : '我准备好了'}</Button>{isHost && <Button disabled={busy || !ready} onClick={start}><Icon kind="flag" />{quickMode?'分配队伍并选人':'开始选秀'}</Button>}</div>}<p className="helper-text">{!self ? '你正在观战，等待选手准备与房主开局。' : room.players.length < (room.mode==='practice'?1:2) ? '再邀请至少一位朋友，就能开始。' : ready ? isHost ? '全员准备完毕，随时开跑！' : '全员准备完毕，等待房主开局。' : quickMode ? '所有人点击准备后，系统分配队伍，再选择上场选手。' : '所有人点击准备后，房主就能开始选秀。'}</p></section><aside className="lobby-invite"><div className="invite-drawing"><Icon kind="flag" size={86} /></div><button className="invite-code" onClick={() => copy(externalCode, '房间码')} aria-label={`复制房间码 ${externalCode}`} title="复制房间码">{externalCode}<Icon kind="copy" size={20} /></button><Button onClick={() => copy(invite, '邀请链接')}><Icon kind="copy" />复制邀请链接</Button>{isHost && room.players.length > 1 && <details className="transfer-host"><summary>转交房主</summary>{room.players.filter(p => p.id !== room.selfId).map(player => <button key={player.id} disabled={busy} onClick={() => act({ type: 'transfer', playerId: player.id })}>交给 {player.name}</button>)}</details>}</aside></div><RoomConfigPanel room={room} busy={busy} act={act} /></>;
+  return <>{modeDialog}<div className="lobby-layout"><section className="player-area"><div className="lobby-count"><span>{room.players.length}<small> / {room.maxPlayers} 人已入座</small></span><span className="ready-count">{room.players.filter(p => p.ready).length} 人已准备</span></div><div className="lobby-seats">{Array.from({ length: room.maxPlayers }, (_, index) => { const player = room.players.find(p => p.seat === index); return player ? <div className={`seat ${player.id === room.selfId ? 'self-seat' : ''}`} key={player.id} style={{ '--player-color': player.color } as CSSProperties}><span className="seat-avatar">{player.name.slice(0, 1)}<span>{player.seat + 1}</span></span><div><strong>{player.name}{player.id === room.selfId && <small>你</small>}{player.isAI && <small>电脑</small>}{!!player.nicknameBadge && <small>#{player.nicknameBadge}</small>}</strong><p>{player.id === room.hostId ? '房主' : '运动员'} · {player.connected ? '在线' : '暂时离线'}</p></div>{isHost&&self&&player.id!==room.hostId&&<button type="button" className="seat-kick" aria-label={`踢出 ${player.name}`} disabled={busy} onClick={()=>{if(window.confirm(`确认将「${player.name}」踢出房间？席位和准备状态将清除，原身份无法继续操作或重连。`))act({type:'kick',playerId:player.id});}}>踢出</button>}<span className={`ready-badge ${player.ready ? 'is-ready' : ''}`}>{player.ready ? '已准备' : '未准备'}</span></div> : <div className="seat empty-seat" key={index}><span className="empty-avatar">＋</span><span>空位</span></div>; })}</div>{self && <div className="lobby-actions"><Button secondary={self.ready} disabled={busy} onClick={() => act({ type: 'ready', ready: !self.ready })}>{self.ready ? '取消准备' : '准备'}</Button>{isHost && <Button disabled={busy || !ready} onClick={start}><Icon kind="flag" />开始游戏</Button>}</div>}<p className="helper-text">{!self ? '你正在观战，等待选手准备与房主开局。' : room.players.length < (room.mode==='practice'?1:2) ? '再邀请至少一位朋友，就能开始。' : ready ? isHost ? '全员准备完毕，随时开跑！' : '全员准备完毕，等待房主开局。' : quickMode ? '所有人点击准备后，系统分配队伍，再选择上场选手。' : '所有人点击准备后，房主就能开始选秀。'}</p></section><aside className="lobby-invite"><div className="invite-drawing"><Icon kind="flag" size={86} /></div><RoomCodeChip code={externalCode} onCopy={copyCode} /><Button onClick={() => copy(invite, '邀请链接')}><Icon kind="copy" />邀请朋友</Button>{isHost && room.players.length > 1 && <details className="transfer-host"><summary>转交房主</summary>{room.players.filter(p => p.id !== room.selfId).map(player => <button key={player.id} disabled={busy} onClick={() => act({ type: 'transfer', playerId: player.id })}>交给 {player.name}</button>)}</details>}</aside></div><RoomConfigPanel room={room} busy={busy} act={act} /></>;
 }
 
 function CharacterCard({ id, selected, disabled, onChoose, onDetail, used }: { id: string; selected?: boolean; disabled?: boolean; onChoose?: () => void; onDetail: ShowCharacter; used?: boolean }) {
@@ -536,7 +770,7 @@ function Selection({ room, busy, act, onDetail }: { room: RoomView; busy: boolea
   </>;
 }
 
-function Race({ lightingClock,lightingRunning,room, busy, leavingBusy, canClose, act, onDetail, presentation, lowQuality, setLowQuality, reduceMotion, setReduceMotion, muted, setMuted, animationSpeed, setAnimationSpeed, online, onRename, onRules, onEnd, onLeave, onInvite, onLobby, onServer }: { lightingClock:RoomLightingClock;lightingRunning:boolean;room: RoomView; busy: boolean; leavingBusy: boolean; canClose: boolean; act: (action: GameAction) => void; onDetail: ShowCharacter; presentation: UsePresentationResult; lowQuality: boolean; setLowQuality: (value: boolean) => void; reduceMotion: boolean; setReduceMotion: (value: boolean) => void; muted: boolean; setMuted: (value: boolean) => void; animationSpeed: number; setAnimationSpeed: (value: number) => void; online: boolean; onRename: () => void; onRules: () => void; onEnd: () => void; onLeave: () => void; onInvite: () => void; onLobby: () => void; onServer: (target: BackendId) => void }) {
+function Race({ lightingClock,lightingRunning,room, busy, leavingBusy, canClose, act, onDetail, presentation, lowQuality, setLowQuality, reduceMotion, setReduceMotion, muted, setMuted, animationSpeed, setAnimationSpeed, online, onRename, onRules, onEnd, onLeave, onInvite, lobbyURL, requestLobby, externalCode, onCopyCode, onServer, canRoll, sameStage, isMyTurn, eventNotice }: { lightingClock:RoomLightingClock;lightingRunning:boolean;room: RoomView; busy: boolean; leavingBusy: boolean; canClose: boolean; act: (action: GameAction) => void; onDetail: ShowCharacter; presentation: UsePresentationResult; lowQuality: boolean; setLowQuality: (value: boolean) => void; reduceMotion: boolean; setReduceMotion: (value: boolean) => void; muted: boolean; setMuted: (value: boolean) => void; animationSpeed: number; setAnimationSpeed: (value: number) => void; online: boolean; onRename: () => void; onRules: () => void; onEnd: () => void; onLeave: () => void; onInvite: () => void; lobbyURL: string; requestLobby: () => void; externalCode: string; onCopyCode: (code: string) => void; onServer: (target: BackendId) => void; canRoll: boolean; sameStage: boolean; isMyTurn: boolean; eventNotice: EventNotice | null }) {
   busy = busy || !!room.pause;
   const [appearanceMode, setAppearanceMode] = useState(() => { try { return sceneAppearance(localStorage.getItem('magical-athlete:scene-appearance')); } catch { return sceneAppearance(null); } });
   useEffect(() => { try { localStorage.setItem('magical-athlete:scene-appearance', appearanceMode); } catch { /* Optional local preference. */ } }, [appearanceMode]);
@@ -555,10 +789,8 @@ function Race({ lightingClock,lightingRunning,room, busy, leavingBusy, canClose,
   const showing = presentation.displayRoom ?? room;
   const playbackRacer = presentation.racers.find(r => r.id === beat?.source);
   const playbackLabel = beat?.kind === 'intro' ? '选手入场' : beat?.kind === 'duel-dice' ? '双方决斗掷骰' : beat?.kind === 'dice' ? '正在掷骰' : beat?.kind === 'move' ? beat.motions.some(m => trackMovementDistance(showing.track,m.path)*(showing.trackState?.reversed?-1:1)<0) ? '后退移动' : beat.motions.length > 1 ? '同时移动' : '向前出发' : beat?.kind === 'swap' ? '交换位置' : beat?.kind === 'warp' ? '传送中' : beat?.kind === 'trip' ? '绊倒了！' : beat?.kind === 'score' ? '积分变化' : beat?.kind === 'recover' ? '起身' : beat?.kind === 'eliminate' ? '淘汰' : beat?.kind === 'finish' ? '冲过终点！' : '技能连锁';
-  const sameStage = showing.phase === room.phase && showing.round === room.round;
   const pendingChoice = !playing && sameStage ? room.pending : undefined;
   useEffect(() => setRacePanel(previous => previous === 'menu' ? undefined : previous), [pendingChoice?.id, room.code, room.phase]);
-  const canRoll = !busy && !playing && sameStage && mine && !room.pending && !room.waitingFor && (!room.turnStage || room.turnStage === 'roll');
   const qualitySuggestion = useQualitySuggestion({ enabled: !lowQuality && !reduceMotion && online && showing.phase === 'race', blocked: !!racePanel || !!pendingChoice || !!room.pending || presentation.paused || beat?.kind === 'dice' || beat?.kind === 'duel-dice' || beat?.kind === 'intro' || !!beat?.abilityReveal, setLowQuality });
   const actorName = active ? characterName(active.characterId) : '选手';
   const status = room.pause ? '比赛已暂停 · 等待房主恢复' : playing ? `${playbackRacer ? characterName(playbackRacer.characterId) + ' · ' : ''}${playbackLabel}` : pendingPrompt(room) ? pendingPrompt(room) : room.turnStage === 'starting' ? `${actorName} · 正在处理回合开始技能` : mine ? `${actorName} · 轮到你了，掷骰出发` : `${player?.name ?? '选手'}的${actorName}正在行动`;
@@ -567,11 +799,13 @@ function Race({ lightingClock,lightingRunning,room, busy, leavingBusy, canClose,
     {beat?.abilityReveal && <AbilityReveal key={beat.key} reveal={beat.abilityReveal} onDetail={onDetail} />}
     <div className="race-hud-top">
       <nav className="race-hud-buttons" aria-label="比赛工具">
+        <LobbyReturnChip inRoom onConfirmRequest={requestLobby} disabled={leavingBusy || !!readPendingCreation()} href={lobbyURL} />
+        <RoomCodeChip compact code={externalCode} onCopy={onCopyCode} />
         <IconButton icon="menu" label="比赛菜单" data-testid="presentation-settings" aria-expanded={settingsOpen} aria-controls="presentation-settings-panel" onClick={() => setSettingsOpen(true)} />
-        <IconButton icon="trophy" label="累计积分" aria-haspopup="dialog" onClick={() => { setSettingsOpen(false); setRacePanel('scores'); }} />
+        <IconButton icon="trophy" className="race-hud-secondary" label="累计积分" aria-haspopup="dialog" onClick={() => { setSettingsOpen(false); setRacePanel('scores'); }} />
         <IconButton icon="log" label="事件记录" aria-haspopup="dialog" onClick={() => { setSettingsOpen(false); setRacePanel('log'); }} />
-        <IconButton icon="rules" label="帮助与规则" aria-haspopup="dialog" onClick={onRules} />
-        <IconButton icon={muted ? 'mute' : 'sound'} label={muted ? '开启提示音' : '关闭提示音'} aria-pressed={!muted} onClick={() => setMuted(!muted)} />
+        <IconButton icon="rules" className="race-hud-secondary" label="玩法规则" aria-haspopup="dialog" onClick={onRules} />
+        <IconButton icon={muted ? 'mute' : 'sound'} className="race-hud-secondary" label={muted ? '开启提示音' : '关闭提示音'} aria-pressed={!muted} onClick={() => setMuted(!muted)} />
         <RoomPauseControl room={room} busy={leavingBusy || !online} act={act} compact />
       </nav>
       <div className="race-match-label"><strong>{spectator && '观战 · '}{showing.round} / {matchRaceCount(room)} <span>· {TRACKS[showing.track].name}</span></strong><span className={`connection ${online ? 'is-online' : ''}`} aria-label={online ? '已连接' : '正在重连'} title={online ? '已连接' : '正在重连'}><Icon kind="connection" size={15} />{!online && '重连中'}</span></div>
@@ -581,8 +815,11 @@ function Race({ lightingClock,lightingRunning,room, busy, leavingBusy, canClose,
       {showing.phase === 'race' && <div className={`race-status-pill ${canRoll ? 'is-mine' : ''}`} role="status" data-testid="animation-phase">{(playing ? playbackRacer : active) && <span className="status-portrait"><Avatar id={(playing ? playbackRacer : active)!.characterId} /></span>}<span className="race-status-copy" title={status}>{room.pause ? '已暂停' : playing ? playbackLabel : (room.pending ? room.pending.playerId === room.selfId ? '你来选' : `${(room.players.find(player => player.id === room.pending!.playerId)?.seat ?? 0) + 1}号选择` : room.waitingFor ? '等待选择' : undefined) || (room.turnStage === 'starting' ? '回合开始技能' : mine ? '轮到你' : `${player ? `${player.seat + 1}号` : ''}行动中`)}</span><Countdown deadline={room.deadline} />{playing && <button className="skip-animation" data-testid="skip-animation" disabled={presentation.paused} onClick={presentation.skip} aria-label="跳过动画" title="跳过动画"><Icon kind="skip" size={18} /></button>}</div>}
       <TrackInfo room={showing} queue={presentation.state?.queue} onDetails={() => setRacePanel('track')} />
     </div>
+    {eventNotice && showing.phase === 'race' && !settingsOpen && <button type="button" className="event-notice-banner" aria-haspopup="dialog" title="打开事件记录" onClick={() => setRacePanel('log')}>
+      <span className="event-notice-text" role="status">{eventNotice.text}</span>{eventNotice.extraCount > 0 && <span className="event-notice-badge">+{eventNotice.extraCount} 项</span>}
+    </button>}
     <RaceOrder room={room} racers={showing.racers} order={showing.baseTurnOrder} activeId={playing ? beat?.source : active?.id} onDetail={onDetail} />
-    {!playing && showing.phase !== 'race' ? <div className="race-results-overlay"><Results room={showing} busy={busy || !sameStage} closeDisabled={leavingBusy || !canClose} onEnd={onEnd} act={act} onDetail={onDetail} /></div> : pendingChoice ? <ChoiceDock room={room} busy={busy} act={act} onDetail={onDetail} /> : showing.phase === 'race' && <div className="floating-roll"><span className="roll-caption" data-testid={beat?.kind === 'dice' || beat?.kind === 'duel-dice' ? undefined : 'dice-value'}>{!playing && room.lastRoll && <span className="last-roll-numbers" aria-label={`上次骰面 ${room.lastRoll.face}，移动 ${room.lastRoll.distance} 格`}><Icon kind="dice" size={16} /><b>{room.lastRoll.face}</b><Icon kind="move" size={16} /><b>{room.lastRoll.distance}</b><small>格</small></span>}</span>{spectator ? <span className="spectator-race-label">观战中 · 赛况自动同步</span> : <Button className="race-roll-button" data-testid="roll-button" disabled={!canRoll} onClick={() => act({ type: 'roll' })}><Icon kind="dice" size={27} />{room.pause ? '已暂停' : playing ? '演出中' : busy ? '正在处理…' : canRoll ? '掷骰子' : room.waitingFor || room.pending ? '等待选择' : mine ? '准备中' : `等待${player ? `${player.seat + 1}号` : '选手'}`}</Button>}</div>}
+    {!playing && showing.phase !== 'race' ? <div className="race-results-overlay"><Results room={showing} busy={busy || !sameStage} closeDisabled={leavingBusy || !canClose} onEnd={onEnd} act={act} onDetail={onDetail} /></div> : pendingChoice ? <ChoiceDock room={room} busy={busy} act={act} onDetail={onDetail} isMyTurn={isMyTurn} /> : showing.phase === 'race' && <div className="floating-roll" data-your-turn={canRoll ? 'true' : undefined}><span className="roll-caption" data-testid={beat?.kind === 'dice' || beat?.kind === 'duel-dice' ? undefined : 'dice-value'}>{!playing && room.lastRoll && <span className="last-roll-numbers" aria-label={`上次骰面 ${room.lastRoll.face}，移动 ${room.lastRoll.distance} 格`}><Icon kind="dice" size={16} /><b>{room.lastRoll.face}</b><Icon kind="move" size={16} /><b>{room.lastRoll.distance}</b><small>格</small></span>}</span>{spectator ? <span className="spectator-race-label">观战中 · 赛况自动同步</span> : <Button className="race-roll-button" data-testid="roll-button" disabled={!canRoll} onClick={() => act({ type: 'roll' })}><Icon kind="dice" size={27} />{room.pause ? '已暂停' : playing ? '演出中' : busy ? '正在处理…' : canRoll ? '掷骰子' : room.waitingFor || room.pending ? '等待选择' : mine ? '准备中' : `等待${player ? `${player.seat + 1}号` : '选手'}`}</Button>}</div>}
     {racePanel && racePanel !== 'menu' && <Modal title={racePanel === 'scores' ? '累计积分' : racePanel === 'log' ? '事件记录' : '本场赛事与地图'} onClose={() => setRacePanel(undefined)}><div className="race-detail-content">{racePanel === 'scores' ? <Scoreboard room={room} /> : racePanel === 'log' ? <EventLog room={room} /> : <TrackDetails room={showing} queue={presentation.state?.queue} />}</div></Modal>}
     {settingsOpen && <RaceMenuPanel onClose={() => setSettingsOpen(false)}><div className="race-menu-content">
       <nav className="race-menu-shortcuts" aria-label="赛况速览">
@@ -602,17 +839,16 @@ function Race({ lightingClock,lightingRunning,room, busy, leavingBusy, canClose,
       </div></details>
       <details className="race-menu-section" name="race-menu-sections"><summary><Icon kind="menu" /><span>更多操作</span></summary><div className="race-menu-section-body">
         <div className="race-menu-links">
-          <Button secondary onClick={() => leaveMenu(onRules)}><Icon kind="rules" />帮助与规则</Button>
+          <Button secondary onClick={() => leaveMenu(onRules)}><Icon kind="rules" />玩法规则</Button>
           {!IS_CN_SITE && !spectator && <Button secondary onClick={() => leaveMenu(onRename)}>修改昵称<span className="race-menu-action-meta">剩余 {room.renameRemaining ?? 1} 次</span></Button>}
           {room.mode !== 'practice' && room.mode !== 'ai' && <Button secondary onClick={onInvite}><Icon kind="copy" />邀请朋友</Button>}
-          <Button secondary disabled={leavingBusy} onClick={() => leaveMenu(onLobby)}><Icon kind="back" />返回游戏大厅</Button>
-          <Button secondary disabled={leavingBusy} onClick={() => leaveMenu(onLeave)}>{spectator ? '退出观看' : '退出房间'}</Button>
+          <Button secondary disabled={leavingBusy} onClick={() => leaveMenu(onLeave)}>退出房间</Button>
         </div>
         <ServerChoices current={room.backendId} disabled={leavingBusy || !!readPendingCreation()} onSelect={target => leaveMenu(() => onServer(target))} />
         <p className="race-menu-note"><RoomLifetime expiresAt={room.expiresAt} mode={room.mode} /> · {room.spectators?.filter(spectator => spectator.connected).length ?? 0} 人观战</p>
         <p className="race-menu-note">{room.mode === 'practice' ? '单人练习规则' : multiplayerModeLabel(room)}<br />拖动平移 · 滚轮或双指缩放 · {spectator ? '跟随选手' : '回到自己'}可恢复自动观看{room.hosting === 'browser' && <><br />请保持计算房主网页打开。对局进度自动保存在原浏览器中。</>}</p>
       </div></details>
-      {!spectator && room.hostId === room.selfId && <div className="race-menu-danger"><button className="end-room-button" disabled={leavingBusy || !canClose} onClick={() => leaveMenu(onEnd)}>结束房间</button></div>}
+      {!spectator && room.hostId === room.selfId && <div className="race-menu-danger"><button className="end-room-button" disabled={leavingBusy || !canClose} onClick={() => leaveMenu(onEnd)}>解散房间</button></div>}
       <p className="race-menu-footer">房间 {formatRoomCode(room.code,room.backendId??'cloudflare')} · {backendLabel(room.backendId)}</p>
     </div></RaceMenuPanel>}
   </section>;
@@ -634,7 +870,7 @@ function Results({ room, busy, closeDisabled, onEnd, act, onDetail }: { room: Ro
   const placements = result?.placements ?? [];
   const playerOrder = [...new Set(placements.map(place => place.playerId))];
   const groups = playerOrder.map(playerId => placements.filter(place => place.playerId === playerId));
-  return <section className="results-panel"><div className="results-title"><Icon kind="trophy" size={30} /><div><h2>{finished ? `${winners.map(p => p.name).join('、')}夺冠！` : `第 ${room.round} 场，收工！`}</h2><p>{room.continuation ? '本场结束，结果展示完毕后房间自动解散。' : finished ? `${matchRaceCount(room)} 场 · 总成绩` : ''}</p></div></div>{result?.drawReason==='forced-cycle'&&<p className="round-draw-notice" role="status" title="本场强制循环，按项目房规和局收尾：保留已取得名次和积分，未完赛选手不追加名次分。本局按已确认积分继续结算。">强制和局：已确认名次和积分保留，未完赛不追加名次分。</p>}{finished ? <div className="final-ranking">{sorted.map((player, index) => <div key={player.id} className={`rank-${index + 1} ${player.score === sorted[0]?.score ? 'winner' : ''}`}><span className="ranking-number">{player.score === sorted[0]?.score ? '★' : index + 1}</span><i style={{ background: player.color }} /><strong>{player.name}{player.id === room.selfId && <small>你</small>}{player.isAI && <small>电脑</small>}{!!player.nicknameBadge && <small>#{player.nicknameBadge}</small>}</strong><span className="ranking-score">{player.score}<small>分</small></span></div>)}</div> : <div className="round-results">{groups.map(group => <div className="result-team" key={group[0]!.playerId}>{group.map(place => <div className={`result-racer rank-${place.rank}`} key={place.racerId}><span className="rank-medal">{place.rank}</span><button aria-label={`查看${characterName(place.characterId)}详情`} onClick={() => onDetail(place.characterId, place.racerId)}><Avatar id={place.characterId} /></button><div className="result-racer-name"><h3>{characterName(place.characterId)}</h3><p>{room.players.find(p => p.id === place.playerId)?.name}</p></div><strong>＋{place.points}<small>分</small></strong></div>)}</div>)}</div>}<details className="score-audit" name="result-details"><summary>逐场积分明细</summary><div className="results-detail-body">{room.results.map(r=><div key={r.round}><h3>第 {r.round} 场</h3>{r.scores?<table><thead><tr><th>玩家</th><th>名次</th><th>地图</th><th>技能</th><th>赛事</th><th>合计</th></tr></thead><tbody>{r.scores.map(entry=><tr key={entry.playerId}><th>{room.players.find(p=>p.id===entry.playerId)?.name}</th><td>{entry.placement}</td><td>{entry.map}</td><td>{entry.skill}</td><td>{entry.event}</td><td>{entry.total}</td></tr>)}</tbody></table>:<p>旧存档没有分类积分记录，名次奖励见原结果。</p>}</div>)}</div></details>{finished&&!room.continuation&&<RoomConfigPanel room={room} busy={busy} act={act} results />}<div className="results-actions">{room.continuation?<p>本场已结束，结果展示完毕后房间自动解散。</p>:room.role !== 'spectator' && room.selfId === room.hostId ? <div className="results-host-actions" data-testid="results-host-actions"><Button disabled={busy} onClick={() => act({ type: finished ? 'rematch' : 'next' })}>{finished ? '原房间，再来一局' : '前往下一场'}<Icon kind="arrow" /></Button><Button className="button-danger" disabled={closeDisabled} onClick={onEnd}>解散房间<Icon kind="flag" /></Button></div> : <p>等待房主{finished ? '开始新一局' : '进入下一场'}。{room.role !== 'spectator' && '你的位置会保留。'}</p>}</div></section>;
+  return <section className="results-panel"><div className="results-title"><Icon kind="trophy" size={30} /><div><h2>{finished ? `${winners.map(p => p.name).join('、')}夺冠！` : `第 ${room.round} 场，收工！`}</h2><p>{room.continuation ? '本场结束，结果展示完毕后房间自动解散。' : finished ? `${matchRaceCount(room)} 场 · 总成绩` : ''}</p></div></div>{result?.drawReason==='forced-cycle'&&<p className="round-draw-notice" role="status" title="本场强制循环，按项目房规和局收尾：保留已取得名次和积分，未完赛选手不追加名次分。本局按已确认积分继续结算。">强制和局：已确认名次和积分保留，未完赛不追加名次分。</p>}{finished ? <div className="final-ranking">{sorted.map((player, index) => <div key={player.id} className={`rank-${index + 1} ${player.score === sorted[0]?.score ? 'winner' : ''}`}><span className="ranking-number">{player.score === sorted[0]?.score ? '★' : index + 1}</span><i style={{ background: player.color }} /><strong>{player.name}{player.id === room.selfId && <small>你</small>}{player.isAI && <small>电脑</small>}{!!player.nicknameBadge && <small>#{player.nicknameBadge}</small>}</strong><span className="ranking-score">{player.score}<small>分</small></span></div>)}</div> : <div className="round-results">{groups.map(group => <div className="result-team" key={group[0]!.playerId}>{group.map(place => <div className={`result-racer rank-${place.rank}`} key={place.racerId}><span className="rank-medal">{place.rank}</span><button aria-label={`查看${characterName(place.characterId)}详情`} onClick={() => onDetail(place.characterId, place.racerId)}><Avatar id={place.characterId} /></button><div className="result-racer-name"><h3>{characterName(place.characterId)}</h3><p>{room.players.find(p => p.id === place.playerId)?.name}</p></div><strong>＋{place.points}<small>分</small></strong></div>)}</div>)}</div>}<details className="score-audit" name="result-details"><summary>逐场积分明细</summary><div className="results-detail-body">{room.results.map(r=><div key={r.round}><h3>第 {r.round} 场</h3>{r.scores?<table><thead><tr><th>玩家</th><th>名次</th><th>地图</th><th>技能</th><th>赛事</th><th>合计</th></tr></thead><tbody>{r.scores.map(entry=><tr key={entry.playerId}><th>{room.players.find(p=>p.id===entry.playerId)?.name}</th><td>{entry.placement}</td><td>{entry.map}</td><td>{entry.skill}</td><td>{entry.event}</td><td>{entry.total}</td></tr>)}</tbody></table>:<p>旧存档没有分类积分记录，名次奖励见原结果。</p>}</div>)}</div></details>{finished&&!room.continuation&&<RoomConfigPanel room={room} busy={busy} act={act} results />}<div className="results-actions">{room.continuation?<p>本场已结束，结果展示完毕后房间自动解散。</p>:room.role !== 'spectator' && room.selfId === room.hostId ? <div className="results-host-actions" data-testid="results-host-actions"><Button disabled={busy} onClick={() => act({ type: finished ? 'rematch' : 'next' })}>{finished ? '再来一局' : '前往下一场'}</Button><Button className="button-danger" disabled={closeDisabled} onClick={onEnd}>解散房间<Icon kind="flag" /></Button></div> : <p>等待房主{finished ? '开始新一局' : '进入下一场'}。{room.role !== 'spectator' && '你的位置会保留。'}</p>}</div></section>;
 }
 function Scoreboard({ room }: { room: RoomView }) { return <section className="scoreboard"><h2>积分榜 <Icon kind="trophy" size={21} /></h2><div>{[...room.players].sort((a, b) => b.score - a.score).map((player, index) => <div className={player.id === room.selfId ? 'score-self' : ''} key={player.id}><span className="score-rank">{index + 1}</span><i style={{ background: player.color }} /><strong>{player.name}{player.id === room.selfId && <small>你</small>}{player.isAI && <small>电脑</small>}{!!player.nicknameBadge && <small>#{player.nicknameBadge}</small>}</strong>{!player.connected && <span className="offline-note">离线</span>}<b>{player.score}<small>分</small></b></div>)}</div></section>; }
 
@@ -678,19 +914,4 @@ function CharacterModal({ id, racerId, room, onDetail, onClose }: { id: string; 
 
     </div>
   </Modal>;
-}
-function Modal({ title, children, onClose, busy = false, descriptionId }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean; descriptionId?: string }) {
-  const panel = useRef<HTMLDivElement>(null);
-  const close = useRef(onClose);
-  close.current = () => {
-    if (busy || panel.current?.querySelector('[data-submitting="true"]')) return;
-    if (panel.current?.querySelector('[data-unsaved="true"]') && !window.confirm('放弃未保存的修改？')) return;
-    onClose();
-  };
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null; const previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; (panel.current?.querySelector<HTMLElement>('[data-modal-focus]') ?? panel.current)?.focus();
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') close.current(); if (event.key === 'Tab') { const elements = panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a, input:not([disabled]), select:not([disabled]), [tabindex="0"]'); if (!elements?.length) { event.preventDefault(); panel.current?.focus(); return; } const first = elements[0], last = elements[elements.length - 1]; if (event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } };
-    document.addEventListener('keydown', key); return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', key); previous?.focus(); };
-  }, []);
-  return <div className="modal-backdrop" onClick={() => close.current()}><div ref={panel} className="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby={descriptionId} tabIndex={-1} onClick={event => event.stopPropagation()}><div className="modal-header"><h2 id="modal-title">{title}</h2><button type="button" className="close-button" disabled={busy} onClick={() => close.current()} aria-label="关闭"><Icon kind="close" /></button></div>{children}</div></div>;
 }

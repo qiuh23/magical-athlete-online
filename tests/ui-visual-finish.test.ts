@@ -21,9 +21,9 @@ const rules = (file: string, selector: string) => {
 const first = (file: string, selector: string) => rules(file, selector)[0]!;
 
 test('hero keeps its fluid title, paper/yellow gradient and isolated track artwork', () => {
-  assert.match(first('home-entry.css', '.home > .hero').background!, /radial-gradient.*var\(--brand-yellow\).*var\(--paper\)/);
-  assert.equal(first('home-entry.css', '.home .hero h1')['font-size'], 'clamp(32px, 6.8vw, 96px)');
-  assert.equal(first('styles.css', '.hero-art').isolation, 'isolate');
+  assert.match(first('home-entry.css', '.home > .hero.carnival-stage').background!, /radial-gradient.*var\(--brand-yellow\).*var\(--paper\)/);
+  assert.equal(first('home-entry.css', '.home .hero h1')['font-size'], 'clamp(32px, 5.2vw, 96px)');
+  assert.equal(first('home-entry.css', '.home .carnival-stage .hero-art.stage-racers').isolation, 'isolate');
   const header = first('ui-theme.css', '.site-header');
   assert.equal(header.background, 'var(--paper)');
   assert.equal(header['border-bottom'], '1px solid var(--ui-border)');
@@ -44,8 +44,8 @@ test('cards retain isolation below the sticky confirmation at rest, hover and ke
   assert.equal(hover['box-shadow'], 'var(--shadow-2)');
   assert.equal(first('character-cards.css', '.character-card.selected:hover')['box-shadow'], 'var(--shadow-hard)');
   const focus = first('character-cards.css', '.character-card button:focus-visible');
-  assert.equal(focus.outline, '2px solid var(--ui-focus)');
-  assert.equal(focus['outline-offset'], '2px');
+  assert.equal(focus.outline, '3px solid var(--ui-focus)');
+  assert.equal(focus['outline-offset'], '3px');
   assert.equal(first('styles.css', '.sticky-action').position, 'sticky');
   assert.equal(first('styles.css', '.sticky-action')['z-index'], 'var(--z-sticky)');
   assert.match(first('character-cards.css', '.duo-selection .character-card button')['scroll-margin-bottom']!, /190px.*var\(--selection-action-bottom\)/);
@@ -87,20 +87,22 @@ test('medals use exact metal tokens and large bold numerals across viewports', (
   }
 });
 
-test('all game width queries share the 650, 1000 and 1280 boundaries', () => {
+test('all game width queries share the 640 and 1024 boundaries', () => {
   let checked = 0;
   for (const {file, css: sheet} of sheets) sheet.walkAtRules('media', (rule: {params: string}) => {
+    assert.doesNotMatch(rule.params, /(?:570|571)px/);
+    if (/max-height:\s*600px/.test(rule.params)) assert.match(rule.params, /orientation:\s*landscape/);
     for (const match of rule.params.matchAll(/(?:width\s*[:<>]=?\s*)(\d+(?:\.\d+)?)px/g)) {
       checked++;
-      assert.ok([650, 1000, 1280].includes(Number(match[1])), `${file}: ${rule.params}`);
+      assert.ok([640, 1024].includes(Number(match[1])), `${file}: ${rule.params}`);
     }
   });
   assert.ok(checked > 100);
   // These landscape rules must still include 568x320 and 844x390, without
-  // replacing the old 480px floor with a 650px floor that strands small phones.
-  for (const file of ['home-entry.css', 'choice-dock.css', 'race-ui.css', 'visual-first.css']) {
+  // replacing the old 480px floor with a 640px floor that strands small phones.
+  for (const file of ['home-entry.css', 'choice-dock.css', 'race-ui.css', 'ui-theme.css']) {
     const source = readFileSync(new URL(`src/client/${file}`, root), 'utf8');
-    assert.match(source, /orientation:\s*landscape\) and \(max-height:\s*570px\)/);
+    assert.match(source, /orientation:\s*landscape\) and \(max-height:\s*600px\)/);
     assert.doesNotMatch(source, /orientation:\s*landscape\) and \(min-width:/);
   }
 });
@@ -109,8 +111,8 @@ test('focus rings use one color, width and offset, excluding intentionally unfoc
   for (const {file, css: sheet} of sheets) sheet.walkRules((rule: {selector: string; walkDecls: (callback: (d: {prop: string; value: string}) => void) => void}) => {
     if (!rule.selector.includes(':focus')) return;
     rule.walkDecls(d => {
-      if (d.prop === 'outline' && d.value !== 'none' && d.value !== '0') assert.equal(d.value, '2px solid var(--ui-focus)', `${file}: ${rule.selector}`);
-      if (d.prop === 'outline-offset') assert.equal(d.value, '2px');
+      if (d.prop === 'outline' && d.value !== 'none' && d.value !== '0') assert.equal(d.value, '3px solid var(--ui-focus)', `${file}: ${rule.selector}`);
+      if (d.prop === 'outline-offset') assert.equal(d.value, '3px');
       if (d.prop === 'outline-color') assert.equal(d.value, 'var(--ui-focus)');
     });
   });

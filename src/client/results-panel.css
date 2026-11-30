@@ -99,13 +99,13 @@
 }
 .results-panel .results-host-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .results-panel .results-actions > p { padding: 4px 0; }
-@media (max-width: 650px) {
+@media (max-width: 640px) {
   .results-panel .round-results { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .results-panel .result-racer { grid-template-columns: 20px 28px minmax(0, 1fr) auto; padding: 0 4px; }
   .results-panel .result-racer > button { width: 28px; height: 28px; }
   .results-panel .results-title h2 { font-size: 18px; }
 }
-@media (max-height: 500px) and (min-width: 650px) {
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 640px) {
   .race-results-overlay { inset: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
   .results-panel .results-title { padding: 4px 12px; }
   .results-panel .results-title > div { display: flex; align-items: baseline; gap: 12px; }

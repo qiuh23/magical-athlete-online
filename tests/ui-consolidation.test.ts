@@ -45,11 +45,11 @@ test('elevations use canonical tokens, and modal surfaces always use dialog elev
   for (const { file, css } of sheets) css.walkDecls('box-shadow', (declaration: { value: string; parent: { selector: string } }) => {
     checked++;
     assert.match(declaration.value, /^(none|var\(--shadow-(1|2|3|hard)\))$/, `${file}: ${declaration.parent.selector}`);
-    if (/^\.modal-panel(?:$|:has\(\.character-detail\)$)/.test(declaration.parent.selector)) {
+    if (/^dialog\.modal-panel(?:$|:has\(\.character-detail\)$)/.test(declaration.parent.selector)) {
       modalSurfaces++;
       assert.equal(declaration.value, 'var(--shadow-3)');
     }
-    if (declaration.value === 'var(--shadow-hard)') assert.match(declaration.parent.selector, /\.button(?![\w-])|\.race-roll-button(?![\w-])|\.character-card(?![\w-])|#create-tab/);
+    if (declaration.value === 'var(--shadow-hard)') assert.match(declaration.parent.selector, /\.button(?![\w-])|\.race-roll-button(?![\w-])|\.character-card(?![\w-])|#create-tab\.home-dock-primary/);
   });
   assert.ok(checked > 50);
   assert.ok(modalSurfaces > 0);
