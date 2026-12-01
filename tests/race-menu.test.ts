@@ -48,14 +48,20 @@ test('all menu exits keep unsaved settings on cancel and block a submitting form
  for(const label of ['onRules','onRename','onLeave','onEnd'])assert.ok(menu.includes(`leaveMenu(${label})`));
 });
 
-test('menu groups are initially folded and expose only three quick actions',()=>{
+test('menu groups are initially folded and house quick info & utility controls',()=>{
  const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');
  const menu=app.slice(app.indexOf('{settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
  assert.equal((menu.match(/name="race-menu-sections"/g)??[]).length,3);
  assert.doesNotMatch(menu,/<details[^>]*\bopen\b/);
  const quick=menu.slice(menu.indexOf('<nav'),menu.indexOf('</nav>'));
- assert.equal((quick.match(/<Button /g)??[]).length,3);
- for(const label of ['累计积分','事件记录','本场赛事与地图'])assert.ok(quick.includes(`aria-label="${label}"`));
+ assert.equal((quick.match(/<Button /g)??[]).length,5);
+ for(const label of ['累计积分','本场赛事与地图','玩法规则'])assert.ok(quick.includes(`aria-label="${label}"`));
+ assert.match(quick,/事件记录/);
+ assert.match(quick,/提示音/);
+ assert.match(quick,/<RoomPauseControl/);
+ // Top-left HUD bar is slimmed down: no trophy/rules/sound/pause buttons in race-hud-buttons.
+ const hud=app.slice(app.indexOf('<nav className="race-hud-buttons"'),app.indexOf('</nav>',app.indexOf('<nav className="race-hud-buttons"')));
+ assert.doesNotMatch(hud,/icon="trophy"|icon="rules"|icon=\{muted|<RoomPauseControl/);
  assert.match(menu,/<RoomConfigPanel[^>]*compact/);
  const config=readFileSync(new URL('../src/client/RoomConfig.tsx',import.meta.url),'utf8');
  assert.match(config,/open=\{compact\|\|results\?undefined:true\}/);

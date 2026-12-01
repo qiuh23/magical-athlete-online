@@ -1,4 +1,4 @@
-/* Tactile tabletop athlete cards: warm paper shell, pastel halftone stage, bold character colors. */
+/* Tactile tabletop athlete cards: warm paper shell, single-tap pick body, top-right 44px info trigger. */
 @layer tokens, base, components, views, responsive;
 @layer components {
   body:has(.character-grid) { background: var(--paper); }
@@ -13,16 +13,18 @@
   .character-card.used { opacity: .72; }
   .character-card.used .portrait-scene { filter: grayscale(.7); }
 
-  .character-card .character-avatar-detail {
+  .character-card .character-card-main { display: flex; flex-direction: column; flex: 1; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; text-align: left; font: inherit; }
+  .character-card .character-card-main:disabled { opacity: 1; cursor: default; }
+
+  .character-card .character-stage {
     display: flex; flex-direction: column; justify-content: flex-start; position: relative; width: 100%; height: auto; padding: 8px 12px;
     border: 1.5px solid color-mix(in srgb, var(--ui-text) 28%, transparent); border-radius: var(--radius-md);
     background-color: var(--portrait-paper); background-image: radial-gradient(color-mix(in srgb, var(--ui-text) 6%, transparent) 1px, transparent 1px); background-size: 10px 10px;
     overflow: hidden; color: var(--portrait-accent);
   }
-  .character-avatar-detail .portrait-scene { width: 100%; max-width: 248px; margin: 0 auto; }
-  .character-avatar-detail:hover .avatar { transform: none; }
+  .character-stage .portrait-scene { width: 100%; max-width: 248px; margin: 0 auto; }
 
-  .card-print-line { position: relative; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .card-print-line { position: relative; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; padding-right: calc(var(--ui-touch-size) + 4px); white-space: normal; overflow-wrap: anywhere; }
   .card-print-line>span { min-width: 0; }
   .card-number-badge { display: inline-flex; align-items: center; padding: 0 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); font-family: var(--font-display); font-size: 12px; line-height: 1.5; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   .card-timing-badge { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); font-family: var(--ui-font); font-size: 12px; font-weight: 700; line-height: 1.5; }
@@ -33,21 +35,29 @@
   .card-timing-badge.is-turn > i { background: var(--brand-yellow); }
   .card-timing-badge.is-trigger > i { background: var(--ui-text); }
 
-  .character-card .character-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 12px 8px 8px; background: var(--paper); }
+  /* Single top-right 44x44 info button for full details & rulings */
+  .character-card .character-card-info {
+    position: absolute; top: 12px; right: 12px; z-index: var(--z-sticky);
+    display: grid; place-items: center; width: var(--ui-touch-size); height: var(--ui-touch-size);
+    min-width: var(--ui-touch-size); min-height: var(--ui-touch-size); padding: 8px;
+    border: 2px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-1);
+  }
+  .character-card .character-card-info:active { transform: translate(2px, 2px); box-shadow: none; }
+
+  .character-card .character-copy { display: flex; flex-direction: column; flex: 1; width: 100%; min-width: 0; padding: 12px 8px 8px; background: var(--paper); }
   .character-copy h3 { font-family: var(--font-display); font-size: 22px; line-height: 1.25; font-weight: 400; letter-spacing: 0.02em; color: var(--ui-text); overflow-wrap: anywhere; }
   .character-card .english-name { margin: 4px 0 8px; font-family: var(--ui-font); font-size: 12px; line-height: 1.4; font-weight: 600; color: var(--ui-text-muted); overflow-wrap: anywhere; }
+  .card-meta-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .character-copy .edition-badge { align-self: flex-start; max-width: 100%; margin: 0; padding: 4px 8px; background: var(--ui-control); color: var(--ui-text); border: 1px solid var(--ui-border); border-radius: var(--radius-sm); font-size: 12px; line-height: 1.4; font-weight: 600; white-space: normal; }
+  .card-timing-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .card-timing-chip { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--ui-control-border); border-radius: var(--radius-pill); background: var(--ui-control-hover); color: var(--ui-text); font-size: 12px; font-weight: 700; line-height: 1.2; }
   .character-copy .ability-text { min-height: 0; margin-top: 8px; color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
-  .card-actions { margin-top: auto; padding-top: 12px; }
 
-  .character-card .character-pick { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--ui-touch-size); height: auto; margin: 0; padding: 8px 12px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-text); color: var(--paper); box-shadow: var(--shadow-tactile); font-size: 14px; font-weight: 800; }
-  .character-card .character-pick[aria-pressed="true"] { background: var(--brand-yellow); color: var(--ui-text); border-color: var(--ui-text); }
-  .character-card .character-pick:disabled { background: var(--ui-control); border-color: var(--ui-border); color: var(--ui-text-muted); box-shadow: none; opacity: 1; }
-  .character-card .character-pick:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
-  .character-card .detail-button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--ui-touch-size); margin: 8px 0 0; padding: 8px 4px 4px; border: 0; border-top: 1px solid var(--ui-border); background: transparent; color: var(--ui-text-muted); font-size: 12px; font-weight: 700; }
-  .character-card .detail-button span { font-size: 16px; line-height: 1; font-weight: 600; }
+  .character-pick-bar { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--ui-touch-size); margin-top: auto; padding: 8px 12px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-text); color: var(--paper); font-size: 14px; font-weight: 800; }
+  .character-pick-bar.is-selected { background: var(--brand-yellow); color: var(--ui-text); }
+  .character-pick-bar.is-disabled { background: var(--ui-control); border-color: var(--ui-border); color: var(--ui-text-muted); }
 
-  .character-card .selected-tick { position: absolute; top: 36px; right: 10px; z-index: var(--z-sticky); display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--paper); border-radius: 50%; background: var(--brand-blue); color: var(--paper); box-shadow: var(--shadow-1); font-size: 14px; font-weight: 800; }
+  .character-card .selected-tick { position: absolute; bottom: 8px; right: 8px; z-index: var(--z-sticky); display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--paper); border-radius: 50%; background: var(--brand-blue); color: var(--paper); box-shadow: var(--shadow-1); font-size: 14px; font-weight: 800; }
   .character-card .used-label { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: var(--z-sticky); padding: 4px 8px; border: 1.5px solid var(--paper); border-radius: var(--radius-sm); background: var(--ui-text); color: var(--paper); font-size: 12px; font-weight: 800; white-space: nowrap; }
   .character-card button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; z-index: var(--z-dock); }
   .character-detail .identity-name { font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--ui-text); }
@@ -56,13 +66,11 @@
   @media (hover: hover) {
     .character-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hard); }
     .character-card.selected:hover { border-color: var(--brand-blue); box-shadow: var(--shadow-hard); }
-    .character-avatar-detail:hover .avatar { transform: translateY(-3px) rotate(-2deg); }
-    .character-card .character-pick:hover:not(:disabled) { filter: brightness(1.06); }
-    .character-card .character-pick[aria-pressed="true"]:hover:not(:disabled) { filter: none; background: var(--ui-control-hover); }
-    .character-card .detail-button:hover { color: var(--ui-text); }
+    .character-card .character-card-main:hover:not(:disabled) .avatar { transform: translateY(-3px) rotate(-2deg); }
+    .character-card .character-card-info:hover { background: var(--ui-control-hover); }
   }
-  @media (prefers-reduced-motion: reduce) { .character-card:hover, .character-avatar-detail:hover .avatar { transform: none; } }
-  html[data-motion="reduce"] .character-card:hover, html[data-motion="reduce"] .character-avatar-detail:hover .avatar { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .character-card:hover, .character-card .character-card-main:hover .avatar { transform: none; } }
+  html[data-motion="reduce"] .character-card:hover, html[data-motion="reduce"] .character-card .character-card-main:hover .avatar { transform: none; }
 }
 
 @layer responsive {
@@ -72,12 +80,12 @@
   @media (max-width: 640px) {
     .character-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .character-card { padding: 4px; }
-    .character-card .character-avatar-detail { padding: 8px; }
-    .character-avatar-detail .portrait-scene { margin: 4px auto 0; }
+    .character-card .character-stage { padding: 8px; }
+    .character-stage .portrait-scene { margin: 4px auto 0; }
+    .character-card .character-card-info { top: 8px; right: 8px; }
     .character-card .character-copy { padding: 8px 4px 4px; }
     .character-copy .ability-text { font-size: 12px; line-height: 1.65; }
-    .card-actions { padding-top: 8px; }
-    .character-card .character-pick { font-size: 12px; padding: 8px; }
-    .character-card .selected-tick { top: 30px; right: 8px; width: 24px; height: 24px; }
+    .character-pick-bar { font-size: 12px; padding: 8px; }
+    .character-card .selected-tick { bottom: 6px; right: 6px; width: 24px; height: 24px; }
   }
 }

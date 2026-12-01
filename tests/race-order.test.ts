@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RaceOrder } from '../src/client/RaceOrder.js';
+import { createPlayback, presentedPlayers, receiveRoom, completeBeat } from '../src/client/presentation.js';
 import type { RoomView } from '../src/shared/types.js';
 
 const fixture = (): RoomView => ({
@@ -16,13 +17,15 @@ const fixture = (): RoomView => ({
 const render = (room: RoomView, racers = room.racers) => renderToStaticMarkup(createElement(RaceOrder, { room, racers, order: ['r2', 'r0', 'r3', 'r1'], activeId: 'r0', onDetail() {} }));
 const totals = (html: string) => [...html.matchAll(/<span>(-?\d+)<small>分<\/small><\/span>/g)].map(match => Number(match[1]));
 
-test('zero, bonuses and deductions always read public player totals, shared by both racers', () => {
+test('duo player totals are deduplicated per player rather than repeated under each pawn', () => {
   const room = fixture();
-  assert.deepEqual(totals(render(room)), [7, 0, 7, 0]);
+  const initial = render(room);
+  assert.deepEqual(totals(initial), [0, 7]);
+  assert.match(initial, /data-racer-id="r3" data-next="true"/);
   room.players[0]!.score = 9;
-  assert.deepEqual(totals(render(room)), [7, 9, 7, 9]);
+  assert.deepEqual(totals(render(room)), [9, 7]);
   room.players[0]!.score = -2;
-  assert.deepEqual(totals(render(room)), [7, -2, 7, -2]);
+  assert.deepEqual(totals(render(room)), [-2, 7]);
 });
 
 test('confirmed controllers win over stale playback ownership and original identity', () => {
@@ -31,21 +34,48 @@ test('confirmed controllers win over stale playback ownership and original ident
   room.racers[0]!.playerId = 'p1';
   room.racers[2]!.playerId = 'p0';
   const html = render(room, before);
-  assert.deepEqual(totals(html), [0, 7, 7, 0]);
+  assert.deepEqual(totals(html), [0, 7]);
   assert.match(html, /蛋，基础顺序2，2号玩家1，累计7分/);
   assert.match(html, /data-racer-id="r0"/);
 });
 
-test('finishing, elimination, spectating and the next race retain totals and order', () => {
+test('finishing, elimination, spectating and the next race retain deduplicated totals and order', () => {
   const room = fixture();
   room.racers[0]!.finished = true; room.racers[0]!.rank = 1;
   room.racers[1]!.eliminated = true; room.racers[2]!.tripped = true;
   room.selfId = 'spectator'; room.role = 'spectator';
   const html = render(room);
-  assert.deepEqual(totals(html), [7, 0, 7, 0]);
-  assert.match(html, /累计0分，第1名/); assert.match(html, /累计0分，出局/);
+  assert.deepEqual(totals(html), [0, 7]);
+  assert.match(html, /累计0分，当前行动，第1名/); assert.match(html, /累计0分，出局/);
   assert.match(html, /累计7分，绊倒/); assert.doesNotMatch(html, /is-self|\d+格/);
   assert.deepEqual([...html.matchAll(/data-racer-id="([^"]+)"/g)].map(match => match[1]), ['r2', 'r0', 'r3', 'r1']);
   room.round++; room.racers.forEach(racer => { racer.position = 0; racer.finished = racer.eliminated = false; });
-  assert.deepEqual(totals(render(room)), [7, 0, 7, 0]);
+  assert.deepEqual(totals(render(room)), [0, 7]);
+});
+
+test('playback-bound scores never spoil star-tile or finish bonuses while pawns are still moving', () => {
+  const before = fixture();
+  const after: RoomView = {
+    ...before,
+    version: 2,
+    players: [
+      { ...before.players[0]!, score: 7 }, // +2 star + 5 finish
+      before.players[1]!,
+    ],
+    racers: before.racers.map(r => r.id === 'r0' ? { ...r, position: 30, finished: true, rank: 1 } : r),
+    logs: [
+      { id: 1, type: 'move', source: 'r0', targets: ['r0'], before: [20], after: [25], text: '蛋前进到25格' },
+      { id: 2, type: 'score', source: 'r0', scoreDelta: 2, cause: 'track-star', text: '玩家0 +2分（赛道星格）' },
+      { id: 3, type: 'finish', source: 'r0', text: '玩家0的蛋获得第1名，+5分' },
+    ],
+  };
+  let playback = receiveRoom(createPlayback(before), after);
+  // While the move beat is active, neither the star tile (+2) nor finish (+5) has scored yet.
+  assert.equal(presentedPlayers(playback.confirmed, playback.queue)[0]!.score, 0);
+  playback = completeBeat(playback); // finish move -> now on score beat
+  assert.equal(presentedPlayers(playback.confirmed, playback.queue)[0]!.score, 0);
+  playback = completeBeat(playback); // finish score beat -> star +2 applied, finish +5 still queued
+  assert.equal(presentedPlayers(playback.confirmed, playback.queue)[0]!.score, 2);
+  playback = completeBeat(playback); // finish finish beat -> full 7 points shown
+  assert.equal(presentedPlayers(playback.confirmed, playback.queue)[0]!.score, 7);
 });

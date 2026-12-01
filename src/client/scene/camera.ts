@@ -9,7 +9,8 @@ export type CameraMode = 'self' | 'overview';
 export type CameraState = 'self' | 'action' | 'choice' | 'manual' | 'overview' | 'intro';
 export interface CameraFocus { state: CameraState; ids: string[]; positions: number[]; chainId?: string; piece?: 'event-npc' | 'twist-monster' }
 export interface CameraShot { keys: string[]; focus: CameraFocus }
-export interface CameraContext { track: TrackId; trackState?: RoomView['trackState']; compact: boolean; width: number; height: number }
+export interface CameraSafeArea { top: number; bottom: number; left?: number; right?: number }
+export interface CameraContext { track: TrackId; trackState?: RoomView['trackState']; compact: boolean; width: number; height: number; safeArea?: CameraSafeArea }
 export type WorldPoint = [number, number, number];
 export const ACTION_HOLD_MS = 700;
 export const INTRO_STEP_MS = 1350;
@@ -65,7 +66,7 @@ export function planCameraShot(beat: PresentationBeat, racers: Racer[], queue: P
   if (!eligible(beat) || !current.positions.length || !beat.chainId) return { keys: [beat.key], focus: current };
   if (previous && previous.keys.length > 1 && previous.focus.chainId === current.chainId && previous.keys.includes(beat.key)
     && current.ids.every(id => previous.focus.ids.includes(id)) && current.positions.every(position => previous.focus.positions.includes(position))) return previous;
-  const frame = (focus: CameraFocus) => cameraFrame(focus.positions, context.compact, context.width, context.height, false, cameraFocusPoints(focus, racers, context.compact, context.track), false, context.track);
+  const frame = (focus: CameraFocus) => cameraFrame(focus.positions, context.compact, context.width, context.height, false, cameraFocusPoints(focus, racers, context.compact, context.track), false, context.track, context.safeArea);
   const baseline = frame(current);
   const shot: CameraShot = { keys: [beat.key], focus: current };
   let elapsed = beat.naturalDurationMs ?? beat.durationMs;
@@ -146,7 +147,7 @@ export function cameraProject(point: readonly number[], compact: boolean, portra
 }
 
 /** Fit real projected model bounds, including the plinth and the finish arch. */
-export function cameraFrame(positions: number[], compact: boolean, width: number, height: number, overview = false, anchors?: readonly WorldPoint[], closeUp = false, track: TrackId = 'mild') {
+export function cameraFrame(positions: number[], compact: boolean, width: number, height: number, overview = false, anchors?: readonly WorldPoint[], closeUp = false, track: TrackId = 'mild', safeArea?: CameraSafeArea) {
   const points = anchors?.length ? anchors : (positions.length ? positions : [0]).map(position => {
     const point = boardPoint(position, compact, track);
     if (position <= 0) { if (compact) point[2] += START_CENTER_OFFSET; else point[0] += START_CENTER_OFFSET; }
@@ -188,9 +189,14 @@ export function cameraFrame(positions: number[], compact: boolean, width: number
   const fittedHeight = Math.max(...bounds.map(point => Math.abs(point.y))) * 2;
   const spanX = overview ? fittedWidth : Math.max(TILE * (compact ? closeUp ? 2.35 : 2.85 : closeUp ? 3.6 : 5.3), fittedWidth);
   const spanY = overview ? fittedHeight : Math.max(TILE * (compact ? closeUp ? 3.1 : 3.7 : closeUp ? 2.55 : 3.15), fittedHeight);
-  const usableWidth = Math.max(160, width - (compact ? 24 : 80));
-  // Whirly's tall phone overview must clear the minimap and its rule toggle.
-  const verticalMargin = compact ? overview && track === 'whirly-world' ? 380 : 235 : 190;
+  const horizontalMargin = safeArea
+    ? Math.max(compact ? 24 : 48, (safeArea.left ?? 0) + (safeArea.right ?? 0))
+    : compact ? 24 : 80;
+  const usableWidth = Math.max(160, width - horizontalMargin);
+  // Prefer measured HUD safe-area heights when supplied; fall back to legacy margins when absent.
+  const verticalMargin = safeArea
+    ? Math.max(compact && overview && track === 'whirly-world' ? 220 : 120, safeArea.top + safeArea.bottom)
+    : compact ? overview && track === 'whirly-world' ? 380 : 235 : 190;
   const usableHeight = Math.max(180, height - verticalMargin);
   return { x, y, z, zoom: Math.max(candidate?.5:3, Math.min(MAX_CAMERA_ZOOM, usableWidth / spanX, usableHeight / spanY)) };
 }

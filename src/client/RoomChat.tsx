@@ -1,6 +1,5 @@
-import { useRaceHudGeometry } from './useRaceHudGeometry.js';
 import { randomId } from './random-id.js';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ChatSend, RoomView } from '../shared/types.js';
 import { prepareChatSubmission, settleChatSubmission } from './chat-draft.js';
@@ -10,12 +9,11 @@ import { CHAT_NOTICE_CONFIG, ChatNoticeBubble, advanceChatNotices, appendChatNot
 import { STATIONMASTER_CONTACT } from '../shared/security.js';
 import { Icon } from './Icons.js';
 
-export function RoomChat({ room, community, connection, immersive, onRename }: { room: RoomView; community: CommunityState; connection: RoomConnection | null; immersive: boolean; onRename: () => void }) {
+export function RoomChat({ room, community, connection, immersive, suppressNotices = false, onRename }: { room: RoomView; community: CommunityState; connection: RoomConnection | null; immersive: boolean; suppressNotices?: boolean; onRename: () => void }) {
   const [open, setOpen] = useState(false), [text, setText] = useState(''), [sending, setSending] = useState(false), [error, setError] = useState('');
   const readKey = `magical-athlete:chat-read:${room.backendId ?? 'cloudflare'}:${room.code}`;
   const [seen, setSeen] = useState(() => { try { return Number(sessionStorage.getItem(readKey)) || community.latestId; } catch { return community.latestId; } });
   const [newBelow, setNewBelow] = useState(false);
-  const minimapBottom=useRaceHudGeometry(immersive,room.round);
   const [notices,setNotices]=useState<ChatNotice[]>([]);
   const [noticeLimit,setNoticeLimit]=useState(() => matchMedia(`(max-width:${CHAT_NOTICE_CONFIG.mobileBreakpoint}px)`).matches ? CHAT_NOTICE_CONFIG.mobileLimit : CHAT_NOTICE_CONFIG.desktopLimit);
   const noticeRegion=useRef<HTMLDivElement>(null),noticeRects=useRef(new Map<string,DOMRect>());
@@ -35,39 +33,18 @@ export function RoomChat({ room, community, connection, immersive, onRename }: {
   const scrollBottom = () => { if (list.current) list.current.scrollTop = list.current.scrollHeight; bottom.current = true; setNewBelow(false); markRead(); };
   useEffect(() => { if (!open && wasOpen.current) toggle.current?.focus(); wasOpen.current = open; }, [open]);
   useLayoutEffect(() => {
-    if (!immersive || !portal.current) return;
-    // Bottom sheets and live notices reserve their own space. Choices never
-    // participate in this measurement, so resizing a choice cannot move chat.
-    const root = document.documentElement, order = document.querySelector<HTMLElement>('.floating-racers');
-    const map = document.querySelector<HTMLElement>('[data-testid="board-minimap"]'), status = document.querySelector<HTMLElement>('.race-status-stack');
+    if (!immersive) return;
+    const root = document.documentElement;
     root.dataset.raceChatOpen = String(open);
-    const update = () => {
-      root.style.setProperty('--race-chat-height', `${Math.ceil(portal.current!.getBoundingClientRect().height)}px`);
-      if (order) root.style.setProperty('--race-chat-order-height', `${Math.ceil(order.getBoundingClientRect().height)}px`);
-      // Read after the order-height update: the compact map/status row follows
-      // that strip, and position changes need not trigger ResizeObserver.
-      const bottom = Math.max(...[order, map, status].map(element => element?.getBoundingClientRect().bottom ?? 0));
-      root.style.setProperty('--race-chat-clear-top', `${Math.ceil(bottom) + 12}px`);
-    };
-    let frame = 0;
-    const resized = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
-    const observer = new ResizeObserver(update);
-    for (const element of [portal.current, order, map, status]) if (element) observer.observe(element);
-    window.visualViewport?.addEventListener('resize', resized); window.addEventListener('resize', resized); update();
-    return () => {
-      observer.disconnect(); cancelAnimationFrame(frame);
-      window.visualViewport?.removeEventListener('resize', resized); window.removeEventListener('resize', resized);
-      delete root.dataset.raceChatOpen;
-      for (const name of ['--race-chat-height', '--race-chat-order-height', '--race-chat-clear-top']) root.style.removeProperty(name);
-    };
-  }, [immersive, open, notices.length, minimapBottom, room.round]);
+    return () => { delete root.dataset.raceChatOpen; };
+  }, [immersive, open]);
   useEffect(()=>{
     const revision=community.liveRevision??0;
-    if(open||!community.connected)setNotices([]);
+    if(open||!community.connected||suppressNotices)setNotices([]);
     else if(revision>noticed.current){const fresh=(community.liveMessages??[]).filter(message=>message.id>noticedMessage.current);setNotices(previous=>appendChatNotices(previous,fresh,room.selfId,Date.now(),noticeLimit));}
     noticed.current=revision;
     noticedMessage.current=community.liveMessages?.at(-1)?.id??noticedMessage.current;
-  },[community.liveRevision,community.connected,open,room.selfId,noticeLimit]);
+  },[community.liveRevision,community.connected,open,suppressNotices,room.selfId,noticeLimit]);
   useEffect(()=>{
     if(!notices.length)return;
     const next=Math.min(...notices.map(notice=>notice.expiresAt+(notice.leaving?CHAT_NOTICE_CONFIG.exitMs:0)));
@@ -144,8 +121,8 @@ export function RoomChat({ room, community, connection, immersive, onRename }: {
   };
   // A viewport overlay must not inherit any ancestor's transform/containment:
   // those turn fixed coordinates into page-local coordinates during scenes.
-  return createPortal(<aside ref={portal} className={`room-community ${immersive ? 'in-race' : ''} ${open ? 'is-open' : ''}`} style={{'--chat-minimap-bottom':`${minimapBottom}px`} as CSSProperties} data-testid="room-community" onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') setOpen(false); }}>
-    {!open&&notices.length>0&&<div ref={noticeRegion} className="chat-notice-region" aria-live="polite" aria-relevant="additions" aria-label="新聊天消息">{notices.filter(notice=>!community.messages.find(message=>message.id===notice.message.id)?.hidden).slice(-1).map(notice=>{const current=community.messages.find(message=>message.id===notice.message.id);return <ChatNoticeBubble key={notice.message.id} notice={current?{...notice,message:current}:notice} onOpen={()=>setOpen(true)} />;})}</div>}
+  return createPortal(<aside ref={portal} className={`room-community ${immersive ? 'in-race' : ''} ${open ? 'is-open' : ''}`} data-testid="room-community" onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') setOpen(false); }}>
+    {!open&&!suppressNotices&&notices.length>0&&<div ref={noticeRegion} className="chat-notice-region" aria-live="polite" aria-relevant="additions" aria-label="新聊天消息">{notices.filter(notice=>!community.messages.find(message=>message.id===notice.message.id)?.hidden).slice(-1).map(notice=>{const current=community.messages.find(message=>message.id===notice.message.id);return <ChatNoticeBubble key={notice.message.id} notice={current?{...notice,message:current}:notice} onOpen={()=>setOpen(true)} />;})}</div>}
     {!open && <button ref={toggle} type="button" className="chat-toggle" title="房间聊天" aria-label={`房间聊天${unread ? `，${unread} 条未读` : ''}`} aria-expanded={false} aria-controls="room-chat-panel" onClick={() => setOpen(true)}><Icon kind="chat" size={25} />{unread > 0 && <b className="chat-unread" aria-hidden="true">{unread > 99 ? '99+' : unread}</b>}</button>}
     {open && <section className="room-chat" id="room-chat-panel" aria-label="房间聊天" data-testid="room-chat">
       <header><div><strong>房间聊天</strong><small>{community.connected ? '在线' : '连接中…'}</small></div><button type="button" aria-label="收起聊天" onClick={() => setOpen(false)}><Icon kind="close" /></button></header>

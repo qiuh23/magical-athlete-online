@@ -210,9 +210,15 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   .race-menu-panel-header .close-button { display: grid; place-items: center; width:44px;height:44px; min-width: 44px; padding: 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-control); color: var(--ui-text); }
   .race-menu-panel-scroll { min-height: 0; overflow:auto; overscroll-behavior: contain; }
   .race-menu-panel .race-menu-content { padding: 8px 12px 12px; }
-  .race-menu-panel .race-menu-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 4px 0 12px; }
-  .race-menu-panel .race-menu-shortcuts .button { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 66px; padding: 8px 4px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); background: var(--ui-control); color: var(--ui-text); font: 700 14px/1.4 var(--ui-font); }
+  .race-menu-panel .race-menu-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .race-menu-panel .race-menu-shortcuts .button { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 60px; padding: 8px 4px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); background: var(--ui-control); color: var(--ui-text); font: 700 12px/1.4 var(--ui-font); }
+  .race-menu-panel .race-menu-shortcuts .button[aria-pressed="true"] { background: var(--brand-yellow); }
   .race-menu-panel .race-menu-shortcuts .button:hover:not(:disabled) { filter: none; background: var(--ui-control-hover); }
+  .race-menu-pause-slot { display: flex; min-width: 0; }
+  .race-menu-pause-slot .room-pause-actions { width: 100%; display: flex; flex-direction: column; }
+  .race-menu-pause-slot .room-pause-control { width: 100%; min-height: 60px; flex-direction: column; gap: 4px; padding: 8px 4px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); background: var(--ui-control); font-size: 12px; font-weight: 700; }
+  .race-menu-pause-slot .room-pause-description { display: none; }
+  .race-hud-compact-badge { display: none; }
   .race-menu-panel .race-menu-content > .race-menu-section { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; background: transparent; min-width: 0; }
   .race-menu-panel .race-menu-section > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 4px; list-style: none; font: 700 14px/1.5 var(--ui-font); color: var(--ui-text); }
   .race-menu-panel .race-menu-section > summary::-webkit-details-marker { display: none; }
@@ -290,6 +296,7 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 @layer responsive {
 @media (max-width: 1024px) {
   .lobby-invite > .button { width: auto; }
+  .race-hud-compact-badge { display: inline-grid; }
 }
 @media (max-width: 640px) {
   :root { --family-chrome-left: max(12px, env(safe-area-inset-left)); }
@@ -326,7 +333,7 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   html[data-race-chat-open="true"] .immersive-race { --race-chat-choice-bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--race-chat-height, 44px) + 12px); }
   html[data-race-chat-open="true"] .immersive-race .race-hud-top { padding-bottom: 0; }
   html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
-  html[data-race-chat-open="true"] .immersive-race :is(.race-match-label, .scene-camera-toolbar, .minimap-positions) { display: none; }
+  html[data-race-chat-open="true"] .immersive-race :is(.race-match-label, .scene-camera-toolbar, .minimap-roster-toggle) { display: none; }
   html[data-view="race"][data-race-chat-open="true"] body .immersive-race .floating-racers { top: 62px; bottom: auto; left: 12px; right: 12px; width: max-content; max-width: calc(100% - 24px); padding: 4px; }
   html[data-race-chat-open="true"] .immersive-race .board-minimap { top: calc(62px + var(--race-chat-order-height, 72px) + 12px); }
   html[data-race-chat-open="true"]:not([data-chat-compact="true"]) .immersive-race .race-status-stack { top: calc(62px + var(--race-chat-order-height, 72px) + 12px); left: 12px; right: 152px; width: auto; max-height: 96px; overflow: auto; }

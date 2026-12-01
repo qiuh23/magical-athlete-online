@@ -35,12 +35,21 @@
   .minimap-own-avatar { position: relative; display: block; flex: 0 0 29px; width: 29px; height: 29px; border-radius: 50%; background: var(--brand-yellow); border: 1px solid var(--ui-text); }
   .minimap-own-avatar svg { display: block; width: 100%; height: 100%; }
   .minimap-own-avatar > b { position: absolute; bottom: -2px; right: -3px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-text); color: var(--paper); font-size: 12px; line-height: 1; }
-  .minimap-own-position > span:nth-child(2) { display: block; min-width: 0; flex: 1; }
+  .minimap-own-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .minimap-own-numbers { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .minimap-progress-bar { display: block; width: 100%; height: 6px; border-radius: var(--radius-pill); background: var(--paper); border: 1px solid var(--ui-control-border); overflow: hidden; }
+  .minimap-progress-bar > b { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--brand-blue); }
   .minimap-own-position strong { display: block; font-size: 14px; font-weight: 800; white-space: nowrap; }
-  .minimap-own-position small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ui-text-muted); line-height: 1.35; margin-top: 4px; }
+  .minimap-own-position small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ui-text-muted); line-height: 1.35; margin-top: 0; }
   .minimap-own-position > i { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-text); }
 
-  .minimap-positions { display: flex; justify-content: flex-start; gap: 4px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ui-border); }
+  .minimap-roster-toggle { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--ui-border); pointer-events: auto; }
+  .minimap-roster-toggle > summary { display: flex; align-items: center; gap: 4px; min-height: var(--ui-touch-size); padding: 4px 8px; border-radius: var(--radius-sm); background: var(--paper); border: 1px solid var(--ui-control-border); list-style: none; cursor: pointer; font-size: 12px; font-weight: 800; color: var(--ui-text); }
+  .minimap-roster-toggle > summary::-webkit-details-marker { display: none; }
+  .minimap-roster-toggle > summary > small { color: var(--ui-text-muted); font-size: 12px; font-weight: 600; }
+  .minimap-roster-chevron { margin-left: auto; transition: transform var(--duration-2) cubic-bezier(.2,.7,.3,1); }
+  .minimap-roster-toggle[open] .minimap-roster-chevron { transform: rotate(180deg); }
+  .minimap-positions { display: flex; justify-content: flex-start; gap: 4px; flex-wrap: wrap; margin-top: 8px; padding-top: 4px; border-top: 0; }
   .minimap-positions > span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; background: var(--paper); padding: 4px; border-radius: var(--radius-sm); border-bottom: 2px solid; line-height: 1.35; }
   .minimap-positions > span.is-self { background: var(--ui-control-hover); box-shadow: var(--shadow-1); }
   .minimap-positions > span.is-active { background: var(--ui-control); outline: 1.5px solid var(--ui-text); }

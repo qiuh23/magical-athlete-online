@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { TrackId } from '../../shared/tracks.js';
 import type { Racer } from '../../shared/types.js';
-import { cameraFocusPoints, cameraFrame, cameraStep, cameraView, MAX_CAMERA_ZOOM, type CameraFocus } from './camera.js';
+import { cameraFocusPoints, cameraFrame, cameraStep, cameraView, MAX_CAMERA_ZOOM, type CameraFocus, type CameraSafeArea } from './camera.js';
 
 interface Props {
   paused?: boolean;
@@ -18,10 +18,11 @@ interface Props {
   reducedMotion: boolean;
   onManual: () => void;
   root: RefObject<HTMLElement | null>;
+  safeArea?: CameraSafeArea;
 }
 
 /** Demand-rendered follow camera. Manual pan/zoom remains untouched until reset. */
-export function CameraRig({ paused = false, track = 'mild', compact, reset, focus, racers, reducedMotion, onManual, root }: Props) {
+export function CameraRig({ paused = false, track = 'mild', compact, reset, focus, racers, reducedMotion, onManual, root, safeArea }: Props) {
   const { camera, size, invalidate } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
   const userDrag = useRef(false);
@@ -35,9 +36,9 @@ export function CameraRig({ paused = false, track = 'mild', compact, reset, focu
   // overview cannot clip the tabletop through the near plane.
   const candidate=activeMechanismLayout(track).lift>0;
   const eyeDistance = candidate ? Math.max(3,activeMechanismLayout(track).scale*2) : track === 'bridges' ? 2.5 : 1;
-  const frame = cameraFrame(focus.positions, compact, size.width, size.height, focus.state === 'overview', points, closeUp, track);
+  const frame = cameraFrame(focus.positions, compact, size.width, size.height, focus.state === 'overview', points, closeUp, track, safeArea);
   useEffect(() => {
-    const first = cameraFrame(focus.positions, compact, size.width, size.height, focus.state === 'overview', points, closeUp, track);
+    const first = cameraFrame(focus.positions, compact, size.width, size.height, focus.state === 'overview', points, closeUp, track, safeArea);
     camera.position.set(first.x + view.offset[0]*eyeDistance, first.y + view.offset[1]*eyeDistance, first.z + view.offset[2]*eyeDistance);
     camera.up.set(0, 1, 0); camera.lookAt(first.x, first.y, first.z);
     if (camera instanceof THREE.OrthographicCamera) { camera.far = candidate ? 1000 : track === 'bridges' ? 200 : 100; camera.zoom = first.zoom; camera.updateProjectionMatrix(); }

@@ -163,6 +163,71 @@ export function presentedTrackState(room:RoomView,queue:PresentationBeat[]):Room
   return state;
 }
 
+function eventPointsDelta(event: GameEvent, room: RoomView): number | undefined {
+  if (event.type === 'score') {
+    if (typeof event.scoreDelta === 'number' && Number.isFinite(event.scoreDelta)) return event.scoreDelta;
+    const match = /([+-]\d+)\s*分/.exec(event.text);
+    return match ? Number(match[1]) : undefined;
+  }
+  if (event.type === 'finish') {
+    const match = /[，,]\s*\+(\d+)\s*分/.exec(event.text);
+    if (match) return Number(match[1]);
+    if (event.source) {
+      const placed = room.results.at(-1)?.placements.find(place => place.racerId === event.source);
+      if (placed) return placed.points;
+    }
+  }
+  return undefined;
+}
+
+/** Rewind queued score and finish beats so player totals track the playback
+ * cursor and never spoil star tiles or finish bonuses while pawns still move. */
+export function presentedPlayers(
+  room: RoomView,
+  queue: PresentationBeat[],
+  displayedRacers?: readonly Racer[],
+): RoomView['players'] {
+  if (!queue.length) return room.players;
+  const players = room.players.map(player => ({ ...player }));
+  const byId = new Map(players.map(player => [player.id, player]));
+  const racerOwner = new Map<string, string>();
+  if (displayedRacers?.length) {
+    for (const racer of displayedRacers) racerOwner.set(racer.id, racer.playerId);
+  } else {
+    // Reconstruct exact ownership at the playback cursor by replaying chronological
+    // ownership changes from the round's initial owners up to the first queued beat.
+    for (const racer of room.racers) racerOwner.set(racer.id, racer.identityPlayerId ?? racer.playerId);
+    const firstQueuedId = queue[0]?.events[0]?.id ?? Infinity;
+    const allEvents = eventsOf(room);
+    const revealIndex = allEvents.findLastIndex(event => event.type === 'reveal' && event.id < firstQueuedId);
+    const priorEvents = revealIndex >= 0 ? allEvents.slice(revealIndex) : allEvents;
+    for (const event of priorEvents) {
+      if (event.id >= firstQueuedId) break;
+      for (const change of event.changes ?? []) {
+        if (change.playerId !== undefined) racerOwner.set(change.racerId, change.playerId);
+      }
+    }
+  }
+  for (const beat of queue) {
+    for (const event of beat.events) {
+      for (const change of event.changes ?? []) {
+        if (change.playerId !== undefined) racerOwner.set(change.racerId, change.playerId);
+      }
+      const delta = eventPointsDelta(event, room);
+      if (delta !== undefined && delta !== 0) {
+        let playerId = event.source ? racerOwner.get(event.source) : undefined;
+        if (!playerId) {
+          const matched = players.find(player => event.text.startsWith(`${player.name} `) || event.text.startsWith(`${player.name}的`));
+          playerId = matched?.id;
+        }
+        const player = playerId ? byId.get(playerId) : undefined;
+        if (player) player.score -= delta;
+      }
+    }
+  }
+  return players;
+}
+
 /** Queue pressure may gently shorten unstarted beats, never erase their readable
  * screen time. A long causal chain takes longer rather than flashing its steps. */
 const MINIMUM_READABLE_MS:Record<PresentationKind,number>={intro:1000,dice:2500,'duel-dice':3000,move:700,warp:800,swap:800,skill:1500,trip:650,recover:650,score:650,finish:900,eliminate:650};
@@ -301,11 +366,23 @@ export function receiveRoom(state: PlaybackState, room: RoomView, options: { rec
     const oldEvents = eventsOf(room).filter(event => event.id < boundary);
     const oldFresh = oldEvents.filter(event => event.id > state.eventCursor);
     let finalRacers = cloneRacers(state.confirmed.racers);
+    const finalPlayers = state.confirmed.players.map(player => ({ ...player }));
+    const finalPlayersById = new Map(finalPlayers.map(player => [player.id, player]));
     for (const event of oldFresh) {
+      const ownerMap = new Map(finalRacers.map(racer => [racer.id, racer.playerId]));
+      const delta = eventPointsDelta(event, room);
+      if (delta !== undefined && delta !== 0) {
+        let playerId = event.source ? ownerMap.get(event.source) : undefined;
+        if (!playerId) {
+          playerId = finalPlayers.find(player => event.text.startsWith(`${player.name} `) || event.text.startsWith(`${player.name}的`))?.id;
+        }
+        const player = playerId ? finalPlayersById.get(playerId) : undefined;
+        if (player) player.score = Math.max(0, player.score + delta);
+      }
       const beat = beatForEvent(event, state.confirmed);
       if (beat) finalRacers = applyBeatToRacers(finalRacers, beat, room);
     }
-    const oldRoom: RoomView = { ...state.confirmed, logs: oldEvents.slice(-120), presentationEvents: oldEvents, racers: finalRacers, results: room.results, pending: undefined, waitingFor: undefined };
+    const oldRoom: RoomView = { ...state.confirmed, players: finalPlayers, logs: oldEvents.slice(-120), presentationEvents: oldEvents, racers: finalRacers, results: room.results, pending: undefined, waitingFor: undefined };
     const preserved = oldFresh.length ? receiveRoom(state, oldRoom) : state;
     if (preserved.queue.length) return deferRoom({ ...preserved, queue: paceQueuedBeats(preserved.queue, state.queue[0]?.key, room) }, room);
   }
