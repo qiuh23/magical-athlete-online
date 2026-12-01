@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { STADIUM_ASSET_NAMES, STADIUM_PLACEMENTS, instantiateStadiumModel, isClassicStadium, stadiumTileAsset } from '../src/client/scene/stadium/models.js';
 import { TRACKS } from '../src/shared/tracks.js';
 import { boardPoint, TILE } from '../src/client/scene/math.js';
@@ -15,16 +16,17 @@ const manifest = JSON.parse(await readFile(new URL('manifest.json', directory), 
 async function load(name: string) {
   const buffer = await readFile(new URL(`${name}.glb`, directory));
   const manager = new THREE.LoadingManager(); manager.setURLModifier(url => { throw Error(`Unexpected dependency ${url}`); });
-  return new GLTFLoader(manager).parseAsync(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset+buffer.byteLength), '');
+  return new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset+buffer.byteLength), '');
 }
 
-test('all 19 approved stadium GLBs decode with unchanged bytes, PBR and dimensions', async () => {
+test('all 19 stadium GLBs match shipping digests and retain approved PBR and dimensions', async () => {
   assert.equal(STADIUM_ASSET_NAMES.length, 19);
   let bytes = 0, triangles = 0;
   for (const name of STADIUM_ASSET_NAMES) {
     const entry = manifest.assets.find((asset: {id:string}) => asset.id === name);
     const buffer = await readFile(new URL(`${name}.glb`, directory));
     assert.equal(createHash('sha256').update(buffer).digest('hex'), entry.sha256, name);
+    assert.equal(buffer.length, entry.bytes, name);
     const {scene} = await load(name);
     const box = new THREE.Box3().setFromObject(scene), size = box.getSize(new THREE.Vector3());
     size.toArray().forEach((dimension,index)=>assert.ok(Math.abs(dimension-entry.dimensions_xyz_gltf[index])<.002, `${name} axis ${index}`));
@@ -36,6 +38,7 @@ test('all 19 approved stadium GLBs decode with unchanged bytes, PBR and dimensio
         assert.ok(material instanceof THREE.MeshStandardMaterial);
         const expected = entry.material_factors[material.name];
         assert.ok(expected, `${name}/${material.name}`);
+        assert.deepEqual([...material.color.toArray(), material.opacity], expected.baseColorFactor);
         assert.ok(Math.abs(material.roughness-expected.roughnessFactor)<1e-6);
         assert.ok(Math.abs(material.metalness-expected.metallicFactor)<1e-6);
       }

@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Box3,BoxGeometry,BufferAttribute,Matrix4,Mesh,Object3D,Vector3} from 'three';
@@ -10,7 +11,7 @@ import {MECHANISM_FILES,createMechanismInstance} from '../src/client/scene/mecha
 import {mechanismPlacements} from '../src/client/scene/mechanisms/placements.js';
 import {boardPoint,trackConnections,trackNodeIds} from '../src/client/scene/math.js';
 import type {TrackId} from '../src/shared/tracks.js';
-const load=async(file:string)=>{const b=readFileSync(file);return new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');};
+const load=async(file:string)=>{const b=readFileSync(file);return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');};
 const assets=new Map();for(const [kind,file]of Object.entries(MECHANISM_FILES))assets.set(kind,await load('public/models/mechanisms/'+file));
 const tile=await load('public/models/mechanisms/approved_soft_track_tile.glb');tile.scene.updateMatrixWorld(true);
 const tileParts:{name:string;geometry:Mesh['geometry'];local:Matrix4;tree:any}[]=[];

@@ -1,5 +1,5 @@
 {
-  "scope": "Three GLTFLoader parse only; not browser/WebGL/FPS validation",
+  "scope": "Three GLTFLoader with MeshoptDecoder: decoded geometry bounds, primitives and materials",
   "pass": true,
   "assets": [
     {

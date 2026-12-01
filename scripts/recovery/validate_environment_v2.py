@@ -4,10 +4,8 @@ import hashlib
 import itertools
 import json
 import struct
+import subprocess
 from pathlib import Path
-
-import numpy as np
-from scipy.spatial import cKDTree
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / 'public/models/environment-rebuilt-v2'
@@ -16,8 +14,7 @@ WIDTH = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 PERM = list(itertools.permutations(range(3)))
 
 
-def load_glb(path):
-    raw = path.read_bytes()
+def glb_chunks(raw):
     magic, version, total = struct.unpack_from('<III', raw)
     assert magic == 0x46546c67 and version == 2 and total == len(raw)
     chunks = {}
@@ -27,18 +24,73 @@ def load_glb(path):
         at += 8
         chunks[kind] = raw[at:at + length]
         at += length
-    doc = json.loads(chunks[0x4e4f534a])
-    binary = chunks[0x004e4942]
+    return json.loads(chunks[0x4e4f534a]), chunks[0x004e4942]
+
+
+def validate_shipping_contract(entry):
+    raw = (OUT / entry['file']).read_bytes()
+    assert len(raw) == entry['bytes'], entry['file']
+    assert hashlib.sha256(raw).hexdigest() == entry['sha256'], entry['file']
+    blob_header = b'blob ' + str(len(raw)).encode() + b'\0'
+    assert hashlib.sha1(blob_header + raw).hexdigest() == entry['git_blob_sha1'], entry['file']
+    doc, _ = glb_chunks(raw)
+    identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+    for node in doc.get('nodes', []):
+        # All geometry is already baked into the required coordinate space.
+        assert node.get('matrix', identity) == identity, (entry['file'], node)
+        assert node.get('translation', [0, 0, 0]) == [0, 0, 0], (entry['file'], node)
+        assert node.get('scale', [1, 1, 1]) == [1, 1, 1], (entry['file'], node)
+        assert node.get('rotation', [0, 0, 0, 1]) == [0, 0, 0, 1], (entry['file'], node)
+    for mesh in doc['meshes']:
+        for primitive in mesh['primitives']:
+            position = doc['accessors'][primitive['attributes']['POSITION']]
+            assert position['componentType'] == 5126 and not position.get('normalized'), entry['file']
+            view = doc['bufferViews'][position['bufferView']]
+            meshopt = view.get('extensions', {}).get('EXT_meshopt_compression', {})
+            assert meshopt.get('filter', 'NONE') == 'NONE', entry['file']
+
+
+def meshopt_buffer_views(path, views):
+    # Use Three's decoder to recover the buffer views for NumPy's independent
+    # geometry, color and material comparisons against the source export.
+    decoded = subprocess.check_output(['node', '--input-type=module', '-e', """
+        import { readFileSync } from 'node:fs';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+        const bytes = readFileSync(process.argv[1]);
+        const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+        const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
+        for (const view of await gltf.parser.getDependencies('bufferView')) {
+            process.stdout.write(Buffer.from(view));
+        }
+    """, str(path)], cwd=REPO)
+    assert len(decoded) == sum(view['byteLength'] for view in views), path
+    offset = 0
+    for view in views:
+        end = offset + view['byteLength']
+        yield decoded[offset:end]
+        offset = end
+
+
+def load_glb(path):
+    import numpy as np
+
+    doc, binary = glb_chunks(path.read_bytes())
+    views = doc['bufferViews']
+    compressed = 'EXT_meshopt_compression' in doc.get('extensionsUsed', [])
+    buffers = list(meshopt_buffer_views(path, views)) if compressed else None
 
     def accessor(index):
         a = doc['accessors'][index]
-        v = doc['bufferViews'][a['bufferView']]
-        assert 'sparse' not in a and v.get('buffer', 0) == 0
+        view_index = a['bufferView']
+        v = views[view_index]
+        assert 'sparse' not in a and (compressed or v.get('buffer', 0) == 0)
         dt = np.dtype(DTYPE[a['componentType']])
         width = WIDTH[a['type']]
-        offset = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+        buffer = binary if buffers is None else buffers[view_index]
+        offset = (v.get('byteOffset', 0) if buffers is None else 0) + a.get('byteOffset', 0)
         stride = v.get('byteStride', dt.itemsize * width)
-        values = np.ndarray((a['count'], width), dtype=dt, buffer=binary, offset=offset, strides=(stride, dt.itemsize)).copy()
+        values = np.ndarray((a['count'], width), dtype=dt, buffer=buffer, offset=offset, strides=(stride, dt.itemsize)).copy()
         if a.get('normalized'):
             values = values.astype(float) / np.iinfo(dt).max
             if dt.kind == 'i':
@@ -47,11 +99,6 @@ def load_glb(path):
 
     triangles, colors, labels, primitives = [], [], [], []
     for node in doc.get('nodes', []):
-        # Export contract is identity roots and geometry already in required space.
-        assert 'matrix' not in node or np.allclose(np.asarray(node['matrix']).reshape(4, 4), np.eye(4))
-        assert np.allclose(node.get('translation', [0, 0, 0]), [0, 0, 0])
-        assert np.allclose(node.get('scale', [1, 1, 1]), [1, 1, 1])
-        assert np.allclose(node.get('rotation', [0, 0, 0, 1]), [0, 0, 0, 1])
         if 'mesh' not in node:
             continue
         for p in doc['meshes'][node['mesh']]['primitives']:
@@ -75,6 +122,9 @@ def load_glb(path):
 
 
 def match_geometry_and_color(a, ac, b, bc):
+    import numpy as np
+    from scipy.spatial import cKDTree
+
     _, nearest = cKDTree(b.mean(1)).query(a.mean(1), k=min(8, len(b)))
     if nearest.ndim == 1:
         nearest = nearest[:, None]
@@ -99,16 +149,25 @@ def match_geometry_and_color(a, ac, b, bc):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--evidence-dir', type=Path, default=REPO.parent / 'environment-rebuilt-v2-evidence')
+    parser.add_argument('--shipping-contract-only', action='store_true',
+                        help='Check published bytes, hashes, float positions and exact identity transforms')
     args = parser.parse_args()
     manifest_path = OUT / 'asset-manifest.json'
     manifest = json.loads(manifest_path.read_text())
+    assert {entry['file'] for entry in manifest['assets']} == {p.name for p in OUT.glob('*.glb')}
+    for entry in manifest['assets']:
+        validate_shipping_contract(entry)
+        if args.shipping_contract_only:
+            print('SHIPPING_PASS', entry['name'])
+    if args.shipping_contract_only:
+        return
+
+    import numpy as np
+
     reports = []
     for e in manifest['assets']:
         source_blend = REPO.parent / 'materialized-sources/extracted' / e['source']['blend_member']
         assert hashlib.sha256(source_blend.read_bytes()).hexdigest() == e['source']['blend_sha256']
-        raw = (OUT / e['file']).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == e['sha256']
-        assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == e['git_blob_sha1']
         doc, actual, ac, labels, primitives = load_glb(OUT / e['file'])
         expected = np.load(args.evidence_dir / (e['name'] + '.expected.npz'))
         truth, tc, tl = expected['triangles'], expected['colors'], expected['materials']

@@ -137,7 +137,7 @@ test('ordinary local clip playback is unchanged and remains independent of the o
   const { source, clip, playback } = await rig('banana/banana', 'banana', 'move'); playback.dispose();
   const model = cloneToyModel(source, true), mixer = new AnimationMixer(model), action = mixer.clipAction(clip);
   action.setLoop(LoopRepeat, Infinity).play(); mixer.update(.1); close(action.time, .1);
-  const sourceCode = readFileSync(new URL('../src/client/scene/MechanismToyCharacter.tsx', import.meta.url), 'utf8');
+  const sourceCode = readFileSync(new URL('../src/client/scene/ToyCharacter.tsx', import.meta.url), 'utf8');
   assert.match(sourceCode, /if \(presentationRef\.current\) \{ synchronized\.current\?\.sample\(presentationRef\.current\); return; \}/);
   assert.match(sourceCode, /if \(!paused && mixer && animations\.length\) mixer\.update\(Math\.min\(delta, \.1\)\)/);
   assert.match(sourceCode, /\[mixer, animations, animation, characterId, presentation\?\.key\]/, 'same-kind new beats restart, object recreation does not');

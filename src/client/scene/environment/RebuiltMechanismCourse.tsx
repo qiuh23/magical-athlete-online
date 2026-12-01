@@ -24,7 +24,7 @@ export function RebuiltMechanismCourse({track,compact,lowQuality,showTallDecor,o
     {(!environmentReady||!isNaturalMap(track))&&<RebuiltScenery track={track} lowQuality={lowQuality} mode={environmentReady?'ground':'all'}/>}
     <DeckStructure track={track} lowQuality={lowQuality}/>
     <PadBoundary onFailure={onPadFailure}><Suspense fallback={null}><ApprovedDeckPads track={track} lowQuality={lowQuality} onReady={onPadReady}/></Suspense></PadBoundary>
-    <DeckFinish track={track}/>
+    <DeckFinish {...{track,lowQuality,compact}}/>
     {track==='wild'&&!environmentReady&&<Suspense fallback={null}><StadiumAssets fallback={null}>{models=><StadiumDecor models={models} showTallDecor={showTallDecor} infieldOnly/>}</StadiumAssets></Suspense>}
   </group>;
 }
@@ -35,10 +35,11 @@ function DeckStructure({track,lowQuality}:{track:TrackId;lowQuality:boolean}) {
   useEffect(()=>()=>{kit.geometry.dispose();kit.pole.dispose();kit.trimmedPole.dispose();kit.material.dispose();kit.edge.dispose();kit.pads.dispose();kit.roads.dispose();kit.supports.dispose();kit.trimmedSupports.dispose();},[kit]);
   return <group name="raised-route">{[kit.pads,kit.roads,kit.supports,kit.trimmedSupports].map((object,i)=><primitive key={i} object={object} dispose={null}/>)}</group>;
 }
-function DeckFinish({track}:{track:TrackId}) {
+function DeckFinish({track,lowQuality,compact}:{track:TrackId;lowQuality:boolean;compact:boolean}) {
  const kit=useMemo(()=>buildTileFinish(track),[track]);
- const labels=useMemo(()=>{const texture=createTileLabelAtlas(kit.labels);return {...buildTileLabels(kit.labels,texture),texture};},[kit]);
- useEffect(()=>()=>{kit.dispose();labels.dispose();labels.texture.dispose();},[kit,labels]);
+ const labels=useMemo(()=>{const texture=createTileLabelAtlas(kit.labels,{lowQuality,compact});return {...buildTileLabels(kit.labels,texture),texture};},[kit,lowQuality,compact]);
+ useEffect(()=>()=>kit.dispose(),[kit]);
+ useEffect(()=>()=>{labels.dispose();labels.texture.dispose();},[labels]);
  return <group name="complete-tile-finishes"><primitive object={kit.root} dispose={null}/><primitive object={labels.mesh} dispose={null}/></group>;
 }
 

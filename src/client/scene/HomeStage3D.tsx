@@ -96,7 +96,7 @@ function Runner({ index, frame, dragged, characterId, paused, reduceMotion, lowQ
     <mesh rotation={[-Math.PI / 2, 0, 0]} position-y={.014}>
       <ringGeometry args={[.35, .46, 24]} /><meshBasicMaterial ref={halo} color={initial.color} transparent depthWrite={false} />
     </mesh>
-    <ToyCharacter characterId={characterId} color={initial.color} lowQuality={true} castShadow={!lowQuality}
+    <ToyCharacter characterId={characterId} color={initial.color} lowQuality={lowQuality} castShadow={!lowQuality}
       animation={animation} paused={paused || reduceMotion} motionEnabled={!reduceMotion} />
     <mesh position-y={.72} onPointerOver={event => { event.stopPropagation(); onHover(characterId); }}
       onPointerOut={() => onHover(null)} onClick={event => {
@@ -249,7 +249,7 @@ export default function HomeStage3D(props: Props) {
     gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }}
     frameloop={paused || reduceMotion ? 'demand' : 'always'} camera={{ fov: compact ? 42 : 34, near: .2, far: 160 }}>
     <StudioLightingV7 compact={compact} lowQuality={lowQuality} mode="day" stadiumLights={false} boardExtent={extent} />
-    <DioramaStadium environmentReady={false} compact={false} track="mild" lowQuality={lowQuality} racers={[]} showTallDecor={true} />
+    <DioramaStadium environmentReady={false} compact={false} labelCompact={compact} track="mild" lowQuality={lowQuality} racers={[]} showTallDecor={true} />
     <Performance {...props} reduceMotion={reduceMotion} layout={layout} />
   </Canvas>;
 }

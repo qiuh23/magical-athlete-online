@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 /** Exact source mesh triangles and finite projections; never a WebGL certificate. */
 import assert from 'node:assert/strict';
 import {createHash}from'node:crypto';
@@ -12,7 +13,7 @@ import {buildStadiumSeating}from'../../src/client/scene/environment/seating.js';
 import {mechanismLayout}from'../../src/client/scene/mechanisms/layout.js';
 import type{EnvironmentModels}from'../../src/client/scene/environment/runtime.js';
 Object.assign(globalThis,{window:{location:{search:'?environment=1&mechanisms=1'}}});
-const models:EnvironmentModels={};for(const track of Object.keys(TRACKS)as TrackId[])for(const asset of environmentAssets(track))if(!models[asset]){const b=readFileSync(`public${environmentUrl(asset)}`);models[asset]=(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}
+const models:EnvironmentModels={};for(const track of Object.keys(TRACKS)as TrackId[])for(const asset of environmentAssets(track))if(!models[asset]){const b=readFileSync(`public${environmentUrl(asset)}`);models[asset]=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}
 const mechanismPath=process.env.MECHANISM_ENVELOPES;const mechanismBounds=mechanismPath?JSON.parse(readFileSync(mechanismPath,'utf8')):[];
 const reports=[];
 for(const track of Object.keys(TRACKS)as TrackId[]){const options={...mechanismLayout(track),lowQuality:false},kit=buildStadiumSeating(track,models,options);const elements:{name:string;box:Box3;triangles:Triangle[]}[]=[];let triangleCount=0,draws=0;

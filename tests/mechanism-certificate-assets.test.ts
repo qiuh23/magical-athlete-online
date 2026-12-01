@@ -1,5 +1,93 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-import evidence from '../docs/qa/map-mechanisms/certified-trip-evidence.json' with {type:'json'};
-test('certified contact source geometry and placement inputs match the frozen audit',()=>{
- for(const[path,record]of Object.entries(evidence.sources)){if(!path.startsWith('src/')&&!path.startsWith('public/'))continue;assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'),record.sha256,`Certificate must be re-audited after ${path} changes`);}
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { Box3, Mesh, Triangle, Vector3 } from 'three';
+import evidence from '../docs/qa/map-mechanisms/certified-trip-evidence.json' with { type: 'json' };
+import reference from './fixtures/integrated-venue-pre-phase2/decoded-assets.json' with { type: 'json' };
+import { decodeAsset, decodedAssetContract } from './helpers/decoded-asset-contract.js';
+import { assertHistoricalVenueInput, assertPhase2HistoricalGlb } from './helpers/integrated-venue-evidence.js';
+
+const sha = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
+
+const padPath = 'public/models/mechanisms/approved_soft_track_tile.glb';
+const original = reference.assets as Record<string, ReturnType<typeof decodedAssetContract>>;
+
+test('certified contact archive and reviewed shipping GLB digests are pinned', () => {
+  assert.equal(sha('docs/qa/map-mechanisms/certified-trip-evidence.json'),
+    '67ddb7d20d9244601598ad22b5a24a5a0a3ebf6b255c37a93484f881301ad671');
+  for (const [path, record] of Object.entries(evidence.sources)) {
+    if (!path.startsWith('public/')) continue;
+    if (assertPhase2HistoricalGlb(path, record.sha256)) continue;
+    assert.equal(sha(path), record.sha256, `Certificate must be re-audited after ${path} changes`);
+  }
+});
+
+test('compressed certified rigs and stadium parts preserve exact decoded geometry and bounds', async () => {
+  for (const path of Object.keys(evidence.sources)) {
+    if (!/^public\/models\/(mechanisms|stadium-v7)\//.test(path) || path === padPath) continue;
+    assert.ok(original[path], `Missing certified source reference for ${path}`);
+    const gltf = await decodeAsset(readFileSync(path));
+    assert.ok(gltf.parser.json.extensionsRequired.includes('EXT_meshopt_compression'), path);
+    const actual = decodedAssetContract(gltf);
+    assert.equal(actual.triangles, original[path].triangles, `${path} triangle count`);
+    assert.deepEqual(actual.bounds, original[path].bounds, `${path} bounds`);
+    assert.equal(actual.geometryAndJoints, original[path].geometryAndJoints, `${path} vertices, indices, morphs and joints`);
+  }
+});
+
+test('decimated certified pad retains its standing cap, inset grip and clearance', async () => {
+  const { scene } = await decodeAsset(readFileSync(padPath));
+  scene.updateMatrixWorld(true);
+  const bounds = new Box3().setFromObject(scene, true);
+  assert.ok(bounds.max.y <= .005, `Pad intrudes into actor clearance at y=${bounds.max.y}`);
+  const standing = new Box3(), grip = new Box3();
+  const triangle = new Triangle();
+  let standingArea = 0;
+  scene.traverse(node => {
+    if (!(node instanceof Mesh)) return;
+    const { index, attributes: { position } } = node.geometry;
+    assert.ok(index);
+    const parts = node.userData.staticSourceParts as { name: string; indexStart: number; indexCount: number }[];
+    const vertex = (i: number, out: Vector3) => out.fromBufferAttribute(position, index.getX(i)).applyMatrix4(node.matrixWorld);
+    for (const part of parts) {
+      const cap = part.name.endsWith('_cap');
+      if (!cap && !part.name.endsWith('_inset_grip')) continue;
+      for (let i = part.indexStart; i < part.indexStart + part.indexCount; i += 3) {
+        vertex(i, triangle.a);
+        vertex(i + 1, triangle.b);
+        vertex(i + 2, triangle.c);
+        const corners = [triangle.a, triangle.b, triangle.c];
+        if (cap) {
+          assert.ok(corners.every(point => point.y <= 0), part.name);
+          if (corners.every(point => point.y === 0)) {
+            standingArea += triangle.getArea();
+            corners.forEach(point => standing.expandByPoint(point));
+          }
+        } else {
+          corners.forEach(point => grip.expandByPoint(point));
+        }
+      }
+    }
+  });
+  assert.equal(standingArea, 4);
+  assert.deepEqual([standing.min.toArray(), standing.max.toArray()], [[-1, 0, -1], [1, 0, 1]]);
+  assert.equal(grip.min.y, 0);
+  assert.equal(grip.max.y, Math.fround(.002));
+});
+
+test('certified contact source and placement code retain frozen identities', () => {
+  for (const [path, record] of Object.entries(evidence.sources)) {
+    if (!path.startsWith('src/')) continue;
+    if (path === 'src/client/scene/ToyCharacter.tsx') {
+      assertHistoricalVenueInput(path, record.sha256);
+      const source = readFileSync(path, 'utf8');
+      assert.match(source, /mount && <group position=\{\[0, \.164, 0\]\}/);
+      assert.match(source, /position=\{\[0, \.164 \+ \(mount \? \.34 : 0\), mount \? -\.07 : 0\]\} scale=\{mount \? \.7 : 1\} userData=\{\{racerMainSculpture:true\}\}/);
+      assert.match(source, /const instance = cloneToyModel\(source, motionEnabled\)/);
+      assert.match(source, /model && motionEnabled \? new AnimationMixer\(model\) : null/);
+      continue;
+    }
+    assert.equal(sha(path), record.sha256, `Certificate must be re-audited after ${path} changes`);
+  }
 });

@@ -1,8 +1,9 @@
-import {BufferGeometry,Float32BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,BoxGeometry,Color,Vector3,TorusGeometry,CanvasTexture,SRGBColorSpace} from 'three';
+import {BufferGeometry,Float32BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,BoxGeometry,Color,Vector3,TorusGeometry,CanvasTexture} from 'three';
 import type {TrackId,TrackSpace} from '../../../shared/tracks.js';
 import {TRACKS} from '../../../shared/tracks.js';
 import {nextTrackNodes} from '../../../shared/track-topology.js';
 import {boardPoint,trackNodeIds} from '../math.js';
+import {TILE_LABEL_ATLAS_COLUMNS,tileLabelAtlasCell,tileLabelTexture} from '../tile-art.js';
 const themes={normal:['#dfcfad','#566d64'],punch:['#b5dbc5','#175d4b'],back:['#d7b9e5','#68398b'],trip:['#efb09b','#8c3329'],gain:['#f4da82','#725417'],loss:['#d3b8cd','#6e345c'],warp:['#c0ded7','#359e9a']} as const;
 const pairColors=['#329bc2','#aa77b9','#dc8c54','#62a15e','#c97498','#718aca'];
 export function tileTheme(s?:TrackSpace,node=0){const key=!s?'normal':s.kind==='arrow'?(s.move??1)<0?'back':'punch':s.kind==='star'?(s.points??1)<0?'loss':'gain':s.kind;return{key,face:themes[key][0],rim:s?.kind==='warp'?pairColors[[3,7,10,18,20,24].indexOf(Math.min(node,s.to??node))]??themes.warp[1]:themes[key][1]};}
@@ -33,8 +34,15 @@ export function buildTileFinish(track:TrackId){
 /** One atlas and one draw call for every number + concise result label. Text is
  * engraved into a consistent rim panel, not a replacement for the machine. */
 export function buildTileLabels(labels:ReturnType<typeof buildTileFinish>['labels'],texture:import('three').Texture){
- const positions:number[]=[],uvs:number[]=[],indices:number[]=[];const columns=8,rows=Math.ceil(labels.length/columns);
- labels.forEach(({p},i)=>{const x=p[0],y=p[1]+.026,z=p[2],w=1.62,h=1.62,u=(i%columns)/columns,v=1-Math.floor(i/columns)/rows;const n=positions.length/3;positions.push(x-w/2,y,z+h/2,x+w/2,y,z+h/2,x+w/2,y,z-h/2,x-w/2,y,z-h/2);uvs.push(u,v-1/rows,u+1/columns,v-1/rows,u+1/columns,v,u,v);indices.push(n,n+1,n+2,n,n+2,n+3);});
+ const positions:number[]=[],uvs:number[]=[],indices:number[]=[];
+ const columns=TILE_LABEL_ATLAS_COLUMNS,rows=Math.ceil(labels.length/columns);
+ const cellSize=texture instanceof CanvasTexture ? texture.image.width/columns : 256;
+ labels.forEach(({p},i)=>{
+  const x=p[0],y=p[1]+.026,z=p[2],half=.81,n=i*4;
+  positions.push(x-half,y,z+half,x+half,y,z+half,x+half,y,z-half,x-half,y,z-half);
+  uvs.push(...tileLabelAtlasCell(i,cellSize,columns*cellSize,rows*cellSize).uvs);
+  indices.push(n,n+1,n+2,n,n+2,n+3);
+ });
  const geometry=new BufferGeometry();geometry.setAttribute('position',new Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeVertexNormals();
  const material=new MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false}),mesh=new Mesh(geometry,material);mesh.name='inlaid-cell-numbers-and-results';mesh.raycast=()=>{};return{mesh,dispose(){geometry.dispose();material.dispose();}};
 }
@@ -47,10 +55,18 @@ export function tileEffectLabel(s?:TrackSpace){
  if(s.kind==='star')return `${(s.points??1)<0?'扣分':'得分'} ${tileCaption(s)}`;
  return `${(s.move??1)<0?'后退':'前进'} ${tileCaption(s)}`;
 }
-export function createTileLabelAtlas(labels:ReturnType<typeof buildTileFinish>['labels']){
- const columns=8,rows=Math.ceil(labels.length/columns),canvas=document.createElement('canvas');canvas.width=columns*256;canvas.height=rows*256;const c=canvas.getContext('2d')!;
+export function tileLabelAtlasCellSize(lowQuality: boolean, compact = false): 128 | 256 {
+ return lowQuality || compact ? 128 : 256;
+}
+
+export function createTileLabelAtlas(labels:ReturnType<typeof buildTileFinish>['labels'],options?:{cellSize?:128|256;lowQuality?:boolean;compact?:boolean}){
+ const cellSize = options?.cellSize ?? tileLabelAtlasCellSize(Boolean(options?.lowQuality), Boolean(options?.compact));
+ const columns=TILE_LABEL_ATLAS_COLUMNS,rows=Math.ceil(labels.length/columns),canvas=document.createElement('canvas');canvas.width=columns*cellSize;canvas.height=rows*cellSize;const c=canvas.getContext('2d')!;
  labels.forEach(({node,special,caption,angle},i)=>{
-  c.save();c.translate((i%columns)*256,Math.floor(i/columns)*256);
+  const cell=tileLabelAtlasCell(i,cellSize,canvas.width,canvas.height);
+  c.save();c.translate(cell.left,cell.top);
+  c.beginPath();c.rect(0,0,cell.size,cell.size);c.clip();
+  c.scale(cell.size/256,cell.size/256);
   const ink='#253e36',paper='#fff8df';c.fillStyle=ink;c.beginPath();c.roundRect(3,3,250,43,7);c.fill();c.fillStyle=paper;c.font='bold 31px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(String(node).padStart(2,'0'),12,25);
   if(special?.kind==='warp'){c.textAlign='right';c.fillText(caption,243,25);c.restore();return;}
   if(special){
@@ -67,5 +83,5 @@ export function createTileLabelAtlas(labels:ReturnType<typeof buildTileFinish>['
   }
   c.restore();
  });
- const texture=new CanvasTexture(canvas);texture.colorSpace=SRGBColorSpace;texture.anisotropy=4;return texture;
+ return tileLabelTexture(canvas, Boolean(options?.lowQuality));
 }

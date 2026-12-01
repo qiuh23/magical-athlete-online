@@ -18,7 +18,7 @@ export function environmentVenueOffset(track: TrackId | undefined, asset: string
   return new Vector3(...(track === 'wild' && asset.startsWith('podium') ? ENVIRONMENT_LOCAL_OFFSETS.wildPodium : [0, 0, 0]));
 }
 export const TREE_ASSETS = ['tree_elm_rebuilt_lod2', 'tree_maple_rebuilt_lod2', 'tree_sapling_rebuilt_lod2'];
-export const FACILITY_ASSETS = ['bleachers', 'spectators', 'podium', 'officials_kiosk', 'scoreboard', 'grandstand_rostrum', 'official_rostrum', 'podium_plinth'];
+export const FACILITY_ASSETS = ['podium', 'scoreboard', 'podium_plinth'] as const;
 export const COMMON_ASSETS = [...TREE_ASSETS, 'start_gate', 'finish_gate', 'bleachers', 'spectators', 'grandstand_rostrum'];
 export type EnvironmentOptions = { scale: number; lift: number; lowQuality: boolean; reversed?: boolean };
 export const isNaturalMap = (track: TrackId) => ['squiggle', 'boardwalks', 'bridges'].includes(track);
@@ -28,7 +28,7 @@ export function environmentEnabled(search = typeof window === 'undefined' ? '' :
 /** No old contact certificate includes this rebuilt scenery, even while it loads. */
 export const environmentAllowsPhysicalContact = (candidate: boolean) => !candidate;
 export function mapEnvironmentAssets(track: TrackId) {
-  return isNaturalMap(track) ? [`${track}_base`, `${track}_landscape_reexport_v1`, `${track}_furniture`] : FACILITY_ASSETS.filter(asset => !['bleachers','spectators','grandstand_rostrum'].includes(asset));
+  return isNaturalMap(track) ? [`${track}_base`, `${track}_landscape_reexport_v1`] : [...FACILITY_ASSETS];
 }
 export const environmentAssets = (track: TrackId) => [...COMMON_ASSETS, ...mapEnvironmentAssets(track)];
 export const environmentUrl = (asset: string) => `/models/environment-rebuilt-v2/${asset}.glb`;

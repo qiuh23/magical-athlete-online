@@ -1,9 +1,11 @@
+import { VENUE_POOL_BUDGET } from '../src/client/scene/environment/floodlight-pools.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Box3,InstancedMesh,Matrix4,Mesh,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {TRACKS,type TrackId} from '../src/shared/tracks.js';
 import {mechanismLayout} from '../src/client/scene/mechanisms/layout.js';
 import {FLOODLIGHT_ASSETS,floodlightUrl,buildFloodlightGeometry,floodlightLayout,spotDistanceAttenuation,venueSpotPhotometry,blenderSpotWatts,VENUE_LIGHT_BUDGET} from '../src/client/scene/environment/floodlights.js';
@@ -12,12 +14,12 @@ import {ENVIRONMENT_LOCAL_OFFSETS,environmentTrees,environmentVenueOffset,enviro
 import {trackNodeIds} from '../src/client/scene/math.js';
 import type {EnvironmentModels} from '../src/client/scene/environment/runtime.js';
 const models:EnvironmentModels={};
-async function load(){for(const name of FLOODLIGHT_ASSETS)if(!models[name]){const b=readFileSync(`public${floodlightUrl(name)}`);models[name]=(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}return models;}
+async function load(){for(const name of FLOODLIGHT_ASSETS)if(!models[name]){const b=readFileSync(`public${floodlightUrl(name)}`);models[name]=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}return models;}
 test('five new light parts match manifest, retain fixed scale/opaque material and small geometry budget',async()=>{
  const manifest=JSON.parse(readFileSync('public/models/floodlights-rebuilt-v3/asset-manifest.json','utf8'));await load();let triangles=0,bytes=0;
  for(const name of FLOODLIGHT_ASSETS){const b=readFileSync(`public${floodlightUrl(name)}`);bytes+=b.length;const asset=manifest.assets.find((a:{name:string})=>a.name===name);assert.equal(createHash('sha256').update(b).digest('hex'),asset.sha256);
  models[name]!.traverse(node=>{assert.ok(!('isLight'in node));if(!(node instanceof Mesh))return;triangles+=(node.geometry.index?.count??node.geometry.getAttribute('position').count)/3;for(const mat of Array.isArray(node.material)?node.material:[node.material])assert.equal(mat.transparent,false);});}
- assert.equal(bytes,57888);assert.equal(triangles,992);const pole=new Box3().setFromObject(models.pole!);assert.equal(pole.min.y,0);assert.equal(pole.max.y,1);
+ assert.equal(bytes,43120);assert.equal(bytes,manifest.totals.bytes);assert.equal(triangles,992);const pole=new Box3().setFromObject(models.pole!);assert.equal(pole.min.y,0);assert.equal(pole.max.y,1);
 });
 test('all seven fixed layouts share real head axes and receiver-calibrated local illuminance',async()=>{
  await load();let cachedDisposals=0;for(const source of Object.values(models))source.traverse(node=>{if(node instanceof Mesh){node.geometry.addEventListener('dispose',()=>cachedDisposals++);for(const m of Array.isArray(node.material)?node.material:[node.material])m.addEventListener('dispose',()=>cachedDisposals++);}});
@@ -71,7 +73,8 @@ test('historical broad-flood calibration retains route coverage; current local p
  }
 });
 test('quality preserves all eight fixed fixtures and caps direct-light and shadow budgets',()=>{
- assert.deepEqual(VENUE_LIGHT_BUDGET,{full:{fixtures:8,spots:6,shadows:1},economy:{fixtures:8,spots:4,shadows:0}});
+ assert.equal(VENUE_POOL_BUDGET,VENUE_LIGHT_BUDGET);
+ assert.deepEqual(VENUE_LIGHT_BUDGET,{full:{fixtures:8,spots:8,shadows:2},economy:{fixtures:8,spots:4,shadows:0}});
  for(const track of Object.keys(TRACKS) as TrackId[]){
   const a=floodlightLayout(track,{...mechanismLayout(track),lowQuality:false}),b=floodlightLayout(track,{...mechanismLayout(track),lowQuality:true});
   for(let i=0;i<a.length;i++)for(const field of ['base','head','receiver','target','plinth'] as const)assert.deepEqual(a[i]![field].toArray(),b[i]![field].toArray());

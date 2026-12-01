@@ -3,12 +3,13 @@ import test from 'node:test';
 import {readFileSync}from'node:fs';
 import {Box3,InstancedMesh,Matrix4,Mesh,Vector3}from'three';
 import {GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';
 import {TRACKS,type TrackId}from'../src/shared/tracks.js';
 import {mechanismLayout}from'../src/client/scene/mechanisms/layout.js';
 import {buildStadiumSeating,stadiumSeatingPlan}from'../src/client/scene/environment/seating.js';
 import type {EnvironmentModels}from'../src/client/scene/environment/runtime.js';
 const models:EnvironmentModels={};
-async function load(){for(const name of ['bleachers','spectators','grandstand_rostrum'])if(!models[name]){const b=readFileSync(`public/models/environment-rebuilt-v2/${name}.glb`);models[name]=(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}return models;}
+async function load(){for(const name of ['bleachers','spectators','grandstand_rostrum'])if(!models[name]){const b=readFileSync(`public/models/environment-rebuilt-v2/${name}.glb`);models[name]=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}return models;}
 const tracks=Object.keys(TRACKS)as TrackId[];
 test('seven seat plans keep the foreground open and make real shape-specific entrances',()=>{
  for(const track of tracks){const plan=stadiumSeatingPlan(track,{...mechanismLayout(track),lowQuality:false});assert.ok(plan.bays.length===2);assert.equal(plan.bays.filter(b=>b.yaw<-1).length,1);assert.ok(plan.bays.filter(b=>b.yaw>-1&&!b.infield).every(b=>b.z<0));assert.equal(new Set(plan.bays.map(b=>b.id)).size,plan.bays.length);}

@@ -28,7 +28,7 @@
         1.5
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 353792,
+      "bytes": 224672,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -81,7 +81,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "ebb0e33254466f0fe2e0ac5ee7efa6f8e3335ebc822454c4f2c9de92757279ea",
+      "sha256": "77b68096f348e023f0f37edf2fa27afd31c4f18acdb05f8b4a634e59a945cba8",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -109,7 +109,7 @@
         1.1475
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 100260,
+      "bytes": 66152,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -162,7 +162,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "e91d607b803de66c90b06a0159932978da97aff5256dc8b30ae57ba6095cea33",
+      "sha256": "29e03afc8932f93463468ef2ed3543ea563ff6a1d016af5cdaa9247a34c5d884",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -188,7 +188,7 @@
         0.68
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 124608,
+      "bytes": 39988,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -231,7 +231,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "08d7b3deef8ec7dd48dbf61e95c52592c19fe1fc60a02b517c8be3fc3138952d",
+      "sha256": "843390770b0df51da46245cfa159a569c766b5b24521e012aa6ff0402a3e47f3",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -257,7 +257,7 @@
         0.32
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 18424,
+      "bytes": 11416,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -300,7 +300,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "1135de146562e9e77895139e9eb1fc40dc7424d875f018d7c978bf4a0db89bd8",
+      "sha256": "30105ca7ccb3a72c3d7d6301e4be9b092d37e7dc82e3c4951dcccd1baeb9ec03",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -326,7 +326,7 @@
         0.68
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 191880,
+      "bytes": 52468,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -369,7 +369,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "3bf9028d481a8aa574678eb8eb87ee3be4baaebd11d2d1179e9a10e0ff15e2bd",
+      "sha256": "39914c77b9565fad0c909d5a82dafa6b0847946dbedbe5ea59d288732ccd8f86",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -395,7 +395,7 @@
         0.25
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 42144,
+      "bytes": 18940,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -438,7 +438,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "505dbf2bdb887d945f16761901653c20058534c41552ee1c925a82c756978c45",
+      "sha256": "8a443bb9176404f45463ae38887ec82893e32bf6545308a64675507bca3896b2",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -462,7 +462,7 @@
         1.0
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 38340,
+      "bytes": 15328,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -495,7 +495,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "22dc9b7468ca2e6968ac352fb212a01580b7fb280327072e39f9f97f449bc826",
+      "sha256": "e3d7fb4aa7dfe4a216c88c18eb6fff686237357622f5a75b073d7c4cb0ddf4d9",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -523,7 +523,7 @@
         0.28
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 41208,
+      "bytes": 32140,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -576,7 +576,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "d3989d31d4cb5599341cebe899036f18b0d2db118eb3e35a67dbaff8c5de9203",
+      "sha256": "08cbfb221ec2134f75001aab8472e5aceeb99d653be5706e5e3d754b36c2a53f",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -602,7 +602,7 @@
         0.65
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 65540,
+      "bytes": 44864,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -645,7 +645,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "72f7abebffa864027bf39c1812b877f33365b4536ff2161b9af94b5e82f2c52b",
+      "sha256": "f33bf1c260887407d5fc3f12c092a3af9f21344df982a04ebe6aa9eb5bd2b4e7",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -673,7 +673,7 @@
         0.57
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 121112,
+      "bytes": 79564,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -726,7 +726,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "f706b413f2744bfc05b6dd9b19a453e1594e7ef6c70f0bddc9e5e7b4332dc1fe",
+      "sha256": "eb48e44a27c1efbcd1d8f5d88312ba4fa8e48931a4f3960d13d9bccb2a7de895",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -752,7 +752,7 @@
         0.74
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 36696,
+      "bytes": 28532,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -795,7 +795,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "934655249edbab40f4a6f2ebc4a9c159f07c6bb4417f8e303886b8dfe5e4df69",
+      "sha256": "0c1a539eaf46b273a7419758d5c17efb3eaab3ce99c217fe4d5654b60547d6be",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -821,7 +821,7 @@
         1.055
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 74856,
+      "bytes": 50628,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -864,7 +864,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "14dc284be1cc94c0cf314c51b5da312999c214f731b0a81634e387c50da1457b",
+      "sha256": "207917103a43b0a1cd71e70c55082eb4e4be1670862fb3308313169352f78f17",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -890,7 +890,7 @@
         2.045
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 96740,
+      "bytes": 32052,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -933,7 +933,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "652ae6d1f3985ec3b8d285fe857e74c0705940a73b6edbe20a2db3dc43227723",
+      "sha256": "601d60e7d6bdf680116b1ac8494710ace67438082ef161be6c13e4e63ad915b2",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -959,7 +959,7 @@
         2.045
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 106808,
+      "bytes": 34460,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -1002,7 +1002,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "c09d587aefa3065127a7f991108fc762a8c52e13fbcc4d942c9ba2617b1f9739",
+      "sha256": "1b8f0031686f1fceb03ed3157b4d0e489f13fd4092262d2bb04372b08ed94ffa",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -1028,7 +1028,7 @@
         2.045
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 106812,
+      "bytes": 34468,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -1071,7 +1071,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "3472d8b6a333087f6c2b2796c3a7fb200a97f8692838b1b88fb8ca48c68c677f",
+      "sha256": "2bca26bbd00dc41c9486e82f5914275d8edb17df0820c5aa28acdf39dc3aa88a",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -1097,7 +1097,7 @@
         2.045
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 106804,
+      "bytes": 34460,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -1140,7 +1140,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "28240513daab7bb3bc56484a2c0eb5a257d55eddd425f1d52a7c530261d7983e",
+      "sha256": "b0909b3512b44cf1b2f50ef92bcfc6d51aef263478cf98030f34d4d4d12d5873",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -1166,7 +1166,7 @@
         2.65
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 121436,
+      "bytes": 36388,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -1209,7 +1209,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "5a8c1701b3cbd1caa9165ebaf57407848570d984c86906a99b853c709524f7f4",
+      "sha256": "bac5acc9679683cb3c5d75854a0f115bddb09c820735b66a0a0b1011a778040a",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -1235,7 +1235,7 @@
         1.127
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 292092,
+      "bytes": 183556,
       "material_factors": {
         "coral": {
           "baseColorFactor": [
@@ -1278,7 +1278,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "b100952a24cc7624d3f3939c45ef57da92d70c5488909f039f35dbecc060b4a6",
+      "sha256": "2c401e60a796d67ae6ef8d018e47f20d812636f1bef4f5eb1698b88a10fae65a",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     },
     {
@@ -1306,7 +1306,7 @@
         3.4
       ],
       "pivot": "ground datum at origin; +Y up; front +Z; corner rail origin is arc center",
-      "bytes": 282596,
+      "bytes": 161416,
       "material_factors": {
         "cream": {
           "baseColorFactor": [
@@ -1359,7 +1359,7 @@
           "roughnessFactor": 0.48
         }
       },
-      "sha256": "30d270b36baf1c9ee0035de4852113e8a787b27ba589e50e440ff1f0ddca0f0f",
+      "sha256": "7ff4ded7de65cab7c6ac4da5adde868d72ebff09e736c28101eb6aa1594acd95",
       "pbr_revision": "V7 named nonmetal matte roughness capped .48; all colors and geometry retained"
     }
   ],

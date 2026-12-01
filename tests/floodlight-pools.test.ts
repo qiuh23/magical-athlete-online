@@ -14,7 +14,9 @@ test('actual spots and offline receiver calibration consume the same bounded poo
 });
 test('all seven maps preserve budgets and finite variable direct light, not an all-floor coverage claim',()=>{
  for(const track of Object.keys(TRACKS) as TrackId[])for(const lowQuality of [false,true]){
- const options={...mechanismLayout(track),lowQuality},lamps=activeVenuePools(floodlightLayout(track,options),lowQuality);assert.equal(lamps.length,VENUE_POOL_BUDGET[lowQuality?'economy':'full'].spots);
+ const options={...mechanismLayout(track),lowQuality},layout=floodlightLayout(track,options),lamps=activeVenuePools(layout,lowQuality);
+ const budget=VENUE_POOL_BUDGET[lowQuality?'economy':'full'];
+ assert.equal(layout.length,budget.fixtures);assert.equal(lamps.length,budget.spots);
  const values=trackNodeIds(track).map(n=>{const point=environmentPoint(track,n,options);return lamps.reduce((sum,l)=>sum+poolIrradiance(l.receiver,l.target,point,lowQuality),0);});
  assert.ok(values.every(v=>Number.isFinite(v)&&v>=0));assert.ok(Math.max(...values)>Math.min(...values)+.1);assert.ok(Math.max(...values)<14);
  }
@@ -28,5 +30,5 @@ test('night retains readable nonzero background with daylight and fixture-load f
 
 test('default quality illuminates all four lamps on both sides; economy remains explicit and symmetric',()=>{
  for(const track of Object.keys(TRACKS) as TrackId[]){const full=activeVenuePools(floodlightLayout(track,{...mechanismLayout(track),lowQuality:false}));assert.equal(full.length,8);assert.equal(full.filter(l=>l.row===0).length,4);assert.equal(full.filter(l=>l.row===1).length,4);for(const l of full){const p=venuePoolPhotometry(l.receiver,l.target);assert.ok(p.intensity>0);assert.ok(l.direction.dot(l.target.clone().sub(l.receiver).normalize())>.999);}}
- assert.equal(VENUE_POOL_BUDGET.full.shadows,2);
+ assert.equal(VENUE_POOL_BUDGET,VENUE_LIGHT_BUDGET);
 });

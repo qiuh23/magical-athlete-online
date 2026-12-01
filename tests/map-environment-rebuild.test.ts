@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { Box3, InstancedMesh, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { TRACKS, type TrackId } from '../src/shared/tracks.js';
 import { boardPoint, trackConnections, trackNodeIds } from '../src/client/scene/math.js';
 import { mechanismLayout } from '../src/client/scene/mechanisms/layout.js';
@@ -14,11 +15,14 @@ import { sceneryGeometry } from '../src/client/scene/ExpansionScenery.js';
 import { rebuiltSceneryGeometry } from '../src/client/scene/environment/RebuiltScenery.js';
 
 const tracks = Object.keys(TRACKS) as TrackId[], models: EnvironmentModels = {};
+async function loadEnvironmentModel(name: string) {
+  const bytes = readFileSync(`public${environmentUrl(name)}`);
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  return scene;
+}
 async function sources(track: TrackId) {
-  for (const name of environmentAssets(track)) if (!models[name]) {
-    const bytes = readFileSync(`public${environmentUrl(name)}`);
-    models[name] = (await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')).scene;
-  }
+  for (const name of environmentAssets(track)) if (!models[name]) models[name] = await loadEnvironmentModel(name);
   return models;
 }
 
@@ -29,12 +33,15 @@ test('environment is explicit default-off, only current map and rebuilt LOD2 are
     const names = environmentAssets(track); assert.equal(new Set(names).size, names.length);
     assert.equal(names.filter(n => n.startsWith('tree_')).length, 3);
     assert.ok(names.every(n => !/lod[01]|fl_/.test(n)));
-    assert.ok(mapEnvironmentAssets(track).filter(n => /_base|_furniture|_landscape/.test(n)).every(n => n.startsWith(track)));
+    assert.ok(mapEnvironmentAssets(track).filter(n => /_base|_landscape/.test(n)).every(n => n.startsWith(track)));
+    assert.ok(names.every(n => !n.endsWith('_furniture') && n !== 'officials_kiosk' && n !== 'official_rostrum'));
   }
   const component = readFileSync('src/client/scene/environment/ApprovedEnvironment.tsx', 'utf8'), board = readFileSync('src/client/scene/Board3D.tsx', 'utf8');
   assert.doesNotMatch(component, /useGLTF\.preload|requestAnimationFrame|setInterval/);
   assert.match(board, /environmentCandidate&&<ApprovedEnvironment/);
   assert.match(component, /useGLTF\.clear\(COMMON_URLS\)/); assert.match(component, /useGLTF\.clear\(mapEnvironmentAssets\(track\)\.map\(environmentUrl\)\)/);
+  assert.match(component, /const names = useMemo\(\(\) => mapEnvironmentAssets\(track\), \[track\]\)/);
+  assert.match(component, /mapParts = useGLTF\(names\.map\(environmentUrl\)\)/);
   assert.match(readFileSync('src/client/scene/asset-loading.ts', 'utf8'), /setURLModifier\(assetUrl\)/);
 });
 
@@ -65,9 +72,8 @@ test('source anchors retain real seven-map topology and crown geometry across la
 });
 
 test('furniture and foliage remaps keep each rigid component dimensions, not per-vertex pocket selection', async () => {
-  const m = await sources('boardwalks');
-  for (const part of ['furniture', 'landscape'] as const) {
-    const model = m[`boardwalks_${part === 'landscape' ? 'landscape_reexport_v1' : part}`]!; model.updateMatrixWorld(true);
+  for (const [part, name] of [['furniture', 'boardwalks_furniture'], ['landscape', 'boardwalks_landscape_reexport_v1']] as const) {
+    const model = await loadEnvironmentModel(name); model.updateMatrixWorld(true);
     model.traverse(node => {
       if (!(node instanceof Mesh)) return;
       const raw = node.geometry.clone().applyMatrix4(node.matrixWorld), mapped = remapEnvironmentGeometry(node, 'boardwalks', part, 2), a = raw.getAttribute('position'), b = mapped.getAttribute('position');
@@ -80,6 +86,16 @@ test('furniture and foliage remaps keep each rigid component dimensions, not per
       raw.dispose(); mapped.dispose();
     });
   }
+});
+
+test('Bridges reed components retain their original connectivity for landscape remapping', async () => {
+  const source = await loadEnvironmentModel('bridges_landscape_reexport_v1');
+  const reeds = source.getObjectByName('REFINED_BATCH_LANDSCAPE_REFINED_reed_leaf_SOURCE_COPY');
+  assert.ok(reeds instanceof Mesh);
+  source.updateMatrixWorld(true);
+  const raw = reeds.geometry.clone().applyMatrix4(reeds.matrixWorld);
+  assert.equal(geometryIslands(raw).length, 120);
+  raw.dispose();
 });
 
 test('seven actual scenes share cached trees and materials, own remapped geometry, and dispose only owned resources', async () => {

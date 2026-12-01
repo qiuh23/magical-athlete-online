@@ -1,16 +1,85 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { AnimationMixer, Bone, Box3, Mesh, SkinnedMesh, Vector3 } from 'three';
+import { AnimationMixer, Bone, Box3, Group, Mesh, SkinnedMesh, Vector3, type Skeleton } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { cloneToyModel } from '../src/client/scene/toy-model-instance.js';
+import { cloneToyModel, disposeToyModel, resolveCharacterSource } from '../src/client/scene/toy-model-instance.js';
 import { CHARACTERS } from '../src/shared/characters.js';
 
 async function load(path: string) {
   const bytes = await readFile(new URL(`../public/models/${path}.glb`, import.meta.url));
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
 }
+
+test('the character source must match its exact root in a multi-character scene', () => {
+  const scene = new Group();
+  const alchemist = new Group(), alternate = new Group();
+  alchemist.name = 'toy_alchemist';
+  alternate.name = 'toy_bite-mark-were';
+  scene.add(alchemist, alternate);
+  assert.deepEqual(resolveCharacterSource(scene, 'hare'), { source: null, expectedRoot: 'toy_hare' });
+  assert.deepEqual(resolveCharacterSource(scene, 'alchemist'), { source: alchemist, expectedRoot: 'toy_alchemist' });
+  assert.deepEqual(resolveCharacterSource(scene, 'bite-mark', alternate.name), { source: alternate, expectedRoot: alternate.name });
+});
+
+test('20 repeated animated instances release their skeleton textures without releasing shared GLB resources', async t => {
+  const { scene } = await load('banana/banana');
+  const source = scene.getObjectByProperty('type', 'SkinnedMesh');
+  assert.ok(source instanceof SkinnedMesh);
+  const sourceTexture = source.skeleton.computeBoneTexture().boneTexture;
+  assert.ok(sourceTexture);
+  let sharedDisposals = 0;
+  for (const resource of [sourceTexture, source.geometry, ...[source.material].flat()]) {
+    resource.addEventListener('dispose', () => sharedDisposals++);
+  }
+  const sourceDispose = t.mock.method(source.skeleton, 'dispose');
+  const seen = new Set<Skeleton>();
+  for (let i = 0; i < 20; i++) {
+    const instance = cloneToyModel(scene, true);
+    const skin = instance.getObjectByProperty('type', 'SkinnedMesh');
+    assert.ok(skin instanceof SkinnedMesh);
+    const skeleton = skin.skeleton;
+    assert.notEqual(skeleton, source.skeleton);
+    assert.ok(!seen.has(skeleton));
+    seen.add(skeleton);
+    assert.equal(skin.geometry, source.geometry);
+    assert.equal(skin.material, source.material);
+    const sharedSkin = skin.clone();
+    assert.equal(sharedSkin.skeleton, skeleton);
+    instance.add(sharedSkin);
+
+    const dispose = t.mock.method(skeleton, 'dispose');
+    const texture = skeleton.computeBoneTexture().boneTexture;
+    assert.ok(texture);
+    assert.notEqual(texture, sourceTexture);
+    let textureDisposals = 0;
+    texture.addEventListener('dispose', () => textureDisposals++);
+    disposeToyModel(instance);
+    assert.equal(dispose.mock.callCount(), 1);
+    assert.equal(textureDisposals, 1);
+    assert.equal(skeleton.boneTexture, null);
+  }
+  assert.equal(sourceDispose.mock.callCount(), 0);
+  assert.equal(sharedDisposals, 0);
+  assert.equal(source.skeleton.boneTexture, sourceTexture);
+});
+
+test('disposing a static instance leaves its shared geometry and materials in use', async () => {
+  const { scene } = await load('banana/banana-economy');
+  const instance = cloneToyModel(scene, false);
+  let disposals = 0;
+  instance.traverse(object => {
+    assert.ok(!(object instanceof SkinnedMesh));
+    if (object instanceof Mesh) {
+      for (const resource of [object.geometry, ...[object.material].flat()]) {
+        resource.addEventListener('dispose', () => disposals++);
+      }
+    }
+  });
+  disposeToyModel(instance);
+  assert.equal(disposals, 0);
+});
 
 // The bundles cover every original; every separately shipped rig also needs the
 // vertex-level check because reduced motion bypasses its skinning altogether.

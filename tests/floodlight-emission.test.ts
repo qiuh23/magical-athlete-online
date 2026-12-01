@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { InstancedMesh, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FLOODLIGHT_ASSETS, floodlightUrl, buildFloodlightGeometry } from '../src/client/scene/environment/floodlights.js';
 import { FLOODLIGHT_COLOR } from '../src/client/scene/environment/floodlight-color.js';
 import { activeVenuePools } from '../src/client/scene/environment/floodlight-pools.js';
@@ -13,7 +14,7 @@ const models: EnvironmentModels = {};
 async function load() {
   for (const name of FLOODLIGHT_ASSETS) {
     const bytes = readFileSync(`public${floodlightUrl(name)}`);
-    models[name] = (await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')).scene;
+    models[name] = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')).scene;
   }
 }
 test('lamp diffuser emission follows the same day/night factor and enabled fixtures as the real spotlights', async () => {

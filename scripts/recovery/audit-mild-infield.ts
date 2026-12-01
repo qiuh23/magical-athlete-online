@@ -1,9 +1,10 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import{readFileSync,writeFileSync}from'node:fs';import{createHash}from'node:crypto';import{Box3,Vector3,Group,Mesh,Matrix4,BufferGeometry,Float32BufferAttribute}from'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
 import{resolve}from'node:path';import assert from'node:assert/strict';
 const S=resolve('.'),L=resolve(process.argv[2]??'.'),O=resolve(process.argv[3]??'docs/qa/segmented-stadium');
 const {collect,collision}=await import(S+'/scripts/recovery/scene-collision.ts');const{buildEnvironmentGeometry}=await import(S+'/src/client/scene/environment/runtime.ts'),{environmentAssets,environmentUrl}=await import(S+'/src/client/scene/environment/layout.ts');const{buildFloodlightGeometry,FLOODLIGHT_ASSETS,floodlightUrl}=await import(L+'/src/client/scene/environment/floodlights.ts');
 Object.assign(globalThis,{window:{location:{search:'?environment=1&mechanisms=1'}}});
-const models:any={},lights:any={};async function load(p:string){const b=readFileSync(p);return(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}
+const models:any={},lights:any={};async function load(p:string){const b=readFileSync(p);return(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;}
 for(const a of environmentAssets('mild'))models[a]=await load(S+'/public'+environmentUrl(a));for(const a of FLOODLIGHT_ASSETS)lights[a]=await load(L+'/public'+floodlightUrl(a));
 const options={scale:1,lift:0,lowQuality:false},env=buildEnvironmentGeometry('mild',models,options),light=buildFloodlightGeometry('mild',lights,options);
 const parts=collect(env.root),seats=parts.filter(p=>p.name.startsWith('seating')),targets=[...parts.filter(p=>!p.name.startsWith('seating')),...collect(light.root,'light:')];const hits=[];
