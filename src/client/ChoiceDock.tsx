@@ -11,13 +11,26 @@ import { routeChoice } from './scene/math.js';
 
 /** A pending decision owns only this dock, never the rest of the map. A new
  * choice key remounts local UI so previous collapsed/details state cannot leak. */
-export function ChoiceDock(props: { room: RoomView; busy: boolean; isMyTurn?: boolean; act: (action: GameAction) => void; onDetail: (id: string, racerId?: string) => void }) {
-  const choice = props.room.pending;
-  return choice ? <PendingChoiceDock key={`${props.room.code}:${props.room.round}:${choice.id}`} {...props} isMyTurn={!!props.isMyTurn} /> : null;
+interface ChoiceDockProps {
+  room: RoomView;
+  busy: boolean;
+  isMyTurn?: boolean;
+  act: (action: GameAction) => void;
+  onDetail: (id: string, racerId?: string) => void;
+  onExpandedChange?: (expanded: boolean) => void;
 }
-function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn }: { room: RoomView; busy: boolean; isMyTurn: boolean; act: (action: GameAction) => void; onDetail: (id: string, racerId?: string) => void }) {
+
+export function ChoiceDock(props: ChoiceDockProps) {
+  const choice = props.room.pending;
+  return choice ? <PendingChoiceDock key={`${props.room.code}:${props.room.round}:${choice.id}`} {...props} /> : null;
+}
+function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChange }: ChoiceDockProps) {
   const choice = room.pending!;
   const [state, dispatch] = useReducer(choiceDockReducer, initialChoiceDockState);
+  useEffect(() => {
+    onExpandedChange?.(!state.collapsed);
+    return () => onExpandedChange?.(false);
+  }, [state.collapsed, onExpandedChange]);
   const panel = useRef<HTMLDivElement>(null), heading = useRef<HTMLButtonElement>(null), collapse = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const returnScroll = useRef({ options: 0, context: 0, body: 0 });

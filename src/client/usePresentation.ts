@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Racer, RoomView } from '../shared/types.js';
 import { afterPresentationPaint } from './presentation-completion.js';
 import { PresentationClock } from './presentation-clock.js';
-import { beatCompletionTime, beatDuration, completeBeat, createPlayback, diceResultReadMs, receiveRoom, skipPlayback, presentedTrackState, type PlaybackState, type PresentationBeat, type PresentationOptions } from './presentation.js';
+import { beatCompletionTime, beatDuration, completeBeat, createPlayback, diceResultReadMs, receiveRoom, skipPlayback, summarizeFastForward, presentedTrackState, type PlaybackState, type PresentationBeat, type PresentationOptions } from './presentation.js';
 
 export interface UsePresentationResult {
   clock: PresentationClock;
@@ -12,6 +12,10 @@ export interface UsePresentationResult {
   racers: Racer[];
   playing: boolean;
   skip: () => void;
+  skipStep: () => void;
+  fastForward: () => void;
+  fastForwardSummary: string | null;
+  dismissFastForwardSummary: () => void;
   startedAt: number;
   durationMs: number;
   displayRoom: RoomView | null;
@@ -30,7 +34,7 @@ export function usePresentation(room: RoomView | null, options: PresentationOpti
   latestRoom.current = room;
   const previousRoom = useRef(room);
   const recovering = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const changed = previousRoom.current !== room;
     previousRoom.current = room;
     if (options.reconnect) recovering.current = true;
@@ -67,9 +71,30 @@ export function usePresentation(room: RoomView | null, options: PresentationOpti
     }, Math.max(0, completeAt-clock.now()));
     return () => { clearTimeout(timer); cancelPaint?.(); };
   }, [beat?.key, durationMs, startedAt, introReady, diceSettledAt, paused, clock]);
-  const skip = useCallback(() => {if(clock.paused)return;activeDiceKey.current=undefined;setDiceSettled(undefined);setState(previous => previous?.queue[0]?.kind === 'intro' ? completeBeat(previous) : previous && latestRoom.current ? skipPlayback(previous, latestRoom.current) : previous);}, [clock]);
+  const [summary, setSummary] = useState<{ code: string; text: string } | null>(null);
+  const dismissFastForwardSummary = useCallback(() => setSummary(null), []);
+  useEffect(() => {
+    if (!summary) return;
+    const timer = setTimeout(dismissFastForwardSummary, 6000);
+    return () => clearTimeout(timer);
+  }, [summary, dismissFastForwardSummary]);
+  const skipStep = useCallback(() => {
+    if (clock.paused || !beat) return;
+    activeDiceKey.current = undefined;
+    setDiceSettled(undefined);
+    setState(previous => previous?.queue[0]?.key === beat.key ? completeBeat(previous) : previous);
+  }, [clock, beat]);
+  const fastForward = useCallback(() => {
+    const confirmed = latestRoom.current;
+    if (clock.paused || !confirmed) return;
+    const text = state ? summarizeFastForward(state, confirmed) : null;
+    setSummary(text ? { code: confirmed.code, text } : null);
+    activeDiceKey.current = undefined;
+    setDiceSettled(undefined);
+    setState(previous => previous ? skipPlayback(previous, confirmed) : createPlayback(confirmed));
+  }, [clock, state]);
   // While a completed action is still being shown, the action prompt must wait.
   const displayRoom: RoomView | null = state ? { ...state.confirmed, players: state.confirmed.players.map(player => ({...player, name: room?.players.find(current => current.id === player.id)?.name ?? player.name})), spectators: room?.spectators ?? state.confirmed.spectators, racers: state.racers, ...(state.queue.length && ['results', 'finished'].includes(state.confirmed.phase) ? { phase: 'race' as const } : {}) } : room;
   if(displayRoom&&state)displayRoom.trackState=presentedTrackState(state.confirmed,state.queue);
-  return { clock, paused, state, beat, racers: state?.racers ?? room?.racers ?? [], playing: (state?.queue.length ?? 0) > 0, skip, startedAt, durationMs, displayRoom, startIntro, introReady, onDiceSettled };
+  return { clock, paused, state, beat, racers: state?.racers ?? room?.racers ?? [], playing: (state?.queue.length ?? 0) > 0, skip: fastForward, skipStep, fastForward, fastForwardSummary: summary && summary.code === room?.code ? summary.text : null, dismissFastForwardSummary, startedAt, durationMs, displayRoom, startIntro, introReady, onDiceSettled };
 }

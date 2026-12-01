@@ -12,6 +12,17 @@ import { applyContinuationAction, continuationAction, continuationPaused, update
 import { actionAllowedWhilePaused, canPausePhase } from './room-pause.js';
 import { projectChoice } from './choice-preview.js';
 
+export function isEligibleHostTransferTarget(player: { connected: boolean; isAI?: boolean }): boolean {
+  return player.connected && !player.isAI;
+}
+
+export function eligibleHostTransferTargets<T extends { id: string; connected: boolean; isAI?: boolean }>({ players, hostId }: {
+  players: readonly T[];
+  hostId: string;
+}): T[] {
+  return players.filter(player => player.id !== hostId && isEligibleHostTransferTarget(player));
+}
+
 function upgradeLobbyRules(room:Room,config:import('./room-config.js').RoomConfig):void {
   if(room.game.phase==='lobby'&&rulesVersion(room.game)!==CURRENT_RULES_VERSION){
     const previous=room.game;room.game=createGame(previous.players,0,room.mode,legacyPoolForConfig(config));
@@ -200,7 +211,7 @@ export function reduceRoomAction(original: Room, playerId: string, action: GameA
       roomRules(room.game).startGame(room.game); room.configFrozen = true; break;
     case 'transfer':
       if (room.hostId !== playerId) throw Error('只有房主能移交管理权。');
-      if (!room.game.players.some(p => p.id === action.playerId && p.connected&&!p.isAI)) throw Error('请选择在线玩家。');
+      if (!room.game.players.some(p => p.id === action.playerId && isEligibleHostTransferTarget(p))) throw Error('请选择在线玩家。');
       room.hostId = action.playerId;room.ownerId=action.playerId;delete room.hostLeftAt;break;
     case 'rematch':
       if (room.hostId !== playerId || room.game.phase !== 'finished') throw Error('终局后由房主再来一局。');

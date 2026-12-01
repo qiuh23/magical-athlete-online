@@ -1,20 +1,42 @@
 import type { RoomView } from '../shared/types.js';
 
+export function currentTurnEventId(room: RoomView): number | null {
+  const events = room.presentationEvents ?? room.logs ?? [];
+  for (let index = events.length - 1; index >= 0; index--) {
+    const event = events[index]!;
+    if (event.type === 'reveal' || event.type === 'phase') break;
+    if (event.type === 'turn' && event.source === room.currentRacerId) return event.id;
+  }
+  return null;
+}
+
+export function liveActionableTurn(room: RoomView | null, { busy, online }: {
+  busy: boolean;
+  online: boolean;
+}): { kind: 'roll' | 'choice'; key: string } | null {
+  if (!room || room.role === 'spectator' || !online || room.pause || busy || room.phase !== 'race') return null;
+  if (room.pending?.playerId === room.selfId) {
+    return { kind: 'choice', key: `${room.code}:${room.round}:choice:${room.pending.id}` };
+  }
+  const canRoll = !room.pending && !room.waitingFor && (!room.turnStage || room.turnStage === 'roll')
+    && room.racers.some(racer => racer.id === room.currentRacerId && racer.playerId === room.selfId);
+  if (!canRoll) return null;
+  const turnEventId = currentTurnEventId(room);
+  const key = `${room.code}:${room.round}:roll:${room.currentRacerId ?? ''}`;
+  return { kind: 'roll', key: turnEventId === null ? key : `${key}:${turnEventId}` };
+}
+
 export function actionableTurnKey(room: RoomView | null, { playing, sameStage, busy, online }: {
   playing: boolean;
   sameStage: boolean;
   busy: boolean;
   online: boolean;
 }) {
-  if (!room || room.role === 'spectator' || !online || room.pause || busy || !sameStage || playing || room.phase !== 'race') return null;
-  const canRoll = !room.pending && !room.waitingFor && (!room.turnStage || room.turnStage === 'roll')
-    && room.racers.some(racer => racer.id === room.currentRacerId && racer.playerId === room.selfId);
-  if (canRoll) return `${room.code}:${room.round}:roll:${room.currentRacerId ?? ''}`;
-  if (room.pending?.playerId === room.selfId) return `${room.code}:${room.round}:choice:${room.pending.id}`;
-  return null;
+  return !sameStage || playing ? null : liveActionableTurn(room, { busy, online })?.key ?? null;
 }
 
 export function nextTurnCue(key: string | null, lastKey: string | null, initial: boolean) {
+  if (!initial && key && lastKey?.startsWith(`${key}:`)) return { key: lastKey, play: false };
   return { key: initial ? key : key ?? lastKey, play: !initial && !!key && key !== lastKey };
 }
 

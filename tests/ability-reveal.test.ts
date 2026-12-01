@@ -39,8 +39,9 @@ test('fresh reveal tours entrants before batched pre-race effects and private ch
   const state=receiveRoom(createPlayback(initial),confirmed);
   assert.deepEqual(state.queue.map(beat=>beat.kind),['intro','skill','move']);
   assert.equal(state.racers[0]!.position,0);
+  assert.equal(beatDuration(state.queue[0]!),1350);
   for(const reducedMotion of [false,true]){
-    assert.equal(beatDuration(state.queue[0]!,{reducedMotion,speed:4}),reducedMotion?1000:1350);
+    assert.equal(beatDuration(state.queue[0]!,{reducedMotion,speed:4}),1000);
     const afterIntro=completeBeat(state);assert.equal(afterIntro.queue[0]!.kind,'skill');assert.equal(afterIntro.racers[0]!.position,0);
     const afterSkill=completeBeat(afterIntro);assert.equal(afterSkill.queue[0]!.kind,'move');
     const done=completeBeat(afterSkill);assert.equal(done.queue.length,0);assert.equal(done.confirmed.pending?.id,'choice');assert.equal(done.racers[0]!.position,3);

@@ -2,7 +2,7 @@
    layout. Fixed regions share the measurements already maintained by chat. */
 .race-icon-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:8px;border:1px solid color-mix(in srgb, var(--ui-text) 25.098%, transparent);border-radius:var(--radius-md);background:color-mix(in srgb, var(--paper) 93.333%, transparent);color:var(--ui-text);box-shadow:var(--shadow-1);cursor:pointer}
 .race-icon-button:hover:not(:disabled){background:var(--paper);border-color:var(--ui-control-border)}
-.race-icon-button:focus-visible, .race-event-chip:focus-visible, .scene-camera-toolbar summary:focus-visible, .floating-racer:focus-visible, .skip-animation:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+.race-icon-button:focus-visible, .race-event-chip:focus-visible, .scene-camera-toolbar summary:focus-visible, .floating-racer:focus-visible, .skip-step:focus-visible, .skip-animation:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
 .race-icon-button:disabled{cursor:default;opacity:.55}
 .chat-unread{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;margin:0;padding:0 4px;border:2px solid var(--paper);font-size:11px}
 .room-chat header button{display:grid;place-items:center;min-height:44px;min-width:44px}
@@ -29,7 +29,28 @@
 .status-portrait{display:block;flex:none;width:32px;height:32px;background:var(--ui-control);border-radius:50%}
 .status-portrait>.avatar{width:32px;height:32px}
 .race-status-copy{min-width:0;overflow-wrap:anywhere}
-.immersive-race .race-status-pill .skip-animation{display:grid;place-items:center;min-width:44px;min-height:36px;padding:4px;border-left:1px solid color-mix(in srgb, var(--ui-text) 14.902%, transparent);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.race-status-skip-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.immersive-race .race-status-pill :is(.skip-step, .skip-animation) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  background: var(--ui-control);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.immersive-race .race-status-pill .skip-animation.is-my-turn {
+  background: var(--brand-yellow);
+  border-color: var(--ui-text);
+}
+.immersive-race .race-status-pill :is(.skip-step, .skip-animation):disabled { opacity: .55; cursor: default; }
 .immersive-race .race-status-pill .countdown{font-size:11px;margin-left:0}
 .immersive-race .race-status-stack>.race-event-chips{position:static;display:flex;flex-direction:column;gap:4px;width:100%;max-height:140px;overflow:auto;pointer-events:auto;scrollbar-width:thin;font-size:11px}
 .race-event-chip{display:flex;align-items:center;gap:8px;flex:none;width:fit-content;max-width:100%;min-height:44px;padding:4px 8px 4px 4px;border:1px solid color-mix(in srgb, var(--ui-control-border) 27.059%, transparent);border-radius:var(--radius-md);background:color-mix(in srgb, var(--paper) 90.980%, transparent);color:var(--ui-text);font:inherit;text-align:left;cursor:pointer;line-height:1.35}
@@ -273,11 +294,141 @@
   .immersive-race .race-hud-buttons .race-hud-secondary {
     display: none;
   }
-  html[data-chat-keyboard="true"] .event-notice-banner {
-    display: none;
-  }
   .immersive-race .race-hud-buttons .room-code-chip {
     padding-inline: 8px;
     gap: 4px;
   }
+}
+
+.immersive-race .floating-roll.is-turn-shortcut .race-roll-button.race-turn-shortcut {
+  background: var(--brand-red);
+  color: var(--paper);
+  border: 2px solid var(--ui-text);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  min-height: var(--ui-touch-size);
+  padding: 8px 16px;
+  gap: 8px;
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.turn-shortcut-countdown {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1.5px solid var(--ui-text);
+  border-radius: var(--radius-pill);
+  background: var(--brand-yellow);
+  color: var(--ui-text);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.turn-shortcut-countdown:has(.countdown.urgent) {
+  background: var(--ui-text);
+  color: var(--brand-yellow);
+  border-color: var(--paper);
+}
+.immersive-race .turn-shortcut-countdown .countdown {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  width: auto;
+  height: auto;
+}
+.turn-shortcut-countdown .countdown small { margin: 0; }
+
+@media (width > 640px) {
+  html[data-view="race"] .immersive-race:has(.is-turn-shortcut) .floating-racers {
+    max-width: calc(100% - 360px);
+  }
+}
+@media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
+  html[data-view="race"] .immersive-race .floating-roll.is-turn-shortcut { max-width: calc(100vw - 24px); }
+  .immersive-race .floating-roll.is-turn-shortcut .race-roll-button.race-turn-shortcut {
+    font-size: 13px;
+    padding: 8px 12px;
+    max-width: calc(100vw - 24px);
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  html[data-view="race"] body:is(:has(> .room-community.in-race.is-open), :has(> .room-community.in-race .chat-notice-region)) .immersive-race:has(.is-turn-shortcut) .floating-racers {
+    max-width: calc(100% - 534px);
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 640px) {
+  html[data-view="race"] body .immersive-race:has(.is-turn-shortcut) .floating-racers,
+  html[data-view="race"] body:is(:has(> .room-community.in-race.is-open), :has(> .room-community.in-race .chat-notice-region)) .immersive-race:has(.is-turn-shortcut) .floating-racers {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--ui-touch-size) + 10px);
+    max-width: calc(100% - 84px);
+  }
+  html[data-view="race"] body:is(:has(> .room-community.in-race.is-open), :has(> .room-community.in-race .chat-notice-region)) .immersive-race:has(.is-turn-shortcut) .floating-racers {
+    max-width: calc(100% - 262px);
+  }
+}
+
+.fast-forward-summary {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1.5px solid var(--ui-text);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-1);
+  padding: 4px 8px 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(440px, calc(100vw - 24px));
+  pointer-events: auto;
+  overflow-wrap: anywhere;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .race-top-banner-slot .fast-forward-summary { max-width: min(440px, 100%); }
+}
+@media (orientation: landscape) and (max-height: 350px) and (width > 640px) {
+  .immersive-race:has(.race-top-banner-slot > *) .race-status-stack {
+    top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + var(--race-camera-height, 44px) + 16px);
+    left: var(--family-chrome-left);
+  }
+}
+.fast-forward-summary > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-pill);
+  background: var(--ui-control);
+  color: var(--ui-text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.race-hud-buttons .race-event-log { position: relative; }
+.hud-log-unread {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--paper);
+  border-radius: var(--radius-pill);
+  background: var(--brand-red);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  display: inline-grid;
+  place-items: center;
 }
