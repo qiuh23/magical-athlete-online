@@ -1,0 +1,228 @@
+{
+  "sourceRevision": "5da6b2bccdfccc9c2fe2bb39cfa5f4c056192be0",
+  "assets": {
+    "public/models/mechanisms/gain_joint_action.glb": {
+      "triangles": 2852,
+      "bounds": [
+        [-0.824999988079071, -1.450000025331974, 1.2049999982118607],
+        [1.0199999660253525, 2.2850000001490116, 2.074999988079071]
+      ],
+      "geometryAndJoints": "37443259c285a4b0c83065981c1cf78e1d1079436d3074fe54cb1cff32e3ea22",
+      "clips": [
+        {
+          "name": "GAIN_TRIGGER_RESET",
+          "duration": 5,
+          "tracks": "e2fa0946dad8b37c612c24417ac0595e42c5ab46bb2c9c90e55fb3fdff164268"
+        }
+      ]
+    },
+    "public/models/mechanisms/loss_joint_action.glb": {
+      "triangles": 2248,
+      "bounds": [
+        [-0.824999988079071, -1.450000025331974, 1.2249999642372131],
+        [0.824999988079071, 1.7500000671794282, 2.125]
+      ],
+      "geometryAndJoints": "ab920dd9d816a404c664fad94b33c5fbc9114fa26840ceb0e226efe7c65fb682",
+      "clips": [
+        {
+          "name": "LOSS_TRIGGER_RESET",
+          "duration": 5,
+          "tracks": "79d9f60c806975b27c4507566c5366f48f50093684558829b71d5ada0e709fa6"
+        }
+      ]
+    },
+    "public/models/mechanisms/punch-rebuild-r1.glb": {
+      "triangles": 9612,
+      "bounds": [
+        [-1.0199999809265137, -1.4500000476837158, 0.06271893297283543],
+        [0.5200744618660902, 1.4099999291449787, 2.2999999435759833]
+      ],
+      "geometryAndJoints": "fe279b4ef65a06600eecf9efd3cdb8d930fa9c685a765037389df516f0b1f03b",
+      "clips": []
+    },
+    "public/models/mechanisms/punch_outboard_joint.glb": {
+      "triangles": 7784,
+      "bounds": [
+        [-1.0200001626760342, -1.4500000476837158, 0.15499949126719526],
+        [0.07000008562959106, 1.4099999291449787, 2.2999999435759833]
+      ],
+      "geometryAndJoints": "e6c29b6b7e936a82ea86ed724787fa56aa4e3ce9766a438a16eea2dbf6464cc2",
+      "clips": [
+        {
+          "name": "Scene",
+          "duration": 5,
+          "tracks": "3c573b385083bc2816d7ec0c9b58fb2d86057d6a66ea524979aa05761d0b9e8d"
+        }
+      ]
+    },
+    "public/models/mechanisms/trip_joint.glb": {
+      "triangles": 2116,
+      "bounds": [
+        [-0.6499999761581421, -1.450000025331974, 1.219999998807907],
+        [1.0099999904632568, 0.34999996423721313, 2.020000010728836]
+      ],
+      "geometryAndJoints": "0c5523810dde508adc56eaf9049c115f894137b9e3820534200d3383cda6e760",
+      "clips": [
+        {
+          "name": "Scene",
+          "duration": 5,
+          "tracks": "8173f4cd446c51ddac20f0655b43f81b9d0a56d69fa27d821465d913b830a654"
+        }
+      ]
+    },
+    "public/models/mechanisms/trip_telescopic_v1.2f331432.glb": {
+      "triangles": 4410,
+      "bounds": [
+        [-0.6499999761581421, -1.450000025331974, 1.219999998807907],
+        [0.6499999761581421, 0.5049999952316284, 2.020000010728836]
+      ],
+      "geometryAndJoints": "6fff06ecaf30448e05a3c8f221a330effa0fd198f5fb831503d2d3d70ab81eec",
+      "clips": []
+    },
+    "public/models/mechanisms/warp_joint_action.glb": {
+      "triangles": 3804,
+      "bounds": [
+        [-0.824999988079071, -1.450000025331974, 1.2249999642372131],
+        [0.824999988079071, 1.5200001305515944, 2.2200000286102295]
+      ],
+      "geometryAndJoints": "19741ac7f7636471a0e3f2f47f2c4b2aabc8cd23b3a4a7f526c34d8a955dc101",
+      "clips": [
+        {
+          "name": "WARP_TRIGGER_RESET",
+          "duration": 5,
+          "tracks": "5fd760fb1cbb9d07df7fecc9753a043a454059808ffd04b3decdf0206ca6e48f"
+        }
+      ]
+    },
+    "public/models/stadium-v7/athlete_bleachers.glb": {
+      "triangles": 7200,
+      "bounds": [
+        [-2.75, 0, -0.75],
+        [2.75, 0.9549999833106995, 0.75]
+      ],
+      "geometryAndJoints": "c708b3a38b06c95a1ceda13206db2919cea90004b1b904f930ceb6a4c297211f",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_bunting.glb": {
+      "triangles": 920,
+      "bounds": [
+        [-1.6399999856948853, 0, -0.14000000059604645],
+        [1.6400001049041748, 1.7149999141693115, 0.14000000059604645]
+      ],
+      "geometryAndJoints": "54b99dcc552371fb650d1ec3d386dfb1f48d3f8239b79a3df85a3ce5d9748215",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_infield_plan.glb": {
+      "triangles": 4740,
+      "bounds": [
+        [-15.100000381469727, 0, -1.7000000476837158],
+        [13.899999618530273, 0.09000000357627869, 1.7000000476837158]
+      ],
+      "geometryAndJoints": "0e8ef0a23ec53a9e48894d86ee9c704068b926806c410c9388ef7cc0b5b8ed55",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_officials_kiosk.glb": {
+      "triangles": 1456,
+      "bounds": [
+        [-0.8100000023841858, 0, -0.5400000214576721],
+        [0.8100000023841858, 1.7400000095367432, 0.5149999856948853]
+      ],
+      "geometryAndJoints": "a5c5d790cef37db32beed079cadc339e3f73f402059f020db1f04aa20185db92",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_planter.glb": {
+      "triangles": 3576,
+      "bounds": [
+        [-1.024999976158142, 0, -0.2849999964237213],
+        [1.024999976158142, 0.8050000071525574, 0.2849999964237213]
+      ],
+      "geometryAndJoints": "a6df5cbd534c23ad67a96e34252028ea163ed6b441fd81897fa4ae8bdad540a7",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_podium.glb": {
+      "triangles": 1952,
+      "bounds": [
+        [-1.1399999856948853, 0, -0.5699999928474426],
+        [1.1399999856948853, 1.4079999923706055, 0.5774999856948853]
+      ],
+      "geometryAndJoints": "5da3393362754aeebb931bf97f1331285cbdde45d9261ff49443a173429725da",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_scoreboard.glb": {
+      "triangles": 1624,
+      "bounds": [
+        [-1.3600000143051147, 0, -0.32499998807907104],
+        [1.3600000143051147, 2.1050000190734863, 0.32499998807907104]
+      ],
+      "geometryAndJoints": "c2536637b73fa3d7c56c3e7d16503ab9d7fdc4a1e20d0e91af16fedb8061e5d8",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_spectators_strip.glb": {
+      "triangles": 7848,
+      "bounds": [
+        [-2.559999942779541, 0, -0.4750000238418579],
+        [2.559999942779541, 1.1549999713897705, 0.6520000100135803]
+      ],
+      "geometryAndJoints": "f372aa13498f70c091e631143949637e66ce90424bdaba6325bcb3ca83cb3a66",
+      "clips": []
+    },
+    "public/models/stadium-v7/athlete_topiary.glb": {
+      "triangles": 1056,
+      "bounds": [
+        [-0.4699999988079071, 0, -0.3700000047683716],
+        [0.4699999690055847, 1.4170000553131104, 0.3699999451637268]
+      ],
+      "geometryAndJoints": "4e8bc75364d7d9e85762a55747838eec9d30fd985e592c98b8ac455c65ecd9d3",
+      "clips": []
+    },
+    "public/models/floodlights-rebuilt-v3/base.glb": {
+      "triangles": 200,
+      "bounds": [
+        [-0.3499999940395355, 0, -0.32499998807907104],
+        [0.3499999940395355, 0.20000000298023224, 0.32499998807907104]
+      ],
+      "geometryAndJoints": "d6aeb90eabebe3799dfac9d3496aff75e6874a1e03704b8ae626480be69011d2",
+      "clips": []
+    },
+    "public/models/floodlights-rebuilt-v3/housing.glb": {
+      "triangles": 488,
+      "bounds": [
+        [-0.6200000047683716, -0.040000006556510925, -0.1599999964237213],
+        [0.6200000047683716, 0.3199999928474426, 0.06000000238418579]
+      ],
+      "geometryAndJoints": "b718360062337fabe20ab3ab8ff634dff21cf4978c548ba7deed9dcfa26d97bd",
+      "clips": []
+    },
+    "public/models/floodlights-rebuilt-v3/lenses.glb": {
+      "triangles": 24,
+      "bounds": [
+        [-0.5850000381469727, -0.004999995231628418, -0.14500001072883606],
+        [0.5850000381469727, 0.2849999964237213, -0.12700000405311584]
+      ],
+      "geometryAndJoints": "852a41b8c1c3b13004115ed7a88fd022b5a103d354300bd52902a44f4dc20d4a",
+      "clips": []
+    },
+    "public/models/floodlights-rebuilt-v3/pole.glb": {
+      "triangles": 28,
+      "bounds": [
+        [-0.057500001043081284, 0, -0.057500001043081284],
+        [0.057500001043081284, 1, 0.057500001043081284]
+      ],
+      "geometryAndJoints": "c3b42e41b321db7feb97745b60eb6e98a16e8a1e0755a32425699103af047975",
+      "clips": []
+    },
+    "public/models/floodlights-rebuilt-v3/yoke.glb": {
+      "triangles": 252,
+      "bounds": [
+        [-0.38999998569488525, -0.10499999672174454, -0.10499998927116394],
+        [0.38999998569488525, 0.1850000023841858, 0.1599999964237213]
+      ],
+      "geometryAndJoints": "9b6d41cd3b7b8b4675cf216790b7c888f6e0083355d733fc1ac12ba79e728bc5",
+      "clips": []
+    }
+  },
+  "punchOutlets": {
+    "punch-r1": [0.42000000923872016, 1.2799999415874481, 0.19999974503456708],
+    "punch": [0.4199999794363978, 1.2799999415874481, 2.149999893520245]
+  }
+}

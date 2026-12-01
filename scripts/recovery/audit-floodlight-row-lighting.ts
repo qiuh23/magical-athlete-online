@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 /** Analytic r186 photometry and actual fixture geometry budget. Not WebGL/FPS QA. */
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
@@ -12,7 +13,7 @@ import {buildFloodlightGeometry,FLOODLIGHT_ASSETS,floodlightUrl,venueSpotPhotome
 import type {EnvironmentModels} from '../../src/client/scene/environment/runtime.js';
 const sha=(p:string)=>createHash('sha256').update(readFileSync(p)).digest('hex');
 const models:EnvironmentModels={},assets=[];
-for(const name of FLOODLIGHT_ASSETS){const path='public'+floodlightUrl(name),b=readFileSync(path);models[name]=(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;assets.push({path,bytes:b.length,sha256:sha(path)});}
+for(const name of FLOODLIGHT_ASSETS){const path='public'+floodlightUrl(name),b=readFileSync(path);models[name]=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;assets.push({path,bytes:b.length,sha256:sha(path)});}
 const smooth=(a:number,b:number,x:number)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 const reports=[];
 for(const track of Object.keys(TRACKS) as TrackId[])for(const raised of [false,true])for(const lowQuality of [false,true]){

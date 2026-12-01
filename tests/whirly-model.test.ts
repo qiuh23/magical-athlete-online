@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { Box3, LoadingManager, Raycaster, Texture, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { boardPoint } from '../src/client/scene/math.js';
 import { cameraFrame, cameraProject } from '../src/client/scene/camera.js';
 import { WHIRLY_MODEL_BOUNDS } from '../src/client/scene/whirly-model.js';
@@ -13,7 +15,8 @@ const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString
 const manager = new LoadingManager();
 manager.setURLModifier(url => { throw Error(`Unexpected external resource: ${url}`); });
 // Node checks geometry; the actual embedded atlas is decoded in the browser tests.
-const loader = new GLTFLoader(manager).register(() => ({ name: 'geometry-check', loadTexture: async () => new Texture() }));
+const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder)
+  .register(() => ({ name: 'geometry-check', loadTexture: async () => new Texture() }));
 const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
 gltf.scene.updateMatrixWorld(true);
 
@@ -24,10 +27,14 @@ test('Whirly is a self-contained static GLB with editable Blender source', async
   assert(bytes.length < 5 * 1024 * 1024);
   assert.equal(json.animations?.length ?? 0, 0);
   assert.equal(json.cameras?.length ?? 0, 0);
-  assert.equal(json.extensionsRequired?.length ?? 0, 0);
+  assert.deepEqual(json.extensionsRequired.slice().sort(), ['EXT_meshopt_compression', 'KHR_mesh_quantization']);
   assert(json.buffers.every((buffer: { uri?: string }) => !buffer.uri));
   assert.equal(json.images.length, 1);
   assert(json.images.every((image: { uri?: string; bufferView?: number }) => !image.uri && image.bufferView !== undefined));
+  const image = json.bufferViews[json.images[0].bufferView];
+  const start = 28 + bytes.readUInt32LE(12) + (image.byteOffset ?? 0);
+  assert.equal(createHash('sha256').update(bytes.subarray(start, start + image.byteLength)).digest('hex'),
+    '1a00c3404d0d00ae608446d98ace0b79b5f556db3b6f459c8c36f02f53fcbbc4');
   assert(json.materials.length <= 10);
   const blend = await readFile(new URL('../assets/blender/tracks/whirly-world.blend', import.meta.url));
   assert.equal(blend.subarray(0, 7).toString(), 'BLENDER');

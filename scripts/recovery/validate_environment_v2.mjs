@@ -4,15 +4,17 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {Box3} from 'three';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const output = path.join(repo, 'public/models/environment-rebuilt-v2');
 const manifest = JSON.parse(fs.readFileSync(path.join(output, 'asset-manifest.json'), 'utf8'));
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const results = [];
 for (const entry of manifest.assets) {
   const b = fs.readFileSync(path.join(output, entry.file));
-  const gltf = await new Promise((resolve, reject) => new GLTFLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '', resolve, reject));
+  const gltf = await loader.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
   let meshes = 0, triangles = 0, colors = 0;
   const materials = new Set();
   gltf.scene.updateMatrixWorld(true);
@@ -41,4 +43,4 @@ for (const entry of manifest.assets) {
   results.push({name: entry.name, pass: true, meshes, triangles, materials: materials.size, bounds_y_up: bbox, maxBoundsError: error, coloredMeshes: colors});
   console.log('THREE_PASS', entry.name, triangles, meshes);
 }
-fs.writeFileSync(path.join(output, 'three-parse-validation.json'), JSON.stringify({scope: 'Three GLTFLoader parse only; not browser/WebGL/FPS validation', pass: true, assets: results}, null, 2) + '\n');
+fs.writeFileSync(path.join(output, 'three-parse-validation.json'), JSON.stringify({scope: 'Three GLTFLoader with MeshoptDecoder: decoded geometry bounds, primitives and materials', pass: true, assets: results}, null, 2) + '\n');

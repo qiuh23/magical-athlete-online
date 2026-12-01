@@ -8,9 +8,8 @@ import type { EnvironmentModels } from './runtime.js';
 export const FLOODLIGHT_ASSETS=['base','pole','yoke','housing','lenses'] as const;
 export const floodlightUrl=(asset:string)=>`/models/floodlights-rebuilt-v3/${asset}.glb`;
 export const FLOODLIGHT_REVISION='floodlights-stadium-rows-v4-20261113';
-/** Visual fixture count and actual light/shadow budgets are intentionally separate.
- * Eight panels share one lens material/batch. Economy still lights four zones. */
-export const VENUE_LIGHT_BUDGET={full:{fixtures:8,spots:6,shadows:1},economy:{fixtures:8,spots:4,shadows:0}} as const;
+/** Runtime fixture, local spotlight and shadow-slot counts by quality. */
+export const VENUE_LIGHT_BUDGET = { full: { fixtures: 8, spots: 8, shadows: 2 }, economy: { fixtures: 8, spots: 4, shadows: 0 } } as const;
 /** Fixed perimeter rows, never actor-following. Each map's real route determines
  * the extent, height and cross-field aim. Both layouts use the same hardware. */
 export function floodlightLayout(track:TrackId,options:EnvironmentOptions){
@@ -40,6 +39,8 @@ export function floodlightLayout(track:TrackId,options:EnvironmentOptions){
     // Intersect the physical panel axis with the receiving deck plane.
     const axisDistance=(receiver.y-target.y)/(-direction.y);
     target.copy(receiver).addScaledVector(direction,axisDistance);
+    // Economy pools use this symmetric mask. Full quality uses all eight pools
+    // at runtime and retains this flag's legacy selection for broad-flood audits.
     const active=options.lowQuality?(row+column)%2===0:column!==(row===0?2:1);
     const bottom=natural?-.56:classic?-.92:-.84,plinth=base.clone();plinth.y=(base.y+bottom)/2;
     // Short fixed outrigger: its inner four vertices follow the measured shore.

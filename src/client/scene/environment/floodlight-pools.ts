@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
-import { spotDistanceAttenuation } from './floodlights.js';
-export const VENUE_POOL_BUDGET={full:{spots:8,shadows:2},economy:{spots:4,shadows:0}} as const;
+import { spotDistanceAttenuation, VENUE_LIGHT_BUDGET } from './floodlights.js';
+export const VENUE_POOL_BUDGET = VENUE_LIGHT_BUDGET;
 export function activeVenuePools<T extends {active:boolean}>(lamps:ReadonlyArray<T>,lowQuality=false){return lamps.filter(l=>!lowQuality||l.active);}
 /** Local illumination is narrower than the former 68-degree half-angle wash.
  * Keep mount/aim geometry unchanged and leave readable cool ambient between pools. */

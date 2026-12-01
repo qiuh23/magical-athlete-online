@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {TRACKS,type TrackId} from '../src/shared/tracks.js';
 import {mechanismLayout} from '../src/client/scene/mechanisms/layout.js';
 import {floodlightLayout,VENUE_LIGHT_BUDGET} from '../src/client/scene/environment/floodlights.js';
+import {VENUE_POOL_BUDGET,venuePoolPhotometry} from '../src/client/scene/environment/floodlight-pools.js';
 import {createFloodlightBeams,BEAM_PROFILE} from '../src/client/scene/environment/floodlight-beams.js';
 import {createVenueLightingState,stepVenueLighting} from '../src/client/scene/environment/venue-lighting-state.js';
 test('all maps retain eight bounded scattering cores in one batch without lights or shadows',()=>{
@@ -16,7 +17,8 @@ test('all maps retain eight bounded scattering cores in one batch without lights
  assert.equal(kit.mesh.visible,false);kit.setNightFactor(1);assert.equal(kit.mesh.visible,true);kit.setNightFactor(0);assert.equal(kit.mesh.visible,false);
  assert.equal(kit.mesh.material.uniforms.nightFactor!.value,0);kit.dispose();kit.dispose();
  }
- assert.equal(VENUE_LIGHT_BUDGET.full.spots,6);assert.equal(VENUE_LIGHT_BUDGET.economy.spots,4);
+ assert.equal(VENUE_POOL_BUDGET,VENUE_LIGHT_BUDGET);
+ assert.equal(VENUE_LIGHT_BUDGET.full.spots,8);assert.equal(VENUE_LIGHT_BUDGET.economy.spots,4);
 });
 test('night contrast only changes when fixtures are ready; daytime is unaffected',()=>{
  const day=createVenueLightingState('day');let d=stepVenueLighting(day,'day',true,1);for(let i=0;i<30;i++)d=stepVenueLighting(day,'day',true,1);
@@ -43,8 +45,7 @@ test('stadium ground, turf and course remain light-responsive standard materials
  assert.match(readFileSync('src/client/scene/environment/floodlight-color.ts','utf8'),/material\.emissive\.set\(FLOODLIGHT_COLOR\)/);
 });
 
-test('scattering perimeter follows the real spot cone bright interior to the central receiver',async()=>{
- const {venuePoolPhotometry}=await import('../src/client/scene/environment/floodlight-pools.js');
+test('scattering perimeter follows the real spot cone bright interior to the central receiver',()=>{
  for(const track of Object.keys(TRACKS) as TrackId[]){const lamps=floodlightLayout(track,{...mechanismLayout(track),lowQuality:false}),kit=createFloodlightBeams(lamps),positions=kit.mesh.geometry.attributes.position!;
  for(let lampIndex=0;lampIndex<lamps.length;lampIndex++){const lamp=lamps[lampIndex]!,photo=venuePoolPhotometry(lamp.receiver,lamp.target),axis=lamp.target.clone().sub(lamp.receiver).normalize(),stride=(BEAM_PROFILE.rings+1)*(BEAM_PROFILE.segments+1);
  for(let i=0;i<=BEAM_PROFILE.segments;i++){const a=lampIndex*stride+i,b=lampIndex*stride+BEAM_PROFILE.rings*(BEAM_PROFILE.segments+1)+i;

@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Box3,Vector3 } from 'three';
@@ -9,7 +10,7 @@ import { boardPoint,trackNodeIds } from '../src/client/scene/math.js';
 Object.assign(globalThis,{window:{location:{search:'?mechanisms=1'}}});
 const bounds=new Map<string,Box3>();
 for(const [kind,file]of Object.entries(MECHANISM_FILES)){
- const b=readFileSync(`public/models/mechanisms/${file}`),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+ const b=readFileSync(`public/models/mechanisms/${file}`),g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
  const instance=createMechanismInstance(g.scene,g.animations[0]!);const box=new Box3();
  for(let i=0;i<=100;i++){instance.sample(i/100);box.union(new Box3().setFromObject(instance.object,true));}bounds.set(kind,box);instance.dispose();
 }

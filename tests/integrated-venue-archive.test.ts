@@ -4,13 +4,20 @@ import {mkdtempSync,mkdirSync,readFileSync,rmSync,symlinkSync,unlinkSync,writeFi
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {validateIntegratedVenueEvidence} from './helpers/integrated-venue-evidence.js';
+import {assertHistoricalVenueInput,validateIntegratedVenueEvidence} from './helpers/integrated-venue-evidence.js';
 
 const directory='docs/qa/integrated-venue';
 const identity=JSON.parse(readFileSync(`${directory}/identity-link.json`,'utf8'));
+const punch=JSON.parse(readFileSync('docs/qa/punch-r1-contact/release-evidence.json','utf8'));
 const archived=[
  ['src/client/scene/environment/stadium-turf.ts','tests/fixtures/integrated-venue-pre-turf/stadium-turf.ts.txt'],
  ['src/client/scene/DioramaStadium.tsx','tests/fixtures/integrated-venue-pre-turf/DioramaStadium.tsx.txt'],
+ ['src/client/scene/TopologyStadium.tsx','tests/fixtures/integrated-venue-pre-phase2/TopologyStadium.tsx.txt'],
+ ['src/client/scene/environment/floodlights.ts','tests/fixtures/integrated-venue-pre-phase2/floodlights.ts.txt'],
+ ['src/client/scene/toy-model-instance.ts','tests/fixtures/integrated-venue-pre-phase2/toy-model-instance.ts.txt'],
+ ['src/client/scene/ToyCharacter.tsx','tests/fixtures/integrated-venue-pre-phase2/ToyCharacter.tsx.txt'],
+ ['scripts/recovery/audit-floodlight-row-sightlines.ts','tests/fixtures/integrated-venue-pre-phase2/audit-floodlight-row-sightlines.ts.txt'],
+ ['tests/punch-r1-evidence.test.ts','tests/fixtures/integrated-venue-pre-phase2/punch-r1-evidence.ts.txt'],
 ] as const;
 // The fixture only links existing inputs. Changed files are unlinked before
 // writing, so negative tests cannot edit a real source, asset or report.
@@ -19,7 +26,7 @@ function fixture(changePath:string,change:(source:string)=>string){
  const paths=new Set<string>([
   `${directory}/identity-link.json`,...Object.keys(identity.currentInputs),...Object.keys(identity.historicalArtifacts),
   ...Object.values(identity.sourceDelta).map((entry:any)=>entry.historicalSnapshot),
-  ...identity.evidence.map((entry:any)=>entry.path),...archived.map(([,snapshot])=>snapshot),
+  ...identity.evidence.map((entry:any)=>entry.path),...archived.flatMap(([path,snapshot])=>[path,snapshot]),
   ...['src/client/scene/environment/full-coverage.ts','src/client/scene/environment/FullCoverageMechanismLayer.tsx','src/client/scene/Board3D.tsx','tests/helpers/integrated-venue-evidence.ts'].map(path=>`docs/qa/mechanism-motion/historical-main-1e08851/${path}.txt`),
  ]);
  try{
@@ -28,10 +35,10 @@ function fixture(changePath:string,change:(source:string)=>string){
   return {root,dispose:()=>rmSync(root,{recursive:true,force:true})};
  }catch(error){rmSync(root,{recursive:true,force:true});throw error;}
 }
-test('archived grass and stadium source bytes retain the exact pre-turf report identity',()=>{
+test('archived presentation and Punch R1 test sources retain the exact report identity',()=>{
  for(const [path,snapshot] of archived){
   const digest=createHash('sha256').update(readFileSync(snapshot)).digest('hex');
-  assert.equal(digest,identity.currentInputs[path]);
+  assert.equal(digest,identity.currentInputs[path]??punch.inputs[path],path);
  }
  validateIntegratedVenueEvidence();
 });
@@ -46,8 +53,15 @@ test('changed archived source bytes fail closed even when current presentation i
  }
 });
 test('archived reports and current physical inputs remain strict, with no old contact authorization',()=>{
- for(const path of ['docs/qa/punch-r1-contact/release-evidence.json','src/client/scene/mechanisms/contact-plan.ts','src/client/scene/Board3D.tsx']){
+ for(const path of [`${directory}/identity-link.json`,'docs/qa/punch-r1-contact/release-evidence.json','src/client/scene/mechanisms/contact-plan.ts','src/client/scene/Board3D.tsx']){
   const copy=fixture(path,source=>source+(path.endsWith('Board3D.tsx')?'\n// SceneMechanismController\n':'\n'));
   try{assert.throws(()=>validateIntegratedVenueEvidence(copy.root),/AssertionError/);}finally{copy.dispose();}
  }
+});
+test('Phase 2A GLB deltas reject both an unknown archived digest and unreviewed shipping bytes', () => {
+ const path = 'public/models/mechanisms/approved_soft_track_tile.glb';
+ assert.throws(() => assertHistoricalVenueInput(path, '0'.repeat(64)), /Unexpected archived GLB digest/);
+ const copy = fixture(path, () => 'tampered');
+ try { assert.throws(() => validateIntegratedVenueEvidence(copy.root), /Unreviewed GLB bytes/); }
+ finally { copy.dispose(); }
 });

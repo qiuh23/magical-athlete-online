@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 /** Exact runtime-builder budget and deterministic geometry manifest, not WebGL telemetry. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -13,7 +14,7 @@ import { mechanismLayout } from '../../src/client/scene/mechanisms/layout.js';
 const models: EnvironmentModels = {}, tracks = Object.keys(TRACKS) as TrackId[];
 for (const track of tracks) for (const name of environmentAssets(track)) if (!models[name]) {
   const bytes = readFileSync(`public${environmentUrl(name)}`);
-  models[name] = (await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')).scene;
+  models[name] = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')).scene;
 }
 function measure(root: import('three').Group) {
   let triangles = 0, draws = 0, shadowTriangles = 0, shadowDraws = 0;

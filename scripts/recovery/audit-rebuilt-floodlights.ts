@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Box3,InstancedMesh,Matrix4,Mesh} from 'three';
@@ -7,7 +8,7 @@ import {mechanismLayout} from '../../src/client/scene/mechanisms/layout.js';
 import {FLOODLIGHT_ASSETS,FLOODLIGHT_REVISION,floodlightUrl,buildFloodlightGeometry,venueSpotPhotometry,blenderSpotWatts} from '../../src/client/scene/environment/floodlights.js';
 import type {EnvironmentModels} from '../../src/client/scene/environment/runtime.js';
 const models:EnvironmentModels={},sources=[];
-for(const name of FLOODLIGHT_ASSETS){const bytes=readFileSync(`public${floodlightUrl(name)}`);models[name]=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;sources.push({name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}
+for(const name of FLOODLIGHT_ASSETS){const bytes=readFileSync(`public${floodlightUrl(name)}`);models[name]=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;sources.push({name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}
 const reports=[];
 for(const track of Object.keys(TRACKS) as TrackId[])for(const mechanisms of [false,true])for(const lowQuality of [false,true]){
  const options={...(mechanisms?mechanismLayout(track):{scale:1,lift:0}),lowQuality},kit=buildFloodlightGeometry(track,models,options),entities=[],hash=createHash('sha256');let triangles=0,draws=0,shadowTriangles=0,shadowDraws=0;

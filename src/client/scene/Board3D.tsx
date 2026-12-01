@@ -11,7 +11,6 @@ import { Avatar } from '../avatars.js';
 import { Icon, IconButton } from '../Icons.js';
 import { RaceMoment } from '../RaceMoment.js';
 import { ToyCharacter } from './ToyCharacter.js';
-import { MechanismToyCharacter } from './MechanismToyCharacter.js';
 import { TripSweepLayout } from './mechanisms/trip-sweep-layout.js';
 import { DioramaStadium } from './DioramaStadium.js';
 import { WhirlyStadium } from './WhirlyStadium.js';
@@ -445,7 +444,6 @@ function Pawn({ actorBounds,physicalContacts,certified,trip,sculptureReaders,pun
   const displayTrip=environmentEnabled()&&mechanismsEnabled()&&mechanismActions(room.track,beat,racers).some(a=>a.anchor.kind==='trip'&&a.targets.includes(racer.id));
   const punchWind=environmentEnabled()&&mechanismsEnabled()&&mechanismActions(room.track,beat,racers).some(a=>a.anchor.kind==='punch'&&a.targets.includes(racer.id));
   const toyPresentation=!physicalContacts&&mechanismTarget&&!reducedMotion&&beat?{key:beat.key,clock,startedAt,durationMs,movementProgress:(t:number)=>punch.route(t,racer.id)??(punchWind?punchWindRoute(t):strideProgress(t)),movementCycles:Math.max(1,motion?motion.path.length-1:1)}:undefined;
-  const Character=toyPresentation?MechanismToyCharacter:ToyCharacter;
   useFrame(() => {
     if (!root.current || !body.current) return;
     // Demand rendering in reduced-motion mode must show the confirmed endpoint
@@ -488,7 +486,7 @@ function Pawn({ actorBounds,physicalContacts,certified,trip,sculptureReaders,pun
   return <group ref={root} position={[from[0] + offset.x, from[1] + .005, from[2] + offset.z]} scale={offset.scale} onClick={e => { e.stopPropagation(); if (e.delta <= 5) onDetail(racer.characterId, racer.id); }}>
     <PawnContact />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .018, 0]}><ringGeometry args={[.31, active ? .43 : .38, 24]} /><meshBasicMaterial color={active ? '#ffda27' : color} side={THREE.DoubleSide} /></mesh>
-    <group ref={body} position={[0, 0, 0]}><Character {...(toyPresentation?{presentation:toyPresentation}:{})} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || pawnFallPhase(beat, racer) === 'recover')} animation={affected ? pawnFallPhase(beat, racer) === 'trip' ? 'fall' : pawnFallPhase(beat, racer) === 'recover' ? 'recover' : beat?.kind === 'move' ? 'move' : ['skill','dice','duel-dice','score','finish'].includes(beat?.kind ?? '') ? 'skill' : 'idle' : 'idle'} /></group>
+    <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || pawnFallPhase(beat, racer) === 'recover')} animation={affected ? pawnFallPhase(beat, racer) === 'trip' ? 'fall' : pawnFallPhase(beat, racer) === 'recover' ? 'recover' : beat?.kind === 'move' ? 'move' : ['skill','dice','duel-dice','score','finish'].includes(beat?.kind ?? '') ? 'skill' : 'idle' : 'idle'} /></group>
     {active && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .023, 0]}><ringGeometry args={[.46, .49, 32]} /><meshBasicMaterial color="#fff8da" side={THREE.DoubleSide} /></mesh>}
   </group>;
 }
