@@ -1,0 +1,177 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { computeHudSafeArea } from '../src/client/useRaceHudGeometry.js';
+import { cameraFrame } from '../src/client/scene/camera.js';
+import { RoomConfigFields, RoomConfigPanel } from '../src/client/RoomConfig.js';
+import { TrackPreview } from '../src/client/TrackPreview.js';
+import { characterTimingTags } from '../src/client/CharacterFilters.js';
+import { filterRoundCategoryEvents } from '../src/client/EventLog.js';
+import { presentedPlayers, type PresentationBeat } from '../src/client/presentation.js';
+import { CHARACTERS } from '../src/shared/characters.js';
+import { legacyRoomConfig } from '../src/shared/room-config.js';
+import { presetCompetition } from '../src/shared/competition.js';
+import type { GameEvent, RoomView } from '../src/shared/types.js';
+
+const baseRoom = (patch: Partial<RoomView> = {}): RoomView => ({
+  code: 'PHASE4', version: 1, hostId: 'p0', selfId: 'p0', maxPlayers: 4,
+  timeoutSeconds: 120, deadline: null, phase: 'lobby', round: 1, track: 'whirly-world',
+  rulesStatus: '',
+  config: { ...legacyRoomConfig('original'), competition: presetCompetition('official') },
+  players: [
+    { id: 'p0', name: '房主甲', seat: 0, color: '#254de4', score: 8, connected: true, ready: true, handCount: 0, used: [], selected: false },
+    { id: 'p1', name: '朋友乙', seat: 1, color: '#f44735', score: 3, connected: true, ready: true, handCount: 0, used: [], selected: false },
+  ],
+  racers: [
+    { id: 'r0', playerId: 'p0', characterId: 'banana', position: 10, tripped: false, finished: false, eliminated: false, flags: {} },
+    { id: 'r1', playerId: 'p1', characterId: 'hare', position: 6, tripped: false, finished: false, eliminated: false, flags: {} },
+  ],
+  results: [{
+    round: 1,
+    placements: [
+      { racerId: 'r0', playerId: 'p0', characterId: 'banana', rank: 1, points: 5 },
+      { racerId: 'r1', playerId: 'p1', characterId: 'hare', rank: 2, points: 3 },
+    ],
+    scores: [
+      { playerId: 'p0', placement: 5, map: 2, skill: 1, event: 0, total: 8 },
+      { playerId: 'p1', placement: 3, map: 0, skill: 0, event: 0, total: 3 },
+    ],
+  }],
+  logs: [],
+  ...patch,
+});
+
+test('Safe-Area HUD geometry computes real board viewport and drives cameraFrame margins', () => {
+  const desktop = computeHudSafeArea({ viewportWidth: 1440, viewportHeight: 900, northBottom: 56, statusBottom: 112, minimapBottom: 180, minimapWidth: 252, southTop: 816 });
+  assert.ok(desktop.top >= 64 && desktop.top <= 180);
+  assert.ok(desktop.bottom >= 84);
+  assert.ok(desktop.width > 1200 && desktop.height > 580);
+  const tight = cameraFrame([], false, 1440, 900, true, undefined, false, 'mild', { top: 220, bottom: 220, left: 40, right: 40 });
+  const roomy = cameraFrame([], false, 1440, 900, true, undefined, false, 'mild', { top: 64, bottom: 80, left: 20, right: 20 });
+  assert.ok(roomy.zoom > tight.zoom, 'measured safe-area insets dynamically adjust camera framing');
+});
+
+test('ChoiceDock zero-displacement contract prevents landscape chat notices from shifting left', () => {
+  const dockCss = readFileSync(new URL('../src/client/choice-dock.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(dockCss, /left:\s*250px/);
+  assert.doesNotMatch(dockCss, /chat-notice-region/);
+  const chatTsx = readFileSync(new URL('../src/client/RoomChat.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(chatTsx, /useRaceHudGeometry/, 'RoomChat must not duplicate HUD geometry measurement');
+  assert.match(chatTsx, /suppressNotices/);
+});
+
+test('tiered RoomConfigFields folds advanced maps/packs/events on first screen, and Lobby shows readable summary for non-host', () => {
+  const config = { ...legacyRoomConfig('original'), competition: presetCompetition('official') };
+  const tieredHtml = renderToStaticMarkup(createElement(RoomConfigFields, { config, onChange() {}, tiered: true, players: 4 }));
+  assert.match(tieredHtml, /data-testid="config-advanced"/);
+  assert.doesNotMatch(tieredHtml, /data-testid="config-advanced"[^>]*\bopen\b/);
+  assert.match(tieredHtml, /高级规则与扩展/);
+
+  // Non-host in lobby sees readable summary, never disabled form inputs.
+  const guestHtml = renderToStaticMarkup(createElement(RoomConfigPanel, { room: baseRoom({ selfId: 'p1' }), busy: false, act() {} }));
+  assert.match(guestHtml, /race-menu-config-summary/);
+  assert.doesNotMatch(guestHtml, /<fieldset|<input|<select/);
+
+  // Host in lobby defaults to summary with one-click edit button.
+  const hostHtml = renderToStaticMarkup(createElement(RoomConfigPanel, { room: baseRoom({ selfId: 'p0' }), busy: false, act() {} }));
+  assert.match(hostHtml, /race-menu-config-summary/);
+  assert.match(hostHtml, /data-testid="edit-room-config"/);
+});
+
+test('TrackPreview renders compact single-row strip with portal pairs folded inside details', () => {
+  const html = renderToStaticMarkup(createElement(TrackPreview, { room: { track: 'whirly-world', round: 2 } }));
+  assert.match(html, /class="selection-track-bar"/);
+  assert.match(html, /data-testid="selection-track-details"/);
+  assert.doesNotMatch(html, /data-testid="selection-track-details"[^>]*\bopen\b/);
+  assert.match(html, /传送配对/);
+  assert.match(html, /portal-pair-list/);
+});
+
+test('character timing tags cover all characters and filterRoundCategoryEvents maps score chips to round events', () => {
+  for (const card of CHARACTERS) {
+    const tags = characterTimingTags(card);
+    assert.ok(tags.length >= 1 && tags.every(tag => tag.label.length > 0), card.id);
+  }
+  const events: GameEvent[] = [
+    { id: 1, type: 'reveal', text: '房主甲：香蕉，朋友乙：兔子' },
+    { id: 2, type: 'score', source: 'r0', scoreDelta: 2, cause: 'track-star', text: '房主甲 +2分（赛道星格）' },
+    { id: 3, type: 'score', source: 'r0', scoreDelta: 1, text: '房主甲 +1分（技能）' },
+    { id: 4, type: 'finish', source: 'r0', text: '房主甲的香蕉获得第1名，+5分' },
+  ];
+  const room = baseRoom({ logs: events });
+  assert.equal(filterRoundCategoryEvents(events, room, { round: 1, playerId: 'p0', playerName: '房主甲', category: 'map', label: '地图' }).matched.length, 1);
+  assert.equal(filterRoundCategoryEvents(events, room, { round: 1, playerId: 'p0', playerName: '房主甲', category: 'skill', label: '技能' }).matched.length, 1);
+  assert.equal(filterRoundCategoryEvents(events, room, { round: 1, playerId: 'p0', playerName: '房主甲', category: 'placement', label: '名次' }).matched.length, 1);
+  assert.equal(filterRoundCategoryEvents(events, room, { round: 1, playerId: 'p1', playerName: '朋友乙', category: 'map', label: '地图' }).matched.length, 0);
+});
+
+test('Lobby pre-selects configured threePlayerMode and Results guards unsaved rematch drafts', () => {
+  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /setThreePlayerMode\(undefined\)/, '3-player start must pre-select configured mode rather than clearing it');
+  assert.match(app, /下一局设置尚未保存/);
+  assert.match(app, /保存新设置并重开/);
+  assert.match(app, /沿用已保存设置重开/);
+  assert.match(app, /按冲线名次/);
+  assert.match(app, /按玩家汇总/);
+  assert.doesNotMatch(app, /className="lobby-invite"/, 'duplicate lobby invite sidebar must be removed');
+});
+
+test('multi-hop ownership transfers credit/rewind the exact beneficiary and earlier rounds never leak current round logs', () => {
+  const events: GameEvent[] = [
+    { id: 1, type: 'reveal', text: '房主甲：香蕉，朋友乙：兔子' },
+    { id: 2, type: 'control', source: 'r1', targets: ['r0'], text: '朋友乙接管香蕉', changes: [{ racerId: 'r0', playerId: 'p1' }] },
+    { id: 3, type: 'score', source: 'r0', scoreDelta: 3, cause: 'track-star', text: '朋友乙 +3分（赛道星格）' },
+    { id: 4, type: 'control', source: 'r0', targets: ['r0'], text: '房主甲取回香蕉', changes: [{ racerId: 'r0', playerId: 'p0' }] },
+  ];
+  const confirmed = baseRoom({
+    round: 1,
+    players: [
+      { id: 'p0', name: '房主甲', seat: 0, color: '#254de4', score: 10, connected: true, ready: true, handCount: 0, used: [], selected: false },
+      { id: 'p1', name: '朋友乙', seat: 1, color: '#f44735', score: 6, connected: true, ready: true, handCount: 0, used: [], selected: false },
+    ],
+    racers: [
+      { id: 'r0', playerId: 'p0', identityPlayerId: 'p0', characterId: 'banana', position: 10, tripped: false, finished: false, eliminated: false, flags: {} },
+      { id: 'r1', playerId: 'p1', identityPlayerId: 'p1', characterId: 'hare', position: 6, tripped: false, finished: false, eliminated: false, flags: {} },
+    ],
+    logs: events,
+  });
+  const queue: PresentationBeat[] = [
+    { key: 'b1', kind: 'skill', events: [events[1]!], targets: ['r0'], motions: [], durationMs: 800 },
+    { key: 'b2', kind: 'score', events: [events[2]!], source: 'r0', targets: ['r0'], motions: [], durationMs: 800 },
+    { key: 'b3', kind: 'skill', events: [events[3]!], targets: ['r0'], motions: [], durationMs: 800 },
+  ];
+  const rewound = presentedPlayers(confirmed, queue, [
+    { ...confirmed.racers[0]!, playerId: 'p0' },
+    { ...confirmed.racers[1]!, playerId: 'p1' },
+  ]);
+  // The +3 belonged to p1 during transfer; rewinding must subtract from p1 (6 -> 3), leaving p0 at 10!
+  assert.equal(rewound.find(p => p.id === 'p0')?.score, 10);
+  assert.equal(rewound.find(p => p.id === 'p1')?.score, 3);
+
+  // EventLog forward replay attributes event 3 to p1, NOT p0.
+  assert.equal(filterRoundCategoryEvents(events, confirmed, { round: 1, playerId: 'p1', playerName: '朋友乙', category: 'map', label: '地图' }).matched.length, 1);
+  assert.equal(filterRoundCategoryEvents(events, confirmed, { round: 1, playerId: 'p0', playerName: '房主甲', category: 'map', label: '地图' }).matched.length, 0);
+
+  // When looking at round 1 from round 2 without round 1's reveal in the window, never leak round 2 events!
+  const round2Window: GameEvent[] = [
+    { id: 25, type: 'score', source: 'r0', scoreDelta: 1, cause: 'track-star', text: '房主甲 +1分（赛道星格）' },
+  ];
+  const leakCheck = filterRoundCategoryEvents(round2Window, baseRoom({ round: 2, logs: round2Window }), { round: 1, playerId: 'p0', playerName: '房主甲', category: 'map', label: '地图' });
+  assert.equal(leakCheck.boundaryComplete, false);
+  assert.equal(leakCheck.matched.length, 0);
+});
+
+test('CSS regression guards: tiered modal flex layout, practice tray flex basis, 44px result avatar targets and non-overlapping landscape chat rail', () => {
+  const roomConfigCss = readFileSync(new URL('../src/client/room-config.css', import.meta.url), 'utf8');
+  assert.match(roomConfigCss, /\.config-main > \.competition-settings/);
+  assert.match(roomConfigCss, /\.room-config-fields\.is-tiered \{ display: flex; flex-direction: column;/);
+  const stylesCss = readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8');
+  assert.match(stylesCss, /\.sticky-tray-meta > \.selected-tray \{ flex: 0 0 auto;/);
+  const resultsCss = readFileSync(new URL('../src/client/results-panel.css', import.meta.url), 'utf8');
+  assert.match(resultsCss, /\.result-racer > button \{[^}]*min-width: var\(--ui-touch-size\); min-height: var\(--ui-touch-size\)/);
+  assert.doesNotMatch(resultsCss, /\.result-racer > button \{ width: (?:24|28)px/);
+  const communityCss = readFileSync(new URL('../src/client/community.css', import.meta.url), 'utf8');
+  assert.match(communityCss, /body:has\(\.race-choice-dock\) > \.room-community\.in-race\.is-open \{ width: 180px;/);
+});

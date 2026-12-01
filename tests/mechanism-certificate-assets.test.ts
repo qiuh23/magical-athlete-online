@@ -88,6 +88,15 @@ test('certified contact source and placement code retain frozen identities', () 
       assert.match(source, /model && motionEnabled \? new AnimationMixer\(model\) : null/);
       continue;
     }
+    if (path === 'src/client/scene/camera.ts') {
+      assertHistoricalVenueInput(path, record.sha256);
+      // Verify all pawn placement and occupancy functions in camera.ts match the frozen archive verbatim.
+      const current = readFileSync(path, 'utf8');
+      const archived = readFileSync('tests/fixtures/integrated-venue-pre-phase4/camera.ts.txt', 'utf8');
+      const anchor = '/** A full-size two-by-four lineup on the extended start platform. */';
+      assert.equal(current.slice(current.indexOf(anchor)), archived.slice(archived.indexOf(anchor)));
+      continue;
+    }
     assert.equal(sha(path), record.sha256, `Certificate must be re-audited after ${path} changes`);
   }
 });

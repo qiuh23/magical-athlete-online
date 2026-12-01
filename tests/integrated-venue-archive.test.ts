@@ -18,6 +18,8 @@ const archived=[
  ['src/client/scene/ToyCharacter.tsx','tests/fixtures/integrated-venue-pre-phase2/ToyCharacter.tsx.txt'],
  ['scripts/recovery/audit-floodlight-row-sightlines.ts','tests/fixtures/integrated-venue-pre-phase2/audit-floodlight-row-sightlines.ts.txt'],
  ['tests/punch-r1-evidence.test.ts','tests/fixtures/integrated-venue-pre-phase2/punch-r1-evidence.ts.txt'],
+ ['src/client/scene/camera.ts','tests/fixtures/integrated-venue-pre-phase4/camera.ts.txt'],
+ ['src/client/scene/CameraRig.tsx','tests/fixtures/integrated-venue-pre-phase4/CameraRig.tsx.txt'],
 ] as const;
 // The fixture only links existing inputs. Changed files are unlinked before
 // writing, so negative tests cannot edit a real source, asset or report.

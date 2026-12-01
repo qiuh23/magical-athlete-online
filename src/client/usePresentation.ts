@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Racer, RoomView } from '../shared/types.js';
 import { afterPresentationPaint } from './presentation-completion.js';
 import { PresentationClock } from './presentation-clock.js';
-import { beatCompletionTime, beatDuration, completeBeat, createPlayback, diceResultReadMs, receiveRoom, skipPlayback, summarizeFastForward, presentedTrackState, type PlaybackState, type PresentationBeat, type PresentationOptions } from './presentation.js';
+import { beatCompletionTime, beatDuration, completeBeat, createPlayback, diceResultReadMs, presentedPlayers, receiveRoom, skipPlayback, summarizeFastForward, presentedTrackState, type PlaybackState, type PresentationBeat, type PresentationOptions } from './presentation.js';
 
 export interface UsePresentationResult {
   clock: PresentationClock;
@@ -94,7 +94,7 @@ export function usePresentation(room: RoomView | null, options: PresentationOpti
     setState(previous => previous ? skipPlayback(previous, confirmed) : createPlayback(confirmed));
   }, [clock, state]);
   // While a completed action is still being shown, the action prompt must wait.
-  const displayRoom: RoomView | null = state ? { ...state.confirmed, players: state.confirmed.players.map(player => ({...player, name: room?.players.find(current => current.id === player.id)?.name ?? player.name})), spectators: room?.spectators ?? state.confirmed.spectators, racers: state.racers, ...(state.queue.length && ['results', 'finished'].includes(state.confirmed.phase) ? { phase: 'race' as const } : {}) } : room;
+  const displayRoom: RoomView | null = state ? { ...state.confirmed, players: presentedPlayers(state.confirmed, state.queue, state.racers).map(player => ({...player, name: room?.players.find(current => current.id === player.id)?.name ?? player.name})), spectators: room?.spectators ?? state.confirmed.spectators, racers: state.racers, ...(state.queue.length && ['results', 'finished'].includes(state.confirmed.phase) ? { phase: 'race' as const } : {}) } : room;
   if(displayRoom&&state)displayRoom.trackState=presentedTrackState(state.confirmed,state.queue);
   return { clock, paused, state, beat, racers: state?.racers ?? room?.racers ?? [], playing: (state?.queue.length ?? 0) > 0, skip: fastForward, skipStep, fastForward, fastForwardSummary: summary && summary.code === room?.code ? summary.text : null, dismissFastForwardSummary, startedAt, durationMs, displayRoom, startIntro, introReady, onDiceSettled };
 }

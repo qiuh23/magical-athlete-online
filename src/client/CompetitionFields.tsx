@@ -34,7 +34,7 @@ export function competitionSettingsError(config:RoomConfig):string {
 export type CustomCompetitionDraft = Pick<CompetitionConfig,'raceCount'|'rotation'>;
 type FieldsProps = {config:RoomConfig;onChange:(value:RoomConfig)=>void;disabled?:boolean};
 
-export function CompetitionFields({config,onChange,disabled=false,customDraft,onRememberCustom}:{customDraft?:CustomCompetitionDraft;onRememberCustom:(draft:CustomCompetitionDraft)=>void}&FieldsProps) {
+export function CompetitionFields({config,onChange,disabled=false,customDraft,onRememberCustom,section='all'}:{customDraft?:CustomCompetitionDraft;onRememberCustom:(draft:CustomCompetitionDraft)=>void;section?:'all'|'presets'|'maps'}&FieldsProps) {
   const c=competitionConfig(config),id=useId(),error=competitionSettingsError(config);
   const blocked=[...new Set(c.rotation.flatMap(id=>id in TRACKS?TRACKS[id as TrackId].blockedCharacters??[]:[]))];
   function change(next:CompetitionConfig){if(!disabled)onChange({...config,competition:next});}
@@ -45,8 +45,10 @@ export function CompetitionFields({config,onChange,disabled=false,customDraft,on
     if(c.preset==='custom')onRememberCustom({raceCount:c.raceCount,rotation:[...c.rotation]});
     change({...presetCompetition(presetId),thrillingThirds:c.thrillingThirds});
   }
+  const showPresets = section === 'all' || section === 'presets';
+  const showMaps = section === 'all' || section === 'maps';
   return <>
-  <fieldset className="competition-settings" disabled={disabled}><legend>比赛方案</legend>
+  {showPresets && <fieldset className="competition-settings" disabled={disabled}><legend>比赛方案</legend>
     <div className="preset-options" role="radiogroup" aria-label="比赛方案">{(Object.keys(PRESETS) as Exclude<PresetId,'custom'>[]).filter(id=>!unavailableMaps(presetCompetition(id)).length).map(presetId=>{
       const preset=PRESETS[presetId],maps=new Set(preset.rotation).size;
       return <label key={presetId} className={`preset-option${c.preset===presetId?' is-selected':''}`}>
@@ -57,12 +59,15 @@ export function CompetitionFields({config,onChange,disabled=false,customDraft,on
       <input type="radio" name={`${id}-preset`} aria-label="自定义积分赛" checked={c.preset==='custom'} onChange={()=>change({...c,...customDraft,preset:'custom'})} />
       <span><strong>自定义</strong><small>{customDraft&&c.preset!=='custom'?'恢复已存草稿':'自由排列地图'}</small></span>
     </label></div>
-    <div className="race-count-row"><label><span>比赛场数</span><select aria-label="比赛场数" value={c.raceCount} onChange={e=>custom({raceCount:Number(e.target.value) as RaceCount})}>{[4,6,8].map(n=><option key={n} value={n}>{n} 场{n===4?'':' · 非官方'}</option>)}</select></label>
+    {section === 'all' && <div className="race-count-row"><label><span>比赛场数</span><select aria-label="比赛场数" value={c.raceCount} onChange={e=>custom({raceCount:Number(e.target.value) as RaceCount})}>{[4,6,8].map(n=><option key={n} value={n}>{n} 场{n===4?'':' · 非官方'}</option>)}</select></label>
       {customDraft&&c.preset!=='custom'&&<span className="draft-retained" role="status">自定义草稿已保留</span>}
-    </div>
+    </div>}
     {error&&error!=='请选择至少一场特殊赛事。'&&<p className="form-error competition-error" role="alert">{error}</p>}
-  </fieldset>
-  <fieldset className="map-settings" disabled={disabled}><legend>地图</legend>
+  </fieldset>}
+  {showMaps && <fieldset className="map-settings" disabled={disabled}><legend>自定义地图轮换</legend>
+    {section === 'maps' && <div className="race-count-row"><label><span>比赛场数</span><select aria-label="比赛场数" value={c.raceCount} onChange={e=>custom({raceCount:Number(e.target.value) as RaceCount})}>{[4,6,8].map(n=><option key={n} value={n}>{n} 场{n===4?'':' · 非官方'}</option>)}</select></label>
+      {customDraft&&c.preset!=='custom'&&<span className="draft-retained" role="status">自定义草稿已保留</span>}
+    </div>}
     <div className="map-options" aria-label="添加地图">{(Object.keys(TRACK_CATALOG) as MapId[]).filter(map=>TRACK_CATALOG[map].available&&map in TRACKS).map(map=>{
       const count=c.rotation.filter(value=>value===map).length,tag=TRACK_CATALOG[map].kind==='粉丝地图'?'非官方':map==='whirly-world'?'网页适配':'';
       return <button key={map} type="button" className={`map-card${count?' is-selected':''}`} aria-label={`添加 ${TRACK_CATALOG[map].name}`} aria-describedby={`${id}-${map}-state`} onClick={()=>custom({rotation:[...c.rotation,map]})}>
@@ -75,7 +80,7 @@ export function CompetitionFields({config,onChange,disabled=false,customDraft,on
       <div><button type="button" aria-label={`上移第${i+1}项`} disabled={disabled||i===0} onClick={()=>reorder(i,-1)}>↑</button><button type="button" aria-label={`下移第${i+1}项`} disabled={disabled||i===c.rotation.length-1} onClick={()=>reorder(i,1)}>↓</button><button type="button" aria-label={`移除第${i+1}项`} onClick={()=>custom({rotation:c.rotation.filter((_,j)=>i!==j)})}>×</button></div>
     </li>)}</ol></>}
     {!!blocked.length&&<p className="competition-limitation" role="note">整局禁用：{blocked.map(value=>CHARACTERS.find(character=>character.id===value)?.nameZh??value).join('、')}</p>}
-  </fieldset></>;
+  </fieldset>}</>;
 }
 
 export function SpecialEventFields({config,onChange,disabled=false}:FieldsProps) {

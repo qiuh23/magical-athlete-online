@@ -11,6 +11,8 @@ import './home-entry.css';
 import './character-cards.css';
 import './race-ui.css';
 import './results-panel.css';
+import './room-config.css';
+import './track-preview.css';
 
 void registerAssetCache();
 

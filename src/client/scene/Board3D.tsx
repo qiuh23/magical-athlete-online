@@ -54,7 +54,7 @@ import { TripController,residentReflow,tripEntryProfile } from './mechanisms/tri
 import { PunchController } from './mechanisms/punch-profile.js';
 import { pawnFallPhase, eventScoreDelta } from './mechanisms/events.js';
 
-import { actionFocus, choiceFocus, idleFollowFocus, introFocus, ownFocus, pawnOccupancy, pawnWorldPoint, planCameraShot, type CameraFocus, type CameraMode, type CameraShot } from './camera.js';
+import { actionFocus, choiceFocus, idleFollowFocus, introFocus, ownFocus, pawnOccupancy, pawnWorldPoint, planCameraShot, type CameraFocus, type CameraMode, type CameraSafeArea, type CameraShot } from './camera.js';
 import { wallPresentationClock, type PresentationClock } from '../presentation-clock.js';
 import { shouldAutoCompleteIntroOnSceneFailure } from './intro-readiness.js';
 import './scene.css';
@@ -88,6 +88,7 @@ interface Props extends ScenePlayback {
   introReady?: boolean;
   onChooseRoute?: (optionId: string) => void;
   choiceBusy?: boolean;
+  hudSafeArea?: CameraSafeArea;
 }
 const characterName = (id: string) => CHARACTERS.find(c => c.id === id)?.nameZh ?? id;
 /** Presentation captions describe the existing effect; they are not new rule names. */
@@ -97,7 +98,7 @@ const progress = (start: number, duration: number, clock: PresentationClock) => 
 const occupancy = pawnOccupancy;
 
 
-export function Board3D({ clock = wallPresentationClock, paused = false, room, racers, beat, queue, startedAt, durationMs, lowQuality:requestedLowQuality, onQualitySuggestion, reducedMotion, muted, onDetail, onSkipIntro, onIntroReady, onDiceSettled, introReady = true, appearanceMode = 'auto', lightingClock, lightingRunning, onChooseRoute, choiceBusy = false }: Props) {
+export function Board3D({ clock = wallPresentationClock, paused = false, room, racers, beat, queue, startedAt, durationMs, lowQuality:requestedLowQuality, onQualitySuggestion, reducedMotion, muted, onDetail, onSkipIntro, onIntroReady, onDiceSettled, introReady = true, appearanceMode = 'auto', lightingClock, lightingRunning, onChooseRoute, choiceBusy = false, hudSafeArea }: Props) {
   const [resetKey, setResetKey] = useState(0);
   const [sceneFailed, setSceneFailed] = useState(false);
   const retryScene = () => { setSceneFailed(false); setResetKey(n => n + 1); };
@@ -157,6 +158,7 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
   punch.enter(room.track,beat,racers,clock.now(),startedAt,durationMs,physicalContacts&&mechanismLoad==='ready'&&contactReady()&&!reducedMotion&&(!paused||punch.plan?.key===beat?.key));
   const [cameraReset, setCameraReset] = useState(0);
   const [cameraMode, setCameraMode] = useState<CameraMode>('self');
+  const [cameraPlacement, setCameraPlacement] = useState<'below' | 'above'>('below');
   const [manualCamera, setManualCamera] = useState(false);
   const [autoWatch, setAutoWatch] = useState(() => { try { return localStorage.getItem('magical-athlete:auto-watch') !== 'false'; } catch { return true; } });
   const [heldFocus, setHeldFocus] = useState<CameraFocus | null>(null);
@@ -197,7 +199,7 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
   const duelContenders = beat?.kind === 'duel-dice' && beat.faces?.length === 2 ? beat.targets.slice(0, 2).flatMap((id, index) => { const racer = racers.find(value => value.id === id); return racer ? [{ racerId: id, characterId: racer.characterId, name: characterName(racer.characterId), face: beat.faces![index]! }] : []; }) : undefined;
   const currentAction = beat && beat.kind !== 'intro' ? actionFocus(beat, racers, room) : null;
   const action = currentAction?.positions.length ? currentAction : null;
-  const shot = action && beat ? planCameraShot(beat, racers, queue ?? [], { track: room.track, trackState: room.trackState, compact, width: root.current?.clientWidth || window.innerWidth, height: root.current?.clientHeight || window.innerHeight }, previousShot.current) : undefined;
+  const shot = action && beat ? planCameraShot(beat, racers, queue ?? [], { track: room.track, trackState: room.trackState, compact, width: root.current?.clientWidth || window.innerWidth, height: root.current?.clientHeight || window.innerHeight, safeArea: hudSafeArea }, previousShot.current) : undefined;
   useEffect(() => {
     if (action) setHeldFocus(action);
   }, [beat?.key]);
@@ -217,10 +219,17 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
     {tripFallback?.key===beat?.key&&tripFallback&&<p className="mechanism-load-error" role="status">{tripFallback.reason==='loading'?'角色素材尚未就绪，本次省略绊倒演出。':'格上空间不足，本次省略绊倒演出。'}游戏结果照常结算。</p>}
     {environmentCandidate&&environmentLoad==='failed'&&<p className="mechanism-load-error" role="status">环境素材载入失败，已保留原场景与规则。<button onClick={()=>{clearEnvironmentCache(room.track);setEnvironmentRetry(n=>n+1);}}>重新载入环境</button></p>}
     {environmentCandidate&&lightsFailed&&<p className="mechanism-load-error" role="status">场边灯具载入失败，保留月光与场景。<button onClick={()=>{clearFloodlightCache();setLightsFailed(false);setLightRetry(n=>n+1);}}>重新载入灯具</button></p>}
-    <div className="scene-camera-toolbar">
+    <div className="scene-camera-toolbar" data-testid="camera-capsule" aria-label="镜头控制">
       {sceneFailed || lost ? <span className="camera-unavailable" role="status">3D 镜头暂不可用</span> : <>
       <IconButton icon="focus" label="恢复默认视角" className="camera-home" onClick={returnSelf} />
-      <details className="camera-options"><summary aria-label="镜头设置" title="镜头设置"><Icon kind="camera" /></summary><div className="camera-settings-content">
+      <button type="button" className={`race-icon-button camera-overview-toggle${cameraMode === 'overview' ? ' is-active' : ''}`} aria-pressed={cameraMode === 'overview'} aria-label={cameraMode === 'overview' ? '退出总览' : '总览全图'} title={cameraMode === 'overview' ? '退出总览' : '总览全图'} onClick={() => { if (cameraMode === 'overview') returnSelf(); else { intro.skip(); setCameraMode('overview'); setManualCamera(false); setCameraReset(value => value + 1); } }}><Icon kind="overview" /></button>
+      <details className="camera-options" data-placement={cameraPlacement} onToggle={event => {
+        const el = event.currentTarget;
+        if (!el.open) return;
+        const rect = el.getBoundingClientRect();
+        const below = window.innerHeight - rect.bottom;
+        setCameraPlacement(below < 176 && rect.top > below ? 'above' : 'below');
+      }}><summary aria-label="镜头设置" title="镜头设置"><Icon kind="camera" /></summary><div className="camera-settings-content">
         <div className="scene-camera-modes" role="group" aria-label="棋盘视角"><button aria-pressed={cameraMode === 'self'} aria-label={spectator ? '跟随当前选手' : '自己'} onClick={returnSelf}><Icon kind="follow" size={18} />{spectator ? '跟随' : '自己'}</button><button aria-pressed={cameraMode === 'overview'} onClick={() => { intro.skip(); setCameraMode('overview'); setManualCamera(false); setCameraReset(value => value + 1); }}><Icon kind="overview" size={18} />总览</button></div>
         <label><input type="checkbox" aria-label={spectator ? '自动跟随赛场行动' : '自动观看他人行动'} checked={autoWatch} onChange={event => { setAutoWatch(event.target.checked); try { localStorage.setItem('magical-athlete:auto-watch', String(event.target.checked)); } catch { /* Preferences are optional. */ } }} />{spectator ? '自动跟随赛场行动' : '自动观看他人行动'}</label><small>拖动平移 · 双指或滚轮缩放</small>
       </div></details>
@@ -240,7 +249,7 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
         <VenueLighting key={`${room.track}:${lightRetry}`} track={room.track} compact={compact} lowQuality={lowQuality} mode={appearanceMode} lightingClock={lightingClock} lightingRunning={lightingRunning} fixturesEnabled={environmentReady} paused={paused} onFailure={lightFailure} boardExtent={boardBounds(room.track,compact)}/>
         <AdaptiveQuality lowQuality={lowQuality} root={root} />
         <QualitySuggestionMonitor scope={`${room.code}:${room.round}:${room.track}`} enabled={!lowQuality && !reducedMotion && !paused && !sceneFailed && !lost && introReady && (!environmentCandidate || environmentLoad !== 'loading')} onSuggestion={onQualitySuggestion} />
-        <CameraRig paused={paused} track={room.track} racers={racers} compact={compact} reset={cameraReset} focus={focus} reducedMotion={reducedMotion} onManual={() => { intro.skip(); setManualCamera(true); }} root={root} />
+        <CameraRig paused={paused} track={room.track} racers={racers} compact={compact} reset={cameraReset} focus={focus} reducedMotion={reducedMotion} onManual={() => { intro.skip(); setManualCamera(true); }} root={root} safeArea={hudSafeArea} />
         {mechanismCandidate ? (environmentCandidate ? <RebuiltMechanismCourse environmentReady={environmentReady} key={padKey} onPadReady={padOnReady} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/> : <MechanismCourse key={mechanismRetry} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/>) : room.track === 'whirly-world'&&!environmentReady
           ? <WhirlyStadium compact={compact} lowQuality={lowQuality} fallback={<DioramaStadium environmentReady={environmentReady} compact={compact} track={room.track} lowQuality={lowQuality} beat={beat} racers={racers} showTallDecor={showTallDecor} />} />
           : <DioramaStadium environmentReady={environmentReady} compact={compact} track={room.track} reversed={room.trackState?.reversed} lowQuality={lowQuality} beat={beat} racers={racers} showTallDecor={showTallDecor} />}
@@ -354,7 +363,6 @@ function Minimap({ clock, paused, room, racers, active, beat, startedAt, duratio
     return { x: THREE.MathUtils.lerp(first.x, second.x, step - at), y: THREE.MathUtils.lerp(first.y, second.y, step - at) };
   };
   const ownRacers = racers.filter(racer => racer.playerId === room.selfId);
-  const others = racers.filter(racer => racer.playerId !== room.selfId);
   const visibleRacers = racers.filter(racer => !racer.eliminated);
   const ownMarker = (racer: Racer) => ownRacers.length > 1 ? String.fromCharCode(65 + ownRacers.findIndex(value => value.id === racer.id)) : '你';
   const positionText = (racer: Racer) => {
@@ -389,12 +397,33 @@ function Minimap({ clock, paused, room, racers, active, beat, startedAt, duratio
         </g>;
       })}
     </svg>
-    <div className="minimap-own-positions">{ownRacers.map(racer => <div key={racer.id} data-testid="minimap-own-position" data-racer-id={racer.id} data-position={Math.round(currentPosition(racer))} className={`minimap-own-position ${active === racer.id ? 'is-active' : ''}`} aria-label={`你，${characterName(racer.characterId)}，${positionText(racer)}`}>
-      <button type="button" className="minimap-own-avatar board-avatar-button" onClick={() => onDetail(racer.characterId, racer.id)} aria-label={`查看${characterName(racer.characterId)}技能与当前玩家`}><Avatar id={racer.characterId} />{ownRacers.length > 1 && <b>{ownMarker(racer)}</b>}</button>
-      <span><strong>{racer.eliminated ? <Icon kind="eliminate" size={20} /> : Math.round(currentPosition(racer))}</strong>{positionDetail(racer) && <small>{positionDetail(racer)}</small>}{(racer.finished || racer.tripped) && <Icon kind={racer.finished ? 'flag' : 'trip'} size={16} />}</span>
-      {active === racer.id && <i title="正在行动" />}
-    </div>)}</div>
-    {others.length > 0 && <div className="minimap-positions" aria-label="其他选手位置">{others.map(racer => { const owner = room.players.find(player => player.id === racer.playerId); return <span key={racer.id} data-racer-id={racer.id} data-position={Math.round(currentPosition(racer))} className={active === racer.id ? 'is-active' : ''} style={{ borderColor: owner?.color }} aria-label={`${(owner?.seat ?? 0) + 1}号选手，${characterName(racer.characterId)}，${positionText(racer)}`}><i style={{ background: owner?.color }} /><small>{(owner?.seat ?? 0) + 1}号</small><b>{racer.eliminated ? '出局' : <>{Math.round(currentPosition(racer))}<em>格</em></>}</b></span>; })}</div>}
+    <div className="minimap-own-positions">{ownRacers.map(racer => {
+      const pos = Math.round(currentPosition(racer));
+      const trackDef = TRACKS[room.track];
+      const finish = Math.max(1, trackDef.finish);
+      let pct = 0;
+      if (racer.eliminated) pct = 0;
+      else if (racer.finished) pct = 100;
+      else if (trackDef.remaining) {
+        const total = Math.max(1, trackDef.remaining[0] ?? finish);
+        const rem = trackDef.remaining[pos] ?? total;
+        pct = Math.max(0, Math.min(100, Math.round(((total - rem) / total) * 100)));
+      } else {
+        pct = Math.max(0, Math.min(100, Math.round((room.trackState?.reversed ? (finish - pos) : pos) / finish * 100)));
+      }
+      return <div key={racer.id} data-testid="minimap-own-position" data-racer-id={racer.id} data-position={pos} className={`minimap-own-position ${active === racer.id ? 'is-active' : ''}`} aria-label={`你，${characterName(racer.characterId)}，${positionText(racer)}`}>
+        <button type="button" className="minimap-own-avatar board-avatar-button" onClick={() => onDetail(racer.characterId, racer.id)} aria-label={`查看${characterName(racer.characterId)}技能与当前玩家`}><Avatar id={racer.characterId} />{ownRacers.length > 1 && <b>{ownMarker(racer)}</b>}</button>
+        <span className="minimap-own-meta">
+          <span className="minimap-own-numbers"><strong>{racer.eliminated ? <Icon kind="eliminate" size={20} /> : pos}</strong>{positionDetail(racer) && <small>{positionDetail(racer)}</small>}{(racer.finished || racer.tripped) && <Icon kind={racer.finished ? 'flag' : 'trip'} size={16} />}</span>
+          <span className="minimap-progress-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></span>
+        </span>
+        {active === racer.id && <i title="正在行动" />}
+      </div>;
+    })}</div>
+    {racers.length > 1 && <details className="minimap-roster-toggle" data-testid="minimap-roster-toggle">
+      <summary><span>全员格数</span><small>{racers.length}名角色</small><span className="minimap-roster-chevron" aria-hidden="true">⌄</span></summary>
+      <div className="minimap-positions" aria-label="全员位置">{racers.map(racer => { const owner = room.players.find(player => player.id === racer.playerId), own = racer.playerId === room.selfId; return <span key={racer.id} data-racer-id={racer.id} data-position={Math.round(currentPosition(racer))} className={`${active === racer.id ? 'is-active' : ''} ${own ? 'is-own' : ''}`.trim()} style={{ borderColor: owner?.color }} aria-label={`${own ? '你，' : `${(owner?.seat ?? 0) + 1}号选手，`}${characterName(racer.characterId)}，${positionText(racer)}`}><i style={{ background: owner?.color }} /><small>{own ? (ownRacers.length > 1 ? `你${ownMarker(racer)}` : '你') : `${(owner?.seat ?? 0) + 1}号`}</small><b>{racer.eliminated ? '出局' : <>{Math.round(currentPosition(racer))}<em>格</em></>}</b></span>; })}</div>
+    </details>}
     <PortalLegend track={room.track} beat={beat}/>
   </aside>;
 }

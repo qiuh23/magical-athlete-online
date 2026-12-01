@@ -5,11 +5,11 @@
   .config-main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr); grid-template-areas: "scheme scheme" "maps packs" "maps players" "maps events"; gap: 12px; align-items: start; min-width: 0; }
   .room-config-fields fieldset { border: 1.5px solid var(--ui-border); border-radius: var(--radius-md); padding: 12px; min-width: 0; margin: 0; background: var(--paper); }
   .room-config-fields legend { font-size: 14px; font-weight: 800; padding: 0 4px; }
-  .competition-settings { grid-area: scheme; }
-  .map-settings { grid-area: maps; }
-  .pack-settings { grid-area: packs; }
-  .player-settings { grid-area: players; }
-  .special-event-settings { grid-area: events; }
+  .config-main > .competition-settings { grid-area: scheme; }
+  .config-main > .map-settings { grid-area: maps; }
+  .config-main > .pack-settings { grid-area: packs; }
+  .config-main > .player-settings { grid-area: players; }
+  .config-main > .special-event-settings { grid-area: events; }
   .config-tag { font-size: 12px; font-weight: 600; color: var(--ui-gold-text); }
 
   .preset-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -90,9 +90,32 @@
   .room-config-panel > summary > :is(span, small) { display: block; font-size: 12px; color: var(--ui-text-muted); margin-top: 4px; overflow-wrap: anywhere; }
   .room-config-panel .room-config-fields { margin-top: 12px; }
   .room-config-panel .config-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "scheme" "maps" "packs" "players" "events"; }
-  .config-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .config-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
   .config-actions p { font-size: 14px; color: var(--ui-text-muted); }
   .config-summary > summary { font-size: 16px; margin-bottom: 12px; }
+
+  /* Two-tier config modal & lobby readable rules card */
+  .room-config-fields.is-tiered { display: flex; flex-direction: column; gap: 12px; }
+  .room-config-fields.is-tiered .preset-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .config-quick-row { padding: 8px 12px; border: 1.5px solid var(--ui-border); border-radius: var(--radius-md); background: var(--paper); }
+  .config-quick-row .quick-mode-toggle { margin: 0; padding: 0; border: 0; }
+  .config-advanced { border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-md); background: var(--ui-control); overflow: hidden; }
+  .config-advanced > summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: var(--ui-touch-size); padding: 8px 12px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; }
+  .config-advanced > summary::-webkit-details-marker { display: none; }
+  .config-advanced > summary > span { font-size: 12px; font-weight: 600; color: var(--ui-text-muted); margin-left: auto; }
+  .config-advanced > summary::after { content: '⌄'; font-size: 14px; margin-left: 8px; transition: transform var(--duration-2) cubic-bezier(.2,.7,.3,1); }
+  .config-advanced[open] > summary::after { transform: rotate(180deg); }
+  .config-advanced-body { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-top: 1px solid var(--ui-border); background: var(--paper); }
+  .practice-quick-hint { margin: 0; padding: 8px 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-md); background: var(--ui-control-hover); color: var(--ui-text); font-size: 12px; font-weight: 700; line-height: 1.6; }
+  .room-config-panel.is-lobby-rules .race-menu-config-summary { padding-top: 12px; }
+  .room-config-panel.is-lobby-rules .race-menu-schedule { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 8px 0 12px; padding: 0; }
+  .room-config-panel.is-lobby-rules .race-menu-schedule li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid var(--ui-border); border-radius: var(--radius-pill); background: var(--ui-control); font-size: 12px; font-weight: 700; }
+  .room-config-panel.is-lobby-rules .race-menu-round { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ui-text); color: var(--paper); font-size: 12px; font-weight: 800; }
+  .room-config-panel.is-lobby-rules .race-menu-config-facts { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; margin: 0; font-size: 14px; }
+  .room-config-panel.is-lobby-rules .race-menu-config-facts dt { color: var(--ui-text-muted); font-weight: 700; }
+  .room-config-panel.is-lobby-rules .race-menu-config-facts dd { margin: 0; }
+  .lobby-config-edit-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ui-border); }
+  .lobby-config-edit-bar > span { font-size: 12px; color: var(--ui-text-muted); }
 
   .room-capacity { font-size: 12px; color: var(--ui-text); margin-top: 4px; font-weight: 700; }
   .room-capacity.is-full { color: var(--ui-danger-text); }

@@ -107,6 +107,9 @@ const archivedSourceInputs:Record<string,string>={
  'scripts/recovery/audit-floodlight-row-sightlines.ts':'tests/fixtures/integrated-venue-pre-phase2/audit-floodlight-row-sightlines.ts.txt',
  // Pre-Phase 2A proof check. The live test now also checks the shipping rig.
  'tests/punch-r1-evidence.test.ts':'tests/fixtures/integrated-venue-pre-phase2/punch-r1-evidence.ts.txt',
+ // Pre-Phase 4 safe-area camera framing update; historical venue reports keep original camera bytes.
+ 'src/client/scene/camera.ts':'tests/fixtures/integrated-venue-pre-phase4/camera.ts.txt',
+ 'src/client/scene/CameraRig.tsx':'tests/fixtures/integrated-venue-pre-phase4/CameraRig.tsx.txt',
 };
 function archivedInputDigest(path:string,root:string){
  return sha(resolve(root,archivedSourceInputs[path]??path));
