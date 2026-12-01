@@ -21,5 +21,5 @@ const fanIds = new Set([...FAN_CHARACTERS, ...WURSTII_CHARACTERS].map(character 
 export const AVATAR_IDS = Object.keys(allPortraits);
 export function Avatar({ id, className = '' }: { id: string; className?: string }) {
   const prefix = `p-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  return <svg className={`avatar${secondWindIds.has(id) ? ' sw-avatar' : fanIds.has(id) ? ' fan-avatar' : ''} ${className}`} viewBox="0 0 120 120" fill="none" stroke="#293b36" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><PortraitFinish prefix={prefix}>{allPortraits[id] ?? <><circle cx="60" cy="58" r="42" fill={yellow} /><Eyes /><path d="M43 79q17 16 35-2" /></>}</PortraitFinish></svg>;
+  return <svg className={`avatar${secondWindIds.has(id) ? ' sw-avatar' : fanIds.has(id) ? ' fan-avatar' : ''} ${className}`} viewBox="0 0 120 120" fill="none" stroke="#25464c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><PortraitFinish prefix={prefix}>{allPortraits[id] ?? <><circle cx="60" cy="58" r="42" fill={yellow} /><Eyes /><path d="M43 79q17 16 35-2" /></>}</PortraitFinish></svg>;
 }

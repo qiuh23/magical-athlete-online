@@ -1,30 +1,31 @@
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 
-// A small, self-contained ink palette. Gradients follow the whole drawing's light,
-// rather than inflating every tiny shape into a glossy bubble.
+// Crisp, saturated tabletop figurine inks so athletes pop off warm-paper pastel backdrops.
 const inks: Record<string, readonly [string, string, string]> = {
-  '#ffda27': ['#ffe9a0', '#efbf48', '#cf8e30'],
-  '#f44735': ['#f59878', '#d96350', '#ab443e'],
-  '#254de4': ['#89acda', '#5275b1', '#385180'],
-  '#f6a8d0': ['#f8d7d5', '#dfa0b4', '#b96f92'],
-  '#b5d66b': ['#dce5ad', '#a6bf76', '#6f955b'],
-  '#fffdf4': ['#fffef6', '#f3ebd8', '#dfd1b4'],
-  '#ef9544': ['#f6c58b', '#dd9754', '#b8663c'],
-  '#9b73c7': ['#d3c5e6', '#aa8fc5', '#795c9e'],
-  '#a46b45': ['#d7b28c', '#b18765', '#79583f'],
-  '#aebbc5': ['#e2e6df', '#a7b9ba', '#6c898e'],
-  '#87bbd6': ['#cce2e5', '#8ab7c6', '#5c8caa'],
-  '#c6d2cf': ['#eff0e6', '#bccdc5', '#849f9b'],
-  '#f19a2b': ['#f6cb89', '#dc9d51', '#b46e35'],
-  '#ef83b6': ['#f5c4cc', '#d989a7', '#ae6084'],
-  '#8656a4': ['#c5b0d8', '#9677b1', '#6a4d87'],
-  '#9664bb': ['#cfbce3', '#a081bb', '#73528f'],
-  '#478ac4': ['#a6c8dc', '#6595bb', '#416887'],
-  '#168a55': ['#91bca5', '#4e8c72', '#346454'],
-  '#a6a34c': ['#dbd69d', '#afac6c', '#7e814e'],
-  '#dfe5cb': ['#f8f6df', '#dce2c1', '#b4c09b'],
-  '#a07b46': ['#d8bd91', '#ad8b5d', '#7c5e3d'],
+  '#ffda27': ['#fff27d', '#ffda27', '#e5a312'],
+  '#f44735': ['#ff7d68', '#f44735', '#c82b20'],
+  '#254de4': ['#6e95ff', '#2f5af2', '#1d39a8'],
+  '#f6a8d0': ['#ffc7e4', '#f696ca', '#d45a9a'],
+  '#b5d66b': ['#d9f482', '#aed84f', '#6b9d2c'],
+  '#fffdf4': ['#ffffff', '#fff9e6', '#e8dbb9'],
+  '#ef9544': ['#ffc97d', '#f59536', '#c7611c'],
+  '#9b73c7': ['#d8beff', '#a87ce6', '#7247ad'],
+  '#a46b45': ['#e0ae82', '#b97846', '#7e4c2a'],
+  '#aebbc5': ['#e2edf2', '#a8c0ce', '#638091'],
+  '#87bbd6': ['#c4ebff', '#7ec0e6', '#468ab5'],
+  '#c6d2cf': ['#f2f7f5', '#c2d6d0', '#82a29b'],
+  '#f19a2b': ['#ffd070', '#f79c22', '#c26912'],
+  '#ef83b6': ['#ffb8dc', '#f27ab4', '#bd4680'],
+  '#8656a4': ['#c9a6f0', '#9662cc', '#60358f'],
+  '#9664bb': ['#d6b6fa', '#a56ee0', '#6d3da1'],
+  '#478ac4': ['#98d0ff', '#4b95dc', '#2a629c'],
+  '#168a55': ['#6ed9a3', '#22a367', '#136e45'],
+  '#a6a34c': ['#e6e37d', '#b8b546', '#7c7b27'],
+  '#dfe5cb': ['#f7fce0', '#dce8b5', '#a8bd78'],
+  '#a07b46': ['#e3c083', '#b88b48', '#7d5924'],
 };
+
+const INK_LINE = '#25464c';
 
 type DrawingProps = { fill?: string; stroke?: string; children?: ReactNode };
 
@@ -41,7 +42,7 @@ export function PortraitFinish({ children, prefix }: { children: ReactNode; pref
         props.fill = `url(#${key})`;
       }
       if (child.props.stroke && inks[child.props.stroke]) props.stroke = inks[child.props.stroke]![1];
-      if (child.props.stroke === '#191919') props.stroke = '#293b36';
+      if (child.props.stroke === '#191919' || child.props.stroke === '#293b36') props.stroke = INK_LINE;
       if (child.props.children) props.children = paint(child.props.children);
       return cloneElement(child as ReactElement<DrawingProps>, props);
     });

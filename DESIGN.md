@@ -41,20 +41,22 @@ components:
 # 胡闹运动会 · 纸面嘉年华
 
 ## Overview
-角色与赛道是比赛画面的主体。界面延续温暖纸面 `#fffdf4`、深青墨色 `#25464c`、品牌黄/红/蓝/绿/粉和偏移硬阴影 `3px 4px 0 #25464c` 的「纸面嘉年华」桌游名片，同时承接「一起玩」家族的实体器物工艺、四层一屏首页、全局唯一左上归航芯片、实体牌券感房间码芯片、统一「轮到你了」信号与双频道通知队列。
+角色与赛道是比赛画面的主体。界面确立唯一美术人格 **「实体微缩桌游嘉年华（Tactile Tabletop Carnival）」**：以暖纸面 `#fffdf4`、深青墨线 `#25464c`、鲜明原色角色（搭配低饱和粉彩纸面卡底）、自托管圆润海报字体和三层实体器物材质（零重度毛玻璃）组织比赛信息，同时承接「一起玩」家族的四层一屏首页、全局唯一左上归航芯片、实体牌券感房间码芯片、统一「轮到你了」信号与双频道通知队列。
 
 ## Colors
-UI 语义色与场景美术装饰色严格两分：
-- **正文与表面**：正文使用 `--ui-text`（`#25464c`），次级说明使用 `--ui-text-muted`（`#5b7268`），暖纸面使用 `--paper`（`#fffdf4`），浮层表面使用 `--ui-surface`（`rgba(255,253,244,.96)`）。
-- **控件态与边框**：控件默认/悬停/激活分别为 `--ui-control`、`--ui-control-hover`、`--ui-control-active`；细分隔线 `--ui-border`，控件轮廓 `--ui-control-border`。
-- **品牌色与语义强调**：品牌黄/红/蓝/绿/粉对应 `--brand-yellow`、`--brand-red`、`--brand-blue`、`--brand-green`、`--brand-pink`。唯一主操作按钮使用品牌红 `--brand-red` 配 `--paper` 文字与硬阴影；强调和焦点使用 `--ui-accent` / `--ui-focus`（`#254de4`）。排名金/银/铜使用 `--rank-gold`（`var(--ui-gold)`）、`--rank-silver`、`--rank-bronze`。
-- **装饰色隔离**：3D 赛场材质、角色插画、灯光与粒子独立管理，不挪作按钮、焦点或报错语义色。
+UI 语义色、卡面粉彩底色与场景美术装饰色严格分层：
+- **正文与表面**：正文与主轮廓使用 `--ui-text`（`#25464c`），次级说明使用 `--ui-text-muted`（`#5b7268`），操作层暖纸面使用 `--paper`（`#fffdf4`），信息层高不透明纸面使用 `--ui-surface`（`rgba(255, 253, 244, 0.96)`）。
+- **控件态与边框**：控件默认/悬停/激活分别为 `--ui-control`、`--ui-control-hover`、`--ui-control-active`；细分隔线 `--ui-border`（`#c0cbb7`），信息层边框 `--ui-control-border`（`#9caf9f`），操作层墨线轮廓 `2px solid var(--ui-text)`。
+- **品牌色与对比度红线**：品牌黄/红/蓝/绿/粉对应 `--brand-yellow`、`--brand-red`、`--brand-blue`、`--brand-green`、`--brand-pink`。唯一主操作按钮使用发令红 `--brand-red` 配 `--paper` 文字与硬阴影；选中与焦点统一使用跑道蓝 `--ui-accent` / `--ui-focus`（`#254de4`）；轮到你高亮使用赛场黄 `--brand-yellow`（`#ffda27`）。小号/正文警告与报错使用 WCAG AA 增强色 `--ui-gold-text`（`#8f5610`）与 `--ui-danger-text`（`#c22e22`）；大号排名奖牌使用 `--rank-gold`（`var(--ui-gold)`）、`--rank-silver`、`--rank-bronze`。
+- **角色立绘反转图底饱和度**：`PortraitScene` 卡面背景使用 5 档低饱和暖纸粉彩（`meadow: #e2f0e4`、`dusk: #ece6f6`、`tide: #e1ecfa`、`rose: #fae6ef`、`honey: #faf1d4`）配极轻 6% 纸面网点；`PortraitFinish` 提亮 21 组角色主色中调与亮部饱和度，统一扎实墨线 `#25464c`，让 151 位角色在浅纸底上成为唯一视觉主角。
+- **装饰色隔离**：3D 赛场材质、角色插画、灯光与粒子独立管理，严禁紫蓝渐变、赛博霓虹或 emoji 图标。
 
 ## Typography
-- **正文与数字**：全局正文使用 `--ui-font`，全站启用 `font-variant-numeric: tabular-nums`。
-- **自托管展示字体**：`--font-display` 升级为本地自托管轻量圆润海报字体子集 `"ZCOOL QingKe HuangYou", var(--ui-font)`（`public/fonts/zcool-qingke-huangyou-display.woff2` / `.woff`，SIL OFL 1.1，`font-display: swap`，搭配 `font-size-adjust: from-font` 稳定回退），覆盖主标题、倒计时、选手席位、浮动分数、骰子结果与排名奖牌。
-- **辅助字体**：印刷牌面 `--font-print`（`Georgia, "Times New Roman", serif`）与规则阅读 `--font-reading`（`"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`）。
-- **字阶与字重**：显式声明 9 档 `--font-size-11` 至 `--font-size-32`（`11 / 12 / 13 / 14 / 16 / 18 / 20 / 24 / 32px`）与 5 档 `--font-weight-400` 至 `--font-weight-800`；桌面首页主标题支持 `clamp(32px, 5.2vw, 96px)`。
+- **严格收拢 ≤2 套核心字体**：
+  - `--font-display`（`"ZCOOL QingKe HuangYou", var(--ui-font)`，本地自托管 SIL OFL 1.1 子集，`font-display: swap`）：用于首页主标题、阶段与弹窗大标题、**角色卡中文名**、排名奖牌、大号骰面与倒计时。
+  - `--ui-font`（系统无衬线 + `tabular-nums`）：用于按钮、技能正文、状态栏、表单与说明。
+- **淘汰旧装饰字体**：移除 `--font-print` 及角色卡复古斜体眉标（改为简洁编号徽章 `#xxx` 与触发时机色标）；`--font-reading`（阅读衬线）仅在《玩法规则》长文弹窗内保留。
+- **5 档核心字阶与字重**：淘汰 `11px` 极小正文，收拢为 `--font-size-12`（`12px`，角标/辅助底线）、`--font-size-14`（`14px`，正文/技能/按钮）、`--font-size-16`（`16px`，卡片/面板标题）、`--font-size-22`（`22px`，阶段/角色名/弹窗标题）、`--font-size-32`（`32px`，海报/大号数字；桌面首页主标题支持 `clamp(32px, 5.2vw, 96px)`）与 5 档字重 `--font-weight-400` 至 `--font-weight-800`。
 
 ## Layout
 - **四层一屏首页（零滚动直达）**：
@@ -75,14 +77,15 @@ UI 语义色与场景美术装饰色严格两分：
 - **WebGL 回退**：`SceneBoundary` 捕获 WebGL 异常或上下文丢失，给出可读回退与恢复入口，不影响继续操作。
 
 ## Elevation & Depth
-- `--shadow-1`：`0 2px 8px rgba(35,73,65,.10)`，静置卡片与轻量浮动控件。
-- `--shadow-2`：`0 8px 24px rgba(35,73,65,.18)`，动作坞、比赛菜单、浮层面板与通知条。
-- `--shadow-3`：`0 16px 48px rgba(35,73,65,.26)`，模态弹窗。
-- `--shadow-hard`：`3px 4px 0 #25464c`，纸面主按钮与选中卡片的招牌偏移硬阴影。
-- 语义层级：`--z-base: 0` / `--z-sticky: 10` / `--z-dock: 20` / `--z-banner: 30` / `--z-menu: 40` / `--z-modal: 50` / `--z-toast: 60`。
+三层实体器物材质分级，**全局移除重度 `backdrop-filter: blur(...)`**：
+- **信息层（`--shadow-1`）**：`0 4px 12px rgba(37, 70, 76, 0.14)`，搭配高不透明暖纸面 `--ui-surface` 与 `1.5px solid var(--ui-control-border)`，用于小地图、行动顺序条、状态胶囊。
+- **操作层（`--shadow-tactile` / `--shadow-hard`）**：实心暖纸面 `--paper` + `2px solid #25464c` 轮廓；常规实体控件、角色卡、房间码牌券与 ChoiceDock 使用 `--shadow-tactile`（`2px 3px 0 #25464c`），主操作按钮与选中态使用 `--shadow-hard`（`3px 4px 0 #25464c`），`:active` 物理下沉 `translate(2px, 2px)` 并收敛阴影。
+- **浮层与弹窗（`--shadow-2` / `--shadow-3`）**：`0 8px 24px rgba(37, 70, 76, 0.18)` 用于动作坞、侧滑菜单、结算面板；`0 16px 48px rgba(37, 70, 76, 0.26)` 用于模态弹窗。
+- **CSS `@layer` 分层架构**：全部样式按 `@layer tokens, base, components, views, responsive;` 声明确定性层叠次序，禁止跨文件重复覆写同一选择器。
+- **语义层级**：`--z-base: 0` / `--z-sticky: 10` / `--z-dock: 20` / `--z-banner: 30` / `--z-menu: 40` / `--z-modal: 50` / `--z-toast: 60`。
 
 ## Shapes & Icons
-- 圆角统一 5 档：`--radius-sm: 8px`、`--radius-md: 12px`、`--radius-lg: 14px`、`--radius-pill: 999px` 与 `50%` 圆形；禁止散落非标圆角或硬编码 `999px`。
+- 圆角统一 4 档 token：`--radius-sm: 8px`、`--radius-md: 12px`、`--radius-lg: 14px`、`--radius-pill: 999px` 与 `50%` 圆形；禁止散落非标圆角或硬编码 `999px`。
 - 线性图标采用圆头圆连接（`stroke-width: 1.7`），标准 4 档尺寸 `16 / 20 / 24 / 40px`，顶栏工具按钮纯图标显示并配完整 `aria-label` 与 `title`。
 
 ## Tokens
@@ -92,16 +95,11 @@ UI 语义色与场景美术装饰色严格两分：
 |---|---|
 | `--ui-font` | `-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif` |
 | `--font-display` | `"ZCOOL QingKe HuangYou", var(--ui-font)` |
-| `--font-print` | `Georgia, "Times New Roman", serif` |
 | `--font-reading` | `"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif` |
-| `--font-size-11` | `11px` |
 | `--font-size-12` | `12px` |
-| `--font-size-13` | `13px` |
 | `--font-size-14` | `14px` |
 | `--font-size-16` | `16px` |
-| `--font-size-18` | `18px` |
-| `--font-size-20` | `20px` |
-| `--font-size-24` | `24px` |
+| `--font-size-22` | `22px` |
 | `--font-size-32` | `32px` |
 | `--font-weight-400` | `400` |
 | `--font-weight-500` | `500` |
@@ -116,7 +114,7 @@ UI 语义色与场景美术装饰色严格两分：
 | `--brand-blue` | `#254de4` |
 | `--brand-green` | `#b5d66b` |
 | `--brand-pink` | `#f6a8d0` |
-| `--ui-surface` | `rgba(255,253,244,.96)` |
+| `--ui-surface` | `rgba(255, 253, 244, 0.96)` |
 | `--ui-control` | `#f2f1e5` |
 | `--ui-control-hover` | `#fff2bf` |
 | `--ui-control-active` | `#e5edda` |
@@ -124,6 +122,8 @@ UI 语义色与场景美术装饰色严格两分：
 | `--ui-control-border` | `#9caf9f` |
 | `--ui-accent` | `#254de4` |
 | `--ui-gold` | `#b57422` |
+| `--ui-gold-text` | `#8f5610` |
+| `--ui-danger-text` | `#c22e22` |
 | `--rank-gold` | `var(--ui-gold)` |
 | `--rank-silver` | `#7d8a84` |
 | `--rank-bronze` | `#a06a3b` |
@@ -133,9 +133,10 @@ UI 语义色与场景美术装饰色严格两分：
 | `--radius-lg` | `14px` |
 | `--radius-pill` | `999px` |
 | `--ui-space` | `4px` |
-| `--shadow-1` | `0 2px 8px rgba(35,73,65,.10)` |
-| `--shadow-2` | `0 8px 24px rgba(35,73,65,.18)` |
-| `--shadow-3` | `0 16px 48px rgba(35,73,65,.26)` |
+| `--shadow-1` | `0 4px 12px rgba(37, 70, 76, 0.14)` |
+| `--shadow-2` | `0 8px 24px rgba(37, 70, 76, 0.18)` |
+| `--shadow-3` | `0 16px 48px rgba(37, 70, 76, 0.26)` |
+| `--shadow-tactile` | `2px 3px 0 #25464c` |
 | `--shadow-hard` | `3px 4px 0 #25464c` |
 | `--z-base` | `0` |
 | `--z-sticky` | `10` |

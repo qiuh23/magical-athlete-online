@@ -890,14 +890,27 @@ function Lobby({ room, busy, act, copy, copyCode }: { room: RoomView; busy: bool
   return <>{modeDialog}<div className="lobby-layout"><section className="player-area"><div className="lobby-count"><span>{room.players.length}<small> / {room.maxPlayers} 人已入座</small></span><span className="ready-count">{room.players.filter(p => p.ready).length} 人已准备</span></div><div className="lobby-seats">{Array.from({ length: room.maxPlayers }, (_, index) => { const player = room.players.find(p => p.seat === index); return player ? <div className={`seat ${player.id === room.selfId ? 'self-seat' : ''}`} key={player.id} style={{ '--player-color': player.color } as CSSProperties}><span className="seat-avatar">{player.name.slice(0, 1)}<span>{player.seat + 1}</span></span><div><strong>{player.name}{player.id === room.selfId && <small>你</small>}{player.isAI && <small>电脑</small>}{!!player.nicknameBadge && <small>#{player.nicknameBadge}</small>}</strong><p>{player.id === room.hostId ? '房主' : '运动员'} · {player.connected ? '在线' : '暂时离线'}</p></div>{isHost&&self&&player.id!==room.hostId&&<button type="button" className="seat-kick" aria-label={`踢出 ${player.name}`} disabled={busy} onClick={()=>{if(window.confirm(`确认将「${player.name}」踢出房间？席位和准备状态将清除，原身份无法继续操作或重连。`))act({type:'kick',playerId:player.id});}}>踢出</button>}<span className={`ready-badge ${player.ready ? 'is-ready' : ''}`}>{player.ready ? '已准备' : '未准备'}</span></div> : <div className="seat empty-seat" key={index}><span className="empty-avatar">＋</span><span>空位</span></div>; })}</div>{self && <div className="lobby-actions"><Button secondary={self.ready} disabled={busy} onClick={() => act({ type: 'ready', ready: !self.ready })}>{self.ready ? '取消准备' : '准备'}</Button>{isHost && <Button disabled={busy || !ready} onClick={start}><Icon kind="flag" />开始游戏</Button>}</div>}<p className="helper-text">{!self ? '你正在观战，等待选手准备与房主开局。' : room.players.length < (room.mode==='practice'?1:2) ? '再邀请至少一位朋友，就能开始。' : ready ? isHost ? '全员准备完毕，随时开跑！' : '全员准备完毕，等待房主开局。' : quickMode ? '所有人点击准备后，系统分配队伍，再选择上场选手。' : '所有人点击准备后，房主就能开始选秀。'}</p></section><aside className="lobby-invite"><div className="invite-drawing"><Icon kind="flag" size={86} /></div><RoomCodeChip code={externalCode} onCopy={copyCode} /><Button onClick={() => copy(invite, '邀请链接')}><Icon kind="copy" />邀请朋友</Button>{isHost && <details className="transfer-host"><summary>转交房主</summary>{transferTargets.length ? transferTargets.map(player => <button key={player.id} type="button" disabled={busy} onClick={() => act({ type: 'transfer', playerId: player.id })}>交给 {player.name}</button>) : <p className="transfer-host-empty">暂无可转交的在线真人玩家</p>}</details>}</aside></div><RoomConfigPanel room={room} busy={busy} act={act} /></>;
 }
 
+function cardTimingMeta(timing: readonly string[] | undefined): { kind: 'pre' | 'dice' | 'move' | 'turn' | 'trigger' | 'none'; label: string } {
+  const first = timing?.[0];
+  if (!first) return { kind: 'none', label: '常规' };
+  if (first === 'before-race' || first === 'draft') return { kind: 'pre', label: '赛前' };
+  if (first.includes('roll') || first.includes('die') || first === 'reroll-window' || first === 'push-your-luck') return { kind: 'dice', label: '掷骰' };
+  if (first.includes('move') || first.includes('main') || first.includes('stop') || first === 'pass' || first === 'passed' || first === 'warp' || first === 'shared-space' || first.includes('trip') || first.includes('recover')) return { kind: 'move', label: '移动' };
+  if (first.includes('turn')) return { kind: 'turn', label: '回合' };
+  return { kind: 'trigger', label: '触发' };
+}
+
 function CharacterCard({ id, selected, disabled, onChoose, onDetail, used }: { id: string; selected?: boolean; disabled?: boolean; onChoose?: () => void; onDetail: ShowCharacter; used?: boolean }) {
   const character = findCharacter(id);
   const number = String(characters.findIndex(card => card.id === id) + 1).padStart(3, '0');
+  const timing = cardTimingMeta(character?.timing);
   return <article data-character-id={id} className={`character-card ${selected ? 'selected' : ''} ${used ? 'used' : ''}`} style={portraitStyle(id)}>
     <button type="button" className="character-avatar-detail" onClick={()=>onDetail(id)} aria-label={`查看${characterName(id)}的技能与当前玩家`}>
-      <span className="card-print-line" aria-hidden="true"><span>MAGICAL ATHLETE</span><span>No. {number}</span></span>
+      <span className="card-print-line" aria-hidden="true">
+        <span className="card-number-badge">#{number}</span>
+        <span className={`card-timing-badge is-${timing.kind}`}><i />{timing.label}</span>
+      </span>
       <PortraitScene id={id} />
-      <span className="card-art-caption" aria-hidden="true"><span>胡闹运动会</span><span>✦</span><span>选手图鉴</span></span>
       {selected && <span className="selected-tick" aria-label="已选择">✓</span>}{used && <span className="used-label">已上场</span>}
     </button>
     <div className="character-copy">

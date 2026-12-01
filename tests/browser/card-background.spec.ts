@@ -45,13 +45,13 @@ test('flat card backgrounds keep artwork, selection and details readable on desk
       await page.goto(`${url}/room/${created.identity.roomCode}`);
       const cards = page.locator('.character-card');
       const colors: Record<string, string> = {
-        banana: 'rgb(181, 214, 107)', romantic: 'rgb(246, 168, 208)',
-        skipper: 'rgb(157, 183, 251)', 'leaf-triangle-man': 'rgb(181, 214, 107)',
+        banana: 'rgb(226, 240, 228)', romantic: 'rgb(250, 230, 239)',
+        skipper: 'rgb(225, 236, 250)', 'leaf-triangle-man': 'rgb(226, 240, 228)',
       };
       await expect(cards).toHaveCount(4);
       for (const card of await cards.all()) {
         const artwork = card.locator('.character-avatar-detail');
-        expect(await artwork.evaluate(element => getComputedStyle(element).backgroundImage)).toBe('none');
+        expect(await artwork.evaluate(element => getComputedStyle(element).backgroundImage)).toContain('radial-gradient');
         expect(await artwork.evaluate(element => getComputedStyle(element).backgroundColor)).toBe(colors[(await card.getAttribute('data-character-id'))!]);
         expect(await card.locator('.character-copy').evaluate(element => getComputedStyle(element).backgroundColor)).toBe(paperColor);
         await expect(artwork.locator('.portrait-scenery')).toHaveCount(0);

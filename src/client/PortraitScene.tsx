@@ -2,11 +2,11 @@ import type { CSSProperties } from 'react';
 import { Avatar } from './avatars.js';
 
 const themes = {
-  meadow: '#b5d66b',
-  dusk: '#c7b3e5',
-  tide: '#9db7fb',
-  rose: '#f6a8d0',
-  honey: '#ffda27',
+  meadow: '#e2f0e4',
+  dusk: '#ece6f6',
+  tide: '#e1ecfa',
+  rose: '#fae6ef',
+  honey: '#faf1d4',
 } as const;
 type Theme = keyof typeof themes;
 const nature = new Set(['banana', 'baba-yaga', 'hare', 'inchworm', 'leaptoad', 'gunk', 'centaur', 'hopfrog', 'hungry-sloth', 'hog-knight']);

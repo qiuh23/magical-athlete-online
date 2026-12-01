@@ -1,4 +1,25 @@
-.seat-kick{flex-shrink:0;min-height:44px;padding:4px 8px;border:1px solid var(--brand-red);border-radius:var(--radius-sm);background:var(--paper);color:#8e302b;font-size:11px;font-weight:800;cursor:pointer}
-.seat-kick:hover:not(:disabled){background:var(--paper)}.seat-kick:disabled{opacity:.5;cursor:default}
-.seat:has(.seat-kick)>div{min-width:0;overflow-wrap:anywhere}
-@media(max-width:640px){.end-room-confirm .leave-room-options{grid-template-columns:1fr}}
+/* Host seat kick action & confirm layout. */
+@layer tokens, base, components, views, responsive;
+@layer components {
+  .seat-kick {
+    flex-shrink: 0;
+    min-height: var(--ui-touch-size);
+    padding: 4px 8px;
+    border: 1.5px solid var(--ui-danger-text);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ui-danger-text);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .seat-kick:hover:not(:disabled) { background: var(--ui-control-hover); }
+  .seat-kick:disabled { opacity: .5; cursor: default; }
+  .seat:has(.seat-kick) > div { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@layer responsive {
+  @media (max-width: 640px) {
+    .end-room-confirm .leave-room-options { grid-template-columns: 1fr; }
+  }
+}

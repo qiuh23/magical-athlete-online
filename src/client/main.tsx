@@ -3,15 +3,13 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
 import { DeploymentNotice } from './DeploymentNotice.js';
+import './ui-theme.css';
 import './styles.css';
 import './immersive.css';
 import './community.css';
 import './home-entry.css';
 import './character-cards.css';
-import './room-experience.css';
 import './race-ui.css';
-import './visual-first.css';
-import './ui-theme.css';
 import './results-panel.css';
 
 void registerAssetCache();
