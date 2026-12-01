@@ -52,7 +52,7 @@ test('elevations use canonical tokens, and modal surfaces always use dialog elev
       assert.match(declaration.value, /^var\(--turn-cue-base-shadow\), 0 0 0 \d+px /);
       return;
     }
-    assert.match(declaration.value, /^(none|var\(--shadow-(1|2|3|hard)\))$/, `${file}: ${declaration.parent.selector}`);
+    assert.match(declaration.value, /^(none|var\(--shadow-(1|2|3|tactile|hard)\))$/, `${file}: ${declaration.parent.selector}`);
     if (/^dialog\.modal-panel(?:$|:has\(\.character-detail\)$)/.test(declaration.parent.selector)) {
       modalSurfaces++;
       assert.equal(declaration.value, 'var(--shadow-3)');
@@ -81,4 +81,14 @@ test('menu density wins over the broad button baseline after component consolida
   });
   assert.ok(baseline > 0 && density > baseline, 'specific menu density must follow its general baseline');
   assert.equal(effectiveSize, '12px');
+});
+
+test('every stylesheet declares the canonical @layer order before layered rules', () => {
+  for (const { file } of sheets) {
+    const raw = readFileSync(new URL(file, root), 'utf8');
+    const orderIdx = raw.indexOf('@layer tokens, base, components, views, responsive;');
+    const blockIdx = raw.search(/@layer\s+(?:tokens|base|components|views|responsive)\s*\{/);
+    assert.ok(orderIdx >= 0, `${file} must declare canonical @layer order`);
+    assert.ok(blockIdx === -1 || orderIdx < blockIdx, `${file} must declare @layer order before any layer block`);
+  }
 });

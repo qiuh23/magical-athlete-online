@@ -23,6 +23,8 @@
   "--duration-2": "150ms"
 }
 @end-lobby-baseline */
+@layer tokens, base, components, views, responsive;
+
 @font-face {
   font-family: "ZCOOL QingKe HuangYou";
   font-style: normal;
@@ -31,19 +33,16 @@
   src: url("/fonts/zcool-qingke-huangyou-display.woff2") format("woff2"),
        url("/fonts/zcool-qingke-huangyou-display.woff") format("woff");
 }
+
+@layer tokens {
 :root {
   --ui-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-display: "ZCOOL QingKe HuangYou", var(--ui-font);
-  --font-print: Georgia, "Times New Roman", serif;
   --font-reading: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --font-size-11: 11px;
   --font-size-12: 12px;
-  --font-size-13: 13px;
   --font-size-14: 14px;
   --font-size-16: 16px;
-  --font-size-18: 18px;
-  --font-size-20: 20px;
-  --font-size-24: 24px;
+  --font-size-22: 22px;
   --font-size-32: 32px;
   --font-weight-400: 400;
   --font-weight-500: 500;
@@ -58,7 +57,7 @@
   --brand-blue: #254de4;
   --brand-green: #b5d66b;
   --brand-pink: #f6a8d0;
-  --ui-surface: rgba(255,253,244,.96);
+  --ui-surface: rgba(255, 253, 244, 0.96);
   --ui-control: #f2f1e5;
   --ui-control-hover: #fff2bf;
   --ui-control-active: #e5edda;
@@ -66,6 +65,8 @@
   --ui-control-border: #9caf9f;
   --ui-accent: #254de4;
   --ui-gold: #b57422;
+  --ui-gold-text: #8f5610;
+  --ui-danger-text: #c22e22;
   --rank-gold: var(--ui-gold);
   --rank-silver: #7d8a84;
   --rank-bronze: #a06a3b;
@@ -75,9 +76,10 @@
   --radius-lg: 14px;
   --radius-pill: 999px;
   --ui-space: 4px;
-  --shadow-1: 0 2px 8px rgba(35,73,65,.10);
-  --shadow-2: 0 8px 24px rgba(35,73,65,.18);
-  --shadow-3: 0 16px 48px rgba(35,73,65,.26);
+  --shadow-1: 0 4px 12px rgba(37, 70, 76, 0.14);
+  --shadow-2: 0 8px 24px rgba(37, 70, 76, 0.18);
+  --shadow-3: 0 16px 48px rgba(37, 70, 76, 0.26);
+  --shadow-tactile: 2px 3px 0 #25464c;
   --shadow-hard: 3px 4px 0 #25464c;
   --z-base: 0;
   --z-sticky: 10;
@@ -90,1070 +92,227 @@
   --duration-2: 180ms;
   --duration-3: 240ms;
   --ui-touch-size: 44px;
-}
-body[data-game-theme="athlete"] {
-  min-height: 100dvh;
-  font-family: var(--ui-font);
-  font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
-}
-.countdown, .racer-seat, .floating-racer-score, .dice-result b, .duel-values { font-family: var(--font-display); }
-button, input, select, textarea { font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
-button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-button {
-  transition: background-color var(--duration-2) cubic-bezier(.2,.7,.3,1), border-color var(--duration-2) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-2) cubic-bezier(.2,.7,.3,1);
-}
-:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--ui-focus);
-  outline-offset: 3px;
-}
-button:active:not(:disabled) { filter: brightness(.96); }
-.ui-icon { stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-
-/* One control rhythm for entry, rooms and the floating race tools. */
-.text-button, .invite-button, .leave-room-button, .end-room-button {
-  min-height: var(--ui-touch-size);
-  border-radius: var(--radius-lg);
-  font-size: 14px;
-  line-height: 1.4;
-}
-:is(.race-icon-button, .close-button, .header-link, .sound-toggle) {
-  min-width: var(--ui-touch-size);
-  min-height: var(--ui-touch-size);
-  border-radius: var(--radius-lg);
-}
-:is(.race-icon-button) {
-  width: var(--ui-touch-size);
-  height: var(--ui-touch-size);
-  padding: 8px;
-  background: var(--ui-surface);
-  border-color: var(--ui-control-border);
-  color: var(--ui-text);
-  box-shadow: var(--shadow-1);
-}
-:is(.race-icon-button):hover:not(:disabled) { background: var(--ui-control-hover); border-color: var(--ui-text-muted); }
-.race-icon-button[aria-expanded="true"], .race-icon-button[aria-pressed="true"] {
-  background: var(--ui-control-active);
-  border-color: var(--ui-text);
-}
-
-/* Nicknames remain an overseas-only field. Domestic random-name markup and
-   behavior are unchanged. The form owner preserves native submit validation. */
-
-/* Rooms use the same surfaces and readable action labels as the game menu. */
-.room-bar { border-bottom-width: 1px; }
-.room-bar .room-actions { gap: calc(var(--ui-space) * 2); }
-:is(.paper-panel, .lobby-invite, .room-config-panel, .seat, .directory-room) { border-radius: var(--radius-lg); }
-.lobby-seats .seat { border-width: 1px; }
-.room-config-panel > summary { min-height: 44px; font-size: 16px; }
-.room-config-panel .config-actions p { font-size: 14px; }
-
-/* Scores remain next to every avatar. Seat numbers use a small badge so that
-   negative or double-digit totals get the full width below the portrait. */
-.immersive-race .floating-racers { border-radius: var(--radius-lg); border-color: var(--ui-border); box-shadow: var(--shadow-2); }
-.immersive-race .floating-avatar { position: relative; }
-.racer-seat {
-  position: absolute; z-index: var(--z-sticky); top: -3px; left: -4px;
-  display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px;
-  border: 1px solid var(--paper); border-radius: var(--radius-sm);
-  background: var(--ui-text); color: var(--paper); font: 600 11px/1 var(--font-display);
-}
-.immersive-race .floating-racer-score { justify-content: center; font-size: 16px; line-height: 20px; margin-top: 4px; color: var(--ui-text); }
-.immersive-race .floating-racer-score > span { font-weight: 700; }
-.immersive-race .floating-racer-score small { font-size: 11px; margin-left: 4px; }
-.immersive-race .floating-racer.is-active .floating-avatar { outline-color: var(--ui-accent); }
-.immersive-race .race-match-label { font-size: 14px; line-height: 20px; }
-.immersive-race .race-status-pill { border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
-.immersive-race .race-status-copy { font-size: 14px; line-height: 20px; }
-.immersive-race .countdown { font-size: 14px; }
-.immersive-race .race-roll-button { border-radius: var(--radius-lg); font-family: var(--ui-font); }
-.immersive-race .race-results-overlay .results-panel { border-width: 1px; border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
-
-/* Ordinary overlays already dismiss on backdrop or Escape in Modal. Keep
-   scroll inside the viewport and use the same close target on every screen. */
-.race-menu-content { font: 400 14px/1.6 var(--ui-font); }
-/* Keep the broad menu baseline before the denser note and summary rules. */
-.race-menu-content :is(.race-menu-note, summary, .button, .end-room-button, label) {
-  font-size: 14px;
-}
-.race-menu-content summary { min-height: 44px; display: flex; align-items: center; }
-.race-menu-links, .race-menu-shortcuts { gap: calc(var(--ui-space) * 2); }
-:is(.notice-toast, .error-banner, .connection-banner) { border-radius: var(--radius-lg); font-size: 14px; box-shadow: var(--shadow-2); }
-
-/* The chat component is mounted only overseas. Its trigger now shares the
-   game's control tokens, matching Wizard's chat/toolbar consistency. */
-.room-community .room-chat { border: 1px solid var(--ui-control-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
-.room-community .room-chat header button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: var(--radius-md); }
-.room-community .room-chat :is(header strong, .chat-personal, .chat-personal button, .chat-messages, form button) { font-size: 14px; }
-.room-community .room-chat textarea { font-size: 16px; border-radius: var(--radius-md); }
-.room-community .room-chat form button { min-height: 44px; border-radius: var(--radius-md); }
-
-@media (max-width: 640px) {
-  .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
-  .immersive-race .floating-racer-score small { font-size: 11px; }
-  .immersive-race .race-match-label { font-size: 12px; line-height: 18px; }
-  .immersive-race .race-status-copy { font-size: 12px; line-height: 18px; }
-  .race-menu-content { padding: 12px; }
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
-  .immersive-race .race-status-copy { font-size: 12px; line-height: 18px; }
-}
-@media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
-  html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
-  /* The notice and trigger share the left column, beside the map. A zero
-     height cap based on the right-hand map used to draw them over each other. */
-  body > .room-community.in-race .chat-notice-region { max-height: none; }
-  body:has(> .room-community.in-race.is-open) .immersive-race .floating-roll,
-  body:has(> .room-community.in-race .chat-notice-region) .immersive-race .floating-roll {
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px));
-  }
-  html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race :is(.chat-personal, .chat-report) { display: none; }
-  html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race .chat-messages { padding: 4px 8px; }
-}
-@media (max-width: 640px) and (orientation: portrait) {
-  /* Overseas chat publishes its actual occupied height. A phone gets separate
-     rows for the controls, scores, map/status, decision and bottom composer. */
-  html[data-race-chat-open="true"] .immersive-race {
-    --race-chat-choice-bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--race-chat-height, 44px) + 12px);
-  }
-  html[data-race-chat-open="true"] .immersive-race .race-hud-top { padding-bottom: 0; }
-  html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
-  html[data-race-chat-open="true"] .immersive-race :is(.race-match-label, .scene-camera-toolbar, .minimap-positions) { display: none; }
-  html[data-view="race"][data-race-chat-open="true"] body .immersive-race .floating-racers {
-    top: 62px; bottom: auto; left: 12px; right: 12px;
-    width: max-content; max-width: calc(100% - 24px); padding: 4px 4px;
-  }
-  html[data-race-chat-open="true"] .immersive-race .board-minimap {
-    top: calc(62px + var(--race-chat-order-height, 72px) + 12px);
-  }
-  html[data-race-chat-open="true"]:not([data-chat-compact="true"]) .immersive-race .race-status-stack {
-    top: calc(62px + var(--race-chat-order-height, 72px) + 12px);
-    left: 12px; right: 152px; width: auto; max-height: 96px; overflow: auto;
-  }
-  /* Keep reporting reachable without spending a permanent history row on it.
-     Its disclosure closes when another part of the chat is clicked. */
-  html[data-race-chat-open="true"] body > .room-community.in-race .room-chat { position: relative; }
-  html[data-race-chat-open="true"] body > .room-community.in-race .room-chat header { min-height: 60px; padding-right: calc(var(--ui-touch-size) + 16px); }
-  html[data-race-chat-open="true"] body > .room-community.in-race .room-chat header button { position: absolute; top: 8px; right: 8px; }
-  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report { position: absolute; z-index: var(--z-menu); top: 8px; right: 56px; width: 44px; padding: 0; }
-  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > summary { display: grid; place-items: center; min-height: 44px; padding: 0; font-size: 0; list-style: none; }
-  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > summary::-webkit-details-marker { display: none; }
-  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > summary::after { content: '举报'; font: 500 12px/16px var(--ui-font); }
-  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > p { position: absolute; top: 44px; right: 0; width: min(280px, calc(100vw - 48px)); padding: 12px; border: 1px solid var(--ui-border); border-radius: var(--radius-lg); background: var(--ui-surface); box-shadow: var(--shadow-1); }
-  html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .chat-personal { display: none; }
-  html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .room-chat header { min-height: 50px; }
-  html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .room-chat header button { top: 3px; }
-}
-@media (orientation: landscape) and (max-width: 640px) and (max-height: 350px) {
-  /* Leave the enlarged score strip above this collapsed summary. The full
-     prompt remains available in the expanded choice, with a 44px trigger. */
-}
-@media (prefers-reduced-motion: reduce) { :root { --duration-1: 0ms; --duration-2: 0ms; --duration-3: 0ms; } }
-html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3: 0ms; }
-
-/* Ordinary match settings are a small edge panel, never a blurred modal. */
-.immersive-race .race-menu-panel {
-  position:absolute;z-index:var(--z-menu);right:max(12px,env(safe-area-inset-right));
-  top:calc(max(12px,env(safe-area-inset-top)) + var(--race-hud-height,66px) + 10px);
-  width:min(320px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  max-height:min(440px,52dvh,calc(100dvh - var(--race-hud-height,66px) - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
-  display:flex;flex-direction:column;min-height:52px;overflow:hidden;background:var(--ui-surface);
-  border:1px solid var(--ui-control-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-2);
-  color:var(--ui-text);pointer-events:auto;
-}
-.race-menu-panel-header { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 4px 12px;border-bottom:1px solid var(--ui-border);flex:none; }
-.race-menu-panel-header h2 { margin:0;font:600 16px/1.4 var(--ui-font); }
-.race-menu-panel-header .close-button { display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:8px;border:0;background:var(--ui-control);color:var(--ui-text); }
-.race-menu-panel-scroll { min-height:0;overflow:auto;overscroll-behavior:contain; }
-.race-menu-panel .race-menu-content { padding:12px; }
-.race-menu-panel :is(.race-menu-links,.race-menu-shortcuts) { grid-template-columns:1fr; }
-@media (orientation:landscape) and (max-height:600px) {
-  .immersive-race .race-menu-panel { width:min(300px,44vw);max-height:calc(100dvh - var(--race-hud-height,44px) - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-}
-
-.immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel {
-  max-height:min(440px,calc(70dvh - var(--race-hud-height,66px) - 40px - env(safe-area-inset-top)));
-}
-@media (orientation:landscape) and (max-height:600px) {
-  .immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel {
-    max-height:calc(60dvh - var(--race-hud-height,44px) - 40px - env(safe-area-inset-top));
-  }
-}
-
-/* Menu-only density: one quick row, then a single open disclosure at a time.
-   Container sizing matters here: the panel is narrow even on a wide desktop. */
-.race-menu-panel .race-menu-content { padding:8px 12px 12px; }
-.race-menu-panel .race-menu-shortcuts { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 12px; }
-.race-menu-panel .race-menu-content > .race-menu-section { margin:0;padding:0;border:0;border-top:1px solid var(--ui-border);border-radius:0;background:transparent;min-width:0; }
-.race-menu-panel .race-menu-section > summary { display:flex;align-items:center;gap:8px;min-height:50px;padding:8px 4px;list-style:none;font:600 14px/1.5 var(--ui-font);color:var(--ui-text); }
-.race-menu-panel .race-menu-section > summary::-webkit-details-marker { display:none; }
-.race-menu-panel .race-menu-section > summary > :is(span,strong) { min-width:0;font:inherit; }
-.race-menu-panel .race-menu-section > summary::after { content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-right:4px;flex:none; }
-.race-menu-panel .race-menu-section[open] > summary::after { transform:rotate(225deg); }
-.race-menu-panel .race-menu-section > summary > .ui-icon { flex:none;width:20px;height:20px;color:var(--ui-text-muted); }
-.race-menu-panel .race-menu-section-body { min-width:0;padding:4px 0 12px; }
-.race-menu-panel .race-menu-section-body h3 { margin:8px 0;font:600 13px/1.5 var(--ui-font); }
-.race-menu-panel :is(button,summary,select):focus-visible { outline:3px solid var(--ui-focus);outline-offset:3px; }
-.race-menu-panel .presentation-settings { display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0 0 8px;padding:0;border:0;background:transparent; }
-.race-menu-panel .presentation-settings > label { display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:4px 0;font:400 14px/1.5 var(--ui-font); }
-.race-menu-panel .presentation-settings > label:has(select) { flex-wrap:wrap;justify-content:space-between; }
-.race-menu-panel .presentation-settings select { max-width:100%;min-height:44px;font-size:13px; }
-.race-menu-panel .presentation-settings input { width:18px;height:18px;margin:0;flex:none; }
-.race-menu-panel :is(.race-menu-links,.race-menu-danger) { display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0; }
-.race-menu-panel .race-menu-action-meta { margin-left:auto;font-size:12px;color:var(--ui-text-muted); }
-.race-menu-panel .race-menu-danger { margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-border); }
-.race-menu-panel .race-menu-danger .end-room-button { margin:0;min-height:44px;padding:8px;border:0;box-shadow:none;border-radius:var(--radius-sm);text-align:left;font:500 14px/1.5 var(--ui-font); }
-.race-menu-panel :is(.race-menu-note,.race-menu-footer) { margin:8px 0 0;font:400 12px/1.6 var(--ui-font);color:var(--ui-text-muted);overflow-wrap:anywhere; }
-.race-menu-panel .race-menu-footer { padding-top:8px;border-top:1px solid var(--ui-border); }
-.race-menu-panel .race-menu-config-title { display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;margin:0 0 8px;font:600 14px/1.5 var(--ui-font); }
-.race-menu-panel .race-menu-config-title > span { font-size:12px;font-weight:400;color:var(--ui-text-muted); }
-.race-menu-panel .race-menu-schedule { display:grid;gap:4px;list-style:none;margin:0;padding:0; }
-.race-menu-panel .race-menu-schedule li { display:flex;align-items:center;gap:8px;min-width:0;min-height:36px;padding:4px 8px;border-radius:var(--radius-sm);background:var(--ui-control);font:400 13px/1.4 var(--ui-font); }
-.race-menu-panel .race-menu-schedule li[aria-current] { background:var(--ui-control-active); }
-.race-menu-panel .race-menu-round { display:grid;place-items:center;flex:none;min-width:20px;height:22px;color:var(--ui-text-muted);font-size:12px; }
-.race-menu-panel .race-menu-schedule li > span:nth-child(2) { min-width:0;overflow-wrap:anywhere; }
-.race-menu-panel .race-menu-schedule small { display:block;font-size:12px;color:var(--ui-text-muted); }
-.race-menu-panel .race-menu-schedule b { margin-left:auto;flex:none;font-size:12px;font-weight:500; }
-.race-menu-panel .race-menu-config-facts { display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;margin:12px 0 0;font:400 13px/1.6 var(--ui-font); }
-.race-menu-panel .race-menu-config-facts dt { color:var(--ui-text-muted); }.race-menu-panel .race-menu-config-facts dd { margin:0;overflow-wrap:anywhere; }
-/* Editable next-game settings still fit the panel, independent of viewport. */
-.race-menu-panel .room-config-fields { margin:4px 0 12px; }
-.race-menu-panel .room-config-fields fieldset { padding:8px; }
-.race-menu-panel :is(.preset-options,.map-options) { grid-template-columns:repeat(2,minmax(0,1fr));gap:4px; }
-.race-menu-panel .room-config-fields .preset-option { display:flex;flex-direction:row;gap:4px;min-height:64px;padding:8px; }
-.race-menu-panel .preset-option > .track-thumbnail { display:none; }
-.race-menu-panel .preset-option > span { min-width:0; }
-.race-menu-panel .preset-option strong { font-size:14px;white-space:normal;overflow-wrap:anywhere; }
-.race-menu-panel .preset-option small { font-size:12px;white-space:normal; }
-.race-menu-panel .pack-options { grid-template-columns:minmax(0,1fr); }
-.race-menu-panel .map-card strong { font-size:13px;word-break:normal;overflow-wrap:anywhere; }
-.race-menu-panel .map-card-meta { font-size:12px; }
-.race-menu-panel .config-actions { flex-direction:column;align-items:stretch;gap:4px; }
-.race-menu-panel .race-count-row label { flex-wrap:wrap; }
-.race-menu-panel .config-actions p { margin:0; }
-.race-menu-panel .locked-race-order { margin:0 0 12px; }
-/*  Header, button and modal styles consolidated in original cascade order. Responsive and state conditions stay attached to their rules.  */
-.config-actions .button {
-  font-size: 12px;
-  padding: 8px 16px;
-  white-space: nowrap;
-}
-@media (max-width:640px) {
-  .config-actions .button {
-    white-space: normal;
-  }
-}
-.three-player-actions .button {
-  min-height: 46px;
-}
-@media (max-width:640px) {
-  .three-player-actions .button {
-    width: 100%;
-  }
-}
-.character-detail .character-identity .modal-avatar {
-  flex: none;
-  margin: 0;
-}
-@media (max-width:640px) {
-  .character-detail .character-identity .modal-avatar {
-    padding: 4px;
-  }
-}
-.button {
-  background: var(--brand-red);
-  border: 2px solid var(--ui-text);
-  box-shadow: var(--shadow-hard);
-  color: var(--paper);
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  transition: transform var(--duration-1) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-1) cubic-bezier(.2,.7,.3,1);
-}
-.button:not(:disabled):active {
-  transform: translate(3px,4px);
-  box-shadow: none;
-}
-.button:not(:disabled):hover {
-  filter: brightness(1.035);
-}
-.button-secondary {
-  background: var(--paper);
-  color: var(--ui-text);
-}
-.button:disabled {
-  box-shadow: var(--shadow-1);
-}
-.lobby-actions .button {
-  flex: 1;
-  padding: 12px 12px;
-  font-size: 14px;
-}
-.lobby-invite .button {
-  font-size: 13px;
-  width: 100%;
-  background: var(--brand-yellow);
-  color: var(--ui-text);
-  min-height: 47px;
-}
-.sticky-action .button {
-  font-size: 13px;
-  min-height: 45px;
-}
-.race-action .button {
-  min-width: 190px;
-}
-.choice-options .button {
-  font-size: 12px;
-  padding: 8px 16px;
-  min-height: 42px;
-}
-.choice-options .button-secondary {
-  background: var(--brand-yellow);
-}
-.modal-header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  border-bottom: 2px solid var(--ui-text);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.modal-header h2 {
-  font-size: 20px;
-  font-weight: 800;
-}
-.modal-avatar {
-  height: 220px;
-  width: 220px;
-  margin: 0 auto;
-  background: var(--brand-green);
-  border-radius: 50%;
-  padding: 12px;
-}
-@media (max-width:640px) {
-  .lobby-actions .button {
-    padding: 12px;
-  }
-  .lobby-invite>.button {
-    grid-column: 1/-1;
-    min-height: 46px;
-  }
-  .sticky-action .button {
-    min-height: 45px;
-    font-size: 12px;
-    width: 100%;
-    padding: 8px 12px;
-  }
-  .race-action .button {
-    min-width: 0;
-    width: auto;
-    flex-shrink: 0;
-    padding: 12px 12px;
-    font-size: 11px;
-    gap: 8px;
-    min-height: 48px;
-  }
-  .race-action .button svg {
-    height: 20px;
-    width: 20px;
-  }
-  .choice-options .button {
-    flex: 1;
-    min-width: 100px;
-    font-size: 11px;
-    min-height: 43px;
-    padding: 8px 12px;
-  }
-  .results-actions .button {
-    font-size: 12px;
-    width: 100%;
-    min-height: 47px;
-  }
-  .modal-avatar {
-    height: 185px;
-    width: 185px;
-  }
-}
-.button-danger {
-  background: var(--brand-red);
-  color: var(--paper);
-}
-@media (max-width:640px) {
-  .end-room-confirm-actions .button {
-    flex: 1;
-    min-height: 46px;
-    font-size: 12px;
-  }
-}
-.duo-selection-action .selection-order>.button {
-  width: auto;
-  flex: none;
-  min-width: 80px;
-  min-height: 44px;
-  padding: 8px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.selection-confirm>.button {
-  min-width: 210px;
-  min-height: 48px;
-}
-@media (max-width:640px) {
-  .selection-confirm>.button {
-    min-width: 0;
-    min-height: 48px;
-  }
-}
-.results-host-actions>.button {
-  width: 100%;
-  height: 100%;
-  min-height: 54px;
-  padding: 12px 16px;
-}
-.leave-room-options .button {
-  width: 100%;
-  min-height: 50px;
-  padding: 12px 12px;
-  font-size: 13px;
-}
-@media (max-width:640px) {
-  .leave-room-options .button {
-    font-size: 12px;
-  }
-  .results-host-actions>.button {
-    min-height: 50px;
-    padding: 8px 12px;
-  }
-}
-.floating-choice .button {
-  min-height: 46px;
-  font-size: 13px;
-  padding: 8px 16px;
-  box-shadow: var(--shadow-1);
-  border: 1px solid var(--ui-text);
-  border-radius: var(--radius-sm);
-  background: var(--ui-text);
-  color: var(--paper);
-  flex: 1 1 auto;
-}
-.floating-choice .button-secondary {
-  background: var(--paper);
-  color: var(--ui-text);
-}
-.race-menu-links .button {
-  font-size: 12px;
-  padding: 8px 16px;
-}
-html[data-view="race"] dialog.modal-panel {
-  color: var(--ui-text);
-}
-@media (max-width:640px) {
-  .floating-choice .button {
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: 12px;
-  }
-  .race-menu-links .button {
-    font-size: 11px;
-    padding: 8px;
-  }
-}
-.character-detail .character-identity .modal-avatar {
-  width: 106px;
-  height: 106px;
-  padding: 0;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
-  background: var(--paper);
-  overflow: hidden;
-}
-.character-detail .modal-avatar .portrait-scene {
-  background: var(--portrait-paper);
-}
-dialog.modal-panel:has(.character-detail) {
-  border: 1px solid var(--ui-control-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-3);
-  background: var(--paper);
-}
-dialog.modal-panel:has(.character-detail) .modal-header {
-  background: var(--paper);
-  border-bottom: 1px solid var(--ui-border);
-  color: var(--ui-text);
-}
-dialog.modal-panel:has(.character-detail) .modal-header h2 {
-  font-size: 18px;
-  letter-spacing: .03em;
-}
-dialog.modal-panel:has(.character-detail) .close-button {
-  background: var(--paper);
-  border: 1px solid var(--ui-control-border);
-  color: var(--ui-text);
-}
-@media (max-width:640px) {
-  .character-detail .character-identity .modal-avatar {
-    width: 86px;
-    height: 86px;
-  }
-}
-.lobby-actions .button {
-  min-height: 44px;
-}
-@media (orientation:landscape) and (max-height:600px) and (max-width:1024px) {
-  .floating-choice .button {
-    min-height: 44px;
-    padding: 8px;
-    font-size: 13px;
-  }
-}
-.race-menu-shortcuts .button {
-  font-size: 12px;
-  min-height: 44px;
-  gap: 4px;
-}
-.lobby-invite>.button {
-  width: 100%;
-  font-size: 14px;
-  min-height: 48px;
-}
-.room-config-panel .config-actions .button {
-  min-height: 48px;
-  font-size: 14px;
-}
-dialog.modal-panel .close-button {
-  font-size: 24px;
-}
-@media (max-width: 1024px) {
-  .lobby-invite>.button {
-    width: auto;
-  }
-}
-@media (max-width:640px) {
-  .lobby-invite>.button {
-    width: 100%;
-    font-size: 14px;
-  }
-  .lobby-actions .button {
-    font-size: 14px;
-    min-height: 48px;
-  }
-}
-.button {
-  min-height: var(--ui-touch-size);
-  border-radius: var(--radius-lg);
-  font-size: 14px;
-  line-height: 1.4;
-}
-.button {
-  padding: 12px 16px;
-  gap: calc(var(--ui-space) * 2);
-}
-.results-panel .results-actions .button {
-  min-height: 44px;
-  padding: 8px 12px;
-  font-size: 14px;
-}
-.immersive-race .floating-choice .button {
-  font-size: 14px;
-  border-radius: var(--radius-md);
-}
-.modal-header {
-  padding: 12px 16px;
-  gap: 12px;
-  border-bottom-width: 1px;
-  background: var(--ui-surface);
-}
-.modal-header h2 {
-  font: 600 20px/1.4 var(--ui-font);
-}
-.modal-header .close-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 8px;
-  border: 1px solid var(--ui-border);
-  background: var(--ui-control);
-  color: var(--ui-text);
-}
-.modal-header .close-button:hover {
-  background: var(--ui-control-hover);
-}
-.race-menu-links .button {
-  min-height: 44px;
-}
-@media (max-width: 640px) {
-  .modal-header {
-    padding: 8px 12px;
-  }
-  .modal-header h2 {
-    font-size: 18px;
-  }
-}
-.race-menu-panel .race-menu-shortcuts .button {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  min-height: 66px;
-  padding: 8px 4px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
-  box-shadow: none;
-  background: var(--ui-control);
-  color: var(--ui-text);
-  font: 600 14px/1.4 var(--ui-font);
-}
-.race-menu-panel .race-menu-links .button {
-  justify-content: flex-start;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: none;
-  background: var(--ui-control);
-  font: 500 14px/1.5 var(--ui-font);
-  white-space: normal;
-  text-align: left;
-}
-.race-menu-panel .race-menu-section-body > .landscape-control .button {
-  justify-content: flex-start;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: none;
-  background: var(--ui-control);
-  font: 500 14px/1.5 var(--ui-font);
-  white-space: normal;
-  text-align: left;
-}
-.race-menu-panel .race-menu-section-body > .landscape-control.button {
-  justify-content: flex-start;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: none;
-  background: var(--ui-control);
-  font: 500 14px/1.5 var(--ui-font);
-  white-space: normal;
-  text-align: left;
-}
-.race-menu-panel .config-actions .button {
-  white-space: normal;
-}
-.button-secondary {
-  box-shadow: var(--shadow-1);
-}
-
-/* ==========================================================================
-   Stage 3: Family Craft — Left-Top Home Chip, Ticket Room Code Chip,
-   Native Dialog Modal, Dual-Channel Notices, and Your-Turn Pulse
-   ========================================================================== */
-
-/* 1. Site header: left cluster holds [←] home chip BEFORE brand + edition tag */
-/* Shared safe-area origin for the header and race HUD. */
-:root {
   --family-chrome-top: max(8px, env(safe-area-inset-top));
   --family-chrome-left: max(16px, env(safe-area-inset-left));
 }
-.site-header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
-  padding: var(--family-chrome-top) max(16px, env(safe-area-inset-right)) 8px var(--family-chrome-left);
-  gap: 8px;
-  background: var(--paper);
-  color: var(--ui-text);
-  border-bottom: 1px solid var(--ui-border);
-}
-.site-header nav {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-}
-.site-header :is(.header-icon, .sound-toggle) {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 8px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
-  background: var(--ui-surface);
-}
-.site-header :is(.header-icon, .sound-toggle):hover {
-  background: var(--ui-control-hover);
-}
-.site-header .logo-dice {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  padding: 4px;
-}
-.site-header .logo-dice .ui-icon {
-  width: 100%;
-  height: 100%;
-}
-.site-header-start {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.site-header .wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--ui-touch-size);
-  white-space: nowrap;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
-}
-.site-header .site-edition-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--ui-border);
-  background: var(--ui-control);
-  color: var(--ui-text-muted);
-  font-family: var(--ui-font);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.site-header .site-edition-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ui-gold);
-  flex: none;
-}
-.site-header .site-edition-dot.is-ready { background: #2e7d52; }
-.site-header .site-edition-dot.is-error { background: var(--brand-red); }
-
-/* 2. Family Motif #1: Unique Left-Top Home Chip (44x44px, ← + 4-tile micro-mark) */
-.lobby-return-chip {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--ui-touch-size);
-  height: var(--ui-touch-size);
-  min-width: var(--ui-touch-size);
-  min-height: var(--ui-touch-size);
-  padding: 8px;
-  border: 1px solid var(--ui-control-border);
-  border-radius: var(--radius-md);
-  background: var(--ui-surface);
-  color: var(--ui-text);
-  box-shadow: var(--shadow-1);
-  text-decoration: none;
-  pointer-events: auto;
-  transition: background-color var(--duration-1) cubic-bezier(.2,.7,.3,1), border-color var(--duration-1) cubic-bezier(.2,.7,.3,1), transform var(--duration-1) cubic-bezier(.2,.7,.3,1);
-}
-.lobby-return-chip:hover:not([aria-disabled="true"]):not(:disabled) {
-  background: var(--ui-control-hover);
-  border-color: var(--ui-text);
-}
-.lobby-return-chip:active:not([aria-disabled="true"]):not(:disabled) {
-  transform: translateY(1px);
-}
-.lobby-return-chip[aria-disabled="true"],
-.lobby-return-chip:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-.lobby-family-mark {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 10px;
-  height: 10px;
-  transform: rotate(-9deg);
-  opacity: .52;
-  pointer-events: none;
-  transition: opacity var(--duration-2) cubic-bezier(.2,.7,.3,1), transform var(--duration-2) cubic-bezier(.2,.7,.3,1);
-}
-.lobby-return-chip:is(:hover, :focus-visible) .lobby-family-mark {
-  opacity: 1;
-  transform: rotate(-9deg) scale(1.12);
-}
-html[data-motion="reduce"] .lobby-return-chip:is(:hover, :focus-visible) .lobby-family-mark {
-  transform: rotate(-9deg);
+@media (prefers-reduced-motion: reduce) { :root { --duration-1: 0ms; --duration-2: 0ms; --duration-3: 0ms; } }
+html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3: 0ms; }
 }
 
-/* 3. Family Motif #2: Tactile Ticket-Stub Copyable Room Code Chip */
-.room-code-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex: none;
-  min-height: var(--ui-touch-size);
-  padding: 8px 12px;
-  border: 1.5px solid var(--ui-text);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--brand-yellow) 24%, var(--paper));
-  color: var(--ui-text);
-  box-shadow: var(--shadow-1);
-  font-family: var(--ui-font);
-  font-variant-numeric: tabular-nums;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: auto;
-  cursor: pointer;
-  transition: background-color var(--duration-1) cubic-bezier(.2,.7,.3,1), transform var(--duration-1) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-1) cubic-bezier(.2,.7,.3,1);
-}
-.room-code-chip::before {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border: 1px dashed color-mix(in srgb, var(--ui-text) 34%, transparent);
-  border-radius: var(--radius-sm);
-  pointer-events: none;
-}
-.room-code-chip:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--brand-yellow) 45%, var(--paper));
-  box-shadow: var(--shadow-2);
-}
-.room-code-chip:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: none;
-}
-.room-code-chip.is-compact {
-  padding: 4px 12px;
-  font-size: 13px;
+@layer base {
+  body[data-game-theme="athlete"] { min-height: 100dvh; font-family: var(--ui-font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  .countdown, .racer-seat, .floating-racer-score, .dice-result b, .duel-values, .score-float { font-family: var(--font-display); }
+  button, input, select, textarea { font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
+  button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button { cursor: pointer; color: inherit; transition: background-color var(--duration-2) cubic-bezier(.2,.7,.3,1), border-color var(--duration-2) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-2) cubic-bezier(.2,.7,.3,1), transform var(--duration-1) cubic-bezier(.2,.7,.3,1); }
+  :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+  .ui-icon { stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 }
 
-/* 4. Native <dialog> Modal: top-layer, overscroll containment, crisp paper shell */
-dialog.modal-panel {
-  margin: auto;
-  padding: 0;
-  width: min(560px, calc(100vw - 24px));
-  max-width: 620px;
-  --dialog-clearance: 24px;
-  max-height: calc(var(--dialog-viewport-height, 100dvh) - var(--dialog-clearance));
-  border: 1px solid var(--ui-control-border);
-  border-radius: var(--radius-lg);
-  background: var(--paper);
-  color: var(--ui-text);
-  box-shadow: var(--shadow-3);
-  overflow: hidden;
+@layer components {
+  /* 1. Site Header & Family Chrome */
+  .site-header { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 56px; padding: var(--family-chrome-top) max(16px, env(safe-area-inset-right)) 8px var(--family-chrome-left); gap: 8px; background: var(--paper); color: var(--ui-text); border-bottom: 2px solid var(--ui-text); }
+  .site-header nav { display: flex; flex: none; align-items: center; gap: 8px; }
+  .site-header-start { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .site-header .logo-dice { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 4px; background: var(--brand-yellow); border: 2px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); transform: rotate(-8deg); }
+  .site-header .logo-dice .ui-icon { width: 100%; height: 100%; }
+  .site-header .wordmark { display: inline-flex; align-items: center; gap: 8px; min-height: var(--ui-touch-size); white-space: nowrap; font-family: var(--font-display); font-size: 22px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; }
+  .site-header .site-edition-meta { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--radius-pill); border: 1.5px solid var(--ui-control-border); background: var(--ui-control); color: var(--ui-text); font-family: var(--ui-font); font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .site-header .site-edition-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ui-gold); flex: none; }
+  .site-header .site-edition-dot.is-ready { background: #267349; }
+  .site-header .site-edition-dot.is-error { background: var(--brand-red); }
+  .site-header :is(.header-icon, .sound-toggle) { display: grid; place-items: center; width: var(--ui-touch-size); height: var(--ui-touch-size); min-width: var(--ui-touch-size); min-height: var(--ui-touch-size); padding: 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-tactile); }
+  .site-header :is(.header-icon, .sound-toggle):hover { background: var(--ui-control-hover); }
+  .site-header :is(.header-icon, .sound-toggle):active { transform: translate(2px, 2px); box-shadow: none; }
+
+  /* Family Motif #1: Left-Top Home Chip */
+  .lobby-return-chip { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--ui-touch-size); height: var(--ui-touch-size); min-width: var(--ui-touch-size); min-height: var(--ui-touch-size); padding: 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-tactile); text-decoration: none; pointer-events: auto; }
+  .lobby-return-chip:hover:not([aria-disabled="true"]):not(:disabled) { background: var(--ui-control-hover); }
+  .lobby-return-chip:active:not([aria-disabled="true"]):not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+  .lobby-return-chip[aria-disabled="true"], .lobby-return-chip:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  .lobby-family-mark { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; transform: rotate(-9deg); opacity: .6; pointer-events: none; transition: opacity var(--duration-2) cubic-bezier(.2,.7,.3,1), transform var(--duration-2) cubic-bezier(.2,.7,.3,1); }
+  .lobby-return-chip:is(:hover, :focus-visible) .lobby-family-mark { opacity: 1; transform: rotate(-9deg) scale(1.12); }
+  html[data-motion="reduce"] .lobby-return-chip:is(:hover, :focus-visible) .lobby-family-mark { transform: rotate(-9deg); }
+
+  /* Family Motif #2: Ticket-Stub Room Code Chip */
+  .room-code-chip { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: var(--ui-touch-size); padding: 8px 12px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: color-mix(in srgb, var(--brand-yellow) 36%, var(--paper)); color: var(--ui-text); box-shadow: var(--shadow-tactile); font-size: 14px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2; white-space: nowrap; pointer-events: auto; cursor: pointer; }
+  .room-code-chip::before { content: ''; position: absolute; inset: 3px; border: 1px dashed color-mix(in srgb, var(--ui-text) 38%, transparent); border-radius: var(--radius-sm); pointer-events: none; }
+  .room-code-chip:hover:not(:disabled) { background: var(--brand-yellow); }
+  .room-code-chip:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+  .room-code-chip.is-compact { padding: 4px 12px; }
+
+  /* 2. Tactile Buttons (Consolidated Single Owner) */
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--ui-space) * 2); min-height: var(--ui-touch-size); padding: 12px 16px; border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--brand-red); color: var(--paper); box-shadow: var(--shadow-hard); font-size: 14px; font-weight: 800; line-height: 1.4; text-decoration: none; }
+  .button:not(:disabled):hover { filter: brightness(1.04); }
+  .button:not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
+  .button:disabled { box-shadow: none; opacity: .55; }
+  .button-secondary { background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-tactile); }
+  .button-secondary:not(:disabled):hover { filter: none; background: var(--ui-control-hover); }
+  .button-danger { background: var(--brand-red); color: var(--paper); }
+
+  .lobby-actions .button { flex: 1; padding: 12px; }
+  .lobby-invite > .button { width: 100%; min-height: 48px; background: var(--brand-yellow); color: var(--ui-text); box-shadow: var(--shadow-tactile); }
+  .lobby-invite > .button:not(:disabled):hover { filter: none; background: var(--ui-control-hover); }
+  .config-actions .button { padding: 8px 16px; white-space: nowrap; }
+  .room-config-panel .config-actions .button { min-height: 48px; }
+  .three-player-actions .button, .sticky-action .button { min-height: 46px; }
+  .choice-options .button { padding: 8px 16px; }
+  .choice-options .button-secondary { background: var(--brand-yellow); }
+  .duo-selection-action .selection-order > .button { width: auto; flex: none; min-width: 80px; padding: 8px 12px; white-space: nowrap; }
+  .selection-confirm > .button { min-width: 210px; min-height: 48px; }
+  .results-host-actions > .button { width: 100%; height: 100%; min-height: 52px; padding: 12px 16px; }
+  .results-panel .results-actions .button { padding: 8px 12px; }
+  .leave-room-options .button { width: 100%; min-height: 48px; padding: 12px; }
+  .floating-choice .button { padding: 8px 16px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-text); color: var(--paper); box-shadow: var(--shadow-tactile); flex: 1 1 auto; }
+  .floating-choice .button-secondary { background: var(--paper); color: var(--ui-text); }
+  .race-menu-links .button { padding: 8px 12px; }
+  .race-menu-shortcuts .button { gap: 4px; }
+  .continuation-vote-status .button, .continuation-notice .button { padding: 4px 12px; white-space: nowrap; }
+
+  .text-button, .invite-button, .leave-room-button, .end-room-button { min-height: var(--ui-touch-size); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.4; }
+  :is(.race-icon-button, .close-button, .header-link, .sound-toggle) { min-width: var(--ui-touch-size); min-height: var(--ui-touch-size); border-radius: var(--radius-lg); }
+  .race-icon-button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--ui-touch-size); height: var(--ui-touch-size); padding: 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-tactile); cursor: pointer; }
+  .race-icon-button:hover:not(:disabled) { background: var(--ui-control-hover); }
+  .race-icon-button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+  .race-icon-button:disabled { cursor: default; opacity: .55; box-shadow: none; }
+  .race-icon-button[aria-expanded="true"], .race-icon-button[aria-pressed="true"] { background: var(--brand-yellow); border-color: var(--ui-text); }
+
+  /* 3. Native <dialog> Modal & Shared Panel Chrome */
+  dialog.modal-panel { margin: auto; padding: 0; width: min(560px, calc(100vw - 24px)); max-width: 620px; --dialog-clearance: 24px; max-height: calc(var(--dialog-viewport-height, 100dvh) - var(--dialog-clearance)); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-3); overflow: hidden; }
+  dialog.modal-panel[open] { display: flex; flex-direction: column; }
+  dialog.modal-panel[data-fit-viewport] { position: fixed; inset-block: calc(var(--dialog-viewport-top, 0px) + var(--dialog-viewport-height, 100dvh) / 2) auto; margin-block: 0; translate: 0 -50%; }
+  dialog.modal-panel:modal { overscroll-behavior: contain; }
+  dialog.modal-panel::backdrop { background: color-mix(in srgb, var(--ui-text) 46%, transparent); overflow: hidden; overscroll-behavior: contain; }
+  dialog.modal-panel .modal-body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  dialog.modal-panel:has(.character-detail) { border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-3); background: var(--paper); }
+  .modal-header { position: sticky; top: 0; z-index: var(--z-sticky); flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--paper); color: var(--ui-text); border-bottom: 2px solid var(--ui-text); }
+  .modal-header h1, .modal-header h2, dialog.modal-panel .modal-header h1, dialog.modal-panel .modal-header h2 { margin: 0; font: 400 22px/1.3 var(--font-display); letter-spacing: 0.02em; color: var(--ui-text); }
+  .modal-header .close-button { display: grid; place-items: center; width: var(--ui-touch-size); height: var(--ui-touch-size); padding: 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-control); color: var(--ui-text); box-shadow: var(--shadow-tactile); font-size: 22px; line-height: 1; }
+  .modal-header .close-button:hover { background: var(--ui-control-hover); }
+  .modal-header .close-button:active { transform: translate(2px, 2px); box-shadow: none; }
+  .modal-avatar { height: 220px; width: 220px; margin: 0 auto; background: var(--ui-control); border-radius: 50%; padding: 12px; }
+  .character-detail .character-identity .modal-avatar { flex: none; margin: 0; width: 106px; height: 106px; padding: 0; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--paper); overflow: hidden; }
+  .character-detail .modal-avatar .portrait-scene { background: var(--portrait-paper); }
+
+  /* 4. Edge Race Menu Panel */
+  .racer-seat { position: absolute; z-index: var(--z-sticky); top: -3px; left: -4px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1.5px solid var(--paper); border-radius: var(--radius-sm); background: var(--ui-text); color: var(--paper); font: 400 12px/1 var(--font-display); }
+  .race-menu-content { padding: 16px 24px 24px; font: 400 14px/1.6 var(--ui-font); }
+  /* Keep the broad menu baseline before the denser note and summary rules. */
+  .race-menu-content :is(.race-menu-note, summary, .button, .end-room-button, label) { font-size: 14px; }
+  .race-menu-content summary { cursor: pointer; min-height: var(--ui-touch-size); display: flex; align-items: center; font-weight: 700; }
+  .race-menu-links, .race-menu-shortcuts { gap: calc(var(--ui-space) * 2); }
+  :is(.error-banner, .connection-banner) { border-radius: var(--radius-lg); font-size: 14px; box-shadow: var(--shadow-2); }
+
+  .immersive-race .race-menu-panel { position: absolute; z-index: var(--z-menu); right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + var(--race-hud-height, 66px) + 10px); width: min(320px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: min(440px, 52dvh, calc(100dvh - var(--race-hud-height, 66px) - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); display: flex; flex-direction: column; min-height: 52px; overflow: hidden; background: var(--paper); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); color: var(--ui-text); pointer-events: auto; }
+  .immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel { max-height: min(440px, calc(70dvh - var(--race-hud-height, 66px) - 40px - env(safe-area-inset-top))); }
+  .race-menu-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 12px; border-bottom: 2px solid var(--ui-text); flex: none; }
+  .race-menu-panel-header h2 { margin: 0; font: 400 22px/1.3 var(--font-display); }
+  .race-menu-panel-header .close-button { display: grid; place-items: center; width:44px;height:44px; min-width: 44px; padding: 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-control); color: var(--ui-text); }
+  .race-menu-panel-scroll { min-height: 0; overflow:auto; overscroll-behavior: contain; }
+  .race-menu-panel .race-menu-content { padding: 8px 12px 12px; }
+  .race-menu-panel .race-menu-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 4px 0 12px; }
+  .race-menu-panel .race-menu-shortcuts .button { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 66px; padding: 8px 4px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); background: var(--ui-control); color: var(--ui-text); font: 700 14px/1.4 var(--ui-font); }
+  .race-menu-panel .race-menu-shortcuts .button:hover:not(:disabled) { filter: none; background: var(--ui-control-hover); }
+  .race-menu-panel .race-menu-content > .race-menu-section { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; background: transparent; min-width: 0; }
+  .race-menu-panel .race-menu-section > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 4px; list-style: none; font: 700 14px/1.5 var(--ui-font); color: var(--ui-text); }
+  .race-menu-panel .race-menu-section > summary::-webkit-details-marker { display: none; }
+  .race-menu-panel .race-menu-section > summary > :is(span, strong) { min-width: 0; font: inherit; }
+  .race-menu-panel .race-menu-section > summary::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin-left: auto; margin-right: 4px; flex: none; }
+  .race-menu-panel .race-menu-section[open] > summary::after { transform: rotate(225deg); }
+  .race-menu-panel .race-menu-section > summary > .ui-icon { flex: none; width: 20px; height: 20px; color: var(--ui-text-muted); }
+  .race-menu-panel .race-menu-section-body { min-width: 0; padding: 4px 0 12px; }
+  .race-menu-panel .race-menu-section-body h3 { margin: 8px 0; font: 700 14px/1.5 var(--ui-font); }
+  .race-menu-panel .presentation-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0 0 8px; padding: 0; border: 0; background: transparent; }
+  .race-menu-panel .presentation-settings > label { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--ui-touch-size); padding: 4px 0; font: 500 14px/1.5 var(--ui-font); }
+  .race-menu-panel .presentation-settings > label:has(select) { flex-wrap: wrap; justify-content: space-between; }
+  .race-menu-panel .presentation-settings select { max-width: 100%; min-height: var(--ui-touch-size); font-size: 14px; }
+  .race-menu-panel .presentation-settings input { width: 18px; height: 18px; margin: 0; flex: none; }
+  .race-menu-panel :is(.race-menu-links, .race-menu-danger) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; }
+  .race-menu-panel :is(.race-menu-links .button, .race-menu-section-body > .landscape-control .button, .race-menu-section-body > .landscape-control.button) { justify-content: flex-start; min-width: 0; min-height: var(--ui-touch-size); padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: var(--radius-sm); box-shadow: none; background: var(--ui-control); color: var(--ui-text); font: 600 14px/1.5 var(--ui-font); white-space: normal; text-align: left; }
+  .race-menu-panel .race-menu-action-meta { margin-left: auto; font-size: 12px; color: var(--ui-text-muted); }
+  .race-menu-panel .race-menu-danger { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ui-border); }
+  .race-menu-panel .race-menu-danger .end-room-button { margin: 0; min-height: var(--ui-touch-size); padding: 8px 12px; border: 1.5px solid var(--ui-danger-text); box-shadow: none; border-radius: var(--radius-sm); text-align: left; font: 700 14px/1.5 var(--ui-font); }
+  .race-menu-panel :is(.race-menu-note,.race-menu-footer) { margin: 8px 0 0; font: 400 12px/1.6 var(--ui-font); color: var(--ui-text-muted); overflow-wrap: anywhere; }
+  .race-menu-panel .race-menu-footer { padding-top: 8px; border-top: 1px solid var(--ui-border); }
+  .race-menu-panel .race-menu-config-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin: 0 0 8px; font: 700 14px/1.5 var(--ui-font); }
+  .race-menu-panel .race-menu-config-title > span { font-size: 12px; font-weight: 500; color: var(--ui-text-muted); }
+  .race-menu-panel .race-menu-schedule { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  .race-menu-panel .race-menu-schedule li { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--ui-control); font: 500 14px/1.4 var(--ui-font); }
+  .race-menu-panel .race-menu-schedule li[aria-current] { background: var(--ui-control-active); }
+  .race-menu-panel .race-menu-round { display: grid; place-items: center; flex: none; min-width: 20px; height: 22px; color: var(--ui-text-muted); font-size: 12px; }
+  .race-menu-panel .race-menu-schedule li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+  .race-menu-panel .race-menu-schedule small { display: block; font-size: 12px; color: var(--ui-text-muted); }
+  .race-menu-panel .race-menu-schedule b { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; }
+  .race-menu-panel .race-menu-config-facts { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; margin: 12px 0 0; font: 400 14px/1.6 var(--ui-font); }
+  .race-menu-panel .race-menu-config-facts dt { color: var(--ui-text-muted); }
+  .race-menu-panel .race-menu-config-facts dd { margin: 0; overflow-wrap: anywhere; }
+  .race-menu-panel .room-config-fields { margin: 4px 0 12px; }
+  .race-menu-panel .room-config-fields fieldset { padding: 8px; }
+  .race-menu-panel :is(.preset-options,.map-options) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; }
+  .race-menu-panel .room-config-fields .preset-option { display: flex; flex-direction: row; gap: 4px; min-height: 64px; padding: 8px; }
+  .race-menu-panel .preset-option > .track-thumbnail { display: none; }
+  .race-menu-panel .preset-option > span { min-width: 0; }
+  .race-menu-panel .preset-option strong { font-size: 14px; white-space: normal; overflow-wrap: anywhere; }
+  .race-menu-panel .preset-option small { font-size: 12px; white-space: normal; }
+  .race-menu-panel .pack-options { grid-template-columns: minmax(0, 1fr); }
+  .race-menu-panel .map-card strong { font-size: 14px; word-break: normal; overflow-wrap: anywhere; }
+  .race-menu-panel .map-card-meta { font-size: 12px; }
+  .race-menu-panel .config-actions { flex-direction: column; align-items: stretch; gap: 4px; }
+  .race-menu-panel .config-actions .button { white-space: normal; }
+  .race-menu-panel .race-count-row label { flex-wrap: wrap; }
+  .race-menu-panel .config-actions p { margin: 0; }
+  .race-menu-panel .locked-race-order { margin: 0 0 12px; }
+
+  /* 5. Family Motif #3: Unified "Your Turn" Pulse (Carnival Yellow) */
+  @keyframes your-turn-pulse {
+    0%, 100% { box-shadow: var(--turn-cue-base-shadow), 0 0 0 3px var(--brand-yellow); }
+    45% { box-shadow: var(--turn-cue-base-shadow), 0 0 0 8px var(--brand-yellow); }
+  }
+  .floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled) { --turn-cue-base-shadow: var(--shadow-hard); transition-property: transform; animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1; }
+  .immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] { --turn-cue-base-shadow: var(--shadow-tactile); border: 2px solid var(--brand-yellow); outline: 2px solid var(--ui-text); animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1; }
+  html[data-motion="reduce"] .floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled),
+  html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] { animation: none; box-shadow: var(--turn-cue-base-shadow), 0 0 0 4px var(--brand-yellow); }
+
+  .continuation-vote-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; pointer-events: auto; }
+  .continuation-vote-status [role="timer"] { padding: 4px 8px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-sm); background: var(--ui-surface); color: var(--ui-text); font-size: 12px; font-weight: 700; }
+  .race-status-stack > .modal-panel { pointer-events: auto; }
+
+  /* 6. Dual-Channel Notice Queue: Channel A (Toast z60) & Channel B (Banner z30) */
+  .toast { position: fixed; z-index: var(--z-toast); bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: min(420px, calc(100vw - 32px)); padding: 12px 16px; border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--ui-text); color: var(--paper); box-shadow: var(--shadow-2); font-size: 14px; font-weight: 700; text-align: center; pointer-events: none; }
+  .race-top-banner-slot { position: fixed; z-index: var(--z-banner); top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 12px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: min(440px, calc(100vw - 32px)); pointer-events: none; }
+  .race-top-banner-slot .event-notice-banner { position: static; transform: none; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: var(--ui-touch-size); padding: 8px 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-lg); background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--shadow-1); font-size: 14px; font-weight: 700; line-height: 1.4; cursor: pointer; }
+  .event-notice-banner:hover { background: var(--ui-control-hover); border-color: var(--ui-text); }
+  .event-notice-link { flex: none; font-size: 12px; font-weight: 700; color: var(--ui-text-muted); white-space: nowrap; }
+  .event-notice-badge { white-space: nowrap; flex: none; padding: 4px 8px; border: 1px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--brand-yellow); color: var(--ui-text); font-size: 12px; font-weight: 800; }
+  .event-notice-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-dialog.modal-panel[open] {
-  display: flex;
-  flex-direction: column;
-}
-dialog.modal-panel[data-fit-viewport] {
-  position: fixed;
-  inset-block: calc(var(--dialog-viewport-top, 0px) + var(--dialog-viewport-height, 100dvh) / 2) auto;
-  margin-block: 0;
-  translate: 0 -50%;
-}
-dialog.modal-panel:modal {
-  overscroll-behavior: contain;
-}
-dialog.modal-panel::backdrop {
-  background: color-mix(in srgb, var(--ui-text) 40.000%, transparent);
-  backdrop-filter: blur(5px);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-dialog.modal-panel .modal-body {
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-dialog.modal-panel .modal-header {
-  flex: none;
-}
-dialog.modal-panel .modal-header h1,
-dialog.modal-panel .modal-header h2 {
-  margin: 0;
-  font: 700 20px/1.4 var(--ui-font);
-  color: var(--ui-text);
+
+@layer responsive {
+@media (max-width: 1024px) {
+  .lobby-invite > .button { width: auto; }
 }
 @media (max-width: 640px) {
-  dialog.modal-panel {
-    width: calc(100vw - 16px);
-    --dialog-clearance: 16px;
-  }
-  dialog.modal-panel .modal-header h1,
-  dialog.modal-panel .modal-header h2 {
-    font-size: 18px;
-  }
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  dialog.modal-panel {
-    --dialog-clearance: 16px;
-  }
-}
-
-/* 5. Family Motif #3: Unified "Your Turn" Multimodal Pulse */
-@keyframes your-turn-pulse {
-  0%, 100% {
-    box-shadow: var(--turn-cue-base-shadow), 0 0 0 3px color-mix(in srgb, var(--brand-yellow) 90%, var(--brand-red));
-  }
-  45% {
-    box-shadow: var(--turn-cue-base-shadow), 0 0 0 8px var(--brand-red);
-  }
-}
-.floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled) {
-  --turn-cue-base-shadow: var(--shadow-hard);
-  transition-property: transform;
-  animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1;
-}
-.immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] {
-  --turn-cue-base-shadow: var(--shadow-2);
-  border: 2px solid var(--brand-red);
-  animation: your-turn-pulse calc(var(--duration-3) * 5) cubic-bezier(.2,.7,.3,1) 1;
-}
-html[data-motion="reduce"] .floating-roll[data-your-turn="true"] .race-roll-button:not(:disabled),
-html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[data-your-turn="true"] {
-  animation: none;
-  box-shadow: var(--turn-cue-base-shadow), 0 0 0 3px var(--brand-red);
-}
-
-.continuation-vote-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;pointer-events:auto}
-.continuation-vote-status .button{min-height:var(--ui-touch-size);padding:4px 12px;white-space:nowrap}
-.continuation-vote-status [role="timer"]{padding:4px 8px;border:1px solid var(--ui-border);border-radius:var(--radius-sm);background:var(--ui-surface);color:var(--ui-text);font-size:12px}
-.continuation-notice .button { min-height: 36px; padding: 4px 8px; font-size: 12px; }
-.race-status-stack > .modal-panel{pointer-events:auto}
-
-/* 6. Dual-Channel Notice Queue: Channel A (Toast z60) & Channel B (Public Event z30) */
-.toast {
-  position: fixed;
-  z-index: var(--z-toast);
-  bottom: max(24px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: min(420px, calc(100vw - 32px));
-  padding: 12px 16px;
-  border: 1.5px solid var(--ui-text);
-  border-radius: var(--radius-lg);
-  background: var(--ui-text);
-  color: var(--paper);
-  box-shadow: var(--shadow-2);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  pointer-events: none;
-}
-.race-top-banner-slot {
-  position: fixed;
-  z-index: var(--z-banner);
-  top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  max-width: min(440px, calc(100vw - 32px));
-  pointer-events: none;
-}
-.race-top-banner-slot .event-notice-banner {
-  position: static;
-  transform: none;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  min-height: var(--ui-touch-size);
-  padding: 8px 12px;
-  border: 1.5px solid var(--ui-control-border);
-  border-radius: var(--radius-lg);
-  background: var(--ui-surface);
-  color: var(--ui-text);
-  box-shadow: var(--shadow-2);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  cursor: pointer;
-}
-.event-notice-banner:hover {
-  background: var(--ui-control-hover);
-  border-color: var(--ui-text);
-}
-.event-notice-link {
-  flex: none;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ui-text-muted);
-  white-space: nowrap;
-}
-.event-notice-badge {
-  white-space: nowrap;
-  flex: none;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--brand-yellow);
-  color: var(--ui-text);
-  font-size: 11px;
-  font-weight: 700;
-}
-.event-notice-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 640px) {
-  :root {
-    --family-chrome-left: max(12px, env(safe-area-inset-left));
-  }
-  .site-header {
-    padding-right: max(12px, env(safe-area-inset-right));
-  }
-  .site-header-start {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    gap: 0 4px;
-    align-self: start;
-  }
-  .site-header-start .lobby-return-chip {
-    grid-row: span 2;
-  }
-  .site-header .wordmark {
-    min-height: 0;
-    gap: 4px;
-    font-size: 14px;
-  }
-  .site-header .logo-dice {
-    width: 24px;
-    height: 24px;
-  }
-  .site-header .site-edition-meta {
-    padding: 0 4px;
-  }
+  :root { --family-chrome-left: max(12px, env(safe-area-inset-left)); }
+  .site-header { padding-right: max(12px, env(safe-area-inset-right)); }
+  .site-header-start { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 0 8px; align-self: start; }
+  .site-header-start .lobby-return-chip { grid-row: span 2; }
+  .site-header .wordmark { min-height: 0; gap: 4px; font-size: 16px; }
+  .site-header .logo-dice { width: 28px; height: 28px; }
+  .site-header .site-edition-meta { padding: 0 8px; }
+  .config-actions .button { white-space: normal; }
+  .three-player-actions .button, .lobby-invite > .button, .sticky-action .button, .results-actions .button { width: 100%; }
+  .lobby-actions .button { min-height: 48px; }
+  .choice-options .button { flex: 1; min-width: 100px; padding: 8px 12px; }
+  .end-room-confirm-actions .button { flex: 1; min-height: 46px; }
+  .selection-confirm > .button { min-width: 0; }
+  .results-host-actions > .button { min-height: 48px; padding: 8px 12px; }
+  .floating-choice .button { padding: 8px 12px; }
+  .race-menu-links .button { padding: 8px; }
+  .modal-avatar { height: 185px; width: 185px; }
+  .character-detail .character-identity .modal-avatar { width: 86px; height: 86px; padding: 0; }
+  dialog.modal-panel { width: calc(100vw - 16px); --dialog-clearance: 16px; }
+  .modal-header { padding: 8px 12px; }
+  .race-menu-content { padding: 12px; }
   .race-top-banner-slot {
     top: calc(max(var(--race-minimap-bottom, 176px), var(--race-status-bottom, 176px)) + 8px);
     left: 12px;
@@ -1163,13 +322,39 @@ html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[dat
   }
   .race-top-banner-slot .event-notice-banner { font-size: 12px; }
 }
-
+@media (max-width: 640px) and (orientation: portrait) {
+  html[data-race-chat-open="true"] .immersive-race { --race-chat-choice-bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--race-chat-height, 44px) + 12px); }
+  html[data-race-chat-open="true"] .immersive-race .race-hud-top { padding-bottom: 0; }
+  html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
+  html[data-race-chat-open="true"] .immersive-race :is(.race-match-label, .scene-camera-toolbar, .minimap-positions) { display: none; }
+  html[data-view="race"][data-race-chat-open="true"] body .immersive-race .floating-racers { top: 62px; bottom: auto; left: 12px; right: 12px; width: max-content; max-width: calc(100% - 24px); padding: 4px; }
+  html[data-race-chat-open="true"] .immersive-race .board-minimap { top: calc(62px + var(--race-chat-order-height, 72px) + 12px); }
+  html[data-race-chat-open="true"]:not([data-chat-compact="true"]) .immersive-race .race-status-stack { top: calc(62px + var(--race-chat-order-height, 72px) + 12px); left: 12px; right: 152px; width: auto; max-height: 96px; overflow: auto; }
+  html[data-race-chat-open="true"] body > .room-community.in-race .room-chat { position: relative; }
+  html[data-race-chat-open="true"] body > .room-community.in-race .room-chat header { min-height: 60px; padding-right: calc(var(--ui-touch-size) + 16px); }
+  html[data-race-chat-open="true"] body > .room-community.in-race .room-chat header button { position: absolute; top: 8px; right: 8px; }
+  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report { position: absolute; z-index: var(--z-menu); top: 8px; right: 56px; width: 44px; padding: 0; }
+  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > summary { display: grid; place-items: center; min-height: 44px; padding: 0; font-size: 0; list-style: none; }
+  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > summary::-webkit-details-marker { display: none; }
+  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > summary::after { content: '举报'; font: 600 12px/16px var(--ui-font); }
+  html[data-race-chat-open="true"] body > .room-community.in-race .chat-report > p { position: absolute; top: 44px; right: 0; width: min(280px, calc(100vw - 48px)); padding: 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-lg); background: var(--ui-surface); box-shadow: var(--shadow-1); }
+  html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .chat-personal { display: none; }
+  html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .room-chat header { min-height: 50px; }
+  html[data-chat-compact="true"][data-race-chat-open="true"] body > .room-community.in-race .room-chat header button { top: 3px; }
+}
 @media (orientation: landscape) and (max-height: 600px) {
-  .race-top-banner-slot {
-    top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px);
-    left: 196px;
-    right: 172px;
-    transform: none;
-    max-width: none;
-  }
+  dialog.modal-panel { --dialog-clearance: 16px; }
+  .immersive-race .race-menu-panel { width: min(300px, 44vw); max-height: calc(100dvh - var(--race-hud-height, 44px) - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel { max-height: calc(60dvh - var(--race-hud-height, 44px) - 40px - env(safe-area-inset-top)); }
+  .race-top-banner-slot { top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px); left: 196px; right: 172px; transform: none; max-width: none; }
+}
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
+  .floating-choice .button { padding: 8px; font-size: 14px; }
+  html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
+  body > .room-community.in-race .chat-notice-region { max-height: none; }
+  body:has(> .room-community.in-race.is-open) .immersive-race .floating-roll,
+  body:has(> .room-community.in-race .chat-notice-region) .immersive-race .floating-roll { bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px)); }
+  html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race :is(.chat-personal, .chat-report) { display: none; }
+  html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race .chat-messages { padding: 4px 8px; }
+}
 }

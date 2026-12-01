@@ -1,33 +1,14 @@
-.backend-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 24px; color: var(--ui-text); font-size: 12px; }
-.current-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; line-height: 1.6; }
-.current-line > span { color: var(--ui-text-muted); font-size: 11px; }
-.current-line small { font-size: 11px; color: var(--ui-text-muted); }
-.line-settings { position: relative; margin-left: auto; }
-.line-settings summary { min-height: 44px; display: flex; align-items: center; gap: 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.line-settings summary::after { content: '⌄'; }
-.line-settings[open] { flex: 1 0 100%; margin: 0; }
-.line-settings[open] summary { width: max-content; }
-.line-settings-content { padding: 12px 16px; border: 1px solid var(--ui-border); border-radius: var(--radius-sm); background: var(--paper); }
-.line-settings-content p { margin: 0; line-height: 1.8; }
-.line-settings-content > div { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.line-settings-content button, .line-settings-content a { display: inline-flex; align-items: center; min-height: 44px; font: inherit; }
-.line-settings-content a[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
-.server-choices, .line-settings-content > .server-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-.server-choices-heading { grid-column: 1 / -1; font-size: 12px; font-weight: 600; }
-.server-choice { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; min-height: 48px; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: var(--radius-sm); background: var(--paper); text-align: left; font-size: 13px; line-height: 1.5; }
-.server-choice small { font-size: 11px; font-weight: 400; }
-.server-choice[data-current="true"] { color: var(--ui-text); border-color: var(--ui-control-border); background: var(--ui-control); opacity: 1; }
-.server-choice:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
-@media (hover: hover) { .server-choice:not(:disabled):hover { border-color: var(--brand-blue); background: var(--paper); } }
-.server-choice:not(:disabled):active { background: var(--brand-blue); transform: translateY(1px); }
-.backend-line .backend-help, .backend-line .backend-failure { flex: 1 0 100%; margin: 0; }
-.backend-line .backend-help, .backend-line .backend-failure { line-height: 1.8; }
-.backend-line .backend-failure { color: var(--brand-red); }
-.room-switch-server { margin-left: 16px; min-height: 44px; }
-@media (max-width: 640px) {
-  .backend-line { margin-bottom: 16px; gap: 0 8px; font-size: 11px; }
-  .current-line { gap: 4px; }
-  .current-line small { font-size: 11px; }
+/* Backend connection indicator inside Settings modal. */
+@layer tokens, base, components, views, responsive;
+@layer components {
+  .backend-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 24px; color: var(--ui-text); font-size: 12px; }
+  .current-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; line-height: 1.6; }
+  .current-line > span, .current-line small { color: var(--ui-text-muted); font-size: 12px; }
+  .target-backend-note { font-size: 12px; line-height: 1.8; color: var(--ui-text); }
 }
-.target-backend-note { font-size: 12px; line-height: 1.8; color: var(--ui-text); }
-.directory-backend { color: var(--brand-blue); font-size: 11px; }
+@layer responsive {
+  @media (max-width: 640px) {
+    .backend-line { margin-bottom: 16px; gap: 0 8px; }
+    .current-line { gap: 4px; }
+  }
+}

@@ -1,123 +1,73 @@
-/* Results use the viewport, rather than the space between the race HUDs. */
-.race-results-overlay {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: fixed;
-  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+/* Single owner for match/round results overlays, medals and final rankings. */
+@layer tokens, base, components, views, responsive;
+@layer views {
+  .race-results-overlay {
+    display: flex; align-items: center; justify-content: center; position: fixed; z-index: var(--z-modal); pointer-events: none;
+    inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .results-panel { border: 2px solid var(--ui-text); border-radius: var(--radius-lg); overflow: hidden; background: var(--paper); box-shadow: var(--shadow-2); }
+  .race-results-overlay .results-panel { pointer-events: auto; display: flex; flex-direction: column; width: min(850px, 100%); max-height: 100%; padding: 0; margin: 0; overflow: hidden; }
+  .results-title { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 0; background: var(--brand-blue); color: var(--paper); border-bottom: 2px solid var(--ui-text); }
+  .results-title > svg { width: 30px; height: 30px; flex: none; color: var(--brand-yellow); transform: rotate(-8deg); }
+  .results-title > div { min-width: 0; }
+  .results-title h2 { font-family: var(--font-display); font-size: 22px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+  .results-title p { font-size: 14px; opacity: .9; margin-top: 0; }
+  .results-title p:empty { display: none; }
+  .results-panel .round-draw-notice { flex: none; margin: 0; padding: 4px 12px; border-width: 0 0 1px; border-radius: 0; font-size: 12px; line-height: 1.4; }
+  .round-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: stretch; gap: 4px 12px; min-height: 0; padding: 8px 12px; flex: none; }
+  .result-team { min-width: 0; }
+  .result-racer { display: grid; grid-template-columns: 24px 36px minmax(0, 1fr) auto; align-items: center; gap: 4px; min-width: 0; padding: 4px; background: var(--paper); border: 0; border-bottom: 1px solid var(--ui-border); text-align: left; }
+  .result-racer.rank-1 { border-color: var(--rank-gold); }
+  .result-racer.rank-2 { border-color: var(--rank-silver); }
+  .result-racer.rank-3 { border-color: var(--rank-bronze); }
+  .result-racer.rank-1 .rank-medal, .final-ranking > .rank-1 .ranking-number, .final-ranking > .winner .ranking-number { color: var(--rank-gold); }
+  .result-racer.rank-2 .rank-medal, .final-ranking > .rank-2:not(.winner) .ranking-number { color: var(--rank-silver); }
+  .result-racer.rank-3 .rank-medal, .final-ranking > .rank-3:not(.winner) .ranking-number { color: var(--rank-bronze); }
+  .rank-medal { color: var(--ui-text-muted); font-family: var(--font-display); font-weight: 700; font-size: 22px; }
+  .result-racer > button { width: 36px; height: 36px; background: none; border: 0; padding: 0; margin: 0; }
+  .result-racer .avatar { width: 100%; height: 100%; }
+  .result-racer-name { min-width: 0; }
+  .result-racer h3 { font-size: 14px; font-weight: 800; line-height: 1.25; }
+  .result-racer p { font-size: 12px; line-height: 1.25; margin: 0; color: var(--ui-text-muted); }
+  .result-racer h3, .result-racer p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .result-racer > strong { font-family: var(--font-display); font-size: 22px; line-height: 1.2; margin: 0; white-space: nowrap; }
+  .result-racer > strong small { font-family: inherit; font-size: 12px; margin-left: 4px; }
+  .final-ranking { flex: none; min-height: 0; width: 100%; margin: 0; padding: 8px 12px; }
+  .final-ranking > div { display: flex; align-items: center; gap: 8px; padding: 4px 8px; margin: 0; border-bottom: 1.5px solid var(--ui-border); }
+  .final-ranking strong { font-size: 14px; line-height: 1.3; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .final-ranking .winner { background: color-mix(in srgb, var(--rank-gold) 12%, var(--paper)); border: 1.5px solid var(--rank-gold); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); margin-bottom: 8px; }
+  .ranking-number { color: var(--ui-text-muted); font-family: var(--font-display); font-weight: 700; font-size: 22px; flex-shrink: 0; width: 24px; }
+  .ranking-score { font-family: var(--font-display); font-size: 22px; }
+  .ranking-score small { font-size: 12px; margin-left: 8px; }
+  .results-panel .score-audit, .results-panel .room-config-panel { flex: none; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; overflow: hidden; font-size: 12px; }
+  .results-panel details > summary { padding: 4px 0; line-height: 1.3; cursor: pointer; }
+  .results-panel details[open] { flex: 0 1 auto; overflow: auto; overscroll-behavior: contain; }
+  .results-panel details[open] > summary { position: sticky; top: 0; background: var(--paper); z-index: var(--z-sticky); }
+  .results-panel .results-detail-body { padding-bottom: 8px; }
+  .results-actions { flex: none; text-align: center; padding: 8px 12px; margin: 0; border-top: 1px solid var(--ui-border); background: var(--paper); }
+  .results-host-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 620px; margin: 0 auto; }
+  .results-actions > p { padding: 4px 0; font-size: 12px; color: var(--ui-text-muted); }
 }
-.race-results-overlay .results-panel {
-  display: flex;
-  flex-direction: column;
-  width: min(850px, 100%);
-  max-height: 100%;
-  padding: 0;
-  overflow: hidden;
-}
-.results-panel .results-title {
-  flex: none;
-  gap: 12px;
-  padding: 12px 16px;
-  margin: 0;
-}
-.results-panel .results-title > svg { width: 30px; height: 30px; flex: none; }
-.results-panel .results-title > div { min-width: 0; }
-.results-panel .results-title h2 { font-size: 20px; line-height: 1.2; }
-.results-panel .results-title p { margin-top: 0; }
-.results-panel .results-title p:empty { display: none; }
-.results-panel .round-draw-notice {
-  flex: none;
-  margin: 0;
-  padding: 4px 12px;
-  border-width: 0 0 1px;
-  border-radius: 0;
-  font-size: 11px;
-  line-height: 1.4;
-}
-.results-panel .round-results {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  align-items: stretch;
-  gap: 4px 12px;
-  min-height: 0;
-  padding: 8px 12px;
-  flex: none;
-}
-.results-panel .result-team { min-width: 0; }
-.results-panel .result-racer {
-  display: grid;
-  grid-template-columns: 22px 36px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  max-width: none;
-  padding: 4px;
-  border: 0;
-  border-bottom: 1px solid var(--ui-border);
-  border-radius: 0;
-  transform: none;
-  text-align: left;
-}
-.results-panel .rank-medal { position: static; font-size: 18px; }
-.results-panel .result-racer > button { width: 36px; height: 36px; margin: 0; }
-.results-panel .result-racer .avatar { width: 100%; height: 100%; }
-.results-panel .result-racer-name { min-width: 0; }
-.results-panel .result-racer h3 { font-size: 13px; line-height: 1.25; }
-.results-panel .result-racer p { font-size: 11px; line-height: 1.25; margin: 0; }
-.results-panel .result-racer h3, .results-panel .result-racer p {
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.results-panel .result-racer > strong { font-size: 20px; line-height: 1.2; margin: 0; white-space: nowrap; }
-.results-panel .result-racer > strong small { font-size: 11px; margin-left: 4px; }
-.results-panel .final-ranking { flex: none; min-height: 0; width: 100%; margin: 0; padding: 8px 12px; }
-.results-panel .final-ranking > div { gap: 8px; padding: 4px 8px; margin: 0; }
-.results-panel .final-ranking strong { font-size: 14px; line-height: 1.3; }
-.results-panel .ranking-score { font-size: 24px; }
-.results-panel .ranking-number { width: 24px; font-size: 18px; }
-.results-panel .score-audit, .results-panel .room-config-panel {
-  flex: none;
-  min-height: 0;
-  margin: 0;
-  padding: 0 12px;
-  border: 0;
-  border-top: 1px solid var(--ui-border);
-  border-radius: 0;
-  overflow: hidden;
-  font-size: 12px;
-}
-.results-panel details > summary { padding: 4px 0; line-height: 1.3; cursor: pointer; }
-.results-panel details[open] { flex: 0 1 auto; overflow: auto; overscroll-behavior: contain; }
-.results-panel details[open] > summary { position: sticky; top: 0; background: var(--paper); z-index: var(--z-sticky); }
-.results-panel .results-detail-body { padding-bottom: 8px; }
-.results-panel .results-actions {
-  flex: none;
-  padding: 8px 12px;
-  margin: 0;
-  border-top: 1px solid var(--ui-border);
-  background: var(--paper);
-}
-.results-panel .results-host-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.results-panel .results-actions > p { padding: 4px 0; }
-@media (max-width: 640px) {
-  .results-panel .round-results { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .results-panel .result-racer { grid-template-columns: 20px 28px minmax(0, 1fr) auto; padding: 0 4px; }
-  .results-panel .result-racer > button { width: 28px; height: 28px; }
-  .results-panel .results-title h2 { font-size: 18px; }
-}
-@media (orientation: landscape) and (max-height: 600px) and (min-width: 640px) {
-  .race-results-overlay { inset: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
-  .results-panel .results-title { padding: 4px 12px; }
-  .results-panel .results-title > div { display: flex; align-items: baseline; gap: 12px; }
-  .results-panel .results-title h2 { font-size: 16px; }
-  .results-panel .round-results { padding: 4px 12px; gap: 0 12px; }
-  .results-panel .result-racer { grid-template-columns: 20px 24px minmax(0, 1fr) auto; padding: 0 4px; }
-  .results-panel .result-racer > button { width: 24px; height: 24px; }
-  .results-panel .result-racer-name { display: flex; align-items: baseline; gap: 8px; }
-  .results-panel .result-racer h3 { flex: 1; }
-  .results-panel .result-racer p { max-width: 45%; }
-  .results-panel .final-ranking { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding: 4px 12px; }
-  .results-panel .final-ranking > div { padding: 4px 8px; }
-  .results-panel .results-actions { padding: 4px 12px; }
-  .results-panel details > summary { padding: 4px 0; }
+
+@layer responsive {
+  @media (max-width: 640px) {
+    .round-results { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .result-racer { grid-template-columns: 22px 28px minmax(0, 1fr) auto; padding: 0 4px; }
+    .result-racer > button { width: 28px; height: 28px; }
+  }
+  @media (orientation: landscape) and (max-height: 600px) and (min-width: 640px) {
+    .race-results-overlay { inset: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+    .results-title { padding: 4px 12px; }
+    .results-title > div { display: flex; align-items: baseline; gap: 12px; }
+    .results-title h2 { font-size: 16px; }
+    .round-results { padding: 4px 12px; gap: 0 12px; }
+    .result-racer { grid-template-columns: 20px 24px minmax(0, 1fr) auto; padding: 0 4px; }
+    .result-racer > button { width: 24px; height: 24px; }
+    .result-racer-name { display: flex; align-items: baseline; gap: 8px; }
+    .result-racer h3 { flex: 1; }
+    .result-racer p { max-width: 45%; }
+    .final-ranking { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding: 4px 12px; }
+    .final-ranking > div { padding: 4px 8px; }
+    .results-actions { padding: 4px 12px; }
+  }
 }

@@ -10,7 +10,7 @@ const root = new URL('../', import.meta.url);
 const files = (directory: string): string[] => readdirSync(new URL(directory, root), { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? files(join(directory, entry.name)) : entry.name.endsWith('.css') ? [join(directory, entry.name)] : []);
 const sheets = files('src/client').map(file => ({ file, css: postcss.parse(readFileSync(new URL(file, root), 'utf8')) }));
-const scale = new Set([11, 12, 13, 14, 16, 18, 20, 24, 32]);
+const scale = new Set([12, 14, 16, 22, 32]);
 const spacing = new Set([0, 4, 8, 12, 16, 24, 32]);
 type Declaration = { prop: string; value: string; parent: { selector: string; name?: string } };
 const values = (file: string, selector: string, property: string): string[] => {
@@ -49,13 +49,12 @@ test('every stylesheet uses the shared text scale, including compact and shortha
       else assert.ok([400, 500, 600, 700, 800].includes(Number(d.value)), message);
     }
   });
-  assert.ok(checked > 700, 'include compact and responsive declarations in addition to the base scale');
+  assert.ok(checked > 300, 'include compact and responsive declarations in addition to the base scale');
 });
 
 test('type and pill radius tokens have one source; carnival aliases are retired', () => {
   const expected = new Map<string, string>([
     ['--font-display', '"ZCOOL QingKe HuangYou", var(--ui-font)'],
-    ['--font-print', 'Georgia, "Times New Roman", serif'],
     ['--font-reading', '"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif'],
     ['--radius-pill', '999px'],
     ...[...scale].map(size => [`--font-size-${size}`, `${size}px`] as const),
@@ -74,10 +73,10 @@ test('type and pill radius tokens have one source; carnival aliases are retired'
       if (d.parent.name === 'font-face') {
         assert.equal(file, 'src/client/ui-theme.css');
         assert.equal(d.value, '"ZCOOL QingKe HuangYou"');
-      } else assert.match(d.value, /^(?:inherit|var\(--(?:ui-font|font-display|font-print|font-reading)\))$/);
+      } else assert.match(d.value, /^(?:inherit|var\(--(?:ui-font|font-display|font-reading)\))$/);
     }
-    assert.doesNotMatch(d.value, /var\(--(?:yellow|ink|green|pink)\)/);
-    assert.doesNotMatch(d.prop, /^--(?:yellow|ink|green|pink)$/);
+    assert.doesNotMatch(d.value, /var\(--(?:yellow|ink|green|pink|font-print)\)/);
+    assert.doesNotMatch(d.prop, /^--(?:yellow|ink|green|pink|font-print)$/);
   });
   assert.equal(seen.size, expected.size);
 });
@@ -128,7 +127,7 @@ test('semantic layers keep controls below menus, results below toasts, and local
   });
   assert.deepEqual(values('choice-dock.css', '.immersive-race .floating-choice.race-choice-dock', 'z-index'), ['var(--z-dock)']);
   assert.deepEqual(values('ui-theme.css', '.immersive-race .race-menu-panel', 'z-index'), ['var(--z-menu)']);
-  assert.deepEqual(values('immersive.css', '.race-results-overlay', 'z-index'), ['var(--z-modal)']);
+  assert.deepEqual(values('results-panel.css', '.race-results-overlay', 'z-index'), ['var(--z-modal)']);
   assert.deepEqual(values('ui-theme.css', '.toast', 'z-index'), ['var(--z-toast)']);
   assert.deepEqual(values('home-entry.css', '.home .carnival-stage .hero-art.stage-racers', 'isolation'), ['isolate']);
   // A non-hovered, unused card must also contain its focused artwork (z20),
@@ -144,5 +143,5 @@ test('larger compact labels can wrap and their fixed containers still fit', () =
   assert.ok(values('portal-guide.css', '.portal-sign', 'min-height').every(value => value === '32px'));
   assert.deepEqual(values('portal-guide.css', '.portal-sign', 'height'), ['auto']);
   assert.deepEqual(values('scene/scene.css', '.pawn-seat', 'line-height'), ['1']);
-  assert.deepEqual(values('scene/scene.css', '.pawn-seat.is-crowded', 'font-size'), ['11px', '11px']);
+  assert.deepEqual(values('scene/scene.css', '.pawn-seat.is-crowded', 'font-size'), ['12px']);
 });
