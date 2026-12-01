@@ -2,7 +2,8 @@ import { useRaceHudGeometry } from './useRaceHudGeometry.js';
 import { randomId } from './random-id.js';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import type { RoomView } from '../shared/types.js';
+import type { ChatSend, RoomView } from '../shared/types.js';
+import { prepareChatSubmission, settleChatSubmission } from './chat-draft.js';
 import type { RoomConnection } from './network.js';
 import type { CommunityState } from './community.js';
 import { CHAT_NOTICE_CONFIG, ChatNoticeBubble, advanceChatNotices, appendChatNotices, type ChatNotice } from './chat-notices.js';
@@ -24,7 +25,11 @@ export function RoomChat({ room, community, connection, immersive, onRename }: {
   // One coalesced preview stays next to the trigger; all messages remain in history.
   const noticedMessage=useRef(community.liveMessages?.at(-1)?.id??0);
   const list = useRef<HTMLDivElement>(null), bottom = useRef(true), initial = useRef(true);
-  const retry = useRef<{ text: string; clientMessageId: string } | null>(null);
+  const retry = useRef<ChatSend | null>(null);
+  const composingRef = useRef(false);
+  const sendingRef = useRef(false);
+  const textRef = useRef(text);
+  textRef.current = text;
   const unread = community.messages.filter(message => message.id > seen && message.senderId !== room.selfId).length;
   const markRead = () => { setSeen(community.latestId); try { sessionStorage.setItem(readKey, String(community.latestId)); } catch { /* Optional read marker. */ } };
   const scrollBottom = () => { if (list.current) list.current.scrollTop = list.current.scrollHeight; bottom.current = true; setNewBelow(false); markRead(); };
@@ -112,20 +117,30 @@ export function RoomChat({ room, community, connection, immersive, onRename }: {
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
-  const send = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const value = text.trim();
-    if (!value || sending || !connection?.sendChat) return;
-    if (value.length > 500) { setError('消息最多 500 个字符。'); return; }
+  const send = async (resend = false) => {
+    if (composingRef.current || sendingRef.current || !community.connected || !connection?.sendChat) return;
+    if (!resend && textRef.current.trim().length > 500) { setError('消息最多 500 个字符。'); return; }
+    const submission = prepareChatSubmission({ draft: textRef.current, retry: retry.current, composing: composingRef.current, resend }, randomId);
+    if (!submission) return;
+    const { request } = submission;
+    const fail = (message: string) => {
+      setError(message);
+      setText(current => settleChatSubmission(current, request, false).draft);
+    };
+    sendingRef.current = true;
     setSending(true); setError('');
-    const request = retry.current?.text === value ? retry.current : { text: value, clientMessageId: randomId() };
     retry.current = request;
+    if (!resend) {
+      textRef.current = submission.draft;
+      setText(submission.draft);
+    }
     try {
       const reply = await connection.sendChat(request);
-      if (!reply.ok) { setError(reply.error ?? '发送失败，请重试。'); return; }
-      retry.current = null; setText(''); bottom.current = true;
-    } catch (cause) { setError(cause instanceof Error ? cause.message : '尚未确认发送，请重试。'); }
-    finally { setSending(false); }
+      if (!reply.ok) { fail(reply.error ?? '发送失败，请重试。'); return; }
+      retry.current = settleChatSubmission(textRef.current, request, true).retry;
+      bottom.current = true;
+    } catch (cause) { fail(cause instanceof Error ? cause.message : '尚未确认发送，请重试。'); }
+    finally { sendingRef.current = false; setSending(false); }
   };
   // A viewport overlay must not inherit any ancestor's transform/containment:
   // those turn fixed coordinates into page-local coordinates during scenes.
@@ -143,8 +158,21 @@ export function RoomChat({ room, community, connection, immersive, onRename }: {
         </article>)}
       </div>
       {newBelow && <button className="chat-new" onClick={scrollBottom}>查看新消息 ↓</button>}
-      {error && <p className="chat-error" role="alert">{error}</p>}
-      <form onSubmit={send}><label className="sr-only" htmlFor="room-chat-input">聊天消息</label><textarea id="room-chat-input" rows={1} maxLength={500} value={text} onChange={event => setText(event.target.value)} placeholder="说点什么…" onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><button disabled={sending || !community.connected || !text.trim()}>{sending ? '发送中' : '发送'}</button></form>
+      {error && <div className="chat-error"><span role="alert">{error}</span>{retry.current && text.trim() && text.trim() !== retry.current.text && <button type="button" className="chat-retry" disabled={sending || !community.connected} onClick={() => void send(true)}>重发上一条</button>}</div>}
+      <form onSubmit={event => { event.preventDefault(); void send(); }}>
+        <label className="sr-only" htmlFor="room-chat-input">聊天消息</label>
+        <textarea id="room-chat-input" rows={1} maxLength={500} value={text} placeholder="说点什么…"
+          onChange={event => { textRef.current = event.target.value; setText(event.target.value); }}
+          onCompositionStart={() => { composingRef.current = true; }}
+          onCompositionEnd={() => { composingRef.current = false; }}
+          onKeyDown={event => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !composingRef.current && event.keyCode !== 229) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }} />
+        <button disabled={sending || !community.connected || !text.trim()}>{sending ? '发送中' : '发送'}</button>
+      </form>
     </section>}
   </aside>,document.body);
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actionableTurnKey, nextTurnCue } from '../src/client/turn-cue.js';
-import type { RoomView } from '../src/shared/types.js';
+import { actionableTurnKey, currentTurnEventId, liveActionableTurn, nextTurnCue } from '../src/client/turn-cue.js';
+import type { GameEvent, RoomView } from '../src/shared/types.js';
 
 const options = { playing: false, sameStage: true, busy: false, online: true };
 const room = {
@@ -46,4 +46,58 @@ test('initial and repeated turns are silent, a different actionable turn sounds 
   assert.deepEqual(next, { key: choice, play: true });
   assert.equal(nextTurnCue(choice, next.key, false).play, false);
   assert.equal(nextTurnCue(choice, null, true).play, false);
+});
+
+test('a trimmed turn event does not replay the cue or prevent the next turn cue', () => {
+  const first = 'ABC234:1:roll:a:1';
+  const trimmed = nextTurnCue('ABC234:1:roll:a', first, false);
+  assert.deepEqual(trimmed, { key: first, play: false });
+  const next = 'ABC234:1:roll:a:135';
+  assert.deepEqual(nextTurnCue(next, trimmed.key, false), { key: next, play: true });
+});
+
+test('A → B → A chimes for the second A while duplicates, pauses and reconnects are silent', () => {
+  const turn = (id: number, source: string): GameEvent => ({ id, type: 'turn', source, text: '' });
+  const aThenB = [turn(10, 'racer1'), turn(15, 'racer2')];
+  const first = { ...room, logs: aThenB.slice(0, 1) };
+  const other = { ...room, logs: aThenB, currentRacerId: 'racer2' };
+  const again = { ...room, logs: aThenB, presentationEvents: [...aThenB, turn(22, 'racer1')] };
+  const firstKey = actionableTurnKey(first, options);
+  assert.equal(firstKey, 'ABC234:2:roll:racer1:10');
+  let cue = nextTurnCue(firstKey, null, true);
+  assert.equal(cue.play, false);
+  for (const key of [
+    actionableTurnKey({ ...first, version: 2 }, options),
+    actionableTurnKey(first, { ...options, busy: true }),
+    actionableTurnKey({ ...first, pause: {} as NonNullable<RoomView['pause']> }, options),
+    actionableTurnKey(first, options),
+    actionableTurnKey(other, options),
+  ]) {
+    cue = nextTurnCue(key, cue.key, false);
+    assert.deepEqual(cue, { key: firstKey, play: false });
+  }
+  const nextKey = actionableTurnKey(again, options);
+  assert.equal(nextKey, 'ABC234:2:roll:racer1:22');
+  cue = nextTurnCue(nextKey, cue.key, false);
+  assert.deepEqual(cue, { key: nextKey, play: true });
+  assert.equal(nextTurnCue(nextKey, cue.key, false).play, false);
+  const reconnect = nextTurnCue(nextKey, firstKey, true);
+  assert.deepEqual(reconnect, { key: nextKey, play: false });
+  assert.equal(nextTurnCue(nextKey, reconnect.key, false).play, false);
+  for (const type of ['reveal', 'phase']) {
+    assert.equal(currentTurnEventId({ ...first, logs: [...first.logs, { id: 11, type, text: '' }] }), null);
+  }
+});
+
+test('playback can suppress the ready cue while the server already expects a roll or choice', () => {
+  const blockedByPlayback = { ...options, playing: true, sameStage: false };
+  const choice = { ...room, turnStage: 'choice' as const, pending: { id: 'route', playerId: 'self' } as RoomView['pending'] };
+  assert.equal(actionableTurnKey(room, blockedByPlayback), null);
+  assert.equal(actionableTurnKey(choice, blockedByPlayback), null);
+  assert.deepEqual(liveActionableTurn(room, blockedByPlayback), { kind: 'roll', key: 'ABC234:2:roll:racer1' });
+  assert.deepEqual(liveActionableTurn(choice, blockedByPlayback), { kind: 'choice', key: 'ABC234:2:choice:route' });
+  assert.equal(liveActionableTurn(choice, { ...blockedByPlayback, online: false }), null);
+  assert.equal(liveActionableTurn(room, { ...blockedByPlayback, busy: true }), null);
+  assert.equal(liveActionableTurn({ ...choice, role: 'spectator' }, blockedByPlayback), null);
+  assert.equal(liveActionableTurn({ ...room, pause: {} as NonNullable<RoomView['pause']> }, blockedByPlayback), null);
 });

@@ -1043,6 +1043,7 @@ html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[dat
 .continuation-vote-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;pointer-events:auto}
 .continuation-vote-status .button{min-height:var(--ui-touch-size);padding:4px 12px;white-space:nowrap}
 .continuation-vote-status [role="timer"]{padding:4px 8px;border:1px solid var(--ui-border);border-radius:var(--radius-sm);background:var(--ui-surface);color:var(--ui-text);font-size:12px}
+.continuation-notice .button { min-height: 36px; padding: 4px 8px; font-size: 12px; }
 .race-status-stack > .modal-panel{pointer-events:auto}
 
 /* 6. Dual-Channel Notice Queue: Channel A (Toast z60) & Channel B (Public Event z30) */
@@ -1064,16 +1065,27 @@ html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[dat
   text-align: center;
   pointer-events: none;
 }
-.event-notice-banner {
+.race-top-banner-slot {
   position: fixed;
   z-index: var(--z-banner);
   top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 12px);
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: min(440px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.race-top-banner-slot .event-notice-banner {
+  position: static;
+  transform: none;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  max-width: min(420px, calc(100vw - 32px));
+  max-width: 100%;
   min-height: var(--ui-touch-size);
   padding: 8px 12px;
   border: 1.5px solid var(--ui-control-border);
@@ -1142,24 +1154,22 @@ html[data-motion="reduce"] .immersive-race .floating-choice.race-choice-dock[dat
   .site-header .site-edition-meta {
     padding: 0 4px;
   }
-  .event-notice-banner {
-    position: absolute;
-    inset: auto 0 calc(max(12px, env(safe-area-inset-bottom)) + 164px);
-    width: max-content;
-    max-width: calc(100% - 24px);
-    margin-inline: auto;
+  .race-top-banner-slot {
+    top: calc(max(var(--race-minimap-bottom, 176px), var(--race-status-bottom, 176px)) + 8px);
+    left: 12px;
+    right: 12px;
     transform: none;
-    font-size: 12px;
+    max-width: none;
   }
+  .race-top-banner-slot .event-notice-banner { font-size: 12px; }
 }
 
 @media (orientation: landscape) and (max-height: 600px) {
-  .event-notice-banner {
-    position: absolute;
-    inset: auto 0 88px;
-    width: max-content;
-    max-width: min(360px, calc(100% - 24px));
-    margin-inline: auto;
+  .race-top-banner-slot {
+    top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px);
+    left: 196px;
+    right: 172px;
     transform: none;
+    max-width: none;
   }
 }

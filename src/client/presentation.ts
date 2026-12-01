@@ -1,6 +1,8 @@
-import type { GameEvent, Racer, RoomView } from '../shared/types.js';
+import type { ChoiceDiceHint, GameEvent, Racer, RoomView } from '../shared/types.js';
 import { CHARACTERS } from '../shared/characters.js';
 import { abilityRevealForEvent, type AbilityRevealData } from './ability-reveal.js';
+import { trackMovementDistance } from './scene/math.js';
+import { liveActionableTurn } from './turn-cue.js';
 
 /** Presentation consumes confirmed event IDs. It never sends a rule action. */
 export type PresentationKind = 'intro' | 'dice' | 'duel-dice' | 'move' | 'warp' | 'swap' | 'skill' | 'trip' | 'recover' | 'score' | 'finish' | 'eliminate';
@@ -28,6 +30,7 @@ export interface PresentationBeat {
   durationMs: number;
   /** Uncompressed visual timing; arriving snapshots never compound pacing changes. */
   naturalDurationMs?: number;
+  catchUpAccelerated?: boolean;
   abilityReveal?: AbilityRevealData;
 }
 interface ConfirmedDie { source?: string; face: number; eventId: number }
@@ -163,18 +166,56 @@ export function presentedTrackState(room:RoomView,queue:PresentationBeat[]):Room
 /** Queue pressure may gently shorten unstarted beats, never erase their readable
  * screen time. A long causal chain takes longer rather than flashing its steps. */
 const MINIMUM_READABLE_MS:Record<PresentationKind,number>={intro:1000,dice:2500,'duel-dice':3000,move:700,warp:800,swap:800,skill:1500,trip:650,recover:650,score:650,finish:900,eliminate:650};
-function paceQueuedBeats(queue: PresentationBeat[], activeKey?: string) {
+const isDiceBeat = (beat: PresentationBeat) => beat.kind === 'dice' || beat.kind === 'duel-dice';
+const catchUpMinimum = (minimum: number) => Math.round(minimum * 0.55);
+
+function involvesRacer(beat: PresentationBeat, ids: ReadonlySet<string>) {
+  return (beat.source !== undefined && ids.has(beat.source)) || beat.targets.some(id => ids.has(id))
+    || beat.motions.some(motion => ids.has(motion.racerId))
+    || beat.events.some(event => event.changes?.some(change => ids.has(change.racerId)));
+}
+
+function matchesDiceHint(beat: PresentationBeat, hint: ChoiceDiceHint | undefined) {
+  if (!hint || !isDiceBeat(beat)) return false;
+  if (hint.racerId && hint.racerId === beat.source) return true;
+  if (hint.faces.length === 1 && hint.faces[0] === beat.face) return true;
+  const faces = beat.faces;
+  return !!faces && faces.length === hint.faces.length && faces.every((face, index) => face === hint.faces[index]);
+}
+
+function paceQueuedBeats(queue: PresentationBeat[], activeKey: string | undefined, confirmed: RoomView) {
+  if (!queue.length) return queue;
+  // A network stall or local pause does not change who owns the next action.
+  const ownTurn = liveActionableTurn({ ...confirmed, pause: undefined }, { busy: false, online: true });
+  const relevantRacerIds = new Set(confirmed.racers.filter(racer => racer.playerId === confirmed.selfId).map(racer => racer.id));
+  if (confirmed.currentRacerId) relevantRacerIds.add(confirmed.currentRacerId);
+  const pending = confirmed.pending;
+  if (pending) {
+    if (pending.racerId) relevantRacerIds.add(pending.racerId);
+    for (const id of pending.relatedRacerIds ?? []) relevantRacerIds.add(id);
+    for (const option of pending.options) {
+      for (const id of [option.racerId, option.id]) {
+        if (id && confirmed.racers.some(racer => racer.id === id)) relevantRacerIds.add(id);
+      }
+    }
+  }
+  const lastDice = ownTurn ? queue.findLastIndex(isDiceBeat) : -1;
   const unstarted=queue.filter(beat=>beat.key!==activeKey);
   const naturalTail=unstarted.reduce((sum,beat)=>sum+(beat.naturalDurationMs??beat.durationMs),0);
   // This is a bounded change of tempo, not a fixed budget for an arbitrarily
   // large sequence. Every movement/reaction keeps its place and visible time.
   const pace=naturalTail>24_000?.7:naturalTail>12_000?.85:1;
-  return queue.map(beat=>{
+  return queue.map((beat, index)=>{
     if(beat.key===activeKey)return beat;
     const naturalDurationMs=beat.naturalDurationMs??beat.durationMs;
-    const minimum=Math.min(naturalDurationMs,MINIMUM_READABLE_MS[beat.kind]);
-    const durationMs=Math.max(minimum,Math.round(naturalDurationMs*pace));
-    return durationMs===beat.durationMs&&beat.naturalDurationMs!==undefined?beat:{...beat,naturalDurationMs,durationMs};
+    const decisionBeat = index === lastDice || involvesRacer(beat, relevantRacerIds) || matchesDiceHint(beat, pending?.diceHint);
+    const catchUpAccelerated = !!ownTurn && beat.kind !== 'intro' && !beat.abilityReveal
+      && !decisionBeat;
+    const readable = MINIMUM_READABLE_MS[beat.kind];
+    const minimum = Math.min(naturalDurationMs, catchUpAccelerated ? catchUpMinimum(readable) : readable);
+    const durationMs = Math.max(minimum, Math.round(naturalDurationMs * (catchUpAccelerated ? 0.5 : pace)));
+    if (durationMs === beat.durationMs && naturalDurationMs === beat.naturalDurationMs && catchUpAccelerated === beat.catchUpAccelerated) return beat;
+    return { ...beat, naturalDurationMs, durationMs, catchUpAccelerated };
   });
 }
 
@@ -243,7 +284,7 @@ export function receiveRoom(state: PlaybackState, room: RoomView, options: { rec
   if (state.deferredRooms?.length) {
     const last = state.deferredRooms.at(-1)!;
     if (room.version < last.version || (room.version === last.version && highestEvent(eventsOf(room)) <= highestEvent(eventsOf(last)))) return state;
-    return deferRoom(state, room);
+    return deferRoom({ ...state, queue: paceQueuedBeats(state.queue, state.queue[0]?.key, room) }, room);
   }
   const latestId = highestEvent(eventsOf(room));
   if (latestId < state.eventCursor) return createPlayback(room);
@@ -266,7 +307,7 @@ export function receiveRoom(state: PlaybackState, room: RoomView, options: { rec
     }
     const oldRoom: RoomView = { ...state.confirmed, logs: oldEvents.slice(-120), presentationEvents: oldEvents, racers: finalRacers, results: room.results, pending: undefined, waitingFor: undefined };
     const preserved = oldFresh.length ? receiveRoom(state, oldRoom) : state;
-    if (preserved.queue.length) return deferRoom(preserved, room);
+    if (preserved.queue.length) return deferRoom({ ...preserved, queue: paceQueuedBeats(preserved.queue, state.queue[0]?.key, room) }, room);
   }
   if (changedRoster && !revealingRace) return createPlayback(room);
   // A race starts from the published start cell before any pre-race abilities.
@@ -302,7 +343,7 @@ export function receiveRoom(state: PlaybackState, room: RoomView, options: { rec
     if (merged) queue[queue.length - 1] = merged;
     else queue.push(beat);
   }
-  return { ...state, round: room.round, version: room.version, eventCursor: latestId, confirmed: room, queue: paceQueuedBeats(queue, state.queue[0]?.key), lastDie, lastBatch, racers: queue.length ? baseRacers : cloneRacers(room.racers) };
+  return { ...state, round: room.round, version: room.version, eventCursor: latestId, confirmed: room, queue: paceQueuedBeats(queue, state.queue[0]?.key, room), lastDie, lastBatch, racers: queue.length ? baseRacers : cloneRacers(room.racers) };
 }
 
 /** Apply all targets together after their visual beat; later skills cannot jump ahead. */
@@ -317,6 +358,79 @@ export function completeBeat(state: PlaybackState): PlaybackState {
 /** Skipping is strictly local: the already-confirmed rule result remains identical. */
 export function skipPlayback(state: PlaybackState, room: RoomView = state.confirmed): PlaybackState {
   return createPlayback(room);
+}
+
+export function summarizeSkippedBeats(queue: readonly PresentationBeat[], room: RoomView): string | null {
+  if (!queue.length) return null;
+  const seatLabel = (playerId?: string) => {
+    const seat = room.players.find(player => player.id === playerId)?.seat;
+    return seat === undefined ? undefined : `${seat + 1}号`;
+  };
+  const racerLabel = (id?: string) => {
+    const racer = room.racers.find(racer => racer.id === id);
+    return racer && (seatLabel(racer.playerId) ?? CHARACTERS.find(card => card.id === racer.characterId)?.nameZh);
+  };
+  const lastDice = queue.findLastIndex(isDiceBeat);
+  const hasPositionChange = queue.some(beat => beat.kind === 'swap' || beat.kind === 'warp');
+  const steps: { text: string; priority: number; index: number }[] = [];
+  for (const [index, beat] of queue.entries()) {
+    if (isDiceBeat(beat) && index !== lastDice) continue;
+    const actor = beat.actor?.name ?? racerLabel(beat.source);
+    const target = racerLabel(beat.targets[0]) ?? actor ?? '选手';
+    let text: string | undefined;
+    let priority = 2;
+    switch (beat.kind) {
+      case 'dice':
+        text = `${actor ?? '选手'}掷出${(beat.faces?.length ?? 0) > 1 ? beat.faces!.join('、') : beat.face ?? beat.faces?.[0] ?? ''}`;
+        break;
+      case 'duel-dice': text = `决斗掷出${beat.faces?.join(':') ?? ''}`; break;
+      case 'swap': text = '交换位置'; break;
+      case 'warp': text = actor ? `${actor}传送` : '传送位置'; break;
+      case 'trip': text = `${target}绊倒`; break;
+      case 'skill': text = `${actor ?? '选手'}发动技能`; break;
+      case 'finish': text = `${actor ?? '选手'}冲线`; break;
+      case 'eliminate': text = `${target}出局`; break;
+      case 'score': text = '积分变化'; priority = 1; break;
+      case 'move': {
+        const motion = beat.motions.find(motion => motion.from !== motion.to);
+        if (!motion || hasPositionChange) break;
+        const distance = trackMovementDistance(room.track, motion.path, room.trackState?.reversed);
+        text = `${distance < 0 ? '后退' : '前进'}至${motion.to}格`;
+        priority = 1;
+        break;
+      }
+    }
+    if (!text) continue;
+    if (index === lastDice) priority = 3;
+    if (steps.at(-1)?.text === text) steps.pop();
+    steps.push({ text, priority, index });
+  }
+  const action = liveActionableTurn(room, { busy: false, online: true });
+  const outcome = room.role !== 'spectator' && room.pending?.playerId === room.selfId ? '轮到你选择'
+    : action?.kind === 'roll' ? '轮到你掷骰'
+    : room.phase === 'results' || room.phase === 'finished' ? '本场已结算'
+    : room.pending ? `等待${seatLabel(room.pending.playerId) ?? '其他选手'}选择`
+    : '已同步最新赛况';
+  const highlights = steps.sort((a, b) => b.priority - a.priority || b.index - a.index).slice(0, 3);
+  return [...highlights.sort((a, b) => a.index - b.index).map(step => step.text), outcome].join(' → ');
+}
+
+export function summarizeFastForward(state: PlaybackState, latestRoom: RoomView): string | null {
+  if (state.round === latestRoom.round && !state.deferredRooms?.length) {
+    return summarizeSkippedBeats(state.queue, latestRoom);
+  }
+  if (latestRoom.phase === 'selection' || latestRoom.phase === 'draft' || latestRoom.phase === 'lobby') {
+    return latestRoom.phase === 'selection' ? '进入下一场选人'
+      : latestRoom.phase === 'draft' ? '进入选秀阶段'
+      : '已同步最新赛况';
+  }
+  const events = eventsOf(latestRoom);
+  const revealIndex = events.findLastIndex(event => event.type === 'reveal');
+  const beats = events.slice(Math.max(0, revealIndex)).flatMap(event => {
+    const beat = beatForEvent(event, latestRoom);
+    return beat ? [beat] : [];
+  });
+  return summarizeSkippedBeats(beats, latestRoom);
 }
 
 // Reduce movement time while retaining time to read what caused each change.
@@ -335,7 +449,12 @@ export function beatCompletionTime(beat:PresentationBeat,startedAt:number,durati
 }
 
 export function beatDuration(beat: PresentationBeat, options: PresentationOptions = {}): number {
-  if (beat.kind === 'intro') return options.reducedMotion ? 1000 : beat.naturalDurationMs ?? beat.durationMs;
+  if (beat.kind === 'intro') {
+    if (options.reducedMotion) return 1000;
+    const speed = Math.max(0.5, Math.min(8, Number.isFinite(options.speed) ? options.speed! : 1));
+    const base = beat.naturalDurationMs ?? beat.durationMs;
+    return Math.max(1000, Math.round(base / speed));
+  }
   const speed = Math.max(0.5, Math.min(8, Number.isFinite(options.speed) ? options.speed! : 1));
   const mechanism = isMechanismBeat(beat);
   // One shared duration slows hardware, targets, effects and completion together.
@@ -345,5 +464,9 @@ export function beatDuration(beat: PresentationBeat, options: PresentationOption
   const duration = Math.round((options.reducedMotion ? REDUCED_MOTION_MS[beat.kind] : beat.durationMs * (mechanism ? 1.5 : 1)) / speed);
   // Speed controls shorten motion, not the minimum time to understand a skill.
   const minimum = beat.abilityReveal ? 3000 : beat.kind === 'dice' && (beat.faces?.length??0)>1 ? 2200 : beat.events.some(event => event.type === 'ability-dice') ? 1800 : beat.kind === 'skill' || beat.kind === 'duel-dice' ? 1500 : 0;
-  return Math.max(minimum, diceResultReadMs(beat), !options.reducedMotion && mechanism ? 1000 : 0, duration);
+  const accelerated = beat.catchUpAccelerated && !beat.abilityReveal;
+  const mechanismMinimum = !options.reducedMotion && mechanism ? 1000 : 0;
+  return accelerated
+    ? Math.max(catchUpMinimum(Math.max(minimum, mechanismMinimum)), duration)
+    : Math.max(minimum, diceResultReadMs(beat), mechanismMinimum, duration);
 }

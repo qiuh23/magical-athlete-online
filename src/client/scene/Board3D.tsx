@@ -57,7 +57,10 @@ import { pawnFallPhase, eventScoreDelta } from './mechanisms/events.js';
 
 import { actionFocus, choiceFocus, idleFollowFocus, introFocus, ownFocus, pawnOccupancy, pawnWorldPoint, planCameraShot, type CameraFocus, type CameraMode, type CameraShot } from './camera.js';
 import { wallPresentationClock, type PresentationClock } from '../presentation-clock.js';
+import { shouldAutoCompleteIntroOnSceneFailure } from './intro-readiness.js';
 import './scene.css';
+
+export { shouldAutoCompleteIntroOnSceneFailure } from './intro-readiness.js';
 
 export interface ScenePlayback {
   clock?: PresentationClock;
@@ -160,6 +163,14 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
   const [heldFocus, setHeldFocus] = useState<CameraFocus | null>(null);
   const [dismissedChain, setDismissedChain] = useState<string>();
   const [lost, setLost] = useState(false);
+  const skippedFailedIntro = useRef<string>(undefined);
+  useEffect(() => {
+    if (!beat || skippedFailedIntro.current === beat.key
+      || !shouldAutoCompleteIntroOnSceneFailure({ beatKind: beat.kind, sceneFailed, lost, paused })) return;
+    skippedFailedIntro.current = beat.key;
+    onIntroReady?.(beat.key);
+    onSkipIntro?.();
+  }, [beat, sceneFailed, lost, paused, onIntroReady, onSkipIntro]);
   const [introStep, setIntroStep] = useState({key:'',index:0});
   useEffect(()=>{
     if(beat?.kind!=='intro'||!introReady||paused)return;

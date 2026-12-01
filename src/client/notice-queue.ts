@@ -1,5 +1,31 @@
 import type { PresentationBeat } from './presentation.js';
 
+export interface EventNoticeVisibilityInput {
+  immersive: boolean;
+  phase: string | undefined;
+  online: boolean;
+  pageVisible: boolean;
+  modalCount: number;
+  settingsOpen: boolean;
+  chatKeyboardOpen: boolean;
+  beatObscured: boolean;
+  ownChoiceExpanded: boolean;
+}
+
+export interface EventNoticeVisibilityResult {
+  visible: boolean;
+  paused: boolean;
+  deferToLogBadge: boolean;
+}
+
+export function evaluateEventNoticeVisibility(input: EventNoticeVisibilityInput): EventNoticeVisibilityResult {
+  const canShow = input.immersive && input.phase === 'race' && input.online
+    && input.modalCount === 0 && !input.settingsOpen;
+  const visible = canShow && input.pageVisible && !input.chatKeyboardOpen
+    && !input.beatObscured && !input.ownChoiceExpanded;
+  return { visible, paused: !visible, deferToLogBadge: canShow && input.ownChoiceExpanded };
+}
+
 export function isEventNoticeObscured(beat: PresentationBeat | undefined, showsRaceMoment: (beat: PresentationBeat) => boolean) {
   return !!beat && (beat.kind === 'dice' || beat.kind === 'duel-dice' || !!beat.abilityReveal || showsRaceMoment(beat));
 }
@@ -11,6 +37,7 @@ interface NoticeQueueOptions<T> {
   delay?: number;
   merge?: (batch: T[], omitted: number) => T;
   pendingLimit?: number;
+  onPendingChange?: (count: number) => void;
   now?: () => number;
 }
 
@@ -37,6 +64,7 @@ export class NoticeQueue<T> {
       this.pending.shift();
       this.omitted++;
     }
+    this.options.onPendingChange?.(this.pending.length + this.omitted);
     if (this.current === null && !this.next && this.pending.length) this.schedule(delay, () => this.advance());
   }
 
@@ -59,6 +87,7 @@ export class NoticeQueue<T> {
     this.omitted = 0;
     const wasVisible = this.current !== null;
     this.current = null;
+    this.options.onPendingChange?.(0);
     if (wasVisible) this.options.show(null);
   }
 
@@ -98,6 +127,7 @@ export class NoticeQueue<T> {
       ? merge(this.pending.splice(0), this.omitted)
       : this.pending.shift() ?? null;
     this.omitted = 0;
+    this.options.onPendingChange?.(this.pending.length);
     if (this.current !== null) this.schedule(duration(this.current), () => this.advance());
     show(this.current);
   }
@@ -110,11 +140,12 @@ export function createToastQueue(show: (text: string | null) => void, now?: () =
 type PublicNoticeEvent = { id: number; text: string };
 export type EventNotice = PublicNoticeEvent & { extraCount: number };
 
-export function createEventQueue(show: (notice: EventNotice | null) => void, now?: () => number) {
+export function createEventQueue(show: (notice: EventNotice | null) => void, now?: () => number, onPendingChange?: (count: number) => void) {
   const seenEventIds = new Set<number>();
   const queue = new NoticeQueue<EventNotice>({
     show,
     now,
+    onPendingChange,
     key: event => event.id,
     duration: () => 3600,
     pendingLimit: 40,

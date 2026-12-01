@@ -40,10 +40,10 @@ function sameRoom(record:{code:string;backendId?:BackendId},target:{code:string;
 export function wireIdentity(identity:Identity):Omit<Identity,'backendId'> { const {backendId:_,...wire}=identity;return wire; }
 /** No credential is duplicated here: returning always uses the saved player identity. */
 export interface OwnedRoom { code: string; backendId?:BackendId; playerId: string; mode: GameMode; phase: Phase; createdAt: number; lastVisitedAt: number; hostLeftAt?: number; expiresAt?: number }
-function ownedRecords(): OwnedRoom[] {
+export function readOwnedRoomRecords(): OwnedRoom[] {
   try {
     const records: unknown = JSON.parse(localStorage.getItem(OWNED_ROOMS_KEY) ?? '[]');
-    return Array.isArray(records) ? records.filter((r): r is OwnedRoom => backendOf(r as OwnedRoom) === SITE_BACKEND_ID && !!r && typeof r === 'object' && /^[A-Z2-9]{6}$/.test(r.code) && (!r.backendId || isBackendId(r.backendId)) && typeof r.playerId === 'string' && Number.isFinite(r.createdAt) && Number.isFinite(r.lastVisitedAt)) : [];
+    return Array.isArray(records) ? records.filter((r): r is OwnedRoom => !!r && typeof r === 'object' && backendOf(r as OwnedRoom) === SITE_BACKEND_ID && /^[A-Z2-9]{6}$/.test(r.code) && (!r.backendId || isBackendId(r.backendId)) && typeof r.playerId === 'string' && Number.isFinite(r.createdAt) && Number.isFinite(r.lastVisitedAt)) : [];
   } catch { return []; }
 }
 function writeOwnedRooms(records: OwnedRoom[]) {
@@ -54,7 +54,7 @@ function writeOwnedRooms(records: OwnedRoom[]) {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(OWNED_ROOMS_CHANGED));
   } catch { /* Optional recovery metadata must not prevent a committed game action. */ }
 }
-export function forgetOwnedRoom(code:string,backendId?:BackendId) { const target=roomTarget(code,backendId);writeOwnedRooms(ownedRecords().filter(room=>!sameRoom(room,target))); }
+export function forgetOwnedRoom(code:string,backendId?:BackendId) { const target=roomTarget(code,backendId);writeOwnedRooms(readOwnedRoomRecords().filter(room=>!sameRoom(room,target))); }
 function closedRecords(): {code:string;backendId?:BackendId;reason:'closed'|'expired'}[] {
   try { const records=JSON.parse(localStorage.getItem(CLOSED_ROOMS_KEY)??'[]');return Array.isArray(records)?records.filter(record=>record&&/^[A-Z2-9]{6}$/.test(record.code)&&(!record.backendId||isBackendId(record.backendId))&&(record.reason==='closed'||record.reason==='expired')):[]; }catch{return [];}
 }
@@ -98,7 +98,7 @@ export function readRouteIdentity(code:string,backendId?:BackendId):Identity|nul
     if(spectatorInvite())return readIdentity(code,'spectator',target.backendId);
     const identity=route?.code===target.code&&backendOf(route)===target.backendId?readIdentity(code,route.role,target.backendId):null;
     if(identity&&identity.playerId===route?.playerId)return identity;
-    const owned=ownedRecords().find(room=>sameRoom(room,target)),player=readIdentity(code,'player',target.backendId);
+    const owned=readOwnedRoomRecords().find(room=>sameRoom(room,target)),player=readIdentity(code,'player',target.backendId);
     return owned&&player?.playerId===owned.playerId?player:readIdentity(code,undefined,target.backendId);
   }catch{return readIdentity(code,spectatorInvite()?'spectator':undefined,backendId);}
 }
@@ -108,14 +108,14 @@ export function forgetIdentity(code:string,identity=readIdentity(code)) {
   const current=readIdentity(code,undefined,target.backendId);if(!identity||current?.playerId===identity.playerId)localStorage.removeItem(key);
   // Remove migrated legacy credentials as well, so a departed seat cannot return.
   if(target.backendId==='cloudflare')for(const suffix of ['',`:${identity?.role??'player'}`])localStorage.removeItem(`magical-athlete:identity:${target.code}${suffix}`);
-  if(!identity||ownedRecords().some(room=>sameRoom(room,target)&&room.playerId===identity.playerId))forgetOwnedRoom(target.code,target.backendId);
+  if(!identity||readOwnedRoomRecords().some(room=>sameRoom(room,target)&&room.playerId===identity.playerId))forgetOwnedRoom(target.code,target.backendId);
 }
 export function rememberOwnedRoom(room:Pick<RoomView,'code'|'hostId'|'ownerId'|'mode'|'phase'|'createdAt'|'hostLeftAt'|'expiresAt'|'closedAt'>,identity:Identity,touch=false):void {
   const target=roomTarget(room.code,backendOf(identity));
   if(room.closedAt!==undefined){forgetClosedRoom(target.code,'closed',target.backendId);return;}
   try {if(readClosedRoom(target.code,target.backendId))localStorage.setItem(CLOSED_ROOMS_KEY,JSON.stringify(closedRecords().filter(record=>!sameRoom(record,target))));}catch{/* The live server response remains authoritative. */}
   if(identity.role==='spectator')return;
-  const records=ownedRecords(),old=records.find(record=>sameRoom(record,target));
+  const records=readOwnedRoomRecords(),old=records.find(record=>sameRoom(record,target));
   if((room.ownerId??room.hostId)!==identity.playerId){if(old?.playerId===identity.playerId)forgetOwnedRoom(target.code,target.backendId);return;}
   const now=Date.now(),record:OwnedRoom={...target,playerId:identity.playerId,mode:room.mode??'multiplayer',phase:room.phase,createdAt:room.createdAt??old?.createdAt??now,lastVisitedAt:touch?now:old?.lastVisitedAt??room.createdAt??now,...(room.hostLeftAt===undefined?{}:{hostLeftAt:room.hostLeftAt}),...(room.expiresAt===undefined||room.expiresAt===Number.MAX_SAFE_INTEGER?{}:{expiresAt:room.expiresAt})};
   writeOwnedRooms([record,...records.filter(previous=>!sameRoom(previous,target))]);
@@ -123,9 +123,16 @@ export function rememberOwnedRoom(room:Pick<RoomView,'code'|'hostId'|'ownerId'|'
 export function ownedRoomCandidates():Identity[] {
   const candidates=new Map<string,Identity>();
   const add=(code:string,id:BackendId)=>{const identity=readIdentity(code,'player',id);if(identity&&identity.role!=='spectator'&&!readClosedRoom(code,id))candidates.set(formatRoomCode(code,id),identity);};
-  for(const room of ownedRecords().toSorted((a,b)=>b.lastVisitedAt-a.lastVisitedAt))add(room.code,backendOf(room));
+  for(const room of readOwnedRoomRecords().toSorted((a,b)=>b.lastVisitedAt-a.lastVisitedAt))add(room.code,backendOf(room));
   try {for(let index=localStorage.length-1;index>=0&&candidates.size<8;index--){const match=/^magical-athlete:identity:(?:(cloudflare|aliyun):)?([A-Z2-9]{6})(?::player)?$/.exec(localStorage.key(index)??'');if(match)add(match[2]!,match[1]==='aliyun'?'aliyun':'cloudflare');}}catch{/* Retain known records. */}
   return [...candidates.values()].slice(0,8);
+}
+export function ownedRoomSnapshots(): { identity: Identity; saved?: OwnedRoom }[] {
+  const records = readOwnedRoomRecords();
+  return ownedRoomCandidates().map(identity => ({
+    identity,
+    saved: records.find(room => sameRoom(room, { code: identity.roomCode, backendId: backendOf(identity) }) && room.playerId === identity.playerId),
+  }));
 }
 export async function checkOwnedRoom(identity:Identity):Promise<OwnedRoom|null> {
   await loadBackends();const id=backendOf(identity),backend=getBackend(id);
@@ -133,13 +140,33 @@ export async function checkOwnedRoom(identity:Identity):Promise<OwnedRoom|null> 
   if(httpEntryUrl(backend,identity.roomCode))throw Error('请从临时 HTTP 入口恢复原房间；本机凭据仍保留。');
   const prefix=roomApiPrefix(backend);
   const response=await fetch(`${prefix}/${encodeURIComponent(identity.roomCode)}/resume-status`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wireIdentity(identity)),signal:AbortSignal.timeout(4500),cache:'no-store'});
-  if([404,410].includes(response.status)){forgetClosedRoom(identity.roomCode,'closed',id);return null;}
-  if(response.status===401){forgetIdentity(identity.roomCode,identity);return null;}
-  const reply=await response.json().catch(()=>({}));
-  if(!response.ok||!reply.ok||typeof reply.ownerId!=='string'||!Number.isFinite(reply.createdAt))throw Error(reply.error??'暂时无法确认原房间，请稍后重试。');
-  if(reply.ownerId!==identity.playerId||identity.role==='spectator'){forgetOwnedRoom(identity.roomCode,id);return null;}
+  const payload = await response.json().catch(() => null);
+  const reply = payload && typeof payload === 'object' ? payload : null;
+  const current = readIdentity(identity.roomCode, 'player', id);
+  const matchesCurrent = !!current && current.playerId === identity.playerId && current.token === identity.token;
+  const retryMessage = '暂时无法确认原房间，请稍后重试。';
+  if (response.status === 404 || response.status === 410) {
+    if (!reply || (typeof reply.error !== 'string' && reply.ok !== false)) throw Error(retryMessage);
+    if (matchesCurrent) forgetClosedRoom(identity.roomCode, 'closed', id);
+    return null;
+  }
+  if (response.status === 401) {
+    if (matchesCurrent) forgetIdentity(identity.roomCode, identity);
+    return null;
+  }
+  if (!response.ok || !reply?.ok || typeof reply.ownerId !== 'string' || !Number.isFinite(reply.createdAt)) {
+    throw Error(typeof reply?.error === 'string' ? reply.error : retryMessage);
+  }
+  if (!matchesCurrent) return null;
+  if (reply.ownerId !== identity.playerId || identity.role === 'spectator') {
+    forgetOwnedRoom(identity.roomCode, id);
+    return null;
+  }
   rememberOwnedRoom({code:identity.roomCode,hostId:reply.ownerId,ownerId:reply.ownerId,mode:reply.mode,phase:reply.phase,createdAt:reply.createdAt,hostLeftAt:reply.hostLeftAt,expiresAt:reply.expiresAt},identity);
-  return ownedRecords().find(room=>sameRoom(room,{code:identity.roomCode,backendId:id}))??null;
+  return readOwnedRoomRecords().find(room => sameRoom(room, { code: identity.roomCode, backendId: id }) && room.playerId === identity.playerId) ?? {
+    code: identity.roomCode, backendId: id, playerId: identity.playerId, mode: reply.mode, phase: reply.phase,
+    createdAt: reply.createdAt, lastVisitedAt: reply.createdAt, hostLeftAt: reply.hostLeftAt, expiresAt: reply.expiresAt,
+  };
 }
 export interface JoinReply {identity:Identity;room:RoomView}
 export interface RoomDirectoryReply {rooms:RoomSummary[];capacity?:{used:number;limit:number};backends?:{backendId:BackendId;available:boolean;error?:string;capacity?:{used:number;limit:number}}[]}

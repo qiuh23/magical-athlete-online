@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyGameAction, createGame, enqueueMove, resolveTasks } from '../src/engine/index.js';
 import type { GameEvent, GameState, Racer, RoomView } from '../src/shared/types.js';
-import { beatCompletionTime, beatDuration, completeBeat, confirmedFace, createPlayback, diceResultReadMs, presentationActor, receiveRoom, skipPlayback, trackPath } from '../src/client/presentation.js';
+import { beatCompletionTime, beatDuration, completeBeat, confirmedFace, createPlayback, diceResultReadMs, presentationActor, receiveRoom, skipPlayback, summarizeFastForward, summarizeSkippedBeats, trackPath, type PresentationBeat } from '../src/client/presentation.js';
+import { shouldAutoCompleteIntroOnSceneFailure } from '../src/client/scene/intro-readiness.js';
 import { visibleTwists } from '../src/client/TrackInfo.js';
 
 function racer(id: string, position = 0): Racer { return { id, playerId: `p${id}`, characterId: 'coach', position, tripped: false, finished: false, eliminated: false, flags: {} }; }
@@ -14,6 +15,119 @@ function motion(id: number, targets: string[], before: number[], after: number[]
 }
 const die = (id: number, face: number): GameEvent => ({ id, type: 'die', source: 'a', text: `教练掷出${face}` });
 const roll = (id: number, face: number): GameEvent => ({ id, type: 'roll', source: 'a', text: `教练最终骰面为${face}` });
+
+test('queued unrelated beats accelerate once the live decision belongs to this player', () => {
+  const racers = [racer('a'), racer('b'), racer('c'), racer('d')];
+  const initial = { ...view(1, [], racers), currentRacerId: 'b' };
+  const logs = [
+    motion(1, ['b'], [0], [4]),
+    { ...die(2, 5), source: 'c' },
+    ...Array.from({ length: 10 }, (_, index) => motion(index + 3, ['c'], [index], [index + 4])),
+    motion(13, ['a'], [0], [2]),
+    { ...die(14, 4), source: 'b' },
+    { ...motion(15, ['d'], [3], [6]), type: 'warp' },
+  ];
+  const waiting = receiveRoom(createPlayback(initial), { ...initial, version: 2, logs });
+  const pending = { id: 'target', playerId: 'pa', racerId: 'b', title: '', kind: 'target', options: [{ id: 'd', label: '选择' }], optional: false };
+  const actionable: RoomView = { ...waiting.confirmed, version: 3, pending };
+  const state = receiveRoom(waiting, actionable);
+  const [active, earlierDice] = state.queue;
+  assert.equal(active, waiting.queue[0], 'an in-progress animation keeps its timing');
+  assert.equal(earlierDice!.catchUpAccelerated, true);
+  assert.equal(earlierDice!.durationMs, 1375);
+  const acceleratedMoves = state.queue.slice(2, 12);
+  assert.ok(acceleratedMoves.every(beat => beat.catchUpAccelerated && beatDuration(beat) === 620));
+  assert.deepEqual(state.queue.slice(-3).map(beat => [beat.kind, beat.catchUpAccelerated, beat.durationMs]),
+    waiting.queue.slice(-3).map(beat => [beat.kind, false, beat.durationMs]));
+  assert.equal(beatCompletionTime(earlierDice!, 0, beatDuration(earlierDice!, { speed: 4 })), undefined);
+  assert.equal(beatCompletionTime(earlierDice!, 0, beatDuration(earlierDice!, { speed: 4 }), 500), 1500);
+  assert.deepEqual(receiveRoom(state, { ...actionable, version: 4, role: 'spectator' }).queue.slice(1).map(beat => beat.catchUpAccelerated), Array(state.queue.length - 1).fill(false));
+  assert.deepEqual(skipPlayback(state, actionable).confirmed, actionable);
+});
+
+test('queued pace catches up to a roll while preserving the last die and the active roll target', () => {
+  const initial = { ...view(), currentRacerId: 'b' };
+  const logs = [motion(1, ['b'], [0], [2]), { ...die(2, 5), source: 'b' }, motion(3, ['a'], [0], [3])];
+  const rollRoom: RoomView = { ...initial, version: 2, logs, currentRacerId: 'a', turnStage: 'roll' };
+  const { queue } = receiveRoom(createPlayback(initial), rollRoom);
+  assert.deepEqual(queue.map(beat => [beat.kind, beat.catchUpAccelerated, beat.durationMs]), [
+    ['move', true, 400], ['dice', false, 2500], ['move', false, 1000],
+  ]);
+  assert.equal(beatDuration(queue[0]!, { speed: 4 }), 100);
+});
+
+test('catch-up preserves selectable opponents and hinted dice before unrelated trailing effects', () => {
+  const racers = ['a', 'b', 'c', 'd', 'e'].map(id => racer(id));
+  const logs = [
+    motion(1, ['e'], [0], [2]),
+    { ...die(2, 6), source: 'e' },
+    { ...motion(3, ['b'], [2], [5]), type: 'warp' },
+    { id: 4, type: 'duel-dice', source: 'd', targets: ['d', 'e'], faces: [2, 4], text: '决斗' },
+    { ...die(5, 3), source: 'e' },
+    { ...die(6, 4), source: 'e' },
+    motion(7, ['c'], [3], [4]),
+    { id: 8, type: 'score', source: 'e', text: '额外积分' },
+  ];
+  const pending = {
+    id: 'opponent', playerId: 'pa', title: '', kind: 'target', optional: false,
+    racerId: 'a', relatedRacerIds: ['c'], options: [{ id: 'target-b', racerId: 'b', label: '选择' }],
+    diceHint: { racerId: 'd', faces: [6] },
+  };
+  const initial = createPlayback(view(1, [], racers));
+  const confirmed = { ...view(2, logs, racers), pending };
+  const state = receiveRoom(initial, confirmed);
+  const normal = receiveRoom(initial, { ...confirmed, role: 'spectator' });
+  assert.deepEqual(state.queue.map(beat => [beat.kind, beat.catchUpAccelerated]), [
+    ['move', true], ['dice', false], ['warp', false], ['duel-dice', false],
+    ['dice', true], ['dice', false], ['move', false], ['score', true],
+  ]);
+  assert.equal(state.queue[2]!.durationMs, normal.queue[2]!.durationMs);
+  assert.equal(state.queue[1]!.durationMs, 2500);
+});
+
+test('intro playback speed applies to all eight racers and reduced motion stays at one second', () => {
+  const intro: PresentationBeat = { key: 'intro', kind: 'intro', events: [], targets: [], motions: [], durationMs: 10800 };
+  assert.equal(beatDuration(intro), 10800);
+  assert.equal(beatDuration(intro, { speed: 2 }), 5400);
+  assert.equal(beatDuration(intro, { speed: 4 }), 2700);
+  assert.equal(beatDuration(intro, { speed: 4, reducedMotion: true }), 1000);
+  assert.equal(beatDuration({ ...intro, naturalDurationMs: 10800, durationMs: 5400 }, { speed: 2 }), 5400);
+  assert.equal(beatDuration({ ...intro, durationMs: 1350 }, { speed: 4 }), 1000);
+});
+
+test('a skipped chain preserves the last dice and salient state changes in causal order', () => {
+  const logs = [
+    { ...die(1, 2), source: 'b' },
+    motion(2, ['b'], [0], [2]),
+    { ...die(3, 5), source: 'b' },
+    motion(4, ['b'], [2], [7]),
+    { ...motion(5, ['a', 'b'], [0, 7], [7, 0]), type: 'warp', cause: 'flip-flop' },
+    { ...motion(6, ['b', 'a'], [0, 7], [7, 0]), type: 'warp', cause: 'flip-flop' },
+  ];
+  const players = ['a', 'b'].map((id, index) => ({
+    id: `p${id}`, name: id, seat: index + 1, color: '', ready: true, connected: true,
+    score: 0, handCount: 0, selected: true, used: [],
+  }));
+  const pending = { id: 'route', playerId: 'pa', title: '', kind: 'route', options: [], optional: false };
+  const confirmed = { ...view(2, logs), pending, players };
+  const { queue } = receiveRoom(createPlayback(view()), confirmed);
+  assert.equal(summarizeSkippedBeats(queue, confirmed), '3号掷出5 → 交换位置 → 轮到你选择');
+  assert.equal(summarizeSkippedBeats(queue.slice(2), confirmed), '3号掷出5 → 交换位置 → 轮到你选择');
+  assert.equal(summarizeSkippedBeats(queue.slice(3, 4), { ...confirmed, pending: undefined }), '前进至7格 → 轮到你掷骰');
+  assert.equal(summarizeSkippedBeats(queue.slice(2, 3), { ...confirmed, pending: { ...pending, playerId: 'pb' } }), '3号掷出5 → 等待3号选择');
+  assert.equal(summarizeSkippedBeats(queue.slice(2, 3), { ...confirmed, pending: undefined, phase: 'finished' }), '3号掷出5 → 本场已结算');
+  assert.equal(summarizeSkippedBeats([], confirmed), null);
+});
+
+test('a failed or lost scene completes only an unpaused intro', () => {
+  const healthy = { beatKind: 'intro', sceneFailed: false, lost: false, paused: false };
+  assert.equal(shouldAutoCompleteIntroOnSceneFailure(healthy), false);
+  assert.equal(shouldAutoCompleteIntroOnSceneFailure({ ...healthy, sceneFailed: true }), true);
+  assert.equal(shouldAutoCompleteIntroOnSceneFailure({ ...healthy, lost: true }), true);
+  assert.equal(shouldAutoCompleteIntroOnSceneFailure({ ...healthy, lost: true, paused: true }), false);
+  assert.equal(shouldAutoCompleteIntroOnSceneFailure({ ...healthy, sceneFailed: true, beatKind: 'skill' }), false);
+  assert.equal(shouldAutoCompleteIntroOnSceneFailure({ ...healthy, sceneFailed: true, beatKind: undefined }), false);
+});
 
 test('Twist cards appear after crossing and in draw order, while refresh restores already drawn cards', () => {
   const initial = { ...view(1, [], [racer('a', 12)]), track: 'twisty-twirl' as const };
@@ -214,7 +328,7 @@ test('long chains and incoming AI turns keep readable steps without discarding c
   assert.ok(state.queue.reduce((sum,beat)=>sum+beat.durationMs,0)>9000, 'a long chain takes the time its readable steps need');
   const activeDuration = state.queue[0]!.durationMs;
   const allEvents: GameEvent[] = [...events, ...Array.from({ length: 60 }, (_, index) => index % 2 ? motion(index + 41, ['b'], [0], [6]) : { id: index + 41, type: 'turn', text: 'AI行动', source: 'b' })];
-  state = receiveRoom(state, view(3, allEvents));
+  state = receiveRoom(state, { ...view(3, allEvents), currentRacerId: 'b' });
   assert.equal(state.queue[0]!.durationMs, activeDuration, 'arrival must never restart or retime a beat already playing');
   assert.ok(state.queue.every(beat=>beat.durationMs>=700));
   assert.ok(state.queue.every(beat=>beat.durationMs>=(beat.naturalDurationMs??0)*.7));
@@ -261,28 +375,31 @@ test('my own die and every resulting skill finish before its choice is displayed
 
 test('normal skill, movement and reactions leave enough time to read the cause and see the change',()=>{
   const events:GameEvent[]=[{id:1,type:'power',source:'a',cause:'centaur',text:'半人马发动后蹄踢击'},motion(2,['b'],[6],[4]),{id:3,type:'trip',source:'a',targets:['b'],text:'对手绊倒'},{id:4,type:'score',source:'a',text:'玩家+1分'},{id:5,type:'recover',source:'b',targets:['b'],text:'对手起身'}];
-  const state=receiveRoom(createPlayback(view()),view(2,events));
+  const state=receiveRoom(createPlayback(view()),{...view(2,events),turnStage:'resolving'});
   assert.deepEqual(state.queue.map(beat=>[beat.kind,beat.durationMs]),[['skill',1800],['move',800],['trip',850],['score',850],['recover',850]]);
   assert(state.queue.every(beat=>beat.durationMs===beat.naturalDurationMs));
 });
 
 test('repeated incoming snapshots never compound gentle pacing or retime the current beat',()=>{
   const events:GameEvent[]=Array.from({length:100},(_,i)=>({id:i+1,type:'power',source:i%2?'b':'a',cause:i%2?'coach':'scoocher',text:`第${i+1}次技能发动`}));
-  let state=receiveRoom(createPlayback(view()),view(2,events));
-  const active=state.queue[0]!,durations=state.queue.map(beat=>beat.durationMs),natural=state.queue.map(beat=>beat.naturalDurationMs);
-  assert.equal(state.queue.length,100,'separate activations each retain a visible beat');
-  assert(state.queue.every(beat=>beat.durationMs>=1500));
-  for(let version=3;version<=20;version++){
-    state=receiveRoom(state,view(version,events));
-    assert.equal(state.queue[0],active,'unchanged active beat identity prevents a restarted timer');
-    assert.deepEqual(state.queue.map(beat=>beat.durationMs),durations);
-    assert.deepEqual(state.queue.map(beat=>beat.naturalDurationMs),natural);
+  for (const currentRacerId of ['a', 'b']) {
+    const snapshot = (version: number, logs: GameEvent[]) => ({ ...view(version, logs), currentRacerId });
+    let state=receiveRoom(createPlayback(view()),snapshot(2,events));
+    const active=state.queue[0]!,durations=state.queue.map(beat=>beat.durationMs),natural=state.queue.map(beat=>beat.naturalDurationMs);
+    assert.equal(state.queue.length,100,'separate activations each retain a visible beat');
+    assert(state.queue.every(beat=>beat.durationMs>=(beat.catchUpAccelerated ? 825 : 1500)));
+    for(let version=3;version<=20;version++){
+      state=receiveRoom(state,snapshot(version,events));
+      assert.equal(state.queue[0],active,'unchanged active beat identity prevents a restarted timer');
+      assert.deepEqual(state.queue.map(beat=>beat.durationMs),durations);
+      assert.deepEqual(state.queue.map(beat=>beat.naturalDurationMs),natural);
+    }
+    const appended=[...events,motion(101,['b'],[0],[8])];
+    state=receiveRoom(state,snapshot(21,appended));
+    assert.equal(state.queue[0],active);
+    assert(state.queue.every(beat=>beat.durationMs>=(beat.naturalDurationMs??0)*(beat.catchUpAccelerated ? .5 : .7)));
+    assert.deepEqual(state.queue.flatMap(beat=>beat.events.map(event=>event.id)),appended.map(event=>event.id));
   }
-  const appended=[...events,motion(101,['b'],[0],[8])];
-  state=receiveRoom(state,view(21,appended));
-  assert.equal(state.queue[0],active);
-  assert(state.queue.every(beat=>beat.durationMs>=(beat.naturalDurationMs??0)*.7));
-  assert.deepEqual(state.queue.flatMap(beat=>beat.events.map(event=>event.id)),appended.map(event=>event.id));
 });
 
 test('a later simultaneous target can join an active movement without restarting its clock',()=>{
@@ -374,6 +491,35 @@ test('a batched next race preserves the preceding final motion and reconstructs 
   assert.deepEqual(state.racers, nextRacers);
 });
 
+test('fast-forward across deferred rounds summarizes the destination dice and choice', () => {
+  const firstEvents = [
+    die(1, 2),
+    { ...motion(2, ['b'], [0], [3]), type: 'warp' },
+  ];
+  const first = view(2, firstEvents);
+  const queued = receiveRoom(createPlayback(view()), first);
+  assert.match(summarizeFastForward(queued, first)!, /掷出2/);
+
+  const secondDie = { ...die(5, 6), source: 'c' };
+  const destination: RoomView = {
+    ...view(3, [...firstEvents, { id: 3, type: 'phase', text: '下场选择' },
+      { id: 4, type: 'reveal', text: '下场揭示' }, secondDie], [racer('c'), racer('d')]),
+    round: 2, currentRacerId: 'c',
+    pending: { id: 'second-choice', playerId: 'pa', title: '', kind: 'target', options: [], optional: false },
+  };
+  const deferred = receiveRoom(queued, destination);
+  assert.equal(deferred.round, 1);
+  assert.deepEqual(deferred.deferredRooms, [destination]);
+  assert.equal(deferred.queue[0]?.face, 2);
+  assert.equal(summarizeFastForward(deferred, destination), '教练掷出6 → 轮到你选择');
+  assert.equal(summarizeFastForward(deferred, { ...destination, logs: [secondDie] }), '教练掷出6 → 轮到你选择');
+  const nextSelection: RoomView = {
+    ...view(3, [...firstEvents, { id: 3, type: 'phase', text: '第2场：请暗选角色' }], []),
+    round: 2, phase: 'selection',
+  };
+  assert.equal(summarizeFastForward(receiveRoom(queued, nextSelection), nextSelection), '进入下一场选人');
+});
+
 test('a complete presentation event stream supplements the short 120-line UI log without gaps', () => {
   const events: GameEvent[] = Array.from({ length: 180 }, (_, index) => ({ id: index + 1, type: 'power', source: 'a', text: `技能${index + 1}` }));
   let state = receiveRoom(createPlayback(view()), { ...view(2, events.slice(-120)), presentationEvents: events });
@@ -429,7 +575,7 @@ test('a mastermind prediction becomes persistent only after its own reveal beat 
 test('public ability dice and six-dice batches are shown before their effects to every viewer',()=>{
   const events:GameEvent[]=[{id:1,type:'ability-dice',source:'b',faces:[4],cause:'nemesis',text:'宿敌跟掷4'},motion(2,['b'],[0],[4]),{id:3,type:'multi-dice',source:'a',faces:[1,2,2,4,4,6],cause:'mr-dice-guy',text:'六颗主骰'},{id:4,type:'ability-dice',source:'b',faces:[3],cause:'the-hose',text:'水管范围3'},{id:5,type:'trip',source:'b',targets:['a'],text:'绊倒'}];
   for(const selfId of ['pa','pb','spectator']){
-    const state=receiveRoom(createPlayback({...view(),selfId}),{...view(2,events),selfId});
+    const state=receiveRoom(createPlayback({...view(),selfId}),{...view(2,events),selfId,turnStage:'resolving'});
     assert.deepEqual(state.queue.map(beat=>beat.kind),['dice','move','dice','dice','trip']);
     assert.equal(state.queue[0]!.face,4);assert.deepEqual(state.queue[2]!.faces,[1,2,2,4,4,6]);assert.equal(state.queue[3]!.face,3);
     assert(beatDuration(state.queue[2]!,{speed:8,reducedMotion:true})>=1800);
@@ -440,7 +586,7 @@ test('public ability dice and six-dice batches are shown before their effects to
 
 test('project cycle decisions receive a readable public skill beat before the result screen',()=>{
   for(const type of ['loop','cycle-draw']){
-    const state=receiveRoom(createPlayback(view()),view(2,[{id:1,type,source:'b',cause:'forced-cycle',text:'循环按项目房规处理'}]));
+    const state=receiveRoom(createPlayback(view()),{...view(2,[{id:1,type,source:'b',cause:'forced-cycle',text:'循环按项目房规处理'}]),phase:'results'});
     assert.equal(state.queue[0]?.kind,'skill');assert(beatDuration(state.queue[0]!,{speed:8})>=1500);
   }
 });

@@ -2,10 +2,28 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Modal } from './Modal.js';
 import type { GameAction, RoomView } from '../shared/types.js';
 
-export function RoomContinuationNotice({room, busy, resultsVisible, act}: {room:RoomView; busy:boolean; resultsVisible:boolean; act:(action:GameAction)=>Promise<boolean>}) {
+interface ResultsAcknowledgementInput {
+  stage?: NonNullable<RoomView['continuation']>['stage'];
+  resultsVisible: boolean;
+  busy: boolean;
+  role?: RoomView['role'];
+  seen?: boolean;
+  documentHidden: boolean;
+  modalCount: number;
+  hasOpenDialog: boolean;
+}
+
+export function canAutoAcknowledgeResults(input: ResultsAcknowledgementInput): boolean {
+  return input.stage === 'results' && input.resultsVisible && !input.busy && input.role !== 'spectator'
+    && !input.seen && !input.documentHidden && input.modalCount === 0 && !input.hasOpenDialog;
+}
+
+export function RoomContinuationNotice({room, busy, resultsVisible, modalCount = 0, act}: {room:RoomView; busy:boolean; resultsVisible:boolean; modalCount?:number; act:(action:GameAction)=>Promise<boolean>}) {
   const c = room.continuation;
   const actRef=useRef(act);actRef.current=act;
   const seen=c?.seen.includes(room.selfId);
+  const acknowledgement = useRef({ id: c?.id, stage: c?.stage, resultsVisible, busy, role: room.role, seen, modalCount });
+  acknowledgement.current = { id: c?.id, stage: c?.stage, resultsVisible, busy, role: room.role, seen, modalCount };
   const [now,setNow] = useState(Date.now);
   const [detailsOpen, setDetailsOpen] = useState<boolean>();
   const resumeButton = useRef<HTMLButtonElement>(null);
@@ -15,14 +33,33 @@ export function RoomContinuationNotice({room, busy, resultsVisible, act}: {room:
   }, [detailsOpen]);
   useEffect(()=>{if(c?.stage!=='voting')return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[c?.id,c?.stage]);
   useEffect(()=>{
-    if(c?.stage!=='results'||!resultsVisible||busy||room.role==='spectator'||seen)return;
-    // Only acknowledge after the last animation queue is empty and the actual
-    // ranking has stayed on screen long enough to read, including reconnects.
-    let timer:ReturnType<typeof setTimeout>|undefined;
-    const schedule=()=>{clearTimeout(timer);if(!document.hidden)timer=setTimeout(()=>void actRef.current({type:'results-seen',continuationId:c.id}),8_000);};
-    schedule();document.addEventListener('visibilitychange',schedule);
-    return()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',schedule);};
-  },[c?.id,c?.stage,seen,resultsVisible,busy,room.selfId,room.role]);
+    if (c?.stage !== 'results' || !resultsVisible || busy || spectator || seen || typeof document === 'undefined') return;
+    const canAcknowledge = () => acknowledgement.current.id === c.id && canAutoAcknowledgeResults({
+      ...acknowledgement.current,
+      documentHidden: document.hidden,
+      hasOpenDialog: !!document.querySelector('dialog[open]'),
+    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let wasEligible = false;
+    const schedule = () => {
+      const eligible = canAcknowledge();
+      if (eligible === wasEligible) return;
+      wasEligible = eligible;
+      clearTimeout(timer);
+      if (eligible) timer = setTimeout(() => {
+        if (canAcknowledge()) void actRef.current({ type: 'results-seen', continuationId: c.id });
+      }, 8000);
+    };
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { subtree: true, childList: true, attributeFilter: ['open'] });
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [c?.id, c?.stage, seen, resultsVisible, busy, room.selfId, spectator, modalCount]);
   if(!c)return null;
   if (c.stage === 'voting') {
     const summary = `${Math.max(0, Math.ceil((c.deadline - now) / 1000))} 秒内确认 · 已同意 ${c.accepted.length}/${c.voters.length} 人`;
@@ -44,5 +81,8 @@ export function RoomContinuationNotice({room, busy, resultsVisible, act}: {room:
       </div>
     </div></Modal>;
   }
-  return <div className="continuation-notice" role="status">{c.stage==='playing'?'已全员同意续赛 · 本场结果显示后解散房间':resultsVisible?'本场结果已显示 · 阅读结束后自动解散房间':'正在播放最后的赛况 · 显示本场结果后解散房间'}</div>;
+  return <div className="continuation-notice">
+    <span role="status">{c.stage==='playing'?'已全员同意续赛 · 本场结果显示后解散房间':resultsVisible?'本场结果已显示 · 阅读结束后自动解散房间':'正在播放最后的赛况 · 显示本场结果后解散房间'}</span>
+    {c.stage === 'results' && resultsVisible && !spectator && !seen && <button type="button" className="button button-secondary" data-testid="continuation-results-seen" disabled={busy} onClick={() => void act({ type: 'results-seen', continuationId: c.id })}>我看完了</button>}
+  </div>;
 }
