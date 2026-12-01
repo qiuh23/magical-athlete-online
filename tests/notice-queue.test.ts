@@ -1,6 +1,6 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { NoticeQueue, createEventQueue, createToastQueue, type EventNotice } from '../src/client/notice-queue.js';
+import { NoticeQueue, isEventNoticeObscured, createEventQueue, createToastQueue, type EventNotice } from '../src/client/notice-queue.js';
 
 function clock(t: TestContext) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
@@ -117,4 +117,17 @@ test('clear invalidates a scheduled callback and destroy stops future notificati
   queue.push('已销毁');
   tick(400);
   assert.deepEqual(shown, ['新的', null]);
+});
+
+test('dice, duel dice, ability reveals and race moments obscure the event notice', () => {
+  const beat = { key: 'test', targets: [], motions: [], events: [], durationMs: 500 };
+  const silent = () => false;
+  assert.equal(isEventNoticeObscured(undefined, silent), false);
+  assert.equal(isEventNoticeObscured({ ...beat, kind: 'intro' }, silent), false);
+  for (const kind of ['dice', 'duel-dice'] as const) {
+    assert.equal(isEventNoticeObscured({ ...beat, kind }, silent), true);
+  }
+  const abilityReveal = { eventId: 1, recipient: '选手', title: '技能', powers: [], source: '', duration: '' };
+  assert.equal(isEventNoticeObscured({ ...beat, kind: 'skill', abilityReveal }, silent), true);
+  assert.equal(isEventNoticeObscured({ ...beat, kind: 'move' }, value => value.kind === 'move'), true);
 });

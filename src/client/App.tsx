@@ -36,7 +36,7 @@ import { Avatar } from './avatars.js';
 import { Icon, IconButton } from './Icons.js';
 import { LobbyReturnChip, RoomCodeChip } from './FamilyChrome.js';
 import { Modal, ModalCount } from './Modal.js';
-import { createEventQueue, createToastQueue, type EventNotice } from './notice-queue.js';
+import { createEventQueue, createToastQueue, isEventNoticeObscured, type EventNotice } from './notice-queue.js';
 import { actionableTurnKey, nextTurnCue, playTurnCueSound } from './turn-cue.js';
 import { PortraitScene, portraitStyle } from './PortraitScene.js';
 import { CharacterOwnership, StepdadTarget, characterContext, currentController } from './character-context.js';
@@ -59,7 +59,13 @@ import { gameLobbyURL } from './game-lobby.js';
 import { backendEntryUrl, currentBackendId, formatRoomCode, getBackend, parseRoomCode, roomEntryUrl, spectatorInvite, type BackendId } from './backends.js';
 import { SCENE_APPEARANCES, sceneAppearance } from './scene-appearance.js';
 import { prepareSceneEntry, sceneEntryPath } from './scene-entry.js';
+import { SceneBoundary } from './scene/SceneBoundary.js';
+import { SHOWCASE_SQUADS, pickNextShowcaseSquad } from './scene/home-showcase.js';
+import type { ShowcaseTicker } from './scene/HomeStage3D.js';
+
 prepareSceneEntry();
+
+const HomeStage3D = lazy(() => import('./scene/HomeStage3D.js'));
 const Board3D = lazy(() => import('./scene/Board3D.js').then(module => ({ default: module.Board3D })));
 
 const characters = CHARACTERS;
@@ -295,7 +301,7 @@ export function App() {
   const turnKey = actionableTurnKey(room, { playing: presentation.playing, sameStage, busy: playBusy, online: online && !closed });
   const turnPending = !!room?.pending && room.pending.playerId === room.selfId;
   const canRoll = !!turnKey && !turnPending;
-  const eventObscured = !!presentation.beat && (!!presentation.beat.abilityReveal || showsRaceMoment(presentation.beat));
+  const eventObscured = isEventNoticeObscured(presentation.beat, showsRaceMoment);
   const eventsPaused = modalCount > 0 || !pageVisible || !immersive || eventObscured;
   useLayoutEffect(() => eventQueue.pause(eventsPaused), [eventQueue, eventsPaused]);
   useEffect(() => {
@@ -504,21 +510,64 @@ function Home({ code, onBackend, onBusy, onConnection, onEnter, onResume, onHome
   const blocked = busy || !!pendingCreation;
   const unavailable = entryConnection === 'error';
 
+  const [squadIndex, setSquadIndex] = useState(0);
+  const showcaseSquad = SHOWCASE_SQUADS[squadIndex];
+  const [stageMode, setStageMode] = useState<'2d' | '3d'>(() => typeof WebGL2RenderingContext === 'undefined' ? '2d' : '3d');
+  const [availability, setAvailability] = useState<'loading' | 'ready' | 'lost' | 'failed'>(() => typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading');
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [ticker, setTicker] = useState<ShowcaseTicker | null>(null);
+  const stagePaused = paused || settingsOpen || !!entry || directoryOpen;
+  const showing3D = stageMode === '3d' && availability === 'ready';
+  const activeTicker = showing3D && ticker && showcaseSquad.some(id => id === ticker.spotlightCharacterId) ? ticker : null;
+  const activeTickerCharacterId = hovered ?? activeTicker?.spotlightCharacterId ?? showcaseSquad[0];
+  const activeName = characterName(activeTickerCharacterId);
+  const handleReady = useCallback(() => setAvailability('ready'), []);
+  const handleLost = useCallback(() => { setAvailability('lost'); setHovered(null); }, []);
+  const handleFailure = useCallback(() => { setAvailability('failed'); setStageMode('2d'); setHovered(null); }, []);
+  function toggleStage() {
+    setHovered(null);
+    setTicker(null);
+    setAvailability('loading');
+    setStageMode(current => current === '3d' ? '2d' : '3d');
+  }
+
   return <main className="home home-stage-shell">
-    <section className={`hero carnival-stage${paused ? ' is-paused' : ''}`}>
-      <div className="carnival-stage-backdrop" aria-hidden="true">
-        <div className="stage-bunting">{Array.from({ length: 12 }, (_, index) => <i key={index} />)}</div>
-        <div className="hero-orbit" />
-        <div className="stage-start-line" />
-        <div className="hero-finish"><Icon kind="flag" size={58} /></div>
-      </div>
+    <section className={`hero carnival-stage${stagePaused ? ' is-paused' : ''}`} data-stage-mode={showing3D ? '3d' : '2d'}>
+      {stageMode === '3d' && <div className="home-stage-layer" aria-hidden="true" data-hovered={!!hovered}>
+        <SceneBoundary resetKey={0} retry={handleFailure} onFailure={handleFailure} fallback={null}>
+          <Suspense fallback={null}><HomeStage3D squad={showcaseSquad} lowQuality={preferences.lowQuality}
+            reduceMotion={preferences.reduceMotion} paused={stagePaused || availability === 'lost'} hovered={hovered}
+            onDetail={onDetail} onHover={setHovered} onTicker={setTicker} onReady={handleReady} onUnavailable={handleLost} /></Suspense>
+        </SceneBoundary>
+      </div>}
+      {showing3D ? <><div className="stage-scrim-top" /><div className="stage-scrim-bottom" /></> :
+        <div className="carnival-stage-backdrop" aria-hidden="true">
+          <div className="stage-bunting">{Array.from({ length: 12 }, (_, index) => <i key={index} />)}</div>
+          <div className="hero-orbit" /><div className="stage-start-line" />
+          <div className="hero-finish"><Icon kind="flag" size={58} /></div>
+        </div>}
       <div className="hero-title">
         <div className="hero-title-row"><h1>胡闹运动会</h1><span className="hero-stamp"><strong>1–8人</strong></span></div>
-        <p className="stage-hint">点击起跑线选手查看技能</p>
+        <button type="button" className="stage-live-ticker" aria-haspopup="dialog" onClick={() => onDetail(activeTickerCharacterId)}>
+          <Avatar id={activeTickerCharacterId} />
+          <span>{hovered ? `查看 ${activeName} 的技能 ›` : activeTicker?.tickerText ?? `${activeName} 在起跑线就位！`}</span>
+          {!hovered && <small>看技能 ›</small>}
+        </button>
       </div>
-      <div className="hero-art stage-racers">
-        {characters.slice(0, 6).map((character, index) => <button key={character.id} type="button" className={`stage-racer stage-racer-${index}`} onClick={() => onDetail(character.id)} aria-label={`查看${character.nameZh}的技能`}>
-          <span className="stage-racer-figure"><Avatar id={character.id} /></span><span className="stage-racer-name">{character.nameZh}</span>
+      <div className="stage-controls">
+        <button type="button" aria-label="换一批赛道选手" onClick={() => { setHovered(null); setSquadIndex(pickNextShowcaseSquad); }}>
+          <Icon kind="dice" size={16} /><span>换阵容</span>
+        </button>
+        <button type="button" aria-label="3D 舞台" aria-pressed={stageMode === '3d' && availability !== 'lost'}
+          disabled={availability === 'failed' || availability === 'lost'} onClick={toggleStage}>
+          {stageMode === '3d' && availability !== 'lost' ? '3D' : '2D'}
+        </button>
+      </div>
+      <div className={showing3D ? 'stage-skill-shortcuts' : 'hero-art stage-racers'}>
+        {showcaseSquad.map((id, index) => <button key={id} type="button" className={showing3D ? 'stage-skill-shortcut' : `stage-racer stage-racer-${index}`}
+          onClick={() => onDetail(id)} aria-haspopup="dialog" aria-label={`查看${characterName(id)}的技能`}>
+          {showing3D ? <span className="sr-only">查看{characterName(id)}的技能</span> :
+            <><span className="stage-racer-figure"><Avatar id={id} /></span><span className="stage-racer-name">{characterName(id)}</span></>}
         </button>)}
       </div>
     </section>
@@ -827,7 +876,7 @@ function Race({ continuationNotice, lightingClock,lightingRunning,room, busy, le
       <TrackInfo room={showing} queue={presentation.state?.queue} onDetails={() => setRacePanel('track')} />
     </div>
     {eventNotice && showing.phase === 'race' && !settingsOpen && <button type="button" className="event-notice-banner" aria-haspopup="dialog" title="打开事件记录" onClick={() => setRacePanel('log')}>
-      <span className="event-notice-text" role="status">{eventNotice.text}</span>{eventNotice.extraCount > 0 && <span className="event-notice-badge">+{eventNotice.extraCount} 项</span>}
+      <span className="event-notice-text" role="status">{eventNotice.text}</span>{eventNotice.extraCount > 0 ? <span className="event-notice-badge">另 {eventNotice.extraCount} 条记录 ›</span> : <span className="event-notice-link" aria-hidden="true">记录 ›</span>}
     </button>}
     <RaceOrder room={room} racers={showing.racers} order={showing.baseTurnOrder} activeId={playing ? beat?.source : active?.id} onDetail={onDetail} />
     {!playing && showing.phase !== 'race' ? <div className="race-results-overlay"><Results room={showing} busy={busy || !sameStage} closeDisabled={leavingBusy || !canClose} onEnd={onEnd} act={act} onDetail={onDetail} /></div> : pendingChoice ? <ChoiceDock room={room} busy={busy} act={act} onDetail={onDetail} isMyTurn={isMyTurn} /> : showing.phase === 'race' && <div className="floating-roll" data-your-turn={canRoll ? 'true' : undefined}><span className="roll-caption" data-testid={beat?.kind === 'dice' || beat?.kind === 'duel-dice' ? undefined : 'dice-value'}>{!playing && room.lastRoll && <span className="last-roll-numbers" aria-label={`上次骰面 ${room.lastRoll.face}，移动 ${room.lastRoll.distance} 格`}><Icon kind="dice" size={16} /><b>{room.lastRoll.face}</b><Icon kind="move" size={16} /><b>{room.lastRoll.distance}</b><small>格</small></span>}</span>{spectator ? <span className="spectator-race-label">观战中 · 赛况自动同步</span> : <Button className="race-roll-button" data-testid="roll-button" disabled={!canRoll} onClick={() => act({ type: 'roll' })}><Icon kind="dice" size={27} />{room.continuation?.stage === 'voting' ? '等待投票' : room.pause ? '已暂停' : playing ? '演出中' : busy ? '正在处理…' : canRoll ? '掷骰子' : room.waitingFor || room.pending ? '等待选择' : mine ? '准备中' : `等待${player ? `${player.seat + 1}号` : '选手'}`}</Button>}</div>}

@@ -1,3 +1,9 @@
+import type { PresentationBeat } from './presentation.js';
+
+export function isEventNoticeObscured(beat: PresentationBeat | undefined, showsRaceMoment: (beat: PresentationBeat) => boolean) {
+  return !!beat && (beat.kind === 'dice' || beat.kind === 'duel-dice' || !!beat.abilityReveal || showsRaceMoment(beat));
+}
+
 interface NoticeQueueOptions<T> {
   show: (item: T | null) => void;
   key: (item: T) => string | number;
