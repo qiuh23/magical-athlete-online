@@ -1,4 +1,4 @@
-import { useEffect, useId, useReducer, useRef } from 'react';
+import { useEffect, useId, useImperativeHandle, useReducer, useRef, useState, type Ref } from 'react';
 import { CHARACTERS } from '../shared/characters.js';
 import type { GameAction, RoomView } from '../shared/types.js';
 import { Avatar } from './avatars.js';
@@ -7,7 +7,17 @@ import { ChoiceOptions } from './ChoiceOptions.js';
 import { ChoiceDiceHint } from './ChoiceDiceHint.js';
 import { ChoiceRelatedRacers } from './ChoiceRelatedRacers.js';
 import { choiceAction, choiceDockReducer, choicePromptTitle, initialChoiceDockState, type ChoiceDockDetail } from './choice-dock.js';
+import { choiceConfirmText, extractOptionRacerId, requiresChoiceConfirmation } from './choice-interaction.js';
+import { scrollSelectedOption } from './choice-visuals.js';
+import { pendingStatusPillText } from './pending-prompt.js';
 import { routeChoice } from './scene/math.js';
+
+export interface ChoiceDockControls {
+  showOptions: () => void;
+  focusOption: (optionId: string) => void;
+  closeDetail: () => boolean;
+  collapse: () => boolean;
+}
 
 /** A pending decision owns only this dock, never the rest of the map. A new
  * choice key remounts local UI so previous collapsed/details state cannot leak. */
@@ -18,15 +28,31 @@ interface ChoiceDockProps {
   act: (action: GameAction) => void;
   onDetail: (id: string, racerId?: string) => void;
   onExpandedChange?: (expanded: boolean) => void;
+  selectedOptionId?: string;
+  onSelectOption?: (optionId: string | undefined) => void;
+  controlsRef?: Ref<ChoiceDockControls>;
 }
 
 export function ChoiceDock(props: ChoiceDockProps) {
   const choice = props.room.pending;
-  return choice ? <PendingChoiceDock key={`${props.room.code}:${props.room.round}:${choice.id}`} {...props} /> : null;
+  if (!choice) return null;
+  if (props.room.role === 'spectator' || choice.playerId !== props.room.selfId) {
+    const heading = pendingStatusPillText(props.room) ?? '等待选手选择';
+    return <div className="floating-choice race-choice-dock" role="region" aria-label={heading}>
+      <div className="choice-dock-heading"><div className="choice-dock-title" title={heading}><strong>{heading}</strong></div></div>
+      <p className="choice-dock-wait">等待选手选择</p>
+    </div>;
+  }
+  return <PendingChoiceDock key={`${props.room.code}:${props.room.round}:${choice.id}`} {...props} />;
 }
-function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChange }: ChoiceDockProps) {
+function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChange, selectedOptionId, onSelectOption, controlsRef }: ChoiceDockProps) {
   const choice = room.pending!;
   const [state, dispatch] = useReducer(choiceDockReducer, initialChoiceDockState);
+  const [localOptionId, setLocalOptionId] = useState(selectedOptionId);
+  const selected = onSelectOption ? selectedOptionId : localOptionId;
+  const select = onSelectOption ?? setLocalOptionId;
+  const selectedOption = choice.options.find(option => option.id === selected);
+  const confirmation = selectedOption && requiresChoiceConfirmation(choice, selectedOption, room.racers, room.track) ? selectedOption : undefined;
   useEffect(() => {
     onExpandedChange?.(!state.collapsed);
     return () => onExpandedChange?.(false);
@@ -37,18 +63,38 @@ function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChan
   const contentId = useId(), headingId = useId();
   const actor = room.racers.find(racer => racer.id === choice.racerId);
   const actorCard = CHARACTERS.find(card => card.id === actor?.characterId);
-  const offered = room.role !== 'spectator' ? CHARACTERS.find(card => card.id === choice.offeredCharacterId) : undefined;
+  const offered = CHARACTERS.find(card => card.id === choice.offeredCharacterId);
   const route = routeChoice(room);
   const duel = /duel-roll|cletus.*roll/.test(choice.kind);
-  const characterChoice = !!offered || choice.options.some(option => option.characterId || room.racers.some(racer => racer.id === option.id) || CHARACTERS.some(card => card.id === option.id));
+  const characterChoice = !!offered || choice.options.some(option => option.characterId || extractOptionRacerId(option, room.racers) || CHARACTERS.some(card => card.id === option.id));
   const title = route ? `${route.from}格 · 选择路线` : choicePromptTitle(room, actorCard?.nameZh);
-  const operator = room.pause ? '已暂停' : busy ? '处理中' : room.role === 'spectator' ? '观战' : choice.playerId === room.selfId ? '你来选' : `${(room.players.find(player => player.id === choice.playerId)?.seat ?? 0) + 1}号选择`;
+  const operator = room.pause ? '已暂停' : busy ? '处理中' : '你来选';
   const explain = (detail: ChoiceDockDetail) => {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     returnScroll.current = { options: panel.current?.querySelector('.choice-dock-options')?.scrollLeft ?? 0, context: panel.current?.querySelector('.choice-dock-context')?.scrollLeft ?? 0, body: panel.current?.querySelector('.choice-dock-body')?.scrollTop ?? 0 };
     dispatch({ type: 'explain', detail });
   };
   const closeDetail = () => dispatch({ type: 'back' });
+  const collapseDock = () => {
+    if (state.collapsed) return false;
+    dispatch({ type: 'escape' });
+    collapse.current?.focus({ preventScroll: true });
+    return true;
+  };
+  useImperativeHandle(controlsRef, () => ({
+    showOptions: () => { if (state.collapsed || state.detail) closeDetail(); },
+    focusOption: (optionId: string) => {
+      const target = [...(panel.current?.querySelectorAll<HTMLButtonElement>('button[data-choice-target]') ?? [])]
+        .find(button => button.getAttribute('data-choice-target') === optionId && button.getAttribute('data-testid') !== 'choice-confirm');
+      target?.focus({ preventScroll: true });
+    },
+    closeDetail: () => {
+      if (!state.detail) return false;
+      closeDetail();
+      return true;
+    },
+    collapse: collapseDock,
+  }));
   useEffect(() => {
     if (state.detail) back.current?.focus({ preventScroll: true });
     else if (returnFocus.current) {
@@ -65,12 +111,17 @@ function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChan
       returnFocus.current = null;
     }
   }, [state.detail]);
-  const context = !!(route && room.lastRoll) || !!choice.diceHint || !!offered || !!choice.relatedRacerIds?.some(id => id !== choice.racerId && !choice.options.some(option => (option.racerId ?? option.id) === id));
+  const context = !!(route && room.lastRoll) || !!choice.diceHint || !!offered || !!choice.relatedRacerIds?.some(id => id !== choice.racerId && !choice.options.some(option => extractOptionRacerId(option, room.racers) === id));
+  const submit = (optionId: string) => {
+    const action = choiceAction(room, busy, optionId);
+    if (action) act(action);
+  };
   return <div ref={panel} className={`floating-choice race-choice-dock ${state.collapsed ? 'is-collapsed' : ''} ${characterChoice ? 'character-choice-panel' : ''} ${route ? 'route-choice-panel' : ''}`} role="region" aria-labelledby={headingId} data-testid="skill-choice" data-your-turn={isMyTurn ? 'true' : undefined} data-choice-id={choice.id} onKeyDown={event => {
-    if (event.key !== 'Escape') return;
+    if (controlsRef || event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
     event.stopPropagation();
     if (state.detail) closeDetail();
-    else { dispatch({ type: 'escape' }); collapse.current?.focus({ preventScroll: true }); }
+    else if (selected !== undefined) select(undefined);
+    else collapseDock();
   }}>
     <div className="choice-dock-heading">
       {state.detail ? <button ref={back} type="button" className="choice-dock-back" aria-label="返回选项" onClick={closeDetail}><Icon kind="back" size={20} /></button> : actor && actorCard ? <button type="button" className="choice-dock-actor" aria-label={`查看发动角色${actorCard.nameZh}详情`} title={actorCard.nameZh} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onDetail(actor.characterId, actor.id); }}><Avatar id={actor.characterId} /></button> : <span className="choice-dock-symbol"><Icon kind={route ? 'arrow' : 'skill'} size={22} /></span>}
@@ -81,10 +132,14 @@ function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChan
       <button ref={collapse} type="button" className="choice-dock-toggle" aria-label={state.collapsed ? '继续选择' : '暂收看盘面'} title={state.collapsed ? '继续选择' : '暂收看盘面'} aria-expanded={!state.collapsed} aria-controls={contentId} onClick={() => { returnFocus.current = null; dispatch({ type: 'toggle' }); }}><Icon kind={state.collapsed ? 'expand' : 'collapse'} size={20} /></button>
     </div>
     {!state.collapsed && <div className="choice-dock-body" id={contentId}>
-      {state.detail ? <div className="choice-dock-explanation" tabIndex={0} role="region" aria-label="选项详情"><p>{state.detail.label}</p><small>{duel ? '双方各掷一次，完成后一起揭晓。' : '返回选项后选择；地图仍可拖动。'}</small></div> : <>
+      {state.detail ? <div className="choice-dock-explanation" tabIndex={0} role="region" aria-label="选项详情"><p>{state.detail.label}</p><small>{duel ? '双方各掷一次，完成后一起揭晓。' : '返回选项后选择；地图仍可拖动。'}</small></div> : <div className="choice-dock-main">
         {context && <div className="choice-dock-context">{route && room.lastRoll ? <span className="choice-dock-roll" data-testid="dice-value" aria-label={`上次骰面 ${room.lastRoll.face}，主移动 ${room.lastRoll.distance} 格`}><Icon kind="dice" size={18} /><b>{room.lastRoll.face}</b><Icon kind="move" size={18} /><b>{room.lastRoll.distance}格</b></span> : <ChoiceDiceHint room={room} compact />}<ChoiceRelatedRacers room={room} onDetail={onDetail} />{offered && <button type="button" className="choice-dock-offer" data-testid="offered-character" data-choice-character={offered.id} aria-label={`查看${offered.nameZh}详情`} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onDetail(offered.id); }}><Avatar id={offered.id} /><span>新抽到 <strong>{offered.nameZh}</strong></span><Icon kind="info" size={18} /></button>}</div>}
-        {route ? <div className="choice-options choice-dock-options" role="group" aria-label="路线选项">{route.options.map(option => <button type="button" className="button choice-dock-action choice-dock-route" key={option.id} aria-label={option.label} title={option.label} disabled={!choiceAction(room, busy, option.id)} onClick={() => { const action = choiceAction(room, busy, option.id); if (action) act(action); }}><Icon kind="arrow" size={20} /><strong>去 {option.to} 格</strong></button>)}</div> : room.role === 'spectator' ? <p className="choice-dock-wait">等待选手选择</p> : <ChoiceOptions room={room} busy={busy} duel={duel} act={act} onDetail={onDetail} onExplain={(label, number) => explain({ label, number })} />}
-      </>}
+        {route ? <div className="choice-options choice-dock-options" role="group" aria-label="路线选项">{route.options.map(option => <button ref={selected === option.id ? scrollSelectedOption : undefined} type="button" className={`button choice-dock-action choice-dock-route${selected === option.id ? ' is-selected' : ''}`} key={option.id} data-choice-target={option.id} aria-pressed={selected === option.id} aria-label={option.label} title={option.label} disabled={!choiceAction(room, busy, option.id)} onClick={() => submit(option.id)}><Icon kind="arrow" size={20} /><span className="choice-dock-label"><strong>去 {option.to} 格</strong><small>剩 {option.remainingSteps} 步</small></span></button>)}</div> : <ChoiceOptions room={room} busy={busy} duel={duel} act={act} onDetail={onDetail} onExplain={(label, number) => explain({ label, number })} selectedOptionId={selected} onPreselect={select} />}
+      </div>}
+    </div>}
+    {!state.collapsed && !state.detail && confirmation && <div className="choice-dock-confirm-bar">
+      <button type="button" className="choice-dock-confirm-submit" data-testid="choice-confirm" data-choice-target={confirmation.id} disabled={!choiceAction(room, busy, confirmation.id)} onClick={() => submit(confirmation.id)}>{choiceConfirmText(room, choice, confirmation)}</button>
+      <button type="button" className="choice-dock-confirm-cancel" onClick={() => select(undefined)}>取消</button>
     </div>}
   </div>;
 }

@@ -1,4 +1,5 @@
 import { transformBoardPoint } from './mechanisms/layout.js';
+import { nodeFromOption, validChoiceNode } from '../../shared/choice-preview.js';
 import { TRACKS, type TrackId } from '../../shared/tracks.js';
 import type { RoomView } from '../../shared/types.js';
 
@@ -40,10 +41,16 @@ export function trackConnections(track: TrackId): [number, number][] {
 
 /** Both forward forks and backward merges use the authority's legal options.
  * Recover the junction from public edges, including saves made before this UI. */
-export function routeChoice(room: Pick<RoomView, 'pending' | 'selfId' | 'role' | 'track'>) {
-  const pending = room.pending, edges = TRACKS[room.track].edges;
+export function routeChoice(room: Pick<RoomView, 'pending' | 'selfId' | 'role' | 'track'> & { trackState?: RoomView['trackState'] }) {
+  const pending = room.pending, track = TRACKS[room.track], edges = track.edges;
   if (room.role === 'spectator' || pending?.kind !== 'track-branch' || pending.playerId !== room.selfId || !edges) return;
-  const options = pending.options.map(option => ({ ...option, to: Number(option.id) }));
+  const options = pending.options.flatMap(option => {
+    const to = validChoiceNode(option.targetNode, room.track) ?? nodeFromOption(option, pending.kind, room.track);
+    if (to === undefined) return [];
+    const remainingSteps = option.remainingSteps ?? track.remaining?.[to] ?? (room.trackState?.reversed ? to : Math.max(0, track.finish - to));
+    return [{ ...option, to, remainingSteps }];
+  });
+  if (!options.length || options.length !== pending.options.length) return;
   const junctions = trackNodeIds(room.track).filter(from => options.every(option => edges[from]?.includes(option.to)) || options.every(option => edges[option.to]?.includes(from)));
   if (junctions.length !== 1) return;
   return { from: junctions[0]!, options };

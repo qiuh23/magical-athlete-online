@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { OrthographicCamera, Vector3 } from 'three';
 import type { Racer, RoomView } from '../src/shared/types.js';
 import type { PresentationBeat } from '../src/client/presentation.js';
@@ -7,10 +8,61 @@ import { actionFocus, planCameraShot, idleFollowFocus, advanceIntroStep, cameraF
 import { createPlayback, presentedTrackState, receiveRoom } from '../src/client/presentation.js';
 import { BOARD_CENTER_SPAN, boardPoint, TILE } from '../src/client/scene/math.js';
 import { THIRD_EVENTS } from '../src/shared/special-events.js';
+import { CAMERA_DRAG_THRESHOLD_PX, cameraRotationLimits, resolveCameraFocus, shouldEngageManualCamera } from '../src/client/scene/camera.js';
 
 const racer = (id: string, playerId: string, position: number): Racer => ({ id, playerId, characterId: 'coach', position, tripped: false, finished: false, eliminated: false, flags: {} });
 const racers = [racer('a', 'me', 2), racer('b', 'other', 14), racer('c', 'me', 7)];
 const room: RoomView = { code: 'CAMERA', version: 1, hostId: 'me', selfId: 'me', maxPlayers: 8, timeoutSeconds: 0, deadline: null, phase: 'race', round: 1, track: 'wild', players: [], racers, currentRacerId: 'b', logs: [], results: [], rulesStatus: 'test' };
+
+test('only an explicit camera reset can interpolate while paused, until it finishes or the user takes over', () => {
+  const rig = readFileSync(new URL('../src/client/scene/CameraRig.tsx', import.meta.url), 'utf8');
+  assert.match(rig, /const resetting = useRef\(false\)/);
+  assert.match(rig, /if \(reset === lastReset\.current\) return;\s*lastReset\.current = reset;\s*userDrag\.current = false;\s*resetting\.current = reset > 0;\s*invalidate\(\);\s*\}, \[reset\]\)/);
+  assert.match(rig, /if \(\(!paused \|\| resetting\.current\) && !userDrag\.current && focus\.state !== 'manual'\)/);
+  assert.match(rig, /controls\.current\.update\(\); invalidate\(\);\s*\} else resetting\.current = false/);
+  assert.match(rig, /if \(!isZoomDelta\) dragged = true;\s*resetting\.current = false;\s*if \(!userDrag\.current\)/);
+});
+
+test('camera gestures distinguish a tap from dragging, two pointers, and wheel zoom', () => {
+  assert.equal(CAMERA_DRAG_THRESHOLD_PX, 8);
+  for (const displacementPx of [0, 1, 8]) assert.equal(shouldEngageManualCamera({ displacementPx, pointerCount: 1 }), false);
+  assert.equal(shouldEngageManualCamera({ displacementPx: 8.01, pointerCount: 1 }), true);
+  assert.equal(shouldEngageManualCamera({ displacementPx: 0, pointerCount: 2 }), true);
+  assert.equal(shouldEngageManualCamera({ displacementPx: 0, pointerCount: 0, isZoomDelta: true }), true);
+});
+
+test('rotation stays within forty degrees of the standard azimuth at each composition', () => {
+  for (const [compact, portrait] of [[false, false], [true, false], [true, true]]) {
+    const [x, y, z] = cameraView(compact!, portrait!).offset;
+    const limits = cameraRotationLimits(compact!, portrait!);
+    assert.equal(limits.baseAzimuth, Math.atan2(x, z));
+    assert.equal(limits.basePolar, Math.acos(y / Math.hypot(x, y, z)));
+    assert.ok(Math.abs(limits.baseAzimuth - limits.minAzimuthAngle - 40 * Math.PI / 180) < 1e-9);
+    assert.ok(Math.abs(limits.maxAzimuthAngle - limits.baseAzimuth - 40 * Math.PI / 180) < 1e-9);
+    assert.equal(limits.minPolarAngle, .42);
+    assert.equal(limits.maxPolarAngle, 1.24);
+  }
+});
+
+test('route framing yields to Overview and manual gestures while the choice is still pending', () => {
+  const choosing = { state: 'choice' as const, ids: ['a'], positions: [8, 9, 31] };
+  const idleFocus = ownFocus(room, racers);
+  const input = { cameraMode: 'self' as const, manualCamera: false, choiceOverridden: false, choosing, active: 'b', idleFocus };
+  assert.equal(resolveCameraFocus(input), choosing);
+  assert.deepEqual(resolveCameraFocus({ ...input, cameraMode: 'overview', choiceOverridden: true }), { state: 'overview', ids: ['b'], positions: [] });
+  assert.deepEqual(resolveCameraFocus({ ...input, manualCamera: true, choiceOverridden: true }), { state: 'manual', ids: [], positions: [] });
+  assert.equal(resolveCameraFocus({ ...input, choosing: undefined, choiceOverridden: true }), idleFocus);
+});
+
+test('choice framing resolves structured and older legal targets and validates topology nodes', () => {
+  const pending = { id: 'choice', playerId: 'me', racerId: 'a', kind: 'flip-flop', title: '交换位置', optional: true, options: [
+    { id: 'swap:b', label: '交换' }, { id: 'other', label: '交换另一个', targetRacerId: 'c' },
+    { id: 'place', label: '放置', targetNode: 9 }, { id: 'invalid', label: '未知格', targetNode: 999 },
+  ] };
+  assert.deepEqual(choiceFocus({ ...room, pending }, racers), { state: 'choice', ids: ['a', 'b', 'c'], positions: [2, 14, 7, 9] });
+  assert.deepEqual(choiceFocus({ ...room, track: 'boardwalks', pending: { ...pending, kind: 'em-whisper', options: [{ id: '31', label: '第31格' }] } }, racers)?.positions, [2, 31]);
+  assert.equal(choiceFocus({ ...room, pending, role: 'spectator' }, racers), undefined);
+});
 function beat(key: string, chainId: string, source: string, from: number, to: number): PresentationBeat {
   return { key, chainId, kind: 'move', source, targets: [source], motions: [{ racerId: source, from, to, path: Array.from({ length: to - from + 1 }, (_, index) => from + index) }], events: [], durationMs: 1000 };
 }

@@ -52,6 +52,14 @@ test('elevations use canonical tokens, and modal surfaces always use dialog elev
       assert.match(declaration.value, /^var\(--turn-cue-base-shadow\), 0 0 0 \d+px /);
       return;
     }
+    if (file === 'src/client/choice-dock.css' && /^\.immersive-race \.floating-choice\.race-choice-dock \.choice-dock-(?:option|route)\.is-selected$/.test(selector)) {
+      assert.equal(declaration.value, '0 0 0 2px var(--brand-yellow), var(--shadow-tactile)');
+      return;
+    }
+    if (file === 'src/client/scene/scene.css' && selector === '.route-arrow.is-selected') {
+      assert.equal(declaration.value, '0 0 0 3px var(--brand-yellow), var(--shadow-tactile)');
+      return;
+    }
     assert.match(declaration.value, /^(none|var\(--shadow-(1|2|3|tactile|hard)\))$/, `${file}: ${declaration.parent.selector}`);
     if (/^dialog\.modal-panel(?:$|:has\(\.character-detail\)$)/.test(declaration.parent.selector)) {
       modalSurfaces++;

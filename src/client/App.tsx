@@ -1,5 +1,6 @@
 import { RaceMenuPanel } from './RaceMenuPanel.js';
 import { canDismissRaceMenu } from './race-menu-dismissal.js';
+import { handleRaceKeyDown } from './race-keyboard.js';
 import { useRacetrackPreload } from './useRacetrackPreload.js';
 import {useSceneLightingClock} from './useSceneLightingClock.js';
 import type {RoomLightingClock} from './scene-lighting-clock.js';
@@ -13,7 +14,7 @@ import { ScreenDirection } from './ScreenDirection.js';
 import './screen-direction.css';
 import { TrackInfo, TrackDetails } from './TrackInfo.js';
 import { TrackPreview } from './TrackPreview.js';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameAction, Identity, PlayerView, Racer, RoomRole, RoomSummary, RoomView } from '../shared/types.js';
 import { RoomChat, RenameForm } from './RoomChat.js';
 import { STATIONMASTER_CONTACT } from '../shared/security.js';
@@ -44,13 +45,14 @@ import { CharacterOwnership, StepdadTarget, characterContext, currentController 
 import { RaceOrder } from './RaceOrder.js';
 import { showsRaceMoment } from './RaceMoment.js';
 import { EggAbility, EffectiveAbilities } from './CharacterAbilities.js';
-import { ChoiceDock } from './ChoiceDock.js';
+import { ChoiceDock, type ChoiceDockControls } from './ChoiceDock.js';
+import { choiceAction } from './choice-dock.js';
 import './choice-dock.css';
 import { AbilityReveal } from './AbilityReveal.js';
 import './character-details.css';
 import { RulesContent } from './RulesContent.js';
 import { EventLog, PublicEventConnection, type EventLogFocusFilter, type ScoreCategory } from './EventLog.js';
-import { pendingPrompt } from './pending-prompt.js';
+import { pendingPrompt, pendingStatusPillText } from './pending-prompt.js';
 import { FAN_CHARACTERS } from '../shared/fan-expansions.js';
 import { BROWSER_HOST_MODE, checkOwnedRoom, connectRoom, enterRoom, forgetClosedRoom, forgetIdentity, leaveRoom, listRoomDirectory, ownedRoomSnapshots, OWNED_ROOMS_CHANGED, readClosedRoom, readIdentity, readPendingCreation, readRouteIdentity, rememberOwnedRoom, saveIdentity, sendAction, type ConnectionState, type RoomConnection } from './network.js';
 import { applyOwnedRoomProbeResults, hasUnverifiedOwnedRooms, seedOwnedRoomEntries, type OwnedRoomEntry, type OwnedRoomProbeResult } from './owned-room-state.js';
@@ -1065,11 +1067,62 @@ function Race({ continuationNotice, lightingClock,lightingRunning,room, busy: pl
   const playbackLabel = beat?.kind === 'intro' ? '选手入场' : beat?.kind === 'duel-dice' ? '双方决斗掷骰' : beat?.kind === 'dice' ? '正在掷骰' : beat?.kind === 'move' ? beat.motions.some(m => trackMovementDistance(showing.track,m.path)*(showing.trackState?.reversed?-1:1)<0) ? '后退移动' : beat.motions.length > 1 ? '同时移动' : '向前出发' : beat?.kind === 'swap' ? '交换位置' : beat?.kind === 'warp' ? '传送中' : beat?.kind === 'trip' ? '绊倒了！' : beat?.kind === 'score' ? '积分变化' : beat?.kind === 'recover' ? '起身' : beat?.kind === 'eliminate' ? '淘汰' : beat?.kind === 'finish' ? '冲过终点！' : '技能连锁';
   const pendingChoice = !playing && sameStage ? room.pending : undefined;
   useEffect(() => setRacePanel(previous => previous === 'menu' ? undefined : previous), [pendingChoice?.id, room.code, room.phase]);
+  const [preselection, setPreselection] = useState<{ choiceId: string; optionId: string } | null>(null);
+  const [cellPicker, setCellPicker] = useState<{ choiceId: string; node: number } | null>(null);
+  const [cameraCommand, setCameraCommand] = useState<{ id: number; kind: 'self' | 'overview' }>();
+  const dockControls = useRef<ChoiceDockControls>(null);
+  useEffect(() => {
+    setPreselection(null);
+    setCellPicker(null);
+  }, [pendingChoice?.id, room.code, room.round]);
+  const ownChoice = pendingChoice?.playerId === room.selfId && !spectator ? pendingChoice : undefined;
+  const selectedOptionId = preselection && ownChoice?.id === preselection.choiceId && ownChoice.options.some(option => option.id === preselection.optionId) ? preselection.optionId : undefined;
+  const cellPickerNode = cellPicker && ownChoice?.id === cellPicker.choiceId ? cellPicker.node : undefined;
+  const changeCellPicker = (node: number | undefined) => setCellPicker(node !== undefined && ownChoice ? { choiceId: ownChoice.id, node } : null);
+  const selectOption = (optionId: string | undefined) => {
+    if (optionId === undefined) {
+      setPreselection(null);
+      changeCellPicker(undefined);
+      return;
+    }
+    if (!ownChoice || !choiceAction(room, busy, optionId)) return;
+    changeCellPicker(undefined);
+    setPreselection({ choiceId: ownChoice.id, optionId });
+    dockControls.current?.showOptions();
+  };
+  const selectBoardOption = (optionId: string) => {
+    if (ownChoice?.kind === 'track-branch') {
+      const action = choiceAction(room, busy, optionId);
+      if (action) void act(action);
+    } else selectOption(optionId);
+  };
+  const onRaceKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    handleRaceKeyDown(event, {
+      canRoll, busy, pendingChoice: ownChoice, selectedOptionId, settingsOpen,
+      modalOpen: !!document.querySelector('dialog[open], [aria-modal="true"]'),
+      act, selectOption,
+      focusOption: id => dockControls.current?.focusOption(id),
+      closeCellPicker: () => {
+        if (cellPickerNode === undefined) return false;
+        changeCellPicker(undefined);
+        return true;
+      },
+      closeDockDetail: () => dockControls.current?.closeDetail() ?? false,
+      collapseDock: () => dockControls.current?.collapse() ?? false,
+      commandCamera: kind => setCameraCommand(previous => ({ id: (previous?.id ?? 0) + 1, kind })),
+    });
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onRaceKeyDown(event);
+    document.addEventListener('keydown', listener);
+    return () => document.removeEventListener('keydown', listener);
+  }, []);
+  const boardRoom = showing.pending === ownChoice ? showing : { ...showing, pending: ownChoice };
   const qualitySuggestion = useQualitySuggestion({ enabled: !lowQuality && !reduceMotion && online && showing.phase === 'race', blocked: !!racePanel || !!pendingChoice || !!room.pending || presentation.paused || beat?.kind === 'dice' || beat?.kind === 'duel-dice' || beat?.kind === 'intro' || !!beat?.abilityReveal, setLowQuality });
   const actorName = active ? characterName(active.characterId) : '选手';
   const status = room.pause ? '比赛已暂停 · 等待房主恢复' : playing ? `${playbackRacer ? characterName(playbackRacer.characterId) + ' · ' : ''}${playbackLabel}` : pendingPrompt(room) ? pendingPrompt(room) : room.turnStage === 'starting' ? `${actorName} · 正在处理回合开始技能` : mine ? `${actorName} · 轮到你了，掷骰出发` : `${player?.name ?? '选手'}的${actorName}正在行动`;
   return <section className="immersive-race" data-testid="immersive-race">
-    <Suspense fallback={<div className="scene-loading">立体赛场正在就位…</div>}><Board3D lightingClock={lightingClock} lightingRunning={lightingRunning} appearanceMode={appearanceMode} clock={presentation.clock} paused={presentation.paused} room={showing} racers={presentation.racers} beat={beat} queue={presentation.state?.queue} startedAt={presentation.startedAt} durationMs={presentation.durationMs} lowQuality={lowQuality} onQualitySuggestion={qualitySuggestion.onSuggestion} reducedMotion={reduceMotion} muted={muted} onDetail={onDetail} onSkipIntro={presentation.skipStep} onIntroReady={presentation.startIntro} onDiceSettled={presentation.onDiceSettled} introReady={presentation.introReady} choiceBusy={busy} hudSafeArea={hudSafeArea} onChooseRoute={pendingChoice ? optionId => void act({ type: 'choose', choiceId: pendingChoice.id, optionId }) : undefined} /></Suspense>
+    <Suspense fallback={<div className="scene-loading">立体赛场正在就位…</div>}><Board3D lightingClock={lightingClock} lightingRunning={lightingRunning} appearanceMode={appearanceMode} clock={presentation.clock} paused={presentation.paused} room={boardRoom} racers={presentation.racers} beat={beat} queue={presentation.state?.queue} startedAt={presentation.startedAt} durationMs={presentation.durationMs} lowQuality={lowQuality} onQualitySuggestion={qualitySuggestion.onSuggestion} reducedMotion={reduceMotion} muted={muted} onDetail={onDetail} onSkipIntro={presentation.skipStep} onIntroReady={presentation.startIntro} onDiceSettled={presentation.onDiceSettled} introReady={presentation.introReady} choiceBusy={busy} hudSafeArea={hudSafeArea} selectedOptionId={selectedOptionId} onSelectOption={ownChoice ? selectBoardOption : undefined} cellPickerNode={cellPickerNode} onCellPickerChange={changeCellPicker} cameraCommand={cameraCommand} /></Suspense>
     {beat?.abilityReveal && <AbilityReveal key={beat.key} reveal={beat.abilityReveal} onDetail={onDetail} />}
     <div className="race-hud-shell" data-testid="race-hud-shell">
       <div className="race-hud-top">
@@ -1094,7 +1147,7 @@ function Race({ continuationNotice, lightingClock,lightingRunning,room, busy: pl
       </div>
       <div className="race-status-stack">
         {continuationNotice}
-        {showing.phase === 'race' && room.continuation?.stage !== 'voting' && <div className={`race-status-pill ${canRoll ? 'is-mine' : ''}`} role="status" data-testid="animation-phase">{(playing ? playbackRacer : active) && <span className="status-portrait"><Avatar id={(playing ? playbackRacer : active)!.characterId} /></span>}<span className="race-status-copy" title={status}>{room.pause ? '已暂停' : playing ? playbackLabel : (room.pending ? room.pending.playerId === room.selfId ? '你来选' : `${(room.players.find(player => player.id === room.pending!.playerId)?.seat ?? 0) + 1}号选择` : room.waitingFor ? '等待选择' : undefined) || (room.turnStage === 'starting' ? '回合开始技能' : mine ? '轮到你' : `${player ? `${player.seat + 1}号` : ''}行动中`)}</span><Countdown deadline={room.deadline} />{playing && <span className="race-status-skip-group">
+        {showing.phase === 'race' && room.continuation?.stage !== 'voting' && <div className={`race-status-pill ${canRoll ? 'is-mine' : ''}`} role="status" data-testid="animation-phase">{(playing ? playbackRacer : active) && <span className="status-portrait"><Avatar id={(playing ? playbackRacer : active)!.characterId} /></span>}<span className="race-status-copy" title={status}>{room.pause ? '已暂停' : playing ? playbackLabel : pendingStatusPillText(room) ?? (room.waitingFor ? '等待选择' : room.turnStage === 'starting' ? '回合开始技能' : mine ? '轮到你' : `${player ? `${player.seat + 1}号` : ''}行动中`)}</span><Countdown deadline={room.deadline} />{playing && <span className="race-status-skip-group">
           <button type="button" className="skip-step" data-testid="skip-step" disabled={presentation.paused} onClick={presentation.skipStep} aria-label="略过当前段" title="略过当前段">略过</button>
           <button type="button" className={`skip-animation${liveTurn ? ' is-my-turn' : ''}`} data-testid="skip-animation" disabled={presentation.paused} onClick={presentation.fastForward} aria-label={liveTurn ? '快进至我的回合' : '快进至最新赛况'} title={liveTurn ? '快进至我的回合' : '快进至最新赛况'}><Icon kind="skip" size={16} /><span>{liveTurn ? '去我回合' : '快进'}</span></button>
         </span>}</div>}
@@ -1114,7 +1167,7 @@ function Race({ continuationNotice, lightingClock,lightingRunning,room, busy: pl
         <Button className="race-roll-button race-turn-shortcut" data-testid="enter-turn-now" disabled={presentation.paused} onClick={presentation.fastForward}>
           <Icon kind="skip" size={20} /><span>轮到你了 · 立即进入操作</span>{room.deadline && <span className="turn-shortcut-countdown"><Countdown deadline={room.deadline} /></span>}
         </Button>
-      </div> : !playing && showing.phase !== 'race' ? <div className="race-results-overlay"><Results room={showing} busy={busy || !sameStage} closeDisabled={leavingBusy || !canClose} onEnd={onEnd} act={act} onSaveAndRematch={onSaveAndRematch} onDetail={onDetail} onInspectScore={filter => onOpenEventLog(filter)} /></div> : pendingChoice ? <ChoiceDock room={room} busy={busy} act={act} onDetail={onDetail} isMyTurn={isMyTurn} onExpandedChange={onChoiceExpandedChange} /> : showing.phase === 'race' && <div className="floating-roll" data-your-turn={canRoll ? 'true' : undefined}><span className="roll-caption" data-testid={beat?.kind === 'dice' || beat?.kind === 'duel-dice' ? undefined : 'dice-value'}>{!playing && room.lastRoll && <span className="last-roll-numbers" aria-label={`上次骰面 ${room.lastRoll.face}，移动 ${room.lastRoll.distance} 格`}><Icon kind="dice" size={16} /><b>{room.lastRoll.face}</b><Icon kind="move" size={16} /><b>{room.lastRoll.distance}</b><small>格</small></span>}</span>{spectator ? <span className="spectator-race-label">观战中 · 赛况自动同步</span> : <Button className="race-roll-button" data-testid="roll-button" disabled={!canRoll} onClick={() => void act({ type: 'roll' })}><Icon kind="dice" size={27} />{room.continuation?.stage === 'voting' ? '等待投票' : room.pause ? '已暂停' : playing ? '演出中' : busy ? '正在处理…' : canRoll ? '掷骰子' : room.waitingFor || room.pending ? '等待选择' : mine ? '准备中' : `等待${player ? `${player.seat + 1}号` : '选手'}`}</Button>}</div>}
+      </div> : !playing && showing.phase !== 'race' ? <div className="race-results-overlay"><Results room={showing} busy={busy || !sameStage} closeDisabled={leavingBusy || !canClose} onEnd={onEnd} act={act} onSaveAndRematch={onSaveAndRematch} onDetail={onDetail} onInspectScore={filter => onOpenEventLog(filter)} /></div> : ownChoice ? <ChoiceDock room={room} busy={busy} act={act} onDetail={onDetail} isMyTurn={isMyTurn} onExpandedChange={onChoiceExpandedChange} selectedOptionId={selectedOptionId} onSelectOption={selectOption} controlsRef={dockControls} /> : showing.phase === 'race' && <div className="floating-roll" data-your-turn={canRoll ? 'true' : undefined}><span className="roll-caption" data-testid={beat?.kind === 'dice' || beat?.kind === 'duel-dice' ? undefined : 'dice-value'}>{!playing && room.lastRoll && <span className="last-roll-numbers" aria-label={`上次骰面 ${room.lastRoll.face}，移动 ${room.lastRoll.distance} 格`}><Icon kind="dice" size={16} /><b>{room.lastRoll.face}</b><Icon kind="move" size={16} /><b>{room.lastRoll.distance}</b><small>格</small></span>}</span>{spectator ? <span className="spectator-race-label">观战中 · 赛况自动同步</span> : <Button className="race-roll-button" data-testid="roll-button" disabled={!canRoll} onClick={() => void act({ type: 'roll' })}><Icon kind="dice" size={27} />{room.continuation?.stage === 'voting' ? '等待投票' : room.pause ? '已暂停' : playing ? '演出中' : busy ? '正在处理…' : canRoll ? '掷骰子' : room.waitingFor || room.pending ? '等待选择' : mine ? '准备中' : `等待${player ? `${player.seat + 1}号` : '选手'}`}</Button>}</div>}
     </div>
     {racePanel && racePanel !== 'menu' && <Modal title={racePanel === 'scores' ? '累计积分' : racePanel === 'log' ? '事件记录' : '本场赛事与地图'} onClose={() => { setRacePanel(undefined); onClearEventLogFocus(); }}><div className="race-detail-content">{racePanel === 'scores' ? <Scoreboard room={showing} /> : racePanel === 'log' ? <EventLog room={room} focusFilter={eventLogFocus} onClearFocus={onClearEventLogFocus} /> : <TrackDetails room={showing} queue={presentation.state?.queue} />}</div></Modal>}
     {settingsOpen && <RaceMenuPanel onClose={() => setSettingsOpen(false)}><div className="race-menu-content">
