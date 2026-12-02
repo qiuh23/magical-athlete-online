@@ -5,10 +5,16 @@ import bpy,math,json,sys,bmesh
 from pathlib import Path
 from mathutils import Matrix,Vector
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from registry import select_entries
+from stage_export import export_stage
+from articulate import articulate
+from semantic_tags import tag_part, bake_semantic_attributes, MAT_TIER_SATIN, MAT_TIER_MATTE, MAT_TIER_GLOSSY
 base=ROOT/'scripts/generate-second-wind-models.py'
 original_file=__file__;__file__=str(base)
 exec(compile(base.read_text().split('models=[]; roots=[]; edit_roots=[]')[0].replace('(8,6)','(16,10)').replace('cv.resolution_u=3','cv.resolution_u=6').replace('cv.bevel_resolution=1','cv.bevel_resolution=2'),str(base),'exec'))
 __file__=original_file
+exec(compile((ROOT/'scripts/sculpt/priority-shapes.py').read_text(), 'priority-shapes.py', 'exec'))
 OUT=ROOT/'tmp/sculpt-stage';OUT.mkdir(parents=True,exist_ok=True)
 # Common construction tools only; each silhouette below is individually authored.
 def loft(color,rings,tag,sides=20):
@@ -40,9 +46,12 @@ def front_at(host,x,y):
  if hit[0] is None:raise RuntimeError('No facial host at '+str((x,y)))
  return -hit[0].y
 def eye(x,y,z,s=.03,pupilx=0,tilt=0):
- o=O('paper',(x,y,z),(s,s*1.15,s*.36),'eye-white');O('ink',(x+pupilx,y,z+s*.30),(s*.36,s*.60,s*.11),'eye-pupil');return o
+ white=O('paper',(x,y,z),(s,s*1.15,s*.36),'eye-white')
+ pupil=O('ink',(x+pupilx,y,z+s*.30),(s*.36,s*.60,s*.11),'eye-pupil')
+ for part in (white,pupil): tag_part(part, material_tier=MAT_TIER_GLOSSY, preserve_detail=True)
+ return white
 def sole(x,z=.02,color='ink',w=.063,length=.10):
- loft(color,[(x,0,z,w*.75,length*.8),(x,.012,z,w,length),(x,.04,z+.008,w*.96,length*.97),(x,.075,z-.018,w*.67,length*.6)],'sculpted-shoe',16)
+ return tag_part(loft(color,[(x,0,z,w*.75,length*.8),(x,.012,z,w,length),(x,.04,z+.008,w*.96,length*.97),(x,.075,z-.018,w*.67,length*.6)],'sculpted-shoe',16), material_tier=MAT_TIER_GLOSSY)
 def coach():
  # Actual card: green lizard, white varsity jacket, red sleeves/cap, purple megaphone.
  for x in [-.095,.095]:sole(x,color='red')
@@ -70,20 +79,36 @@ def coach():
  O('ink',(.235,.51,.252),(.055,.055,.004),'megaphone-interior');L('violet',[(.235,.48,.16),(.235,.445,.17),(.235,.45,.20)],.012,'megaphone-handle')
  return 'Publisher card p22 viewed: green lizard, white/red varsity jacket, red cap, purple megaphone. Back tailoring/tail pose inferred.'
 def hare():
- # Actual card: sky-blue rabbit, very long swept ears, red nose, protruding incisors.
- for x in [-.11,.11]:sole(x,z=.06,color='aqua',w=.075,length=.13)
- h=loft('aqua',[(0,.045,0,.10,.09),(0,.15,-.01,.16,.12),(0,.3,-.015,.18,.135),(0,.45,0,.15,.11),(0,.56,.005,.105,.09),(0,.69,0,.14,.105),(0,.77,-.005,.11,.085),(0,.79,-.005,.04,.035)],'continuous-rabbit-body',24)
- sn=O('aqua',(0,.64,.09),(.14,.075,.10),'rabbit-muzzle');union([h,sn],'rabbit-cheeks-body',.01,.32)
- for d in [-1,1]:
-  ear=loft('aqua',[(d*.065,.745,-.01,.055,.038),(d*.10,.84,-.045,.057,.035),(d*.16,.95,-.075,.05,.03),(d*.22,1.03,-.10,.035,.023),(d*.255,1.045,-.10,.006,.005)],'swept-ear',16)
-  L('blue',[(d*.075,.79,.015),(d*.12,.89,-.015),(d*.205,1.005,-.065)],.012,'ear-fold',taper=[.4,1,.1])
-  L('aqua',[(d*.115,.46,.02),(d*.19,.40,.05),(d*.15,.38,.14)],.036,'bent-paw-arm');O('aqua',(d*.15,.38,.14),(.045,.04,.036),'paw')
-  for yy in [.365,.387]:L('blue',[(d*.158,yy,.17),(d*.181,yy,.16)],.0035,'paw-fold')
- eye(-.047,.72,.09,.033);eye(.047,.72,.09,.033)
- O('red',(0,.66,.188),(.036,.027,.025),'red-nose');L('ink',[(-.065,.61,.15),(0,.595,.18),(.065,.61,.15)],.0045,'rabbit-mouth')
- for x in [-.017,.017]:B('paper',(x,.577,.177),(.027,.05,.018),'incisor')
- O('aqua',(0,.23,-.13),(.085,.09,.085),'rounded-tail')
- return 'Publisher card p23 viewed: sky-blue rabbit, swept long ears, red nose and incisors. Legs, back and tucked paws inferred.'
+    for x in [-.11,.11]:
+        satin(sole(x,z=.061,color='aqua',w=.079,length=.127))
+    # The forehead, cheek bulge, chin and chest are one continuous loft.
+    # Profile widths ease into each other through the chin instead of pinching at the neck.
+    h=satin(loft('aqua',[(0,.051,.011,.102,.091),(0,.156,-.017,.163,.132),
+                         (0,.285,-.017,.182,.137),(0,.406,-.014,.166,.136),
+                         (0,.492,-.011,.142,.134),(0,.548,.006,.139,.137),
+                         (0,.604,.033,.145,.145),(0,.658,.035,.148,.143),
+                         (0,.717,.006,.151,.122),(0,.769,-.015,.115,.083),
+                         (0,.802,-.027,.061,.053),(0,.817,-.026,.009,.013)],
+                  'rabbit-cheeks-body',28))
+    for d in [-1,1]:
+        satin(loft('aqua',[(d*.065,.757,-.04,.056,.039),(d*.103,.847,-.077,.058,.035),
+                           (d*.16,.969,-.102,.05,.03),(d*.226,1.04,-.141,.034,.024),
+                           (d*.264,1.064,-.162,.006,.005)],'swept-rabbit-ear',16))
+        matte(L('blue',[(d*.073,.804,-.015),(d*.113,.888,-.046),(d*.192,1.012,-.088),
+                        (d*.242,1.043,-.126)],.018,'soft-inner-ear',taper=[.42,1,.73,.06]))
+    arm_pose('aqua','aqua',[(-.116,.46,.02),(-.194,.391,.064),(-.155,.353,.154)],.041,'tucked-left-paw',cloth=False)
+    arm_pose('aqua','aqua',[(.115,.457,.024),(.186,.42,.065),(.175,.453,.15)],.037,'raised-right-paw',cloth=False)
+    for x,y in [(-.153,.35),(.175,.455)]:
+        matte(O('blue',(x,y,.182),(.027,.025,.013),'matte-paw-pad'),detail=True)
+    for x in [-.051,.051]:
+        eye(x,.728,front_at(h,x,.728)+.006,.035,pupilx=.004)
+    gloss(O('red',(0,.662,.178),(.038,.027,.026),'red-rabbit-nose'))
+    face_grin(h,0,.602,.072,.030,corners=.016)
+    for x in [-.019,.019]:
+        gloss(B('paper',(x,.603,.182),(.034,.048,.027),'protruding-incisor'))
+    satin(O('aqua',(0,.219,-.137),(.088,.085,.090),'rounded-rabbit-tail'))
+    return 'Swept-eared rabbit with one uninterrupted head and body surface, glossy incisors and matte paw pads.'
+
 def gunk():
  # Melted goo with asymmetrical drooping face, not a circular badge of spheres.
  rings=[]
@@ -102,27 +127,45 @@ def gunk():
  for x,z in [(-.16,.09),(.19,.015),(-.10,-.08)]:O('green',(x,.063,z),(.025,.012,.022),'slime-bubble')
  return 'Publisher card p23 viewed: olive dripping goo, drooping elongated nose, drowsy eyes and pooled base. Free-standing rear is a project interpretation.'
 def copycat():
- # Two blue cat individuals, staggered rather than identical capsules.
- for k,d in enumerate([-1,1]):
-  x=d*.14;dy=.06 if k==0 else 0
-  for dx in [-.05,.05]:sole(x+dx,color='blue',w=.038,length=.064)
-  loft('blue',[(x,.055,0,.08,.065),(x,.16,0,.11,.085),(x,.32+dy,0,.10,.075),(x,.43+dy,0,.085,.067),(x,.47+dy,0,.075,.06)],'cat-torso-'+str(k),16)
-  h=loft('blue',[(x,.43+dy,0,.07,.055),(x,.47+dy,.005,.115,.075),(x,.54+dy,0,.12,.085),(x,.64+dy,0,.10,.07),(x,.67+dy,0,.065,.045)],'cat-head-'+str(k),20)
-  for dd in [-1,1]:
-   ear=loft('blue',[(x+dd*.075,.62+dy,-.005,.047,.035),(x+dd*.094,.70+dy,-.01,.033,.022),(x+dd*.108,.74+dy,-.015,.004,.004)],'cat-ear',12)
-   L('ink',[(x+dd*.083,.65+dy,.025),(x+dd*.10,.706+dy,.006)],.006,'ear-inset')
-   eye(x+dd*.045,.575+dy,.075,.024,pupilx=.004)
-  O('paper',(x,.515+dy,.072),(.061,.032,.025),'muzzle');O('ink',(x,.537+dy,.097),(.014,.011,.009),'nose')
-  L('ink',[(x-.035,.508+dy,.093),(x,.497+dy,.10),(x+.035,.508+dy,.093)],.0035,'cat-smirk')
-  for dd in [-1,1]:
-   for yy in [.512,.53]:L('ink',[(x+dd*.055,yy+dy,.08),(x+dd*.10,yy+dy+.005,.057)],.0025,'cheek-stripe')
-  # White collar and yellow/purple striped tie distinguish clothed torsos.
-  for dd in [-1,1]:L('paper',[(x+dd*.055,.44+dy,.055),(x+dd*.025,.408+dy,.078)],.016,'shirt-collar')
-  loft('yellow',[(x,.27+dy,.086,.016,.006),(x,.30+dy,.085,.025,.008),(x,.41+dy,.073,.012,.007)],'tie',8)
-  for yy in [.31,.35,.39]:L('violet',[(x-.016,yy+dy,.094),(x+.015,yy+dy-.012,.094)],.006,'tie-stripe')
-  L('blue',[(x+d*.07,.34,0),(x+d*.12,.28,.015),(x+d*.12,.24,.065)],.023,'outer-arm')
-  L('blue',[(x,.17,-.06),(x+d*.10,.20,-.13),(x+d*.115,.34,-.10)],.022,'curled-cat-tail',taper=[1.2,1,.15])
- return 'Publisher card p22 viewed: two blue cats with white collars and yellow/purple ties. Staggered heights and complete backs/tails are project sculpt interpretation.'
+    for d,skin,tie in [(-1,'aqua','violet'),(1,'blue','yellow')]:
+        x=d*.171
+        z=-.021 if d<0 else .019
+        stretch=1.116 if d<0 else 1
+        before=set(current['root'].children)
+        for dx in [-.047,.047]:
+            sole(x+dx,z=z,color='ink',w=.039,length=.066)
+        satin(loft(skin,[(x,.05,z,.076,.062),(x,.163,z,.105,.077),(x,.305,z,.097,.073),
+                         (x,.394,z,.086,.064),(x,.442,z,.064,.051)],'cat-body',17))
+        h=satin(loft(skin,[(x,.416,z,.068,.051),(x,.46,z+.005,.109,.073),
+                           (x,.545,z,.115,.083),(x,.624,z-.006,.101,.071),
+                           (x,.661,z-.012,.070,.048)],'copycat-head',20),detail=True)
+        for side in [-1,1]:
+            satin(loft(skin,[(x+side*.076,.616,z-.008,.041,.029),
+                             (x+side*.095,.691,z-.017,.034,.023),
+                             (x+side*.109,.766,z-.025,.006,.005)],'pointed-cat-ear',12),detail=True)
+            matte(L('violet',[(x+side*.076,.642,z+.022),(x+side*.097,.698,z+.006),
+                              (x+side*.107,.743,z-.010)],.013,'inner-cat-ear',taper=[.5,1,.05]))
+            eye(x+side*.044,.573,front_at(h,x+side*.044,.573)+.006,.025,pupilx=.004)
+        satin(O('paper',(x,.508,z+.072),(.070,.045,.031),'cream-cat-muzzle'),detail=True)
+        gloss(O('ink',(x,.535,z+.099),(.021,.013,.013),'cat-nose'))
+        mouth_volume(x,.494,z+.103,.037,.012,corners=.012,skew=d*.005,name='cat-smile')
+        for side in [-1,1]:
+            matte(L('paper',[(x+side*.063,.436,z+.048),(x+side*.028,.394,z+.078)],
+                    .019,'folded-cat-collar'))
+        matte(fin(tie,[(x-.014,.392,z+.082),(x+.015,.392,z+.082),(x+.026,.307,z+.09),
+                       (x,.283,z+.092),(x-.023,.315,z+.09)],'contrasting-cat-tie',.020))
+        for yy in [.326,.359]:
+            matte(L('ink' if d<0 else 'violet',[(x-.018,yy,z+.101),(x+.015,yy-.013,z+.101)],.006,'tie-diagonal'))
+        if d<0:
+            arm_pose(skin,skin,[(x-.077,.35,z),(x-.121,.27,z+.028),(x-.086,.231,z+.09)],.026,'cat-hand-at-hip',cloth=False)
+        else:
+            arm_pose(skin,skin,[(x+.08,.354,z),(x+.117,.31,z+.04),(x+.143,.348,z+.10)],.025,'cat-greeting-paw',cloth=False)
+        satin(L(skin,[(x,.154,z-.053),(x+d*.074,.211,z-.132),(x+d*.099,.344,z-.11)],
+                .025,'differently-curled-tail',taper=[1.2,1,.04]))
+        for part in set(current['root'].children)-before:
+            part.data.transform(Matrix.Diagonal((1,1,stretch,1)))
+    return 'Two sky-blue and indigo cats with offset ears and poses, contrasting ties and a continuous gap between their heads.'
+
 BUILDERS={'coach':coach,'hare':hare,'gunk':gunk,'copycat':copycat}
 exec(compile((ROOT/'scripts/sculpt/design-samples-extra.py').read_text(),str(ROOT/'scripts/sculpt/design-samples-extra.py'),'exec'))
 exec(compile((ROOT/'scripts/sculpt/design-originals.py').read_text(),str(ROOT/'scripts/sculpt/design-originals.py'),'exec'))
@@ -130,42 +173,29 @@ exec(compile((ROOT/'scripts/sculpt/design-second-wind.py').read_text(),str(ROOT/
 exec(compile((ROOT/'scripts/sculpt/design-extra-mile.py').read_text(),str(ROOT/'scripts/sculpt/design-extra-mile.py'),'exec'))
 exec(compile((ROOT/'scripts/sculpt/design-leaf.py').read_text(),str(ROOT/'scripts/sculpt/design-leaf.py'),'exec'))
 exec(compile((ROOT/'scripts/sculpt/design-wurstii.py').read_text(),str(ROOT/'scripts/sculpt/design-wurstii.py'),'exec'))
-ids=[a.split('=',1)[1]for a in sys.argv if a.startswith('--id=')] or list(BUILDERS)
-for id in ids:
+bpy.context.preferences.filepaths.file_preview_type='NONE'
+bpy.context.preferences.filepaths.save_version=0
+for row in select_entries(sys.argv):
+ id=row['id']
  for old in list(bpy.data.objects):bpy.data.objects.remove(old,do_unlink=True)
  for act in list(bpy.data.actions):bpy.data.actions.remove(act)
  root=bpy.data.objects.new('EDIT-'+id,None);scene.collection.objects.link(root);current={'id':id,'root':root}
  reference=BUILDERS[id]()
- # Match each previous relative stature; don't equalize all characters.
- baseline=json.loads((ROOT/'docs/sculpt-20261024/coverage.json').read_text());row=next(r for r in baseline['rows']if r['id']==id);height=row['baseline']['bounds']['size'][1]
- bpy.context.view_layer.update();points=[o.matrix_world@Vector(v)for o in root.children for v in o.bound_box];lo=Vector([min(v[k]for v in points)for k in range(3)]);hi=Vector([max(v[k]for v in points)for k in range(3)]);dim=hi-lo;factor=min(height/dim.z,.59/dim.x,.59/dim.y);matrix=Matrix.Diagonal((factor,factor,factor,1))@Matrix.Translation(Vector((-(lo.x+hi.x)/2,-(lo.y+hi.y)/2,-lo.z)))
- for o in root.children:o.data.transform(matrix)
- # Preserve fine facial/accessory features when producing the economy tier.
- wheel_counter=0
- for ob in root.children:
-  if ob.type=='MESH':
-   at=ob.data.attributes.get('sculpt_detail') or ob.data.attributes.new('sculpt_detail','FLOAT','POINT')
-   important=any(t in ob.name for t in ['eye','pupil','tooth','teeth','smile','mouth','whisker','nostril','nose','flower','spectacle'])
-   for v in at.data:v.value=1.0 if important else 0.0
-   rigid=ob.data.attributes.get('sculpt_rigid') or ob.data.attributes.new('sculpt_rigid','FLOAT','POINT')
-   is_prop=any(t in ob.name for t in ['staff','rapier','sword','wand','megaphone','calculator','held-','fake-wheel','conjured-die','stirring-rod','mirror','shovel','sceptre','recliner','tree-trunk','hanging-branch','portal-rim'])
-   for v in rigid.data:v.value=1.0 if is_prop else 0.0
-   tag=ob.name.removeprefix('GEO-'+id+'-');wheel=0
-   if id=='speed-demon' and ('motorcycle-tire' in tag or 'motorcycle-spoke' in tag):wheel=1 if sum(v.co.y for v in ob.data.vertices)/len(ob.data.vertices)<0 else 2
-   elif id=='third-wheel' and ('wheel-tire' in tag or 'wheel-spoke' in tag or 'wheel-hub' in tag):wheel=1
-   elif id=='show-off' and 'skate-wheel' in tag:wheel_counter+=1;wheel=wheel_counter
-   elif id=='leaf-race-car' and 'car-wheel-' in tag:
-    cx=sum(v.co.x for v in ob.data.vertices)/len(ob.data.vertices);cy=sum(v.co.y for v in ob.data.vertices)/len(ob.data.vertices);wheel=1+(1 if cx>0 else 0)+(2 if cy>0 else 0)
-   attr=ob.data.attributes.get('sculpt_wheel')or ob.data.attributes.new('sculpt_wheel','FLOAT','POINT')
-   for v in attr.data:v.value=float(wheel)
- game=merge_game(root,id);game['edition']=row['edition']
+ bake_semantic_attributes(root,id,row)
+ game=merge_game(root,id,height_limit=row['heightTarget']*row['distantBoost'],footprint=.5899)
+ game['edition']=row['edition']
  total=sum(sum(len(p.vertices)-2 for p in ob.data.polygons)for ob in game.children if ob.type=='MESH')
- limit=9300 if row['edition']=='original'else 7800
+ limit=3950 if row['edition']=='original'else 7800
  if total>limit:
   for ob in game.children:
    if ob.type=='MESH':
     bpy.context.view_layer.objects.active=ob;mod=ob.modifiers.new('Per-character mobile export cap','DECIMATE');mod.ratio=limit/total;bpy.ops.object.modifier_apply(modifier=mod.name)
  if row['edition']=='wurstii':
+  points = [v.co for obj in game.children for v in obj.data.vertices]
+  center = [(min(v[i] for v in points) + max(v[i] for v in points)) / 2 for i in range(2)]
+  offset = Matrix.Translation((-center[0], -center[1], 0))
+  for obj in [*root.children, *game.children]:
+   obj.data.transform(offset)
   meshes=[o for o in game.children if o.type=='MESH'];palette=bpy.data.materials.new('sculpt_vertex_palette');palette.use_nodes=True
   bsdf=next(node for node in palette.node_tree.nodes if node.type=='BSDF_PRINCIPLED');bsdf.inputs['Base Color'].default_value=(1,1,1,1);bsdf.inputs['Roughness'].default_value=.74
   color_node=palette.node_tree.nodes.new('ShaderNodeVertexColor');color_node.layer_name='SculptColor';palette.node_tree.links.new(color_node.outputs['Color'],bsdf.inputs['Base Color'])
@@ -176,32 +206,14 @@ for id in ids:
   select(meshes);bpy.context.view_layer.objects.active=meshes[0];bpy.ops.object.join();bpy.context.object.parent=game;bpy.context.object.name=id+'_vertex_sculpt'
  for mat in MATS.values():
   bs=next(node for node in mat.node_tree.nodes if node.type=='BSDF_PRINCIPLED');bs.inputs['Roughness'].default_value=.74;bs.inputs['Coat Weight'].default_value=.025
- motion={'__file__':str(ROOT/'scripts/refine-racer-motion.py'),'__name__':'racer_motion'};exec(compile(Path(motion['__file__']).read_text(),motion['__file__'],'exec'),motion);motion['LONG'].add('wurstii-magikarp')
- for value in ['speed-demon','show-off','leaf-race-car']:motion['WHEEL'].add(value)
- for value in ['leaf-dark-horse','leaf-lonely-wolf','wurstii-frogger']:motion['QUAD'].add(value)
- for value in ['leaf-catfish','leaf-loan-shark','leaf-spiteful-spirit','leaf-triangle-man','extra-mile-snake-eyes','extra-mile-whisper','extra-mile-oddball','extra-mile-shuffler','wurstii-bullet-bill','wurstii-piranha-plant','wurstii-fluffin-puffins']:motion['LONG'].add(value)
- for value in ['nemesis','soulmate']:motion['FLOAT'].discard(value)
- motion['FLOAT'].discard('mush');motion['LONG'].add('mush')
- if row['edition']=='original':
-  for key in ['FLOAT','LONG','WHEEL','QUAD']:motion[key].discard(id)
-  for key,values in {'FLOAT':['blimp','mastermind'],'LONG':['banana','gunk','flip-flop','hypnotist','inchworm','lovable-loser','stickler','suckerfish'],'WHEEL':['third-wheel'],'QUAD':['centaur','leaptoad','scoocher']}.items():
-   if id in values:motion[key].add(id)
- arm=motion['rig'](game,id,id+'-' if row['edition']=='original' else '');joint={'__file__':str(ROOT/'scripts/sculpt/articulate.py')};exec(compile(Path(joint['__file__']).read_text(),joint['__file__'],'exec'),joint);joint['articulate'](game,arm,id,id+'-' if row['edition']=='original' else '')
- # Rigid held accessories must follow the same hand/body transform, not
- # bend at the generic head-height weighting boundary.
- for ob in game.children:
-  if ob.type=='MESH' and ob.data.attributes.get('sculpt_rigid'):
-   attr=ob.data.attributes['sculpt_rigid'];indices=[v.index for v in ob.data.vertices if attr.data[v.index].value>.5]
-   for vg in ob.vertex_groups:vg.remove(indices)
-   bone=id+('_arm_R' if id=='coach' else '_body')
-   if indices:ob.vertex_groups[bone].add(indices,1,'REPLACE')
- if id=='leaf-revolutionary':
-  for ob in game.children:
-   if ob.type=='MESH' and 'brown' in ob.name:
-    for vg in ob.vertex_groups:vg.remove(list(range(len(ob.data.vertices))))
-    ob.vertex_groups[id+'_body'].add(list(range(len(ob.data.vertices))),1,'REPLACE')
- select([game,*game.children]);params=dict(filepath=str(OUT/(id+'.glb')),export_format='GLB',use_selection=True,export_yup=True,export_apply=False,export_animations=True,export_animation_mode='NLA_TRACKS',export_nla_strips=True,export_frame_range=False,export_force_sampling=False,export_extras=True,export_skins=True,export_texcoords=False)
- allowed=bpy.ops.export_scene.gltf.get_rna_type().properties.keys();bpy.ops.export_scene.gltf(**{k:v for k,v in params.items()if k in allowed})
+ motion={'__file__':str(ROOT/'scripts/refine-racer-motion.py'),'__name__':'racer_motion'};exec(compile(Path(motion['__file__']).read_text(),motion['__file__'],'exec'),motion)
+ profile={'QUAD':'quadruped','WHEEL':'wheel'}.get(row['motionProfile'],row['motionProfile'].lower())
+ prefix=id+'-' if row['edition']=='original' else ''
+ arm=motion['rig'](game,id,prefix,profile,head_joint_height=row.get('headJointHeight',.61),fall_squash=row.get('fallSquash',False))
+
+ articulate(game,arm,id,prefix)
+ for track in arm.animation_data.nla_tracks: track.mute=False
+ export_stage(game,OUT/(id+'.glb'),export_attributes=True)
  for o in [root,*root.children]:o.hide_render=True;o.hide_set(True)
  for datablocks in [bpy.data.meshes,bpy.data.curves,bpy.data.armatures]:
   for item in list(datablocks):

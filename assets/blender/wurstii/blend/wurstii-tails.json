@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-tails.glb",
   "portrait": "/avatars/wurstii/wurstii-tails.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-tails.blend",
-  "bytes": 57144,
+  "bytes": 56264,
   "triangles": 4696,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9186376684485397,
-    0.48707541123691517
+    0.5899227881710257,
+    0.9031647836830812,
+    0.47889645783346113
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-tails.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Tails: orange fox, white muzzle/chest/gloves, red-white shoes and TWO large independently sculpted white-tipped tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "14d61a37997df21ab13382e199db20f99b973e0340efbb4685fe9d624d57f607",
-  "glbSha256": "0cf92c404a29486a28508c4a52b94eb8cc2f25d92003c21d687536fd98459dc3",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "7ef2f1f19942e127cedf1a399afb1f3345dc3c95d8f4f7fed63ce3bde1e4c6bd",
+  "glbSha256": "575487ba69d22a784346f17d632cb679e40c0c1f3ad164340241f7aedc4e1d9a",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Tails: orange fox, white muzzle/chest/gloves, red-white shoes and TWO large independently sculpted white-tipped tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 41332,
+    "triangles": 2416,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.9031647836830812,
+      0.47889645783346113
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-tails-economy.glb",
+    "glbSha256": "c43142c42dfd8f7d1687679571a0bdfe83f84604e7195a309a62485fc3bdb7bb",
+    "reductionPct": 48.5519591141397,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

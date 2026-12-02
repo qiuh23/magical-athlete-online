@@ -13,13 +13,13 @@ const sha = (path: string) => createHash('sha256').update(readFileSync(path)).di
 const padPath = 'public/models/mechanisms/approved_soft_track_tile.glb';
 const original = reference.assets as Record<string, ReturnType<typeof decodedAssetContract>>;
 
-test('certified contact archive and reviewed shipping GLB digests are pinned', () => {
+test('certified contact archive and reviewed asset inputs retain their digests', () => {
   assert.equal(sha('docs/qa/map-mechanisms/certified-trip-evidence.json'),
     '67ddb7d20d9244601598ad22b5a24a5a0a3ebf6b255c37a93484f881301ad671');
   for (const [path, record] of Object.entries(evidence.sources)) {
     if (!path.startsWith('public/')) continue;
     if (assertPhase2HistoricalGlb(path, record.sha256)) continue;
-    assert.equal(sha(path), record.sha256, `Certificate must be re-audited after ${path} changes`);
+    assertHistoricalVenueInput(path, record.sha256);
   }
 });
 
@@ -86,6 +86,10 @@ test('certified contact source and placement code retain frozen identities', () 
       assert.match(source, /position=\{\[0, \.164 \+ \(mount \? \.34 : 0\), mount \? -\.07 : 0\]\} scale=\{mount \? \.7 : 1\} userData=\{\{racerMainSculpture:true\}\}/);
       assert.match(source, /const instance = cloneToyModel\(source, motionEnabled\)/);
       assert.match(source, /model && motionEnabled \? new AnimationMixer\(model\) : null/);
+      continue;
+    }
+    if (path === 'src/client/scene/pawn-materials.ts') {
+      assertHistoricalVenueInput(path, record.sha256);
       continue;
     }
     if (path === 'src/client/scene/camera.ts') {

@@ -3,15 +3,15 @@
   "node": "toy_doppelgangster",
   "url": "/models/second-wind/doppelgangster.glb",
   "avatar": "/avatars/second-wind/doppelgangster.svg",
-  "bytes": 77708,
-  "triangles": 7794,
+  "bytes": 80652,
+  "triangles": 7790,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.819635620757914,
-    0.22089297158726767
+    0.5897091497932402,
+    0.7945799237304927,
+    0.23917355544090446
   ],
-  "pivotY": 0,
+  "pivotY": -3.051850947599719e-05,
   "animations": [
     "idle",
     "move",
@@ -19,7 +19,7 @@
     "fall",
     "recover"
   ],
-  "recognition": "Registered image viewed: two orange long-nosed gangsters in purple pinstripe suits/fedoras, red ties and roses. Separate staggered bodies, hands and full suit backs.",
+  "recognition": "Two staggered gangsters with violet and charcoal coats, opposed fedora tilts and separate closed expressions.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "referenceChecked": true,
   "referenceImage": "https://johnnlds.github.io/Magical-Athlete-Racers/images/expansion/Doppelgangster.png",
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "Registered image viewed: two orange long-nosed gangsters in purple pinstripe suits/fedoras, red ties and roses. Separate staggered bodies, hands and full suit backs.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Two staggered gangsters with violet and charcoal coats, opposed fedora tilts and separate closed expressions.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "e6f51e36dfaa18fc9df65d97f8be3dfa08259217b7b54f195b98e4e7cc13eb69",
-  "glbSha256": "6fa60b4154babd705ea7c85d1944b7a47a927d1cee8236708b02c8f3939a15fd",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "75c504468ca2d5caa29395a58e9eac0353b983b8c5e57e7ee7ba874febb2fc5e",
+  "glbSha256": "53b73b81bcd81414f99f6169f79e7762ab6ffb4c1c22ec919a54a5d5b867b85b",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 51880,
+    "triangles": 3940,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5872066408276619,
+      0.793267627784825,
+      0.2383190404980621
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/doppelgangster-economy.glb",
+    "glbSha256": "6bd1a224a12c8c5cd28c8dbe0c3da807becb83cf9871b0a46d88ac6767fa1b17",
+    "reductionPct": 49.42233632862645,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -2,13 +2,13 @@
   "id": "extra-mile-marksman",
   "node": "toy_extra-mile-marksman",
   "url": "/models/extra-mile/extra-mile-marksman.glb",
-  "bytes": 41940,
-  "triangles": 3882,
+  "bytes": 48588,
+  "triangles": 4708,
   "draws": 1,
   "bounds": [
-    0.5529343546861172,
-    0.9800103928338197,
-    0.48524428620694826
+    0.5898922696615497,
+    0.7761162249481629,
+    0.38972136600848417
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-marksman.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-marksman.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: white long-beaked bird archer, yellow legs and beak, white crest and tail, wooden bow and arrow. Nonfunctional miniature prop is held across two folded wings.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "d3892abc3884912ff35582119861f2daa450abc37e03363a0ce031513e3f1d10",
-  "glbSha256": "15064dc54c9f592697b16eb3c7982ee4e891feeb0325cd543bfc3d1af37949ac",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "15a20ac363c730fd80c3a0aa8bfad5ca5f2aa5c40baf6f04954224bfa3d64e2e",
+  "glbSha256": "fc903698785dcdcc0d15c574a24bac288551247046fc3077f50bd6952a20f985",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 38264,
+    "triangles": 2422,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898312326425977,
+      0.7761162249481629,
+      0.38950773644215214
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-marksman-economy.glb",
+    "glbSha256": "bf84cd7156d07594ec7d12a3e004ec9e639660b529d92572fa035dbda6852940",
+    "reductionPct": 48.55564995751912,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

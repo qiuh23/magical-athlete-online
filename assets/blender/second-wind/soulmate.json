@@ -3,13 +3,13 @@
   "node": "toy_soulmate",
   "url": "/models/second-wind/soulmate.glb",
   "avatar": "/avatars/second-wind/soulmate.svg",
-  "bytes": 42464,
+  "bytes": 43396,
   "triangles": 3772,
   "draws": 1,
   "bounds": [
     0.5686208685567797,
     0.9800103928338197,
-    0.5216223561909652
+    0.5216528889790342
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "float",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: yellow lovestruck creature with very large heart pupils, pink nose, tongue smile and curled tail. Entire closed side/back and sculpted heart pupils reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "afc45b8abaafc1558e75098df221070903e7f5c16cd69637a3b7658a515dc813",
-  "glbSha256": "0841b04018a0c33bb22b4a4aa3fc5c019bf564ec7445437953bfdae390c8e215",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "183d9548aee0fb05d152f02b7a5387705f9375e09e2829ff96580c6b12a34e74",
+  "glbSha256": "14b34653a302d6f4e67c60e1553a698d14a1c59fddd646684799e827eca6fef2",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 33224,
+    "triangles": 1946,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5686208685567797,
+      0.9800103928338197,
+      0.5202795560526143
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/soulmate-economy.glb",
+    "glbSha256": "ab1f917347f01c170b85ea3f8e72deb00d148e87a18fd89da0496c921da10cf9",
+    "reductionPct": 48.40933191940615,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

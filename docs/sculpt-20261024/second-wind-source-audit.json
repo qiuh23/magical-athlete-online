@@ -1,5 +1,6 @@
 {
-  "version": "authored-20261024",
+  "version": "phase6-20261202",
+  "generator": "Blender 5.3.0",
   "passed": true,
   "sources": [
     {
@@ -12,18 +13,18 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-bite-mark-uneasy-mouth-259",
+          "part": "GEO-bite-mark-uneasy-mouth-121",
           "kind": "mouth",
-          "nearestGap": 1.2554209206427913e-05,
-          "furthestGap": 0.0246226005256176,
+          "nearestGap": 1.2540139323391486e-05,
+          "furthestGap": 0.02462269365787506,
           "sampleCount": 86
         }
       ],
-      "stageSourceSha256": "d817b08662548fec8c9b17c4cd0768cb2dec1066612ddaa3906c29c652c12395",
+      "stageSourceSha256": "78b50a406442c34ab30d09df1b9442f2495d71f8bfcbc880853608ef7aa729ae",
       "source": "assets/blender/second-wind/bite-mark.blend",
-      "sourceSha256": "d817b08662548fec8c9b17c4cd0768cb2dec1066612ddaa3906c29c652c12395",
+      "sourceSha256": "78b50a406442c34ab30d09df1b9442f2495d71f8bfcbc880853608ef7aa729ae",
       "glb": "public/models/second-wind/bite-mark.glb",
-      "glbSha256": "9e5ae2a4d87cf193a17c9e64bcf658b19057abcd7396c83e5271997e3fc27e47"
+      "glbSha256": "e32a280c61112f9b69d11d1d244aec5638574f68533d45b7661f8451624b5d26"
     },
     {
       "id": "blunderdog",
@@ -35,25 +36,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-blunderdog-eye-white-1081",
+          "part": "GEO-blunderdog-eye-white-137",
           "kind": "eye",
-          "nearestGap": 0.0003501476312521845,
-          "furthestGap": 0.012452833354473114,
+          "nearestGap": 0.00034425556077621877,
+          "furthestGap": 0.012243211269378662,
           "sampleCount": 146
         },
         {
-          "part": "GEO-blunderdog-eye-white-1087",
+          "part": "GEO-blunderdog-eye-white-143",
           "kind": "eye",
-          "nearestGap": 0.00035014000604860485,
-          "furthestGap": 0.012452840805053711,
+          "nearestGap": 0.00034425556077621877,
+          "furthestGap": 0.012243196368217468,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "07efc51909af7188eb0c4550bfb61ab4c8d0b452989b1d634df884ddb6422e92",
+      "stageSourceSha256": "9f063706d7222b855bad9925fa66e5967add5d9a46e4798f7acc9b66cfd4010d",
       "source": "assets/blender/second-wind/blunderdog.blend",
-      "sourceSha256": "07efc51909af7188eb0c4550bfb61ab4c8d0b452989b1d634df884ddb6422e92",
+      "sourceSha256": "9f063706d7222b855bad9925fa66e5967add5d9a46e4798f7acc9b66cfd4010d",
       "glb": "public/models/second-wind/blunderdog.glb",
-      "glbSha256": "e594780f71ea90ea5ae1e99205768e5e6f959cad2bfc8adfa300f5ca84e561fd"
+      "glbSha256": "d9569534b3372f8853992679e315e71dcbbb5ace9040da86c6c6d569f076d1bd"
     },
     {
       "id": "cheatah",
@@ -65,25 +66,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-cheatah-eye-white-1097",
+          "part": "GEO-cheatah-eye-white-149",
           "kind": "eye",
-          "nearestGap": 7.848942914279178e-05,
-          "furthestGap": 0.019780227914452553,
+          "nearestGap": 7.679132249904796e-05,
+          "furthestGap": 0.019446924328804016,
           "sampleCount": 146
         },
         {
-          "part": "GEO-cheatah-eye-white-1099",
+          "part": "GEO-cheatah-eye-white-151",
           "kind": "eye",
-          "nearestGap": 9.710111771710217e-05,
-          "furthestGap": 0.0198659785091877,
+          "nearestGap": 9.559393947711214e-05,
+          "furthestGap": 0.019531501457095146,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "fce336e520046332f5a219737f6e8f67d4080ba4318683aaf1bc5552022b660e",
+      "stageSourceSha256": "98a3366632eea41645a3b359779cd30af5eb433f7cfa773c4565f20a7de435f7",
       "source": "assets/blender/second-wind/cheatah.blend",
-      "sourceSha256": "fce336e520046332f5a219737f6e8f67d4080ba4318683aaf1bc5552022b660e",
+      "sourceSha256": "98a3366632eea41645a3b359779cd30af5eb433f7cfa773c4565f20a7de435f7",
       "glb": "public/models/second-wind/cheatah.glb",
-      "glbSha256": "3f5df0366256aa2b84428211741cecb3c363e46ce9a3cc1d609a4c93006b8bc0"
+      "glbSha256": "df77030c46016aac593022f855d327e7906b6534d6205088ecd4efbd6c8b411b"
     },
     {
       "id": "critic",
@@ -95,25 +96,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-critic-eye-white-1134",
+          "part": "GEO-critic-eye-white-10",
           "kind": "eye",
-          "nearestGap": 3.680651934701018e-05,
-          "furthestGap": 0.0234533678740263,
+          "nearestGap": 3.628772174124606e-05,
+          "furthestGap": 0.023058386519551277,
           "sampleCount": 146
         },
         {
-          "part": "GEO-critic-eye-white-1136",
+          "part": "GEO-critic-eye-white-12",
           "kind": "eye",
-          "nearestGap": 7.775773701723665e-05,
-          "furthestGap": 0.023372193798422813,
+          "nearestGap": 7.631340849911794e-05,
+          "furthestGap": 0.022978877648711205,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "69eb53ca1d6364b9e339f11257e640dbe84f03323724a8480a214a73b96fe581",
+      "stageSourceSha256": "ee225c15e2a4581dd95a7b24e32c9aba4a60fbe1607366e09c1c8036ee9ac930",
       "source": "assets/blender/second-wind/critic.blend",
-      "sourceSha256": "69eb53ca1d6364b9e339f11257e640dbe84f03323724a8480a214a73b96fe581",
+      "sourceSha256": "ee225c15e2a4581dd95a7b24e32c9aba4a60fbe1607366e09c1c8036ee9ac930",
       "glb": "public/models/second-wind/critic.glb",
-      "glbSha256": "c0b6d667ba55137e6dca629ac5fec8124e427d6e8d3d3cf13269cca68ba89202"
+      "glbSha256": "bd1863c5e5b3499d5b1c9fc0b372a428c2fce5d8203dc332df671fb7d5dd085d"
     },
     {
       "id": "diva",
@@ -124,55 +125,69 @@
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
-      "stageSourceSha256": "e1c5e74ef63a0101b010fd9e0a8c1d9eb32d19e8a97104b9092fb8aeb04e5de4",
+      "stageSourceSha256": "e200b6c2a8748a6dff5101033682eed3db5e8ef39b660a2078898f64a06f9960",
       "source": "assets/blender/second-wind/diva.blend",
-      "sourceSha256": "e1c5e74ef63a0101b010fd9e0a8c1d9eb32d19e8a97104b9092fb8aeb04e5de4",
+      "sourceSha256": "e200b6c2a8748a6dff5101033682eed3db5e8ef39b660a2078898f64a06f9960",
       "glb": "public/models/second-wind/diva.glb",
-      "glbSha256": "1799347378ef26d37727d105e4a63df35ff93f59bc6020c7aae2ff38c1dea6c4"
+      "glbSha256": "aff904bc53e7cca74605dc0c3579eb8fbf8c2b2e9a44c2428c2d455e335b7868"
     },
     {
       "id": "doppelgangster",
-      "editableParts": 40,
-      "gameMeshes": 5,
+      "editableParts": 50,
+      "gameMeshes": 9,
       "bones": 5,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-doppelgangster-eye-white-1170",
+          "part": "GEO-doppelgangster-eye-white-23",
           "kind": "eye",
-          "nearestGap": 0.00014341114729177207,
-          "furthestGap": 0.01113983802497387,
+          "nearestGap": 1.203433293994749e-05,
+          "furthestGap": 0.013089645653963089,
           "sampleCount": 146
         },
         {
-          "part": "GEO-doppelgangster-eye-white-1172",
+          "part": "GEO-doppelgangster-eye-white-25",
           "kind": "eye",
-          "nearestGap": 0.00012278431677259505,
-          "furthestGap": 0.011160030029714108,
+          "nearestGap": 8.65946367412107e-06,
+          "furthestGap": 0.013064686208963394,
           "sampleCount": 146
         },
         {
-          "part": "GEO-doppelgangster-eye-white-1190",
+          "part": "GEO-doppelgangster-eye-white-48",
           "kind": "eye",
-          "nearestGap": 0.0001436484744772315,
-          "furthestGap": 0.011139599606394768,
+          "nearestGap": 1.1870430171256885e-05,
+          "furthestGap": 0.013078787364065647,
           "sampleCount": 146
         },
         {
-          "part": "GEO-doppelgangster-eye-white-1192",
+          "part": "GEO-doppelgangster-eye-white-50",
           "kind": "eye",
-          "nearestGap": 0.0001230340130859986,
-          "furthestGap": 0.011159784160554409,
+          "nearestGap": 8.6062300397316e-06,
+          "furthestGap": 0.013053799979388714,
           "sampleCount": 146
+        },
+        {
+          "part": "GEO-doppelgangster-sculpted-mouth-28",
+          "kind": "mouth",
+          "nearestGap": 0.0009233765886165202,
+          "furthestGap": 0.014889223501086235,
+          "sampleCount": 120
+        },
+        {
+          "part": "GEO-doppelgangster-sculpted-mouth-53",
+          "kind": "mouth",
+          "nearestGap": 0.0009209097479470074,
+          "furthestGap": 0.014851872809231281,
+          "sampleCount": 120
         }
       ],
-      "stageSourceSha256": "e6f51e36dfaa18fc9df65d97f8be3dfa08259217b7b54f195b98e4e7cc13eb69",
+      "stageSourceSha256": "75c504468ca2d5caa29395a58e9eac0353b983b8c5e57e7ee7ba874febb2fc5e",
       "source": "assets/blender/second-wind/doppelgangster.blend",
-      "sourceSha256": "e6f51e36dfaa18fc9df65d97f8be3dfa08259217b7b54f195b98e4e7cc13eb69",
+      "sourceSha256": "75c504468ca2d5caa29395a58e9eac0353b983b8c5e57e7ee7ba874febb2fc5e",
       "glb": "public/models/second-wind/doppelgangster.glb",
-      "glbSha256": "6fa60b4154babd705ea7c85d1944b7a47a927d1cee8236708b02c8f3939a15fd"
+      "glbSha256": "53b73b81bcd81414f99f6169f79e7762ab6ffb4c1c22ec919a54a5d5b867b85b"
     },
     {
       "id": "gloth",
@@ -184,32 +199,32 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-gloth-eye-white-1211",
+          "part": "GEO-gloth-eye-white-79",
           "kind": "eye",
-          "nearestGap": 0.0018219270277768373,
-          "furthestGap": 0.02196619287133217,
+          "nearestGap": 0.0017992407083511353,
+          "furthestGap": 0.021692756563425064,
           "sampleCount": 146
         },
         {
-          "part": "GEO-gloth-eye-white-1218",
+          "part": "GEO-gloth-eye-white-86",
           "kind": "eye",
-          "nearestGap": 0.001846452010795474,
-          "furthestGap": 0.021968716755509377,
+          "nearestGap": 0.0018234699964523315,
+          "furthestGap": 0.02169526368379593,
           "sampleCount": 146
         },
         {
-          "part": "GEO-gloth-goth-mouth-1225",
+          "part": "GEO-gloth-goth-mouth-93",
           "kind": "mouth",
-          "nearestGap": 0.00019367078493814915,
-          "furthestGap": 0.01426905021071434,
+          "nearestGap": 0.0001912344159791246,
+          "furthestGap": 0.01409140508621931,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "41e87990cfd6cef4ca387a588f7487bc642a1e8b2c7adfab9886b53362e4323a",
+      "stageSourceSha256": "0cfa16637470eb01cc281e68e76b14c6261675534c8d099b5072bc20adae9688",
       "source": "assets/blender/second-wind/gloth.blend",
-      "sourceSha256": "41e87990cfd6cef4ca387a588f7487bc642a1e8b2c7adfab9886b53362e4323a",
+      "sourceSha256": "0cfa16637470eb01cc281e68e76b14c6261675534c8d099b5072bc20adae9688",
       "glb": "public/models/second-wind/gloth.glb",
-      "glbSha256": "6caa5e5e43a9406c17825294a8406602817fb5a694db5a4eac09cf5ffcee805f"
+      "glbSha256": "192e5d32980641132744a931dc53b9c365ea232c7781c4590b08f2c8e7979a8f"
     },
     {
       "id": "hog-knight",
@@ -221,32 +236,32 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-hog-knight-eye-white-219",
+          "part": "GEO-hog-knight-eye-white-84",
           "kind": "eye",
-          "nearestGap": 3.905692938133143e-05,
-          "furthestGap": 0.012194468639791012,
+          "nearestGap": 3.8407502870541066e-05,
+          "furthestGap": 0.011989202350378036,
           "sampleCount": 146
         },
         {
-          "part": "GEO-hog-knight-eye-white-221",
+          "part": "GEO-hog-knight-eye-white-86",
           "kind": "eye",
-          "nearestGap": 3.905692938133143e-05,
-          "furthestGap": 0.012194470502436161,
+          "nearestGap": 3.841026409645565e-05,
+          "furthestGap": 0.011989203281700611,
           "sampleCount": 146
         },
         {
-          "part": "GEO-hog-knight-surprised-mouth-224",
+          "part": "GEO-hog-knight-surprised-mouth-89",
           "kind": "mouth",
-          "nearestGap": 0.00010345820192014799,
-          "furthestGap": 0.011154942214488983,
+          "nearestGap": 0.00010172426846111193,
+          "furthestGap": 0.01096715871244669,
           "sampleCount": 86
         }
       ],
-      "stageSourceSha256": "fffc7dd4878ef4adaf31beedc5be3b16fef50b0cadd36c462c9341a3f838f0ba",
+      "stageSourceSha256": "21149e10700275ebfcc3ab1006b36083632480ac38a0f22ab8c752ef1ed3e915",
       "source": "assets/blender/second-wind/hog-knight.blend",
-      "sourceSha256": "fffc7dd4878ef4adaf31beedc5be3b16fef50b0cadd36c462c9341a3f838f0ba",
+      "sourceSha256": "21149e10700275ebfcc3ab1006b36083632480ac38a0f22ab8c752ef1ed3e915",
       "glb": "public/models/second-wind/hog-knight.glb",
-      "glbSha256": "c712119a7a82b968f48f896ce9465d2e4883025e3a141a576d9e612fdfeb8a2d"
+      "glbSha256": "314d2d559f65e3f2cc1f2958baa138890cab17ebcf16e81e014e23c43d90b98d"
     },
     {
       "id": "hopfrog",
@@ -257,11 +272,11 @@
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
-      "stageSourceSha256": "9a643cee6d9b958e1b7c588a3a29d1216d7c444c06f5fd0ba599ad5786502610",
+      "stageSourceSha256": "72be864b32a05ad49d2887764bc8aa7e8b86f6aebec313f495a7ea969014ba96",
       "source": "assets/blender/second-wind/hopfrog.blend",
-      "sourceSha256": "9a643cee6d9b958e1b7c588a3a29d1216d7c444c06f5fd0ba599ad5786502610",
+      "sourceSha256": "72be864b32a05ad49d2887764bc8aa7e8b86f6aebec313f495a7ea969014ba96",
       "glb": "public/models/second-wind/hopfrog.glb",
-      "glbSha256": "1ae468437570730d8712e4e7903d05368347c2d7c9517476c20e5b809ee6ccdc"
+      "glbSha256": "403ed6d5623b0edbf213ff1f9837d05d86ae697799e4bb6062cfce50f2688ac9"
     },
     {
       "id": "hotel",
@@ -272,11 +287,11 @@
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
-      "stageSourceSha256": "94175a0d949216daa004478406aebcbeb20cc5cf50dd827498f7d7053d0e53de",
+      "stageSourceSha256": "d666dd1534cf50eb272a48680eeb4d9a38e080b0775164c8e1cc4f6fb13f4a58",
       "source": "assets/blender/second-wind/hotel.blend",
-      "sourceSha256": "94175a0d949216daa004478406aebcbeb20cc5cf50dd827498f7d7053d0e53de",
+      "sourceSha256": "d666dd1534cf50eb272a48680eeb4d9a38e080b0775164c8e1cc4f6fb13f4a58",
       "glb": "public/models/second-wind/hotel.glb",
-      "glbSha256": "bdfa6f6c9c1a7eac7f68c644f0bff2e6de9f62570b6a6ea13dc76953365667b5"
+      "glbSha256": "c245e6acde155cd6eeb31e6da9eaeceed07ad34678251fb9f4d690a6692a3314"
     },
     {
       "id": "icarus",
@@ -288,25 +303,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-icarus-eye-white-1274",
+          "part": "GEO-icarus-eye-white-142",
           "kind": "eye",
-          "nearestGap": 0.002441094722598791,
-          "furthestGap": 0.022141411900520325,
+          "nearestGap": 0.002400005701929331,
+          "furthestGap": 0.021768685430288315,
           "sampleCount": 146
         },
         {
-          "part": "GEO-icarus-eye-white-1277",
+          "part": "GEO-icarus-eye-white-145",
           "kind": "eye",
-          "nearestGap": 0.0024295009206980467,
-          "furthestGap": 0.02213444374501705,
+          "nearestGap": 0.0023886007256805897,
+          "furthestGap": 0.021761856973171234,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "c800c7238025842cd82f426663fe583570192b5f74e15e95e1781bd46cd04227",
+      "stageSourceSha256": "442a1ab8a1901eac11ad40d06f91f4b4c096aee5d0b1be49c5388d217fb95233",
       "source": "assets/blender/second-wind/icarus.blend",
-      "sourceSha256": "c800c7238025842cd82f426663fe583570192b5f74e15e95e1781bd46cd04227",
+      "sourceSha256": "442a1ab8a1901eac11ad40d06f91f4b4c096aee5d0b1be49c5388d217fb95233",
       "glb": "public/models/second-wind/icarus.glb",
-      "glbSha256": "10c74b9c47b218330f8491ff577ffd36c7e7137006a11194c5af9a490bf3cf1b"
+      "glbSha256": "503e623d9da9c145209374b19085875b212a0998bd18552b58c8f6949505c259"
     },
     {
       "id": "kingtripper",
@@ -318,47 +333,47 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-kingtripper-eye-white-1302",
+          "part": "GEO-kingtripper-eye-white-170",
           "kind": "eye",
-          "nearestGap": 7.109590660547838e-05,
-          "furthestGap": 0.02135862223803997,
+          "nearestGap": 7.082687807269394e-05,
+          "furthestGap": 0.021358394995331764,
           "sampleCount": 146
         },
         {
-          "part": "GEO-kingtripper-eye-white-1304",
+          "part": "GEO-kingtripper-eye-white-172",
           "kind": "eye",
-          "nearestGap": 0.00011911917681572959,
-          "furthestGap": 0.02142208069562912,
+          "nearestGap": 0.00011923527927137911,
+          "furthestGap": 0.02142210491001606,
           "sampleCount": 146
         },
         {
-          "part": "GEO-kingtripper-king-grin-1306",
+          "part": "GEO-kingtripper-king-grin-174",
           "kind": "mouth",
-          "nearestGap": 8.125397471303586e-06,
-          "furthestGap": 0.017232976853847504,
+          "nearestGap": 8.225043529819231e-06,
+          "furthestGap": 0.01723289303481579,
           "sampleCount": 216
         }
       ],
-      "stageSourceSha256": "440f052b97ec30ec862f47a9451969801c764d58c076af3b07d56dd1a61d33dc",
+      "stageSourceSha256": "09963491befd52d95467f760f35353c1fa7725cbc4eeb3391bc0308f69b8b592",
       "source": "assets/blender/second-wind/kingtripper.blend",
-      "sourceSha256": "440f052b97ec30ec862f47a9451969801c764d58c076af3b07d56dd1a61d33dc",
+      "sourceSha256": "09963491befd52d95467f760f35353c1fa7725cbc4eeb3391bc0308f69b8b592",
       "glb": "public/models/second-wind/kingtripper.glb",
-      "glbSha256": "552544444bad4d614873800abef7adf3ffeae542ce613899020f7c66c56d1c90"
+      "glbSha256": "ce1c9c75cf4594d707bf06ced0d5345ce19b8dc91767f28d4fc63e8455905aaf"
     },
     {
       "id": "kraken",
-      "editableParts": 39,
-      "gameMeshes": 4,
+      "editableParts": 42,
+      "gameMeshes": 6,
       "bones": 13,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
-      "stageSourceSha256": "57c9e0136c141f1bdde0b537a0e4443829ea1978864c9391214c5309fc02b518",
+      "stageSourceSha256": "ef168555896358c0900bb7a863eccbdf5ee6301f9edfc368efffe312f37a2895",
       "source": "assets/blender/second-wind/kraken.blend",
-      "sourceSha256": "57c9e0136c141f1bdde0b537a0e4443829ea1978864c9391214c5309fc02b518",
+      "sourceSha256": "ef168555896358c0900bb7a863eccbdf5ee6301f9edfc368efffe312f37a2895",
       "glb": "public/models/second-wind/kraken.glb",
-      "glbSha256": "6215fae70882e7026c8a3c7933259808863e446325d4ade6d3e3590232509689"
+      "glbSha256": "3b19e0475cea38e7ea339f25dc8630f33eadee63429e487e1e6c69a552e53022"
     },
     {
       "id": "le-saboteur",
@@ -370,60 +385,60 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-le-saboteur-eye-white-1332",
+          "part": "GEO-le-saboteur-eye-white-52",
           "kind": "eye",
-          "nearestGap": 4.707694097305648e-05,
-          "furthestGap": 0.02543530985713005,
+          "nearestGap": 4.64672120870091e-05,
+          "furthestGap": 0.0250073354691267,
           "sampleCount": 146
         },
         {
-          "part": "GEO-le-saboteur-eye-white-1334",
+          "part": "GEO-le-saboteur-eye-white-54",
           "kind": "eye",
-          "nearestGap": 3.351925624883734e-05,
-          "furthestGap": 0.025433195754885674,
+          "nearestGap": 3.312001354061067e-05,
+          "furthestGap": 0.025004900991916656,
           "sampleCount": 146
         },
         {
-          "part": "GEO-le-saboteur-grin-tooth-1336",
+          "part": "GEO-le-saboteur-grin-tooth-56",
           "kind": "mouth",
-          "nearestGap": 4.308529696572805e-06,
-          "furthestGap": 0.014065851457417011,
+          "nearestGap": 4.250104211678263e-06,
+          "furthestGap": 0.013829072006046772,
           "sampleCount": 146
         },
         {
-          "part": "GEO-le-saboteur-grin-tooth-1337",
+          "part": "GEO-le-saboteur-grin-tooth-57",
           "kind": "mouth",
-          "nearestGap": 6.54087561997585e-05,
-          "furthestGap": 0.014551512897014618,
+          "nearestGap": 6.415421376004815e-05,
+          "furthestGap": 0.014306382276117802,
           "sampleCount": 146
         },
         {
-          "part": "GEO-le-saboteur-grin-tooth-1338",
+          "part": "GEO-le-saboteur-grin-tooth-58",
           "kind": "mouth",
-          "nearestGap": 9.827257599681616e-05,
-          "furthestGap": 0.014560021460056305,
+          "nearestGap": 9.679561480879784e-05,
+          "furthestGap": 0.014314793981611729,
           "sampleCount": 146
         },
         {
-          "part": "GEO-le-saboteur-grin-tooth-1339",
+          "part": "GEO-le-saboteur-grin-tooth-59",
           "kind": "mouth",
-          "nearestGap": 9.939611118170433e-06,
-          "furthestGap": 0.014572453685104847,
+          "nearestGap": 9.840028724283911e-06,
+          "furthestGap": 0.014327160082757473,
           "sampleCount": 146
         },
         {
-          "part": "GEO-le-saboteur-grin-tooth-1340",
+          "part": "GEO-le-saboteur-grin-tooth-60",
           "kind": "mouth",
-          "nearestGap": 4.8012894694693387e-05,
-          "furthestGap": 0.014395675621926785,
+          "nearestGap": 4.7351568355225027e-05,
+          "furthestGap": 0.0141534972935915,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "74e4e14e66542bfa8faae1c299dd325df4b79425bda280637c43c6a6b4ed5c04",
+      "stageSourceSha256": "206b3718ae92655c71720639e6d6b4a69625fce0a265c94bcc3f97132d574c27",
       "source": "assets/blender/second-wind/le-saboteur.blend",
-      "sourceSha256": "74e4e14e66542bfa8faae1c299dd325df4b79425bda280637c43c6a6b4ed5c04",
+      "sourceSha256": "206b3718ae92655c71720639e6d6b4a69625fce0a265c94bcc3f97132d574c27",
       "glb": "public/models/second-wind/le-saboteur.glb",
-      "glbSha256": "c3b96c8252cbc3e7a53e2ae86775fbe9a034dc27b0f2e98c312a361cf2c0d0b2"
+      "glbSha256": "574b993063f8cf4d61c00d7e93f047d6d02b82863c08ee350334b8f258b5b1e8"
     },
     {
       "id": "magical-athlete",
@@ -435,25 +450,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-magical-athlete-eye-white-1352",
+          "part": "GEO-magical-athlete-eye-white-72",
           "kind": "eye",
-          "nearestGap": 3.0084625905146822e-05,
-          "furthestGap": 0.014842044562101364,
+          "nearestGap": 3.0077308110776357e-05,
+          "furthestGap": 0.014842045493423939,
           "sampleCount": 146
         },
         {
-          "part": "GEO-magical-athlete-eye-white-1354",
+          "part": "GEO-magical-athlete-eye-white-74",
           "kind": "eye",
-          "nearestGap": 3.2332940463675186e-05,
-          "furthestGap": 0.014836793765425682,
+          "nearestGap": 3.2343948987545446e-05,
+          "furthestGap": 0.014836796559393406,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "78a8bb360d10d2253d8c7ea28604d5c18346cb6a80cda1f62995a9d98bc29f1a",
+      "stageSourceSha256": "a3df9d73fb7ed14a9ca44086403ff74b56acbcab53121bcc737d1eea635d1029",
       "source": "assets/blender/second-wind/magical-athlete.blend",
-      "sourceSha256": "78a8bb360d10d2253d8c7ea28604d5c18346cb6a80cda1f62995a9d98bc29f1a",
+      "sourceSha256": "a3df9d73fb7ed14a9ca44086403ff74b56acbcab53121bcc737d1eea635d1029",
       "glb": "public/models/second-wind/magical-athlete.glb",
-      "glbSha256": "77eb9908209b8b2af0a360aff78b437d135a043aa87af3072b1ba01695688a91"
+      "glbSha256": "5972fbd293bda227c4ab50e52782a95b406fafe31b5517552be066b3dea0f02f"
     },
     {
       "id": "mole",
@@ -465,25 +480,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-mole-eye-white-1368",
+          "part": "GEO-mole-eye-white-3",
           "kind": "eye",
-          "nearestGap": 1.5260142390616238e-05,
-          "furthestGap": 0.015665991231799126,
+          "nearestGap": 1.5013331903901417e-05,
+          "furthestGap": 0.015402299351990223,
           "sampleCount": 146
         },
         {
-          "part": "GEO-mole-eye-white-1370",
+          "part": "GEO-mole-eye-white-5",
           "kind": "eye",
-          "nearestGap": 8.710248039278667e-06,
-          "furthestGap": 0.015666013583540916,
+          "nearestGap": 8.566625183448195e-06,
+          "furthestGap": 0.015402312390506268,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "bbd135d43bdb712269d12f4ca22a868245912e00e05cef4bd493491d104d9ec1",
+      "stageSourceSha256": "c5124a757ff3f6e59dd05875cf74fe5bafb2440706f3ece256201c36cac80c5a",
       "source": "assets/blender/second-wind/mole.blend",
-      "sourceSha256": "bbd135d43bdb712269d12f4ca22a868245912e00e05cef4bd493491d104d9ec1",
+      "sourceSha256": "c5124a757ff3f6e59dd05875cf74fe5bafb2440706f3ece256201c36cac80c5a",
       "glb": "public/models/second-wind/mole.glb",
-      "glbSha256": "83df021f2038a5d7e541c56de6dedabcc94cc134689ceba4b4a27729cb6bb86f"
+      "glbSha256": "51423a08747a5b26ef7f7c0d54c6d902e42ae67c27eb40534132df25a8f0a0d6"
     },
     {
       "id": "mr-dice-guy",
@@ -495,25 +510,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-mr-dice-guy-eye-white-1393",
+          "part": "GEO-mr-dice-guy-eye-white-113",
           "kind": "eye",
-          "nearestGap": 0.00013394173583947122,
-          "furthestGap": 0.01849232241511345,
+          "nearestGap": 0.00013393502740655094,
+          "furthestGap": 0.018492316827178,
           "sampleCount": 146
         },
         {
-          "part": "GEO-mr-dice-guy-eye-white-1395",
+          "part": "GEO-mr-dice-guy-eye-white-115",
           "kind": "eye",
-          "nearestGap": 0.00013862158812116832,
+          "nearestGap": 0.00013862118066754192,
           "furthestGap": 0.018504301086068153,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "77433a051b235c7d1032cbd776df1d200ed302baa875bc478c5efd37177c6f37",
+      "stageSourceSha256": "bcb24cf6ad76ba30b8ff45ee1013c41862306160b58bec3faaf2874651963810",
       "source": "assets/blender/second-wind/mr-dice-guy.blend",
-      "sourceSha256": "77433a051b235c7d1032cbd776df1d200ed302baa875bc478c5efd37177c6f37",
+      "sourceSha256": "bcb24cf6ad76ba30b8ff45ee1013c41862306160b58bec3faaf2874651963810",
       "glb": "public/models/second-wind/mr-dice-guy.glb",
-      "glbSha256": "60de8dad8b8e04983f4d929efe346a4adb5d8628db81763fb970bafebb4633ec"
+      "glbSha256": "8a64ac00ef4b423b8667751a6327df6096133d5bc8a22dd89ff94e23375970b6"
     },
     {
       "id": "mush",
@@ -525,53 +540,53 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-mush-eye-white-1421",
+          "part": "GEO-mush-eye-white-28",
           "kind": "eye",
-          "nearestGap": 6.244724318094086e-06,
-          "furthestGap": 0.014502654783427715,
+          "nearestGap": 1.5304371117963456e-05,
+          "furthestGap": 0.014258336275815964,
           "sampleCount": 146
         },
         {
-          "part": "GEO-mush-eye-white-1423",
+          "part": "GEO-mush-eye-white-30",
           "kind": "eye",
-          "nearestGap": 7.788121729390696e-05,
-          "furthestGap": 0.01652117259800434,
+          "nearestGap": 2.6296585929230787e-05,
+          "furthestGap": 0.01624293625354767,
           "sampleCount": 146
         },
         {
-          "part": "GEO-mush-eye-white-1426",
+          "part": "GEO-mush-eye-white-33",
           "kind": "eye",
-          "nearestGap": 0.00010050564742414281,
-          "furthestGap": 0.016376923769712448,
+          "nearestGap": 9.868131019175053e-05,
+          "furthestGap": 0.016100894659757614,
           "sampleCount": 146
         },
         {
-          "part": "GEO-mush-eye-white-1428",
+          "part": "GEO-mush-eye-white-35",
           "kind": "eye",
-          "nearestGap": 4.090338552487083e-05,
-          "furthestGap": 0.014717379584908485,
+          "nearestGap": 1.9533825252437964e-05,
+          "furthestGap": 0.01458791270852089,
           "sampleCount": 146
         },
         {
-          "part": "GEO-mush-eye-white-1431",
+          "part": "GEO-mush-eye-white-38",
           "kind": "eye",
-          "nearestGap": 3.089666643063538e-05,
-          "furthestGap": 0.011148647405207157,
+          "nearestGap": 4.0450613596476614e-05,
+          "furthestGap": 0.010960954241454601,
           "sampleCount": 146
         },
         {
-          "part": "GEO-mush-eye-white-1433",
+          "part": "GEO-mush-eye-white-40",
           "kind": "eye",
-          "nearestGap": 9.124872121901717e-06,
-          "furthestGap": 0.011502163484692574,
+          "nearestGap": 9.21442097023828e-06,
+          "furthestGap": 0.011308138258755207,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "7d0e3ba36c331d571c96a18a46f944e395b54734be0a348bf2ef6654f2ced924",
+      "stageSourceSha256": "324c91c497bd320cb45a5074224d6cd708ba28923dbe0b509bf361b8b8232adf",
       "source": "assets/blender/second-wind/mush.blend",
-      "sourceSha256": "7d0e3ba36c331d571c96a18a46f944e395b54734be0a348bf2ef6654f2ced924",
+      "sourceSha256": "324c91c497bd320cb45a5074224d6cd708ba28923dbe0b509bf361b8b8232adf",
       "glb": "public/models/second-wind/mush.glb",
-      "glbSha256": "a26c7cbd77f9c46163f2c2c60bfc608ddf2b15ff9b64da8f134d0f5373cfae36"
+      "glbSha256": "7be051ecd85d1830f0d682e3e0e559b290811f10923383d812699c528e0d4018"
     },
     {
       "id": "nemesis",
@@ -583,32 +598,32 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-nemesis-eye-white-1444",
+          "part": "GEO-nemesis-eye-white-28",
           "kind": "eye",
-          "nearestGap": 7.330439984798431e-05,
-          "furthestGap": 0.01292070746421814,
+          "nearestGap": 7.32968037482351e-05,
+          "furthestGap": 0.012920726090669632,
           "sampleCount": 146
         },
         {
-          "part": "GEO-nemesis-eye-white-1446",
+          "part": "GEO-nemesis-eye-white-30",
           "kind": "eye",
-          "nearestGap": 6.145378574728966e-05,
-          "furthestGap": 0.012831921689212322,
+          "nearestGap": 6.145367660792544e-05,
+          "furthestGap": 0.01283193938434124,
           "sampleCount": 146
         },
         {
-          "part": "GEO-nemesis-open-statue-mouth-1449",
+          "part": "GEO-nemesis-open-statue-mouth-33",
           "kind": "mouth",
-          "nearestGap": 0.005529348738491535,
-          "furthestGap": 0.01787455938756466,
+          "nearestGap": 0.005529356189072132,
+          "furthestGap": 0.017874589189887047,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "2c9992cf18673c2ba81e54fe12d3d09ba16d9a683994c9ce53c4848b81ecdc79",
+      "stageSourceSha256": "03ace2cb9587bb6892437113a64e7f9db60f0472ee7d5a2d8f03c75fd63496fe",
       "source": "assets/blender/second-wind/nemesis.blend",
-      "sourceSha256": "2c9992cf18673c2ba81e54fe12d3d09ba16d9a683994c9ce53c4848b81ecdc79",
+      "sourceSha256": "03ace2cb9587bb6892437113a64e7f9db60f0472ee7d5a2d8f03c75fd63496fe",
       "glb": "public/models/second-wind/nemesis.glb",
-      "glbSha256": "740556a629ab8d0d34598a0d72830afad9cb5cd0065de9ee48905813f530f583"
+      "glbSha256": "7bc4f136480e9932222ca19449dc1e98fb19380247ba2a6d9b914d0c6bc23701"
     },
     {
       "id": "nepo-baby",
@@ -620,40 +635,40 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-nepo-baby-eye-white-1477",
+          "part": "GEO-nepo-baby-eye-white-197",
           "kind": "eye",
-          "nearestGap": 7.85725478635868e-06,
-          "furthestGap": 0.012318865396082401,
+          "nearestGap": 7.850182555557694e-06,
+          "furthestGap": 0.012318880297243595,
           "sampleCount": 146
         },
         {
-          "part": "GEO-nepo-baby-eye-white-1479",
+          "part": "GEO-nepo-baby-eye-white-199",
           "kind": "eye",
-          "nearestGap": 2.097586502713966e-06,
-          "furthestGap": 0.012315411120653152,
+          "nearestGap": 2.0882503122265916e-06,
+          "furthestGap": 0.012315420433878899,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "29c58e61b11065170d56386e755ebed62929e0145e2a2eeb48463d1f3ccf3950",
+      "stageSourceSha256": "cc1490ed815c65997f871db372b3992e9116b22750bb6fb1fa923e050b91f7c4",
       "source": "assets/blender/second-wind/nepo-baby.blend",
-      "sourceSha256": "29c58e61b11065170d56386e755ebed62929e0145e2a2eeb48463d1f3ccf3950",
+      "sourceSha256": "cc1490ed815c65997f871db372b3992e9116b22750bb6fb1fa923e050b91f7c4",
       "glb": "public/models/second-wind/nepo-baby.glb",
-      "glbSha256": "fdc76ed7ca286894a4d2438333b6cfd4fa3bef04f536ae659626e2d9a7433a62"
+      "glbSha256": "004f9d195a90341fcf75ef3dd3238ed3c208952036fff96aaf2bb4a7fd1789f3"
     },
     {
       "id": "null",
-      "editableParts": 13,
-      "gameMeshes": 3,
+      "editableParts": 12,
+      "gameMeshes": 4,
       "bones": 5,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
-      "stageSourceSha256": "3a85cca88089f952159e6b9ce82656a5f21de3bdc4c3614000a26c602cf8e65f",
+      "stageSourceSha256": "fb090f67517edb36e766713e3bc3633d4ba9869849611f78817a5b369619983e",
       "source": "assets/blender/second-wind/null.blend",
-      "sourceSha256": "3a85cca88089f952159e6b9ce82656a5f21de3bdc4c3614000a26c602cf8e65f",
+      "sourceSha256": "fb090f67517edb36e766713e3bc3633d4ba9869849611f78817a5b369619983e",
       "glb": "public/models/second-wind/null.glb",
-      "glbSha256": "758e7c0348b0a2aad5b730ab6ed8826312760948eda4b4c922e91c224acac290"
+      "glbSha256": "a00da0d6cc12fe3c5042477a0f2b32a95932bd74bc69462a14e5ed6fee3681bb"
     },
     {
       "id": "overtaker",
@@ -665,25 +680,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-overtaker-eye-white-1512",
+          "part": "GEO-overtaker-eye-white-19",
           "kind": "eye",
-          "nearestGap": 1.2758558114001062e-05,
-          "furthestGap": 0.019632328301668167,
+          "nearestGap": 1.2638828593480866e-05,
+          "furthestGap": 0.01930190436542034,
           "sampleCount": 146
         },
         {
-          "part": "GEO-overtaker-eye-white-1514",
+          "part": "GEO-overtaker-eye-white-21",
           "kind": "eye",
-          "nearestGap": 0.00011823754903161898,
-          "furthestGap": 0.019668100401759148,
+          "nearestGap": 0.00011634529801085591,
+          "furthestGap": 0.019336959347128868,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "cbfffdc9ff73abf497859cd028a2852b7e5f57b358703669d751d8377700f03a",
+      "stageSourceSha256": "74cc1c051e7c5ab4e8a289ff0a3cdca369b17eca8332b07ea1a9778f01bc6152",
       "source": "assets/blender/second-wind/overtaker.blend",
-      "sourceSha256": "cbfffdc9ff73abf497859cd028a2852b7e5f57b358703669d751d8377700f03a",
+      "sourceSha256": "74cc1c051e7c5ab4e8a289ff0a3cdca369b17eca8332b07ea1a9778f01bc6152",
       "glb": "public/models/second-wind/overtaker.glb",
-      "glbSha256": "f4b198f42d57be9b2f92cfdcfa23b6e4c3fbb300c94c75acbcfbdd54aae1f1d9"
+      "glbSha256": "722ccf23627fb054218f32139da65f16f0f36d041f49cd3fd52a35101dbea84e"
     },
     {
       "id": "party-pooper",
@@ -695,25 +710,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-party-pooper-eye-white-1537",
+          "part": "GEO-party-pooper-eye-white-65",
           "kind": "eye",
-          "nearestGap": 3.597092654672451e-05,
-          "furthestGap": 0.01839420758187771,
+          "nearestGap": 3.622406438807957e-05,
+          "furthestGap": 0.018394455313682556,
           "sampleCount": 146
         },
         {
-          "part": "GEO-party-pooper-eye-white-1539",
+          "part": "GEO-party-pooper-eye-white-67",
           "kind": "eye",
-          "nearestGap": 0.00012861831055488437,
-          "furthestGap": 0.018403027206659317,
+          "nearestGap": 0.00012877200788352638,
+          "furthestGap": 0.018403148278594017,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "a8b2e2a352f00831aed50e046e14b1fcc5b7819b9c19d883016d0ee48f1eafae",
+      "stageSourceSha256": "3b951a4d75cff9c4717e41063dbbaf12d832d3e89f067c3124e3b97226afe703",
       "source": "assets/blender/second-wind/party-pooper.blend",
-      "sourceSha256": "a8b2e2a352f00831aed50e046e14b1fcc5b7819b9c19d883016d0ee48f1eafae",
+      "sourceSha256": "3b951a4d75cff9c4717e41063dbbaf12d832d3e89f067c3124e3b97226afe703",
       "glb": "public/models/second-wind/party-pooper.glb",
-      "glbSha256": "912d951d04bc86ab2b8d29c3b31d163f03261ed256a2ef6afb638bc740839509"
+      "glbSha256": "b53addc6026c5d884a2dedcbb1b024d94d41e1b3a75a557de9827071362d4f2b"
     },
     {
       "id": "penguin",
@@ -725,25 +740,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-penguin-eye-white-1562",
+          "part": "GEO-penguin-eye-white-69",
           "kind": "eye",
-          "nearestGap": 3.356310799063067e-06,
-          "furthestGap": 0.014045492745935917,
+          "nearestGap": 3.289372216386255e-06,
+          "furthestGap": 0.013809075579047203,
           "sampleCount": 146
         },
         {
-          "part": "GEO-penguin-eye-white-1565",
+          "part": "GEO-penguin-eye-white-72",
           "kind": "eye",
-          "nearestGap": 4.227160843583988e-06,
-          "furthestGap": 0.014041508547961712,
+          "nearestGap": 4.13626003137324e-06,
+          "furthestGap": 0.013805157504975796,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "9cf9146f4701743b625dba0a7e79a5b7edd2cbaf5f04619039a227662cd16660",
+      "stageSourceSha256": "9d5e0028ad962588a0f1b52c07ec011748aec5d10bf36d348d7642db77f39166",
       "source": "assets/blender/second-wind/penguin.blend",
-      "sourceSha256": "9cf9146f4701743b625dba0a7e79a5b7edd2cbaf5f04619039a227662cd16660",
+      "sourceSha256": "9d5e0028ad962588a0f1b52c07ec011748aec5d10bf36d348d7642db77f39166",
       "glb": "public/models/second-wind/penguin.glb",
-      "glbSha256": "3d8125de9e6cfcb45f8ba934238ada2675223ea114c6b5b488327a717f749b9e"
+      "glbSha256": "8360764ac54619b52050b5774da10b125737cbef894c9cd35669f86f023a2424"
     },
     {
       "id": "re-runner",
@@ -755,25 +770,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-re-runner-eye-white-1574",
+          "part": "GEO-re-runner-eye-white-81",
           "kind": "eye",
-          "nearestGap": 4.576353239826858e-05,
-          "furthestGap": 0.018567029386758804,
+          "nearestGap": 4.5502074499381706e-05,
+          "furthestGap": 0.018454572185873985,
           "sampleCount": 146
         },
         {
-          "part": "GEO-re-runner-eye-white-1576",
+          "part": "GEO-re-runner-eye-white-83",
           "kind": "eye",
-          "nearestGap": 7.1006863436196e-05,
-          "furthestGap": 0.018557636067271233,
+          "nearestGap": 7.057812763378024e-05,
+          "furthestGap": 0.018445251509547234,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "c2a5412c633fc6c005fe9922c0aac0b6bcd8113b126e215996840b04b0b4fec7",
+      "stageSourceSha256": "bd2b39d6b2850667e2ba9ba44f4b899ae41ea8222b81fb6563ee974e5eceb712",
       "source": "assets/blender/second-wind/re-runner.blend",
-      "sourceSha256": "c2a5412c633fc6c005fe9922c0aac0b6bcd8113b126e215996840b04b0b4fec7",
+      "sourceSha256": "bd2b39d6b2850667e2ba9ba44f4b899ae41ea8222b81fb6563ee974e5eceb712",
       "glb": "public/models/second-wind/re-runner.glb",
-      "glbSha256": "680bc5c52450e0e7701b6b2c1889596b4446e239b14de292950a8b36b72c4163"
+      "glbSha256": "8655b492abb25058f9ed8f724b619636ec0d8689b85056d302cf4fe334798281"
     },
     {
       "id": "show-off",
@@ -785,25 +800,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-show-off-eye-white-1603",
+          "part": "GEO-show-off-eye-white-110",
           "kind": "eye",
-          "nearestGap": 7.124969852156937e-05,
-          "furthestGap": 0.014294356107711792,
+          "nearestGap": 7.125710544642061e-05,
+          "furthestGap": 0.01429434772580862,
           "sampleCount": 146
         },
         {
-          "part": "GEO-show-off-eye-white-1605",
+          "part": "GEO-show-off-eye-white-112",
           "kind": "eye",
-          "nearestGap": 5.153936581336893e-05,
+          "nearestGap": 5.1547143812058493e-05,
           "furthestGap": 0.014292296953499317,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "96806344e2d18f38a02ea348b96413c3bb8bd6239444eacb5cc83b03e57b0f8f",
+      "stageSourceSha256": "7f756be7e8ab3ec6f20686d3f1006047ad23810c6ba724bece4d15fa1a2b81dd",
       "source": "assets/blender/second-wind/show-off.blend",
-      "sourceSha256": "96806344e2d18f38a02ea348b96413c3bb8bd6239444eacb5cc83b03e57b0f8f",
+      "sourceSha256": "7f756be7e8ab3ec6f20686d3f1006047ad23810c6ba724bece4d15fa1a2b81dd",
       "glb": "public/models/second-wind/show-off.glb",
-      "glbSha256": "55109463c47bb39f1a9b6e1edb543dfdc00d0a264b996644765ad43e698d5085"
+      "glbSha256": "3a5a8f1115dc8043ae4c731bed7458a0382be3435c45c39867d0587ad924d491"
     },
     {
       "id": "soulmate",
@@ -815,25 +830,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-soulmate-open-love-smile-1628",
+          "part": "GEO-soulmate-open-love-smile-97",
           "kind": "mouth",
-          "nearestGap": 0.00025265177828259766,
-          "furthestGap": 0.03464339300990105,
+          "nearestGap": 0.0002526664175093174,
+          "furthestGap": 0.034643299877643585,
           "sampleCount": 86
         },
         {
-          "part": "GEO-soulmate-smile-tongue-1629",
+          "part": "GEO-soulmate-smile-tongue-98",
           "kind": "mouth",
-          "nearestGap": 0.0251837819814682,
-          "furthestGap": 0.04536311328411102,
+          "nearestGap": 0.025183670222759247,
+          "furthestGap": 0.04536297172307968,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "afc45b8abaafc1558e75098df221070903e7f5c16cd69637a3b7658a515dc813",
+      "stageSourceSha256": "183d9548aee0fb05d152f02b7a5387705f9375e09e2829ff96580c6b12a34e74",
       "source": "assets/blender/second-wind/soulmate.blend",
-      "sourceSha256": "afc45b8abaafc1558e75098df221070903e7f5c16cd69637a3b7658a515dc813",
+      "sourceSha256": "183d9548aee0fb05d152f02b7a5387705f9375e09e2829ff96580c6b12a34e74",
       "glb": "public/models/second-wind/soulmate.glb",
-      "glbSha256": "0841b04018a0c33bb22b4a4aa3fc5c019bf564ec7445437953bfdae390c8e215"
+      "glbSha256": "14b34653a302d6f4e67c60e1553a698d14a1c59fddd646684799e827eca6fef2"
     },
     {
       "id": "speed-demon",
@@ -845,25 +860,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-speed-demon-eye-white-22",
+          "part": "GEO-speed-demon-eye-white-121",
           "kind": "eye",
-          "nearestGap": 0.00022413440456148237,
-          "furthestGap": 0.014888392761349678,
+          "nearestGap": 0.00022035498113837093,
+          "furthestGap": 0.014637782238423824,
           "sampleCount": 146
         },
         {
-          "part": "GEO-speed-demon-eye-white-24",
+          "part": "GEO-speed-demon-eye-white-123",
           "kind": "eye",
-          "nearestGap": 0.00023495344794355333,
-          "furthestGap": 0.014880655333399773,
+          "nearestGap": 0.0002310048439539969,
+          "furthestGap": 0.014630185440182686,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "d5c3eb67a8b17319b0c9e6fc424fd809043a1d483139b2b68673ef33e7dab882",
+      "stageSourceSha256": "44b17c2867f41aa8ca9237c0048611801492fb5381e1001b72a7c0903c2b7947",
       "source": "assets/blender/second-wind/speed-demon.blend",
-      "sourceSha256": "d5c3eb67a8b17319b0c9e6fc424fd809043a1d483139b2b68673ef33e7dab882",
+      "sourceSha256": "44b17c2867f41aa8ca9237c0048611801492fb5381e1001b72a7c0903c2b7947",
       "glb": "public/models/second-wind/speed-demon.glb",
-      "glbSha256": "6b1bfbc5d332cd8bdc0a2808ec687c5096c218a1d308a5f02e5b5b4ec22933a2"
+      "glbSha256": "9b4cdfc61cb8e4d1923df903a1cb7eca535d7c8dcc8f71704c0f87cff5cd85fa"
     },
     {
       "id": "spoilsport",
@@ -875,25 +890,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-spoilsport-eye-white-1675",
+          "part": "GEO-spoilsport-eye-white-147",
           "kind": "eye",
-          "nearestGap": 0.5285606980323792,
-          "furthestGap": 0.5802536010742188,
+          "nearestGap": 0.528564989566803,
+          "furthestGap": 0.580258309841156,
           "sampleCount": 146
         },
         {
-          "part": "GEO-spoilsport-eye-white-1677",
+          "part": "GEO-spoilsport-eye-white-149",
           "kind": "eye",
-          "nearestGap": 0.519721269607544,
-          "furthestGap": 0.5721487402915955,
+          "nearestGap": 0.5197253823280334,
+          "furthestGap": 0.5721532106399536,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "b5b94bd7b209ce15440a0c056a78f466ff47c53130f8718de1736ae532b339b0",
+      "stageSourceSha256": "881a724e07bc2a4a52c046da2a85a8e0b86ad0546152054380c5252fec039c9d",
       "source": "assets/blender/second-wind/spoilsport.blend",
-      "sourceSha256": "b5b94bd7b209ce15440a0c056a78f466ff47c53130f8718de1736ae532b339b0",
+      "sourceSha256": "881a724e07bc2a4a52c046da2a85a8e0b86ad0546152054380c5252fec039c9d",
       "glb": "public/models/second-wind/spoilsport.glb",
-      "glbSha256": "8bd676a93787bed8698d3f9e21fa422c049bd8fba66bd3c69112e400c8a45523"
+      "glbSha256": "c54ed7b1daa308d7825f139fd86899287e17fbd3709abe88ac132ad71ddfffba"
     },
     {
       "id": "stepdad",
@@ -905,25 +920,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-stepdad-eye-white-1696",
+          "part": "GEO-stepdad-eye-white-26",
           "kind": "eye",
-          "nearestGap": 1.9779741705860943e-05,
-          "furthestGap": 0.014678450301289558,
+          "nearestGap": 1.945098483702168e-05,
+          "furthestGap": 0.01443134993314743,
           "sampleCount": 146
         },
         {
-          "part": "GEO-stepdad-eye-white-1698",
+          "part": "GEO-stepdad-eye-white-28",
           "kind": "eye",
-          "nearestGap": 4.3196829210501164e-05,
-          "furthestGap": 0.014726418070495129,
+          "nearestGap": 4.249830453773029e-05,
+          "furthestGap": 0.014478509314358234,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "8ff3b9fc0f4513994aa7a64426cf0b50e2b1b334d6948940eb96f8c002466ae6",
+      "stageSourceSha256": "269d247c506bdc5a8ea7017bb62ae50bc9a9436a04b0f696020ed3e3629d3694",
       "source": "assets/blender/second-wind/stepdad.blend",
-      "sourceSha256": "8ff3b9fc0f4513994aa7a64426cf0b50e2b1b334d6948940eb96f8c002466ae6",
+      "sourceSha256": "269d247c506bdc5a8ea7017bb62ae50bc9a9436a04b0f696020ed3e3629d3694",
       "glb": "public/models/second-wind/stepdad.glb",
-      "glbSha256": "ef912588135c61eb023aa5032be87aec454f43c339642791da20e8c3ff165676"
+      "glbSha256": "414800477cb01c92b1a6a614a5460453f4804ff0918f0fe333ce80006e5c7940"
     },
     {
       "id": "streaker",
@@ -935,25 +950,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-streaker-eye-white-1716",
+          "part": "GEO-streaker-eye-white-4",
           "kind": "eye",
-          "nearestGap": 0.379726380109787,
-          "furthestGap": 0.4298618733882904,
+          "nearestGap": 0.3797263503074646,
+          "furthestGap": 0.42986178398132324,
           "sampleCount": 146
         },
         {
-          "part": "GEO-streaker-eye-white-1718",
+          "part": "GEO-streaker-eye-white-6",
           "kind": "eye",
-          "nearestGap": 0.3857002258300781,
-          "furthestGap": 0.4351479709148407,
+          "nearestGap": 0.38570019602775574,
+          "furthestGap": 0.43514788150787354,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "564a0d21927491880061ba33c6f73128328ca1980349bf9844952b174849f993",
+      "stageSourceSha256": "383d3eb658be33891e1360ad558ff35d2818629d844a8104aaa8562a4c10d07f",
       "source": "assets/blender/second-wind/streaker.blend",
-      "sourceSha256": "564a0d21927491880061ba33c6f73128328ca1980349bf9844952b174849f993",
+      "sourceSha256": "383d3eb658be33891e1360ad558ff35d2818629d844a8104aaa8562a4c10d07f",
       "glb": "public/models/second-wind/streaker.glb",
-      "glbSha256": "e167ddbf5d5a3a6859bfac11551b875e3b247806eb2fed15b6754dbe4a73f201"
+      "glbSha256": "249b10a6de2354bf454412c73a47fcbb2e3191e60bdcf5cd288849f897a1b567"
     },
     {
       "id": "stunner",
@@ -964,11 +979,11 @@
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
-      "stageSourceSha256": "f7920f368a32d0b12ddce25f148ca8b725ccfd4ece7f4735c3fcd7678bfc63bf",
+      "stageSourceSha256": "4b1146d738cd50143bd401567313fe482dad1a08136c0915bba3fbfc5acd5b17",
       "source": "assets/blender/second-wind/stunner.blend",
-      "sourceSha256": "f7920f368a32d0b12ddce25f148ca8b725ccfd4ece7f4735c3fcd7678bfc63bf",
+      "sourceSha256": "4b1146d738cd50143bd401567313fe482dad1a08136c0915bba3fbfc5acd5b17",
       "glb": "public/models/second-wind/stunner.glb",
-      "glbSha256": "9d298dde1be3aa2f619247c72b5b5ed59379a4055dfc6a826ae8647dadeeaf12"
+      "glbSha256": "8fc19d71dfaea50b83159d8e0c51a672cb742465e55373e089e18944127f7eae"
     },
     {
       "id": "switcharoo",
@@ -982,38 +997,38 @@
         {
           "part": "GEO-switcharoo-eye-white-14",
           "kind": "eye",
-          "nearestGap": 0.003488611662760377,
-          "furthestGap": 0.025737550109624863,
+          "nearestGap": 0.0034886691719293594,
+          "furthestGap": 0.025737972930073738,
           "sampleCount": 146
         },
         {
           "part": "GEO-switcharoo-eye-white-19",
           "kind": "eye",
-          "nearestGap": 0.0035571123007684946,
-          "furthestGap": 0.02575608156621456,
+          "nearestGap": 0.003557173302397132,
+          "furthestGap": 0.025756509974598885,
           "sampleCount": 146
         },
         {
           "part": "GEO-switcharoo-symmetric-kangaroo-smile-11",
           "kind": "mouth",
-          "nearestGap": 4.843423448619433e-05,
-          "furthestGap": 0.004691621288657188,
+          "nearestGap": 4.8488302127225325e-05,
+          "furthestGap": 0.004691713023930788,
           "sampleCount": 120
         }
       ],
       "facialAlignment": {
-        "headX": -0.02424267679452896,
-        "snoutX": -0.02424267679452896,
-        "smileX": -0.024242065846920013,
-        "nostrilMidpointX": -0.024242684128694236,
+        "headX": 0.0,
+        "snoutX": 0.0,
+        "smileX": 6.183981895446777e-07,
+        "nostrilMidpointX": 0.0,
         "nostrils": 2,
         "pairedEyes": 2
       },
-      "stageSourceSha256": "d8fd98e4499f5aacbe58047cd71667c252e5eab877a5030958682fbfd15256bd",
+      "stageSourceSha256": "bca322a664d623a937080064280b88c1c17596c7c8be412d31986b1764e61c6a",
       "source": "assets/blender/second-wind/switcharoo.blend",
-      "sourceSha256": "d8fd98e4499f5aacbe58047cd71667c252e5eab877a5030958682fbfd15256bd",
+      "sourceSha256": "bca322a664d623a937080064280b88c1c17596c7c8be412d31986b1764e61c6a",
       "glb": "public/models/second-wind/switcharoo.glb",
-      "glbSha256": "9037c56508bfd1833123c22e775ae7b23c564a0719070956e9ad2c39f1a41ded"
+      "glbSha256": "426ca84241e05e0c95e4966b9005f91380128207df7685935743649aa4e9fb67"
     },
     {
       "id": "tail",
@@ -1025,25 +1040,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-tail-eye-white-1771",
+          "part": "GEO-tail-eye-white-28",
           "kind": "eye",
-          "nearestGap": 8.677387813804671e-05,
-          "furthestGap": 0.019528213888406754,
+          "nearestGap": 8.531149796908721e-05,
+          "furthestGap": 0.01919947937130928,
           "sampleCount": 146
         },
         {
-          "part": "GEO-tail-eye-white-1773",
+          "part": "GEO-tail-eye-white-30",
           "kind": "eye",
-          "nearestGap": 0.00016204832354560494,
-          "furthestGap": 0.017950229346752167,
+          "nearestGap": 0.0001593369961483404,
+          "furthestGap": 0.017648080363869667,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "cef788be1bfb0c557d336be94a304bf0d64203cfbcca8fbb5b685b2aeb1965bf",
+      "stageSourceSha256": "ff91e5bbf65de5f5a7f17a47b7fbee0bdfcbf09d3ef94f60032894bd331b8faa",
       "source": "assets/blender/second-wind/tail.blend",
-      "sourceSha256": "cef788be1bfb0c557d336be94a304bf0d64203cfbcca8fbb5b685b2aeb1965bf",
+      "sourceSha256": "ff91e5bbf65de5f5a7f17a47b7fbee0bdfcbf09d3ef94f60032894bd331b8faa",
       "glb": "public/models/second-wind/tail.glb",
-      "glbSha256": "b2f6164a4c241999cf60917f36cd470f4f5f89c419c169a971a701062828ba14"
+      "glbSha256": "8c8585421c15e136fb0a8632553bf53c20bf1baa3af6058b04a7d4ae3382e4fe"
     },
     {
       "id": "the-hose",
@@ -1055,25 +1070,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-the-hose-eye-white-1782",
+          "part": "GEO-the-hose-eye-white-39",
           "kind": "eye",
-          "nearestGap": 0.5991550087928772,
-          "furthestGap": 0.6498951315879822,
+          "nearestGap": 0.5890692472457886,
+          "furthestGap": 0.638955295085907,
           "sampleCount": 146
         },
         {
-          "part": "GEO-the-hose-eye-white-1784",
+          "part": "GEO-the-hose-eye-white-41",
           "kind": "eye",
-          "nearestGap": 0.6354054808616638,
-          "furthestGap": 0.6854143738746643,
+          "nearestGap": 0.62470942735672,
+          "furthestGap": 0.6738766431808472,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "1d04929dd8e79dfa78f61f26a3f7156aee249611544bc986cba14f5dd0f1bad6",
+      "stageSourceSha256": "5cf4d631c6f757b487a8e9feaf75c0e7c6809dde03e6b46fa48f1615d5841dc3",
       "source": "assets/blender/second-wind/the-hose.blend",
-      "sourceSha256": "1d04929dd8e79dfa78f61f26a3f7156aee249611544bc986cba14f5dd0f1bad6",
+      "sourceSha256": "5cf4d631c6f757b487a8e9feaf75c0e7c6809dde03e6b46fa48f1615d5841dc3",
       "glb": "public/models/second-wind/the-hose.glb",
-      "glbSha256": "4bd1c88f363b8251ba5504d453028ad1826fe2fd0b7bbf06549c90b481582473"
+      "glbSha256": "c51394b2bc657e2a3246d830df44eacba23fe2ccd0559c3c1560d2ae44b8ab2a"
     },
     {
       "id": "understudy",
@@ -1085,25 +1100,25 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-understudy-eye-white-1797",
+          "part": "GEO-understudy-eye-white-130",
           "kind": "eye",
-          "nearestGap": 2.929380389105063e-05,
-          "furthestGap": 0.016960404813289642,
+          "nearestGap": 2.909876093326602e-05,
+          "furthestGap": 0.016960127279162407,
           "sampleCount": 146
         },
         {
-          "part": "GEO-understudy-eye-white-1799",
+          "part": "GEO-understudy-eye-white-132",
           "kind": "eye",
-          "nearestGap": 5.872710244148038e-05,
-          "furthestGap": 0.01702657900750637,
+          "nearestGap": 5.8698718930827454e-05,
+          "furthestGap": 0.017026526853442192,
           "sampleCount": 146
         }
       ],
-      "stageSourceSha256": "e2c27877e3a42db288d4928e334c112c00abe8464531aa0ab3a9019137abe61d",
+      "stageSourceSha256": "f5c6163a623af3e5234719e202d2c49bce46c6bbb08015c022e6a55d42335229",
       "source": "assets/blender/second-wind/understudy.blend",
-      "sourceSha256": "e2c27877e3a42db288d4928e334c112c00abe8464531aa0ab3a9019137abe61d",
+      "sourceSha256": "f5c6163a623af3e5234719e202d2c49bce46c6bbb08015c022e6a55d42335229",
       "glb": "public/models/second-wind/understudy.glb",
-      "glbSha256": "7dd93a43282ce07b9e5473e14e0db8327e7c6d1b32420c99feaa9f7f8e2f903c"
+      "glbSha256": "e23f792881981fb8e44b8058ee748c92c3dab5ab07e9c8014e5ac6d7b745a79b"
     },
     {
       "id": "bite-mark-were",
@@ -1114,11 +1129,11 @@
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
-      "stageSourceSha256": "e60b9fb9bafcbc911a15c80a5b05c4d61222fdfaef42db912936b29bf4f04315",
+      "stageSourceSha256": "5a00d4cb5b99eab8d734dc17fda012e1520e2fa60bdc2f6083a1167d8180c0b6",
       "source": "assets/blender/second-wind/bite-mark-were.blend",
-      "sourceSha256": "e60b9fb9bafcbc911a15c80a5b05c4d61222fdfaef42db912936b29bf4f04315",
+      "sourceSha256": "5a00d4cb5b99eab8d734dc17fda012e1520e2fa60bdc2f6083a1167d8180c0b6",
       "glb": "public/models/second-wind/bite-mark-were.glb",
-      "glbSha256": "420adfdb1540c95fd1c0777a5a128979e41fbcdb347b564b474dfc66475122f5"
+      "glbSha256": "ff9dc1783d58a0e53efa80cbc99a79f940c0a832d6572670fc9dff7ad03c762f"
     },
     {
       "id": "hog-knight-hog",
@@ -1130,32 +1145,32 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-hog-knight-hog-eye-white-186",
+          "part": "GEO-hog-knight-hog-eye-white-141",
           "kind": "eye",
-          "nearestGap": 0.42567959427833557,
-          "furthestGap": 0.46178320050239563,
+          "nearestGap": 0.4185139536857605,
+          "furthestGap": 0.4540098011493683,
           "sampleCount": 86
         },
         {
-          "part": "GEO-hog-knight-hog-eye-white-196",
+          "part": "GEO-hog-knight-hog-eye-white-151",
           "kind": "eye",
-          "nearestGap": 0.4239601492881775,
-          "furthestGap": 0.459557443857193,
+          "nearestGap": 0.41682347655296326,
+          "furthestGap": 0.45182153582572937,
           "sampleCount": 86
         },
         {
-          "part": "GEO-hog-knight-hog-open-boar-mouth-200",
+          "part": "GEO-hog-knight-hog-open-boar-mouth-155",
           "kind": "mouth",
-          "nearestGap": 0.42137596011161804,
-          "furthestGap": 0.45685192942619324,
+          "nearestGap": 0.41428276896476746,
+          "furthestGap": 0.4491616189479828,
           "sampleCount": 86
         }
       ],
-      "stageSourceSha256": "442f68ce42e11e6e47d523d76e7d99c21817bcc236bffa574a67ec8e88b0efb7",
+      "stageSourceSha256": "67d653b6b4c9d8b3f367c045f7a8947165f49fc8be194d751cef5a6a5c3e0c01",
       "source": "assets/blender/second-wind/hog-knight-hog.blend",
-      "sourceSha256": "442f68ce42e11e6e47d523d76e7d99c21817bcc236bffa574a67ec8e88b0efb7",
+      "sourceSha256": "67d653b6b4c9d8b3f367c045f7a8947165f49fc8be194d751cef5a6a5c3e0c01",
       "glb": "public/models/second-wind/hog-knight-hog.glb",
-      "glbSha256": "b5aca1fdb6d814028f6db99ce1f086cce9283e5c7de16375431b73d32e9ae1bd"
+      "glbSha256": "0ba0501e051871d4a06c5951cf15f4cad9e1dcc05ae1b2e3eab3f0c3a1f7072a"
     }
   ]
 }

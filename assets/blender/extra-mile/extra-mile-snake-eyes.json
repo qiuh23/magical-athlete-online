@@ -2,13 +2,13 @@
   "id": "extra-mile-snake-eyes",
   "node": "toy_extra-mile-snake-eyes",
   "url": "/models/extra-mile/extra-mile-snake-eyes.glb",
-  "bytes": 41656,
+  "bytes": 42044,
   "triangles": 3408,
   "draws": 1,
   "bounds": [
-    0.5358439893795587,
+    0.5361186559648428,
     0.9800103928338197,
-    0.3212378270219801
+    0.32142094289784673
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-snake-eyes.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-snake-eyes.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: green coiled snake with ivory belly, actual dice eyes, red forked tongue and a card fan held by tail. No human arms/legs or unsupported floating dice; no gameplay chips baked into pawn.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "f20802d70fccd1e87a126ca0e8bc1db5171341102ec79a173714bbdc8dc41f48",
-  "glbSha256": "e912b5a11b98203d0cad6353e708e0f3f493af18ce70458ddf80f817fe4e55b3",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "efbdfc62acc0550be6dd753d3e51f332185f88108f271268164ed698698609b8",
+  "glbSha256": "6d5eee4e20ef21c61af5220fd816d10e3892cb2880a6db96363fe19aa23805f1",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 32464,
+    "triangles": 1758,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5343791009247109,
+      0.9800103928338197,
+      0.32142094289847234
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-snake-eyes-economy.glb",
+    "glbSha256": "fa04559ef1cfe4b2bd7b41c0dde6c7ffd26bde22e76b0a44daf55659cad30b80",
+    "reductionPct": 48.41549295774647,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

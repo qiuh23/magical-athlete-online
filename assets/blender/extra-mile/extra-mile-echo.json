@@ -2,13 +2,13 @@
   "id": "extra-mile-echo",
   "node": "toy_extra-mile-echo",
   "url": "/models/extra-mile/extra-mile-echo.glb",
-  "bytes": 37436,
+  "bytes": 38560,
   "triangles": 3300,
   "draws": 1,
   "bounds": [
     0.5575731681264687,
     0.9800103762932219,
-    0.1892147587511826
+    0.1892452772606586
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-echo.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-echo.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: dark bat hanging upside down from a brown branch/tree, folded wings and downward ears. Branch/tree are true support volumes, not a background card.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "fa000679f37a804851f22be34ef759cc97f35532c8968c8527836751aca771e8",
-  "glbSha256": "d622cade5b96438a25530f48f28d9627d4be34cb3248a44744e7c875db30bba4",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "9473f388cccc9aceb4876c2d1c134c673f2326a6d5d98ffb2043e7842f9ad747",
+  "glbSha256": "d6a5a0d19bca78f987f8bef90b32ad412afda0da73f6638ed0b544fe124f14c7",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 31016,
+    "triangles": 1700,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5575731681264687,
+      0.9800103762932219,
+      0.1892452772606586
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-echo-economy.glb",
+    "glbSha256": "75dafafaec50edf0dbac49b7d2085d566e9f424725410d7304a7ba2756b1ad2d",
+    "reductionPct": 48.484848484848484,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

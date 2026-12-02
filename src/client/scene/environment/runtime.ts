@@ -2,7 +2,8 @@ import { Box3, BoxGeometry, BufferGeometry, Group, InstancedMesh, Matrix4, Mesh,
 import { buildStadiumSeating } from './seating.js';
 import {isQuietLandscapeMesh,mutedVenueMaterial} from './scene-hierarchy.js';
 import type { TrackId } from '../../../shared/tracks.js';
-import { environmentTrees, environmentVenueOffset, furnitureAnchors, gatePlacements, isNaturalMap, venuePlacements, type EnvironmentOptions } from './layout.js';
+import { environmentTrees, environmentVenueOffset, furnitureAnchors, gatePlacements, isNaturalMap, mapFacilityPlacements, type EnvironmentOptions } from './layout.js';
+import { getMapAssembly } from './map-assembly.js';
 
 export type EnvironmentModels = Record<string, Group>;
 export type EnvironmentTree = { name: string; box: Box3; matrix: Matrix4 };
@@ -47,7 +48,7 @@ export function remapEnvironmentGeometry(mesh: Mesh, track: TrackId, part: 'base
       }
     }
   }
-  geometry.translate(0, .7, 0); p.needsUpdate = true; geometry.computeBoundingBox(); geometry.computeBoundingSphere(); return geometry;
+  geometry.translate(0, getMapAssembly(track).terrainElevation, 0); p.needsUpdate = true; geometry.computeBoundingBox(); geometry.computeBoundingSphere(); return geometry;
 }
 
 /** Exact same concrete entities feed rendering and offline scene audits. None
@@ -76,23 +77,24 @@ export function buildEnvironmentGeometry(track: TrackId, models: EnvironmentMode
   };
   const box = new BoxGeometry(1, 1, 1), stone = new MeshStandardMaterial({ color: '#526b64', roughness: .9 }); geometries.push(box); materials.push(stone);
   const support = (name: string, p: number[], dimensions: number[]) => { const mesh = mark(new Mesh(box, stone), 'facility'); mesh.name = name; mesh.position.fromArray(p); mesh.scale.fromArray(dimensions); root.add(mesh); };
+  const assembly = getMapAssembly(track);
   try {
     if (isNaturalMap(track)) {
       for (const part of ['base', 'landscape'] as const) {
-        const name = `${track}_${part === 'landscape' ? 'landscape_reexport_v1' : part}`;
+        const name = assembly.preloadAssets.find(asset => asset.startsWith(`${track}_${part}`))!;
         source(name).traverse(node => { if (!(node instanceof Mesh) || (part==='landscape'&&!isQuietLandscapeMesh(node.name))) return; const geometry = remapEnvironmentGeometry(node, track, part, options.scale); geometries.push(geometry); const mesh = mark(new Mesh(geometry, Array.isArray(node.material)?node.material.map(quiet):quiet(node.material)), part === 'base' ? 'ground' : part === 'landscape' ? 'landscape' : 'facility'); mesh.name = `${name}:${node.name}`; root.add(mesh); });
       }
     } else {
-      for (const p of venuePlacements(options.lift)) { const offset=environmentVenueOffset(track,p.asset); add(p.asset, new Matrix4().makeTranslation(p.position[0]! * options.scale+offset.x, p.position[1]!+offset.y, p.position[2]! * options.scale+offset.z)); }
+      for (const p of mapFacilityPlacements(track, options.lift)) { const offset=environmentVenueOffset(track,p.asset); add(p.asset, new Matrix4().makeTranslation(p.position[0]! * options.scale+offset.x, p.position[1]!+offset.y, p.position[2]! * options.scale+offset.z)); }
+      const podium = assembly.facilities.find(facility => facility.asset === 'podium')!;
+      const [x, , z] = podium.basePosition;
       if (options.lift) {
-        for (const [asset, x, z] of [['podium_plinth', -7.7, -.1]] as const) {
-          // Source support already occupies high-deck WORLD coordinates.
-          source(asset).traverse(node => { if (!(node instanceof Mesh)) return; const geometry = node.geometry.clone().applyMatrix4(node.matrixWorld); const offset=environmentVenueOffset(track,asset); geometry.translate(x * (options.scale - 1)+offset.x, offset.y, z * (options.scale - 1)+offset.z); geometries.push(geometry); const mesh = mark(new Mesh(geometry, node.material), 'facility'); mesh.name = asset; root.add(mesh); });
-        }
+        const asset = 'podium_plinth';
+        // Source support already occupies high-deck WORLD coordinates.
+        source(asset).traverse(node => { if (!(node instanceof Mesh)) return; const geometry = node.geometry.clone().applyMatrix4(node.matrixWorld); const offset=environmentVenueOffset(track,asset); geometry.translate(x * (options.scale - 1)+offset.x, offset.y, z * (options.scale - 1)+offset.z); geometries.push(geometry); const mesh = mark(new Mesh(geometry, node.material), 'facility'); mesh.name = asset; root.add(mesh); });
       }
-      for (const [name, x, z, w, d] of [['podium', -7.7, -.1, 2.65, 1.5]] as const) {
-        const offset=environmentVenueOffset(track,name); support(`${name}-${options.lift ? 'ground-contact' : 'low-plinth'}`, [x * options.scale+offset.x, (options.lift ? .145 : .192)+offset.y, z * options.scale+offset.z], [w, options.lift ? .19 : .084, d]);
-      }
+      const [dx, dy, dz] = podium.offset;
+      support(`podium-${options.lift ? 'ground-contact' : 'low-plinth'}`, [x * options.scale + dx, (options.lift ? .145 : .192) + dy, z * options.scale + dz], [2.65, options.lift ? .19 : .084, 1.5]);
     }
     seating = buildStadiumSeating(track, models, options); root.add(seating.root);
     for (const p of gatePlacements(track, options)) {
@@ -102,7 +104,7 @@ export function buildEnvironmentGeometry(track: TrackId, models: EnvironmentMode
       const finish=(p.asset==='finish_gate')!==!!options.reversed, geometry=new PlaneGeometry(p.asset==='start_gate'?7.1:2.4,.34), material=new MeshBasicMaterial({color:'#ffffff',toneMapped:false});
       geometries.push(geometry);materials.push(material);
       const label=mark(new Mesh(geometry,material),'sign');label.position.set(p.position[0],p.position[1]+(p.asset==='start_gate'?2.17:2.20),p.position[2]+.141);label.name=`environment-label:${p.asset}`;root.add(label);signs.push({mesh:label,finish});
-      const ground = isNaturalMap(track) ? 0 : options.lift ? .06 : .15, height = p.position[1] - ground;
+      const ground = options.lift ? assembly.gateLiftedY : assembly.supportElevation.gateBaseY, height = p.position[1] - ground;
       for (const side of [-1, 1]) support(`${p.asset}-foot:${side}`, [p.position[0] + side * (p.asset === 'start_gate' ? 3.6 : 1.2), ground + height / 2, p.position[2]], [.32, height, .44]);
     }
     const placements = environmentTrees(track, options);

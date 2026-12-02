@@ -3,13 +3,13 @@
   "node": "toy_the-hose",
   "url": "/models/second-wind/the-hose.glb",
   "avatar": "/avatars/second-wind/the-hose.svg",
-  "bytes": 78156,
+  "bytes": 67676,
   "triangles": 6700,
   "draws": 1,
   "bounds": [
-    0.6000244148075808,
-    0.7790765204555582,
-    0.2348704567341737
+    0.5898922696615497,
+    0.7659535609897848,
+    0.23093356809263063
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "long",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: three open green garden-hose coils, eyed upright neck and brass nozzle. No opaque spray cone; true tube volume and actual nozzle holes represented.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "1d04929dd8e79dfa78f61f26a3f7156aee249611544bc986cba14f5dd0f1bad6",
-  "glbSha256": "4bd1c88f363b8251ba5504d453028ad1826fe2fd0b7bbf06549c90b481582473",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "5cf4d631c6f757b487a8e9feaf75c0e7c6809dde03e6b46fa48f1615d5841dc3",
+  "glbSha256": "c51394b2bc657e2a3246d830df44eacba23fe2ccd0559c3c1560d2ae44b8ab2a",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 45528,
+    "triangles": 3468,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898922696615497,
+      0.7654042049922434,
+      0.23093356809240217
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/the-hose-economy.glb",
+    "glbSha256": "1081594ef012ad5c9409060623cce1115b9a0407fa6eb80c3dd8940539df547b",
+    "reductionPct": 48.23880597014926,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

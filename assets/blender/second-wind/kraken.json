@@ -3,15 +3,15 @@
   "node": "toy_kraken",
   "url": "/models/second-wind/kraken.glb",
   "avatar": "/avatars/second-wind/kraken.svg",
-  "bytes": 94768,
-  "triangles": 6320,
+  "bytes": 88352,
+  "triangles": 6788,
   "draws": 1,
   "bounds": [
-    0.5999938833405091,
-    0.6776940386551021,
-    0.4831080043120497
+    0.5899228949422759,
+    0.6619769958870774,
+    0.4746238224996785
   ],
-  "pivotY": 0,
+  "pivotY": 6.655598700669713e-09,
   "animations": [
     "idle",
     "move",
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "float",
   "bones": 13,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Retrieved and viewed registered Kraken card image: pink tapered mantle, eight curled arms, low-set expressive eyes. Cream shape in background is not a body horn. Back/underside and poses inferred.",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
   "referenceDate": "2026-10-24",
-  "sourceSha256": "57c9e0136c141f1bdde0b537a0e4443829ea1978864c9391214c5309fc02b518",
-  "glbSha256": "6215fae70882e7026c8a3c7933259808863e446325d4ade6d3e3590232509689",
+  "sourceSha256": "ef168555896358c0900bb7a863eccbdf5ee6301f9edfc368efffe312f37a2895",
+  "glbSha256": "3b19e0475cea38e7ea339f25dc8630f33eadee63429e487e1e6c69a552e53022",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 68516,
+    "triangles": 3454,
+    "draws": 1,
+    "bones": 13,
+    "bounds": [
+      0.5898923260704139,
+      0.6619769761594557,
+      0.474623824273149
+    ],
+    "pivotY": 6.655598700669713e-09,
+    "url": "/models/second-wind/kraken-economy.glb",
+    "glbSha256": "1ee539189695731db095dab2185f2a56a49280602455cb8e21c62bc4359b90b1",
+    "reductionPct": 49.116087212728345,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

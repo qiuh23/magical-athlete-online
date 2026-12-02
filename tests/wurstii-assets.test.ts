@@ -15,7 +15,7 @@ const manifest = JSON.parse(await readFile(new URL('manifest.json', folder), 'ut
 test('Wurstii ships exactly the 30 implemented roles, with portraits and editable sources', async () => {
   const ids = WURSTII_CHARACTERS.map(c => c.id).sort();
   assert.deepEqual(manifest.models.map((m: { id: string }) => m.id).sort(), ids);
-  assert.deepEqual((await readdir(folder)).filter(f => f.endsWith('.glb')).map(f => f.slice(0, -4)).sort(), ids);
+  assert.deepEqual((await readdir(folder)).filter(f => f.endsWith('.glb')).map(f => f.slice(0, -4)).sort(), [...ids, ...ids.map(id => id + '-economy')].sort());
   assert.deepEqual((await readdir(new URL('../public/avatars/wurstii/', import.meta.url))).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)).sort(), ids);
   for (const model of manifest.models) {
     const thumb=await readFile(new URL(`../public/avatars/wurstii-small/${model.id}.webp`,import.meta.url));

@@ -3,13 +3,13 @@
   "node": "toy_diva",
   "url": "/models/second-wind/diva.glb",
   "avatar": "/avatars/second-wind/diva.svg",
-  "bytes": 40028,
+  "bytes": 40096,
   "triangles": 3474,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.7139194921720023,
-    0.3424176763206885
+    0.5899227881710257,
+    0.7018951994384595,
+    0.3366496731037514
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card image viewed: broad olive diva, pink feather boa, black sunglasses, red lips and mirror. Full closed body and boa backside reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "e1c5e74ef63a0101b010fd9e0a8c1d9eb32d19e8a97104b9092fb8aeb04e5de4",
-  "glbSha256": "1799347378ef26d37727d105e4a63df35ff93f59bc6020c7aae2ff38c1dea6c4",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "e200b6c2a8748a6dff5101033682eed3db5e8ef39b660a2078898f64a06f9960",
+  "glbSha256": "aff904bc53e7cca74605dc0c3579eb8fbf8c2b2e9a44c2428c2d455e335b7868",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 32424,
+    "triangles": 1780,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.7018951994384595,
+      0.33545946105157287
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/diva-economy.glb",
+    "glbSha256": "89f359cc553328326c60e8e1f1b43f95b9cba199ac7fcd68b21f98858e6dab8f",
+    "reductionPct": 48.762233736327,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

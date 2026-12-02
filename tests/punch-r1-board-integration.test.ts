@@ -72,7 +72,9 @@ test('valid tile actions include every character, new shapes, forms, mounts and 
 
 test('punch presentation changes timing only and follows the authoritative path with no R1 spatial offset',()=>{
  const pawn=nodes(ast,ts.isFunctionDeclaration).find(n=>n.name?.text==='Pawn');assert.ok(pawn);
- const route=nodes(pawn,ts.isVariableDeclaration).find(n=>n.name.getText(ast)==='route');assert.ok(route?.initializer);assert.match(route.initializer.getText(ast),/motion\.path\.map/);
+ const route=nodes(pawn,ts.isVariableDeclaration).find(n=>n.name.getText(ast)==='route');assert.ok(route?.initializer);assert.match(route.initializer.getText(ast), /overtakeWaypoints\(\{\s*path: motion\.path,[^}]*racers: preserveContactRoute \? \[\] : racers/);
+ const protection=nodes(pawn,ts.isVariableDeclaration).find(n=>n.name.getText(ast)==='preserveContactRoute')?.initializer?.getText(ast);
+ assert.equal(protection,'mechanismTarget || certifiedBind || trip.protects(racer.id) || punch.protects(racer.id)');
  const call=nodes(pawn,ts.isCallExpression).filter(n=>n.expression.getText(ast)==='route!.getPointAt');assert.equal(call.length,1);assert.deepEqual(call[0]!.arguments.map(n=>n.getText(ast)),['fraction','walkPoint']);
  const positionWrites=nodes(pawn,ts.isBinaryExpression).filter(n=>n.operatorToken.kind===ts.SyntaxKind.EqualsToken&&['x','z'].includes(n.left.getText(ast))&&n.right.getText(ast).startsWith('walkPoint.'));
  assert.deepEqual(positionWrites.map(n=>compact(n.getText(ast))).sort(),['x=walkPoint.x','z=walkPoint.z']);

@@ -3,13 +3,13 @@
   "node": "toy_hopfrog",
   "url": "/models/second-wind/hopfrog.glb",
   "avatar": "/avatars/second-wind/hopfrog.svg",
-  "bytes": 36544,
+  "bytes": 37616,
   "triangles": 2668,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.6443983417500574,
-    0.29725028229621264
+    0.5899227881710257,
+    0.6335337339091673,
+    0.29224524674214913
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "quadruped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: red frog, broad grinning face, tall paired eye stalks and spring-like legs. Distinct full body and webbed extremities rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "9a643cee6d9b958e1b7c588a3a29d1216d7c444c06f5fd0ba599ad5786502610",
-  "glbSha256": "1ae468437570730d8712e4e7903d05368347c2d7c9517476c20e5b809ee6ccdc",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "72be864b32a05ad49d2887764bc8aa7e8b86f6aebec313f495a7ea969014ba96",
+  "glbSha256": "403ed6d5623b0edbf213ff1f9837d05d86ae697799e4bb6062cfce50f2688ac9",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 30032,
+    "triangles": 1374,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5890377513962218,
+      0.6323129936754219,
+      0.29224524674214913
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/hopfrog-economy.glb",
+    "glbSha256": "46f362985310d3c003a14238c1844d60c646f0ff903162218aa9b9b07f413b05",
+    "reductionPct": 48.50074962518741,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

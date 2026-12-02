@@ -18,33 +18,11 @@ if '--economy-only'not in sys.argv:
    if o and not o.users_collection:bpy.context.scene.collection.objects.link(o)
   bpy.data.objects['toy_'+id]['sculptVersion']='authored-20261024'
  bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'assets/blender/toy-racers.blend'),compress=True)
-# Export each staged quality separately, full bundle assembly preserves untouched GLBs.
+# Use the same feature-preserving exporter (including export_attributes=True)
+# for bundle integration and individual pack builds.
+import runpy
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from registry import REGISTRY
+build_economy = runpy.run_path(str(Path(__file__).with_name('build-economy.py')))['build']
 for id in ids:
- bpy.ops.wm.open_mainfile(filepath=str(stage/(id+'.blend')));root=bpy.data.objects['toy_'+id]
- def triangles(ob):return sum(len(p.vertices)-2 for p in ob.data.polygons)
- meshes=[o for o in root.children if o.type=='MESH']
- bounds=[(min(v.co[k]for ob in meshes for v in ob.data.vertices),max(v.co[k]for ob in meshes for v in ob.data.vertices))for k in range(3)]
- total=sum(triangles(o)for o in meshes)
- while total>2140:
-  def score(ob):
-   detail=ob.data.attributes.get('sculpt_detail');importance=sum(v.value for v in detail.data)/max(1,len(detail.data))if detail else 0
-   return triangles(ob)*max(.1,1-importance)
-  candidates=[o for o in meshes if triangles(o)>100]
-  if not candidates:raise RuntimeError('Cannot satisfy economy budget '+id)
-  ob=max(candidates,key=score);own=triangles(ob);remove=min(total-2120,own*.6)
-  bpy.context.view_layer.objects.active=ob;mod=ob.modifiers.new('Economy silhouette reduction','DECIMATE');mod.ratio=(own-remove)/own;bpy.ops.object.modifier_apply(modifier=mod.name)
-  updated=sum(triangles(o)for o in meshes)
-  if updated>=total:raise RuntimeError('Economy reduction stalled '+id)
-  total=updated
- # Decimation can move an extremal foot vertex by millimetres. Re-seat
- # the entire authored geometry without adding a runtime/root offset.
- for ob in meshes:
-  for vertex in ob.data.vertices:
-   for k,(lo,hi)in enumerate(bounds):vertex.co[k]=min(hi,max(lo,vertex.co[k]))
- minimum=min(v.co.z for ob in meshes for v in ob.data.vertices)
- for ob in meshes:
-  for vertex in ob.data.vertices:vertex.co.z-=minimum
- bpy.ops.object.select_all(action='DESELECT')
- for o in recursive(root):o.hide_set(False);o.select_set(True)
- params=dict(filepath=str(stage/(id+'-economy.glb')),export_format='GLB',use_selection=True,export_yup=True,export_apply=False,export_animations=True,export_animation_mode='NLA_TRACKS',export_nla_strips=True,export_frame_range=False,export_force_sampling=False,export_extras=True,export_skins=True,export_texcoords=False)
- allowed=bpy.ops.export_scene.gltf.get_rna_type().properties.keys();bpy.ops.export_scene.gltf(**{k:v for k,v in params.items()if k in allowed})
+ build_economy(REGISTRY[id])

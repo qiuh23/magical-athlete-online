@@ -3,13 +3,13 @@
   "node": "toy_hog-knight",
   "url": "/models/second-wind/hog-knight.glb",
   "avatar": "/avatars/second-wind/hog-knight.svg",
-  "bytes": 65496,
+  "bytes": 67568,
   "triangles": 4968,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8394726525085017,
-    0.31641591096665095
+    0.5899227881710257,
+    0.825342582200006,
+    0.3110751665876925
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 7,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Viewed registered Hog Knight card: rounded grey plate armour and pink surprised face. Complete standing legs, rear plate joints and hand pose inferred; rider remains separate from hog.",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
   "referenceDate": "2026-10-24",
-  "sourceSha256": "fffc7dd4878ef4adaf31beedc5be3b16fef50b0cadd36c462c9341a3f838f0ba",
-  "glbSha256": "c712119a7a82b968f48f896ce9465d2e4883025e3a141a576d9e612fdfeb8a2d",
+  "sourceSha256": "21149e10700275ebfcc3ab1006b36083632480ac38a0f22ab8c752ef1ed3e915",
+  "glbSha256": "314d2d559f65e3f2cc1f2958baa138890cab17ebcf16e81e014e23c43d90b98d",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 49036,
+    "triangles": 2556,
+    "draws": 1,
+    "bones": 7,
+    "bounds": [
+      0.5890377513962218,
+      0.825342582200006,
+      0.3110751665876925
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/hog-knight-economy.glb",
+    "glbSha256": "4567aa2b7f3bcf264e2ea1c186865bfe668e12a7bbb4d52aab324d878f0e6227",
+    "reductionPct": 48.550724637681164,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

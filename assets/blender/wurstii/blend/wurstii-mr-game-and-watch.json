@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-mr-game-and-watch.glb",
   "portrait": "/avatars/wurstii/wurstii-mr-game-and-watch.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-mr-game-and-watch.blend",
-  "bytes": 37340,
+  "bytes": 36648,
   "triangles": 1942,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8239692492326577,
-    0.18552201910458693
+    0.5899227881710257,
+    0.8101443640280173,
+    0.18237861262855923
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-mr-game-and-watch.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Mr Game and Watch: black profile silhouette with projecting round nose and gloved hands. Kept intentionally monochrome but all parts are closed thick volumes with complete side/back. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "f79589b79626510125d15b31598cba9998e6979d6ed8189be0fa73a1b6828650",
-  "glbSha256": "5e50a5524bcfcf27fb04e5851930b51ab253a41d436ac01981cda1f4c4d1390b",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "3b8e0cb8b3c6c0807b2c3e4b01edb96db5666ef6fc4ef0446bfc18fa8388618f",
+  "glbSha256": "89ec031391250c35feda8b96b9a966556be31359f900862351a5c856090b653a",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Mr Game and Watch: black profile silhouette with projecting round nose and gloved hands. Kept intentionally monochrome but all parts are closed thick volumes with complete side/back. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 29828,
+    "triangles": 1000,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5896786400952178,
+      0.8101443640280173,
+      0.18237861262855923
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-mr-game-and-watch-economy.glb",
+    "glbSha256": "277729b5e62e9d304d9b2d42a1df61993f094fe2023fbdf86f0e5aa54121858b",
+    "reductionPct": 48.506694129763126,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

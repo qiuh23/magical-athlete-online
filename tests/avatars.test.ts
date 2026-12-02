@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Avatar, AVATAR_IDS } from '../src/client/avatars.js';
-import { CHARACTERS } from '../src/shared/characters.js';
+import { CHARACTERS, ORIGINAL_CHARACTERS } from '../src/shared/characters.js';
 import { SECOND_WIND_CHARACTERS } from '../src/shared/second-wind.js';
 import { FAN_CHARACTERS } from '../src/shared/fan-expansions.js';
 import { WURSTII_CHARACTERS } from '../src/shared/wurstii.js';
@@ -88,12 +88,14 @@ test('multiple instances of every racer have independent SVG definitions', () =>
 
 test('published SVG portraits are standalone and match the live drawings and model registry', async () => {
   for (const [pack, characters] of [
+    ['original', ORIGINAL_CHARACTERS],
     ['second-wind', SECOND_WIND_CHARACTERS],
     ['extra-mile', FAN_CHARACTERS.filter(character => character.edition === 'extra-mile')],
     ['leaf', FAN_CHARACTERS.filter(character => character.edition === 'leaf')],
     ['wurstii', WURSTII_CHARACTERS],
   ] as const) {
-    const manifest = JSON.parse(await readFile(new URL(`../public/models/${pack}/manifest.json`, import.meta.url), 'utf8'));
+    const manifestPath = pack === 'original' ? 'toy-racers.manifest.json' : `${pack}/manifest.json`;
+    const manifest = JSON.parse(await readFile(new URL(`../public/models/${manifestPath}`, import.meta.url), 'utf8'));
     for (const character of characters) {
       const svg = await readFile(new URL(`../public/avatars/${pack}/${character.id}.svg`, import.meta.url), 'utf8');
       assert.match(svg, /xmlns="http:\/\/www.w3.org\/2000\/svg"/);

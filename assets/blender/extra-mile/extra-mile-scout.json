@@ -2,13 +2,13 @@
   "id": "extra-mile-scout",
   "node": "toy_extra-mile-scout",
   "url": "/models/extra-mile/extra-mile-scout.glb",
-  "bytes": 58356,
-  "triangles": 6874,
+  "bytes": 71592,
+  "triangles": 7786,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8661153120750603,
-    0.26319163356472147
+    0.5899227881710257,
+    0.7215796380504776,
+    0.27961058381908627
   ],
   "pivotY": 0,
   "animations": [
@@ -24,19 +24,42 @@
   "referenceChecked": true,
   "reference": "https://johnnlds.github.io/Magical-Athlete-Racers/ExtraMile.pdf",
   "referenceDate": "2026-10-24",
-  "recognition": "ExtraMile.pdf viewed: red scout, tan uniform/wide hat, green sash with badges, violet scarf and green pennant. Pennant is the reference scouting prop, not an invented political flag.",
+  "recognition": "Saluting explorer with pith hat, trail pack, glazed sash badges and a broad raised pennant.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/extra-mile/extra-mile-scout.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-scout.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "ExtraMile.pdf viewed: red scout, tan uniform/wide hat, green sash with badges, violet scarf and green pennant. Pennant is the reference scouting prop, not an invented political flag.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Saluting explorer with pith hat, trail pack, glazed sash badges and a broad raised pennant.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "984eaaf2dd7e154302fd9f106420b9f612d1f8f1fb74c0b480a69be7c408b9df",
-  "glbSha256": "82ecc84087f0d75b27d4a60b14753ee5c373b7713e0e68a10c5237222d6733cb",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "d860a8d77ee13433aba7af9928c08657772267d3110c323d8cd57d1f899ff238",
+  "glbSha256": "51efaba758442df22c44c37c05f40330054aee03f34f51c2149018aa2b125e55",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 48268,
+    "triangles": 3952,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5885494552446059,
+      0.7215796380504776,
+      0.2788171025727103
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-scout-economy.glb",
+    "glbSha256": "ccf21ced4f5f86f1cfbc043e22eb52475fb6a5f755c034245d6b89a19510fa7d",
+    "reductionPct": 49.242229642948885,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

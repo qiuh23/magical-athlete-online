@@ -5,6 +5,14 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 ROOT=Path(__file__).resolve().parents[2];coverage=json.loads((ROOT/'docs/sculpt-20261024/coverage.json').read_text());results=[]
 catalog='--original-catalog'in sys.argv
+installed='--installed'in sys.argv
+report=next((Path(arg.split('=',1)[1]) for arg in sys.argv if arg.startswith('--report=')), None)
+if installed:
+ sources={}
+ for pack in ['second-wind','extra-mile','leaf','wurstii']:
+  manifest=json.loads((ROOT/'public/models'/pack/'manifest.json').read_text())
+  sources.update({row['id']:ROOT/row['editableSource'] for row in manifest['models']+manifest.get('variants',[])})
+ sources['banana']=ROOT/'assets/blender/banana.blend'
 original_ids=[r['id']for r in coverage['rows']if r['edition']=='original']
 ids=[a.split('=',1)[1]for a in sys.argv if a.startswith('--id=')]or (original_ids if catalog else [r['id']for r in coverage['rows']])
 if catalog:
@@ -14,7 +22,9 @@ if catalog:
  for collection in bpy.data.collections:collection.hide_viewport=False
  for ob in bpy.data.objects:ob.hide_set(False)
 for id in ids:
- if not catalog:p=ROOT/'tmp/sculpt-stage'/(id+'.blend');bpy.ops.wm.open_mainfile(filepath=str(p))
+ if not catalog:
+  p=sources.get(id,ROOT/'tmp/sculpt-stage'/(id+'.blend')) if installed else ROOT/'tmp/sculpt-stage'/(id+'.blend')
+  bpy.ops.wm.open_mainfile(filepath=str(p))
  root=bpy.data.objects['toy_'+id];edit=bpy.data.objects['EDIT-'+id];game=[o for o in root.children if o.type=='MESH'];rig=next(o for o in root.children if o.type=='ARMATURE')
  if not catalog:assert set(o.name for o in bpy.data.objects if o.parent is None)=={'toy_'+id,'EDIT-'+id},id+' no unrelated old source objects'
  assert len(edit.children)>=3,id+' edit parts';assert len(rig.animation_data.nla_tracks)==5,id+' clips';boundary=loose=0
@@ -52,7 +62,7 @@ for id in ids:
  results.append(row);print('AUDITED',id,'boundary',boundary,'loose',loose,flush=True)
  if boundary or loose:print('NEEDS_REPAIR',id,flush=True)
  if catalog:assert boundary==0 and loose==0,id+' exported source must remain closed'
-audit_path=ROOT/'docs/sculpt-20261024/source-audit.json'
+audit_path=report or ROOT/'docs/sculpt-20261024/source-audit.json'
 if catalog:
  audit=json.loads(audit_path.read_text());fresh={r['id']:r for r in results}
  assert len(audit['sources'])==len(coverage['rows'])
@@ -63,5 +73,5 @@ if catalog:
   # These records now attest the reopened catalog, not an old staging file.
   previous.pop('stageSourceSha256',None)
  audit['passed']=all(r['boundaryEdges']==0 and r['looseEdges']==0 for r in audit['sources'])
-else:audit={'version':'authored-20261024','sources':results,'passed':all(r['boundaryEdges']==0 and r['looseEdges']==0 for r in results)}
-audit_path.write_text(json.dumps(audit,indent=2))
+else:audit={'version':'phase6-20261202','generator':'Blender '+bpy.app.version_string,'sources':results,'passed':all(r['boundaryEdges']==0 and r['looseEdges']==0 for r in results)}
+audit_path.write_text(json.dumps(audit,indent=2)+'\n')

@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-bullet-bill.glb",
   "portrait": "/avatars/wurstii/wurstii-bullet-bill.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-bullet-bill.blend",
-  "bytes": 57696,
+  "bytes": 55340,
   "triangles": 4782,
   "draws": 1,
   "bounds": [
-    0.5940733054597613,
-    0.3526413769951476,
-    0.5999938916912417
+    0.5840021973326823,
+    0.3465987121189001,
+    0.5899227835965046
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-bullet-bill.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Bullet Bill: black horizontal rounded cannon shell, white angry eyes and gloves, recessed rear rim. No legs, person body or game base added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "b6c67e4ed7881da06a34a7e9e0ab582c6d1d692aa21993981883db5829efda6f",
-  "glbSha256": "3ee33fa67ca98eb29369cb3ecd0e2dce0461b6d735495971739165d7ba5a0014",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "4041667674c035399abbe39599ff9edffb3305dc399b186baeecfbf9e89c0ebc",
+  "glbSha256": "6c5647bc1e9abe2f6c1390e912de15583afc6059a1f4373a76a7b18e81461497",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Bullet Bill: black horizontal rounded cannon shell, white angry eyes and gloves, recessed rear rim. No legs, person body or game base added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 39400,
+    "triangles": 2478,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5829035309915463,
+      0.3465987121189001,
+      0.5898922813650636
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-bullet-bill-economy.glb",
+    "glbSha256": "e1c7159f10f98ce9e872df36ea6e7fa7288852e37d0ca09f07e70df4a2c10365",
+    "reductionPct": 48.180677540777914,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

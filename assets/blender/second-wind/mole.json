@@ -3,13 +3,13 @@
   "node": "toy_mole",
   "url": "/models/second-wind/mole.glb",
   "avatar": "/avatars/second-wind/mole.svg",
-  "bytes": 44776,
-  "triangles": 4604,
+  "bytes": 44780,
+  "triangles": 4556,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.7068696861451798,
-    0.44032105471968747
+    0.5899227881710257,
+    0.6949980285438917,
+    0.4329050569170202
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: shaggy orange mole, pink nose/paws, two buckteeth and long whiskers. Back dirt clods and real foreleg transitions reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "bbd135d43bdb712269d12f4ca22a868245912e00e05cef4bd493491d104d9ec1",
-  "glbSha256": "83df021f2038a5d7e541c56de6dedabcc94cc134689ceba4b4a27729cb6bb86f",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "c5124a757ff3f6e59dd05875cf74fe5bafb2440706f3ece256201c36cac80c5a",
+  "glbSha256": "51423a08747a5b26ef7f7c0d54c6d902e42ae67c27eb40534132df25a8f0a0d6",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 34436,
+    "triangles": 2344,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.6949980285438917,
+      0.4319895016327403
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/mole-economy.glb",
+    "glbSha256": "4881350acf0146d9fea0d12fb2f4f0a51c0ed277e00cc271f9ab4623d6264da5",
+    "reductionPct": 48.5513608428446,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -13,18 +13,39 @@ def leaf_catfish():
  for d in [-1,1]:fin('blue',[(d*.07,.12,.01),(d*.15,.015,.065),(d*.04,.025,.11)],'grounded-ventral-fin',.025)
  return leaf_ref('blue catfish with cream belly, catlike head, long white whiskers and upright curled tail')
 def leaf_dummy():
- for d in [-1,1]:
-  sole(d*.08,color='orange');L('orange',[(d*.08,.06,0),(d*.08,.22,0)],.026,'dummy-shin');O('grey',(d*.08,.22,0),(.035,.035,.035),'knee-joint');L('orange',[(d*.08,.24,0),(d*.08,.34,0)],.033,'dummy-thigh')
- torso=loft('orange',[(0,.31,0,.10,.065),(0,.46,0,.13,.08),(0,.54,0,.11,.065)],'dummy-chest',22)
- L('grey',[(0,.53,0),(0,.60,0)],.022,'dummy-neck')
- h=O('orange',(0,.71,0),(.13,.13,.09),'crash-test-head');eyes_on(h,.735,.05,.026)
- L('ink',[(-.04,.66,.082),(.04,.66,.082)],.005,'dummy-neutral-mouth')
- O('ink',(0,.445,.08),(.073,.073,.01),'calibration-disk')
- for a0 in [0,math.pi]:
-  pts=[(0,.445,.092)]+[(math.cos(a0+i*math.pi/16)*.063,.445+math.sin(a0+i*math.pi/16)*.063,.092)for i in range(9)];fin('yellow',pts,'calibration-quadrant',.006)
- for d in [-1,1]:
-  O('grey',(d*.13,.51,0),(.034,.034,.034),'shoulder-joint');L('orange',[(d*.14,.50,0),(d*.21,.40,.025)],.024,'upper-arm');O('grey',(d*.21,.40,.025),(.03,.03,.03),'elbow-joint');L('orange',[(d*.21,.39,.025),(d*.19,.30,.07)],.022,'forearm');O('orange',(d*.19,.29,.07),(.03,.034,.025),'dummy-hand')
- return leaf_ref('orange segmented crash dummy with round dark joints and black/yellow calibration target')
+    for d, hip, knee, ankle in [
+        (-1,(-.07,.33,0),(-.123,.203,.069),(-.15,.064,.117)),
+        (1,(.07,.33,0),(.148,.22,-.053),(.17,.064,-.13)),
+    ]:
+        sole(ankle[0],z=ankle[2]+.024,color='dark',w=.057,length=.079)
+        satin(L('yellow',[hip,knee],.05,'segmented-thigh'))
+        matte(O('ink',knee,(.048,.049,.047),'knee-ball-joint'))
+        satin(L('yellow',[knee,ankle],.037,'shin-guard',taper=[.90,1.12]))
+        gloss(O('grey',(knee[0]+d*.041,knee[1],knee[2]),(.014,.025,.025),'knee-pin'))
+    satin(loft('yellow',[(0,.26,0,.096,.074),(0,.33,0,.14,.09),(0,.47,0,.159,.101),
+                         (-.023,.55,.019,.13,.083),(-.033,.57,.02,.07,.055)],'mannequin-torso',24))
+    matte(band('ink','waist-suspension',(0,.346,0),.129,.088,.014))
+    h=satin(O('yellow',(-.06,.704,.026),(.128,.138,.10),'crash-test-head'))
+    matte(O('ink',(-.042,.576,.019),(.05,.045,.047),'neck-joint'))
+    gloss(O('dark',(-.069,.696,.115),(.104,.035,.028),'instrument-visor'))
+    for x in [-.116,-.021]:
+        gloss(O('aqua',(x,.700,.137),(.025,.013,.008),'visor-reflection'))
+    face_grin(h,-.062,.640,.048,.008,corners=.003)
+    for x,y,z,r in [(-.009,.446,.106,.073),(-.06,.779,.116,.044)]:
+        gloss(O('ink',(x,y,z),(r,r,.018),'quadrant-medallion'))
+        for a0 in [0,math.pi]:
+            sector=[(x,y,z+.019)]+[(x+r*.86*math.cos(a0+i*math.pi/16),
+                                     y+r*.86*math.sin(a0+i*math.pi/16),z+.019) for i in range(9)]
+            gloss(fin('yellow',sector,'yellow-quadrant',.009))
+    for shoulder, elbow, wrist in [((-.155,.51,.016),(-.22,.62,.108),(-.101,.683,.217)),
+                                    ((.128,.502,-.01),(.234,.385,-.089),(.287,.334,-.012))]:
+        for joint in [shoulder,elbow]:
+            matte(O('ink',joint,(.05,.05,.05),'arm-ball-joint'))
+        satin(L('yellow',[shoulder,elbow],.040,'upper-arm'))
+        satin(L('yellow',[elbow,wrist],.034,'forearm',taper=[.93,1.14]))
+        satin(O('yellow',wrist,(.045,.040,.039),'bracing-hand'))
+    return leaf_ref('segmented crash mannequin with a shielding arm, staggered feet, visor and two quadrant targets')
+
 def leaf_horse():
  O('blue',(0,.30,-.04),(.15,.13,.22),'horse-barrel')
  for d in [-1,1]:
@@ -57,15 +78,50 @@ def leaf_kangaroo():
  L('orange',[(0,.19,-.08),(.05,.10,-.21),(.17,.025,-.30),(.24,.02,-.28)],.042,'long-support-tail',taper=[1.4,1,.6,.03])
  return leaf_ref('orange kangaroo with long upright ears, cream pouch, powerful haunches, long feet and support tail')
 def leaf_shark():
- h=loft('blue',[(0,.02,0,.12,.09),(0,.19,0,.16,.12),(0,.40,0,.18,.13),(0,.60,0,.15,.11),(0,.70,0,.09,.07)],'upright-shark-body',28)
- for d in [-1,1]:
-  fin('blue',[(d*.13,.38,0),(d*.28,.46,-.03),(d*.15,.55,0)],'shark-side-fin',.035);eye(d*.06,.59,front_at(h,d*.06,.59)+.002,.027)
- fin('blue',[(0,.30,-.10),(0,.55,-.25),(0,.60,-.08)],'shark-dorsal-fin',.035)
- O('orange',(0,.415,.125),(.145,.105,.018),'orange-grin-lip');O('ink',(0,.42,.146),(.128,.086,.009),'dark-shark-mouth')
- for x in [-.09,-.045,0,.045,.09]:
-  fin('paper',[(x-.022,.475,.16),(x+.022,.475,.16),(x,.42,.16)],'upper-shark-tooth',.012);fin('paper',[(x-.022,.365,.16),(x+.022,.365,.16),(x,.415,.16)],'lower-shark-tooth',.012)
- loft('red',[(0,.67,0,.19,.14),(0,.70,0,.19,.14),(0,.72,0,.12,.09),(0,.81,-.01,.115,.085),(0,.83,-.01,.07,.05)],'red-fedora',24)
- return leaf_ref('upright blue loan shark in red fedora, wide orange-edged toothy grin and lateral/dorsal fins')
+    satin(loft('blue',[(0,.015,-.014,.076,.076),(0,.13,0,.135,.115),
+                       (0,.39,-.013,.155,.13),(0,.55,-.017,.13,.115)],'shark-body',24))
+    matte(loft('ink',[(0,.139,.001,.156,.137),(0,.28,-.003,.178,.150),
+                      (0,.397,-.011,.177,.152),(0,.475,-.016,.157,.137),
+                      (0,.492,-.015,.143,.124)],'pinstripe-waistcoat',22))
+    for dx in (-.103,-.057,.057,.103):
+        matte(L('grey',[(dx,.191,.142-abs(dx)*.18),(dx*1.12,.315,.151-abs(dx)*.26),
+                         (dx,.443,.136-abs(dx)*.24)],.004,'tailored-pinstripe'))
+    for d in (-1,1):
+        matte(fin('dark',[(d*.109,.481,.102),(d*.02,.439,.138),(d*.063,.376,.135),
+                          (d*.123,.448,.105)],'rolled-suit-lapel',.018))
+    gloss(fin('red',[(0,.454,.135),(.023,.426,.14),(.011,.417,.141),(.029,.30,.145),
+                     (0,.267,.151),(-.027,.30,.145),(-.011,.417,.141),(-.022,.43,.14)],'red-silk-tie',.017))
+    head=satin(loft('blue',[(0,.462,.027,.102,.102),(0,.545,.018,.174,.142),
+                           (0,.637,.003,.162,.152),(0,.715,-.024,.112,.104),
+                           (0,.748,-.045,.038,.052)],'sleek-shark-head',26))
+    satin(loft('aqua',[(0,.549,.077,.155,.074),(0,.579,.134,.145,.103),
+                       (0,.624,.109,.102,.124),(0,.649,.047,.045,.09)],'triangular-upper-snout',22))
+    satin(O('blue',(0,.477,.117),(.147,.044,.112),'sculpted-lower-jaw'))
+    mouth_volume(0,.535,.167,.129,.045,corners=.033,
+                 follow=lambda x,y:.182-.56*abs(x),name='closed-jaw-interior')
+    for i in range(7):
+        x=(i-3)*.029
+        y=.568+1.35*x*x
+        z=.208-.50*abs(x)
+        gloss(fin('paper',[(x-.014,y,z),(x+.014,y+.002,z),(x+.002,y-.03,z+.004)],'upper-jaw-tooth',.013))
+    for i in range(5):
+        x=(i-2)*.035
+        y=.505+1.3*x*x
+        z=.217-.37*abs(x)
+        gloss(fin('paper',[(x-.014,y,z),(x+.015,y,z),(x+.003,y+.021,z+.003)],'lower-jaw-tooth',.012))
+    for d in (-1,1):
+        eye(d*.087,.645,front_at(head,d*.087,.645)+.011,.031,pupilx=-d*.004)
+    satin(fin('blue',[(0,.38,-.10),(0,.64,-.264),(0,.59,-.14),(0,.57,-.066)],'swept-dorsal-fin',.043))
+    satin(L('blue',[(0,.13,-.075),(.019,.113,-.193),(-.045,.184,-.259)],.057,'curving-shark-tail',taper=[1.25,.8,.5]))
+    satin(fin('blue',[(-.044,.161,-.245),(-.084,.32,-.267),(.034,.239,-.3),
+                      (.083,.203,-.278),(.046,.104,-.312)],'forked-tail-fin',.039))
+    satin(fin('blue',[(.115,.44,-.005),(.231,.295,.026),(.197,.252,.092),(.118,.334,.09)],'resting-pectoral-fin',.045))
+    satin(fin('blue',[(-.13,.416,.017),(-.246,.371,.10),(-.303,.424,.128),(-.213,.445,.067)],'ledger-holding-fin',.042),bone='body')
+    matte(round_box('brown',(-.307,.470,.115),(.156,.185,.068),'held-leather-ledger',.019),bone='body')
+    matte(B('cream',(-.307,.47,.137),(.139,.152,.048),'ledger-page-block'),bone='body')
+    gloss(B('yellow',(-.358,.475,.163),(.045,.034,.018),'gold-ledger-clasp'),bone='body')
+    return leaf_ref('blue shark financier with tailored waistcoat, layered toothy jaw, forked tail and held gold-clasp ledger')
+
 def leaf_wolf():
  O('grey',(0,.27,-.035),(.13,.12,.19),'wolf-torso')
  for d in [-1,1]:
@@ -102,58 +158,158 @@ def leaf_philanthropist():
  extruded_outline('pink',[(-.23,.415),(-.28,.465),(-.28,.495),(-.25,.515),(-.23,.485),(-.21,.515),(-.18,.495),(-.18,.465)],.025,'held-heart',.07)
  return leaf_ref('narrow brown philanthropist, powder-blue waistcoat/top hat, pink band and held heart/coin')
 def leaf_car():
- # Longitudinal axis points +Z in glTF, authored +z before conversion.
- B('red',(0,.15,0),(.27,.16,.43),'formula-chassis')
- loft('red',[(0,.13,.14,.12,.08),(0,.19,.12,.11,.08),(0,.23,.02,.10,.12),(0,.29,-.07,.075,.065)],'tapered-race-body',24)
- B('red',(0,.075,.25),(.43,.035,.085),'front-wing');B('red',(0,.31,-.22),(.42,.035,.08),'rear-spoiler')
- for x in [-.12,.12]:L('red',[(x,.14,-.20),(x,.31,-.20)],.014,'rear-wing-strut')
- for z in [-.15,.16]:L('grey',[(-.19,.095,z),(.19,.095,z)],.014,'car-axle')
+ B('dark',(0,.065,0),(.28,.115,.45),'undercarriage-skid')
+ B('red',(0,.168,0),(.29,.16,.405),'formula-chassis')
+ loft('red',[(0,.12,.15,.102,.095),(0,.19,.13,.115,.105),(0,.25,.02,.105,.14),(0,.31,-.065,.09,.078)],'race-nose-cone',24)
+ B('red',(0,.098,.242),(.44,.041,.084),'front-wing')
+ tag_part(B('red',(0,.45,-.212),(.43,.042,.097),'rear-spoiler'),material_tier=MAT_TIER_SATIN)
  for d in [-1,1]:
-  for z in [-.15,.16]:
-   K('ink',(d*.19,.095,z),.095,.095,.075,'car-wheel-tire',rot=(0,0,math.pi/2));K('grey',(d*.23,.095,z),.045,.045,.008,'car-wheel-hub',rot=(0,0,math.pi/2))
- B('ink',(0,.26,-.03),(.18,.09,.06),'cockpit-windscreen')
- for x in [-.043,.043]:eye(x,.275,.007,.025)
- fin('yellow',[(-.025,.24,.14),(.025,.24,.14),(.015,.19,.24),(-.015,.19,.24)],'hood-yellow-stripe',.009)
- return leaf_ref('red Formula racing car with four black tyres, front wing, rear spoiler and windshield eyes; no driver or game base added')
+  L('dark',[(d*.094,.19,-.16),(d*.105,.447,-.215)],.018,'spoiler-strut')
+  tag_part(B('red',(d*.213,.452,-.211),(.018,.069,.11),'wing-endplate'),material_tier=MAT_TIER_GLOSSY)
+  O('cream',(d*.072,.18,.224),(.027,.022,.018),'headlight')
+  for rear,z in enumerate([.15,-.151]):
+   wheel=1+int(d>0)+2*rear
+   def wheel_part(obj,tier):
+    return tag_part(obj,wheel_id=wheel,material_tier=tier,preserve_detail=True)
+   wheel_part(K('ink',(d*.191,.11,z),.11,.11,.093,'car-wheel-tire',rot=(0,0,math.pi/2)),MAT_TIER_MATTE)
+   wheel_part(K('grey',(d*.239,.11,z),.08,.08,.010,'car-wheel-rim',rot=(0,0,math.pi/2)),MAT_TIER_GLOSSY)
+   wheel_part(K('dark',(d*.245,.11,z),.063,.063,.006,'car-wheel-inset',rot=(0,0,math.pi/2)),MAT_TIER_MATTE)
+   for i in range(5):
+    a=i*math.tau/5
+    wheel_part(L('grey',[(d*.25,.11,z),(d*.25,.11+.068*math.cos(a),z+.068*math.sin(a))],.006,'car-wheel-spoke'),MAT_TIER_GLOSSY)
+ O('ink',(0,.291,-.055),(.107,.052,.091),'cockpit')
+ O('paper',(0,.354,-.057),(.084,.088,.078),'driver-helmet')
+ O('dark',(0,.362,.009),(.078,.032,.020),'driver-visor')
+ fin('yellow',[(-.024,.25,.13),(.024,.25,.13),(.014,.198,.213),(-.014,.198,.213)],'hood-stripe',.01)
+ return leaf_ref('red open-wheel racer with rubber tires, metal spokes, high rear wing, helmeted driver and front headlights')
 def leaf_survivor():
- for x in [-.065,.065]:sole(x,color='orange');L('orange',[(x,.04,0),(x,.23,0)],.022,'survivor-leg')
- body=loft('orange',[(0,.20,0,.10,.075),(0,.37,0,.12,.085),(0,.47,0,.08,.055)],'survivor-torso',22)
- for i in range(12):a=i*math.pi/6;x=math.cos(a)*.12;z=math.sin(a)*.085;fin('green',[(x*.8,.27,z*.8),(x*1.4-.018,.12,z*1.4),(x*1.4+.018,.12,z*1.4)],'grass-skirt-blade',.012)
- h=loft('orange',[(0,.43,0,.06,.05),(0,.51,0,.10,.075),(0,.62,0,.105,.08),(0,.68,0,.06,.05)],'survivor-head',22);eyes_on(h,.59,.04,.023)
- O('brown',(0,.51,.10),(.11,.04,.025),'long-moustache')
- for x in [-.08,-.04,0,.04,.08]:L('yellow',[(x,.54,.122),(x*.85,.48,.125)],.0035,'moustache-stripe')
- loft('green',[(0,.64,0,.14,.10),(0,.68,0,.14,.10),(0,.74,0,.10,.08),(0,.78,0,.04,.035)],'olive-helmet',24)
- L('brown',[(0,.67,.105),(0,.77,.04)],.004,'helmet-seam')
- for d in [-1,1]:L('orange',[(d*.10,.41,0),(d*.18,.33,.025),(d*.20,.45,.07)],.022,'survivor-arm')
- L('brown',[(.23,.01,.07),(.23,.84,.07)],.009,'held-spear-shaft');fin('grey',[(.23,.94,.07),(.19,.81,.07),(.27,.81,.07)],'held-spearhead',.018)
- return leaf_ref('orange survivor, olive helmet, broad striped moustache, grass skirt and spear')
+    for x,z,y in [(-.124,.078,.212),(.091,-.066,.232)]:
+        satin(O('orange',(x,.039,z+.037),(.066,.035,.088),'bare-castaway-foot'))
+        satin(L('orange',[(x,.06,z),(x*1.04,.15,z+.014),(x*.7,y,0)],.037,'muscular-castaway-leg'))
+    satin(loft('orange',[(0,.21,0,.093,.075),(0,.33,0,.126,.084),
+                         (-.021,.436,.012,.152,.103),(-.029,.492,.01,.073,.063)],'weathered-castaway-torso',22))
+    matte(band('brown','woven-skirt-belt',(0,.253,0),.106,.079,.017))
+    for i in range(13):
+        a=i*math.tau/13
+        p=Vector((math.cos(a),0,math.sin(a)))
+        q=Vector((-p.z,0,p.x))
+        verts=[tuple(p*.10+q*.022+Vector((0,.266,0))),tuple(p*.109-q*.023+Vector((0,.255,0))),
+               tuple(p*(.16+.012*(i%2))+q*.013+Vector((0,.108+.022*(i%3),0)))]
+        matte(fin('green' if i%3 else 'olive',verts,'tattered-grass-leaf',.016))
+    h=satin(O('orange',(-.038,.613,.011),(.122,.134,.105),'sun-tanned-castaway-head'))
+    eyes_on(h,.633,.045,.022,cx=-.038)
+    gloss(O('orange',(-.045,.598,.114),(.034,.029,.032),'weathered-nose'))
+    for i in range(7):
+        x=-.141+i*.033
+        flare=.016*(i-3)/3
+        matte(L('brown',[(x,.557+.015*abs(i-3),.091),(x+flare,.513,.119),
+                         (x*.69-.021,.462+.006*abs(i-3),.076)],
+                .031,'layered-beard-lock',taper=[.71,1,.07]))
+    mouth_volume(-.042,.541,.133,.053,.012,corners=.006,name='castaway-grin')
+    for d in [-1,1]:
+        matte(L('brown',[(-.043+d*.012,.568,.117),(-.045+d*.055,.572,.128),
+                         (-.046+d*.084,.547,.111)],.019,'divided-moustache',taper=[.6,1,.07]))
+    for i in range(7):
+        a=i*math.tau/8
+        x=-.039+.11*math.cos(a);z=.074*math.sin(a)-.034
+        matte(L('brown',[(x,.695,z),(x*1.1,.631,z-.04),(x*1.05-.02,.535+(i%3)*.019,z-.06)],
+                .039,'shaggy-hair-lock',taper=[.72,1,.10]))
+    matte(band('green','woven-leaf-headband',(-.038,.695,.005),.116,.099,.016,phase=.013))
+    for x in [-.118,-.058,.004,.061]:
+        matte(fin('olive',[(x-.025,.694,.093),(x+.011,.725,.085),(x+.032,.705,.096)],'headband-leaf',.013))
+    arm_pose('orange','orange',[(-.15,.424,.013),(-.229,.342,.061),(-.227,.369,.173)],.038,'forward-castaway-arm',cloth=False)
+    arm_pose('orange','orange',[(.113,.428,0),(.179,.350,.059),(.239,.475,.086)],.036,'spear-gripping-arm',grip=True,cloth=False)
+    matte(L('brown',[(.115,.09,.113),(.239,.475,.086),(.338,.808,.06)],.015,'held-spear-wood'),bone='body')
+    gloss(fin('grey',[(.327,.783,.06),(.31,.828,.062),(.366,.925,.053),
+                    (.381,.824,.06)],'held-stone-spearhead',.027),bone='body')
+    matte(band('cream','spear-binding',(.338,.811,.06),.021,.02,.007),bone='body')
+    return leaf_ref('sun-tanned castaway with layered beard, woven leaves and an outward tilted spear')
+
 def leaf_sore():
- for d in [-1,1]:sole(d*.085,color='orange');loft('blue',[(d*.08,.04,0,.055,.055),(d*.08,.23,0,.065,.06)],'blue-athletic-short',16)
- body=loft('orange',[(0,.20,0,.13,.10),(0,.34,0,.17,.12),(0,.49,0,.15,.11),(0,.61,0,.12,.085),(0,.70,0,.06,.05)],'angry-athlete-body',26)
- for d in [-1,1]:eye(d*.055,.60,front_at(body,d*.055,.60)+.002,.025);brow_on(body,d*.05,.635,.025,'ink',-d*.010);L('orange',[(d*.14,.40,0),(d*.22,.48,.025),(d*.20,.61,.04)],.031,'raised-athlete-arm');O('orange',(d*.20,.62,.04),(.046,.047,.035),'clenched-fist')
- O('orange',(0,.47,.15),(.11,.10,.09),'enormous-drooping-nose');L('ink',[(-.065,.35,.116),(0,.37,.14),(.065,.35,.116)],.005,'angry-frown')
- return leaf_ref('orange angry athlete, enormous nose, blue shorts and raised clenched fists')
+    for x,z,end in [(-.11,.086,.196),(.101,-.083,.265)]:
+        sole(x,z=z,color='red',w=.072,length=.102)
+        matte(L('blue',[(x,.052,z),(x*1.2,.15,z*.76),(x*.7,end,0)],.055,'stomping-trouser'))
+    matte(loft('blue',[(.019,.18,0,.131,.103),(.027,.29,.018,.175,.118),
+                        (-.006,.438,.029,.161,.105),(-.053,.48,.035,.10,.065)],'stomping-jacket',24))
+    h=satin(O('orange',(-.061,.596,.058),(.154,.137,.126),'leaning-sulk-head'))
+    for x in [-.118,-.007]:
+        eye(x,.623,front_at(h,x,.623)+.004,.028,pupilx=.004)
+    for d in [-1,1]:
+        satin(L('brown',[(-.06+d*.117,.667,.12),(-.06+d*.066,.661,.172),(-.06+d*.011,.632,.182)],
+                .022,'heavy-V-brow',taper=[.70,1,.94]),detail=True)
+    satin(O('orange',(-.057,.586,.18),(.064,.041,.055),'jutting-nose'))
+    face_grin(h,-.063,.536,.086,.018,corners=-.019)
+    satin(O('pink',(-.065,.513,.173),(.081,.029,.033),'pouting-lower-lip'),detail=True)
+    matte(L('cream',[(-.109,.46,.11),(.003,.408,.154),(.096,.452,.111)],.017,'folded-jacket-collar'))
+    arm_pose('blue','orange',[(-.144,.433,.028),(-.195,.336,.134),(.003,.355,.182)],.05,'arm-crossed-over-chest')
+    arm_pose('blue','orange',[(.15,.423,.023),(.225,.318,.043),(.246,.221,.101)],.046,'low-clenched-arm',grip=True)
+    gloss(fin('yellow',[(.238,.177,.143),(.302,.183,.136),(.326,.124,.153),
+                      (.286,.080,.164),(.245,.115,.161),(.266,.136,.16)],'held-broken-medal',.023),bone='body')
+    matte(L('red',[(.254,.218,.128),(.264,.182,.153),(.289,.163,.149)],.013,'torn-medal-ribbon'),bone='body')
+    return leaf_ref('stomping sulk with crossed arm, heavy V-brows, a jutting lip and a broken medal')
+
 def leaf_spirit():
- body=loft('orange',[(0,.015,0,.10,.07),(0,.12,0,.17,.11),(0,.32,0,.18,.115),(0,.50,0,.13,.09),(0,.64,0,.055,.04)],'living-flame-body',26)
- for x,y in [(-.14,.56),(-.05,.84),(.08,.72),(.16,.60)]:L('orange',[(x*.6,.38,0),(x,.56,-.01),(x*.8,y,-.02)],.045,'curved-flame-tip',taper=[1.5,.8,.03])
- fin('yellow',[(x,y,front_at(body,x,y)+.002)for x,y in [(-.11,.18),(-.08,.37),(-.04,.31),(0,.62),(.07,.35),(.11,.43),(.10,.16)]],'inner-flame',.015)
- for d in [-1,1]:fin('paper',[(x,y,front_at(body,x,y)+.014)for x,y in [(d*.02,.36),(d*.10,.40),(d*.07,.32)]],'narrow-flame-eye',.01);O('ink',(d*.055,.36,front_at(body,d*.055,.36)+.024),(.009,.015,.004),'flame-pupil')
- fin('red',[(x,y,front_at(body,x,y)+.014)for x,y in [(-.09,.23),(-.035,.26),(0,.22),(.04,.27),(.09,.235),(.025,.17),(-.02,.20),(-.05,.17)]],'jagged-flame-mouth',.012)
- return leaf_ref('orange living flame with multiple curved tips, yellow interior, narrow eyes and jagged red mouth; continuous volumetric flame, no humanoid legs')
+    matte(loft('violet',[(0,0,0,.153,.104),(-.018,.023,-.014,.218,.141),
+                          (-.01,.062,-.023,.192,.128),(.036,.094,-.03,.106,.091)],'smoky-base-plinth',28))
+    for x,z,r in [(-.149,.02,.081),(-.079,-.06,.10),(.117,.014,.084),(.06,.067,.066)]:
+        matte(O('ink',(x,.052,z),(r,.045,r*.76),'low-smoke-billow'))
+    body=satin(loft('orange',[(.068,.047,-.033,.05,.039),(.102,.132,-.025,.069,.053),
+                              (.032,.23,-.008,.10,.076),(-.049,.35,0,.151,.109),
+                              (-.026,.505,.006,.168,.114),(.007,.642,-.016,.104,.084),
+                              (.072,.741,-.052,.064,.052),(.066,.835,-.061,.019,.017)],'swirling-phantom-cloak',26))
+    for color,points,w in [
+        ('orange',[(-.068,.465,-.052),(-.143,.681,-.072),(-.123,.819,-.068),(-.067,.879,-.047)],.060),
+        ('red',[(.029,.50,-.065),(.142,.66,-.098),(.191,.77,-.072),(.161,.872,-.057)],.048),
+        ('yellow',[(-.074,.466,.028),(-.107,.58,.041),(-.039,.698,.012),(.007,.814,-.024)],.044),
+        ('red',[(.042,.672,-.045),(.082,.835,-.055),(.033,.936,-.051),(-.008,.944,-.047)],.042),
+    ]:
+        satin(L(color,points,w,'layered-flame-tendril',taper=[1.2,1,.63,.025]))
+    for d in [-1,1]:
+        x=-.027+d*.066
+        z=front_at(body,x,.497)
+        satin(O('red',(x,.504,z+.001),(.061,.038,.014),'sunken-eye-surround'),detail=True)
+        gloss(fin('cream',[(x+d*.053,.526,z+.021),(x-d*.049,.498,z+.025),
+                           (x-d*.014,.467,z+.023)],'scowling-ectoplasm-eye',.015))
+        gloss(O('dark',(x-d*.005,.494,z+.033),(.012,.021,.009),'ectoplasm-pupil'))
+    face_grin(body,-.025,.402,.089,.026,corners=.018,skew=.016)
+    satin(L('red',[(-.109,.415,.089),(-.066,.384,.118),(.002,.397,.117),(.067,.431,.108)],
+            .012,'wavy-ectoplasm-lip'),detail=True)
+    for d, path in [(-1,[(-.143,.397,.009),(-.241,.482,.022),(-.273,.583,.059)]),
+                    (1,[(.096,.371,.015),(.197,.313,.058),(.274,.367,.131)])]:
+        satin(L('orange',path,.046,'ghost-claw-forearm',taper=[1.3,.87,.67]))
+        x,y,z=path[-1]
+        for i in range(3):
+            dy=(i-1)*.032
+            satin(L('yellow',[(x,y+dy*.52,z),(x+d*(.047+i*.011),y+.028+dy,z+.007),
+                              (x+d*(.076+i*.008),y-.008+dy,z+.045)],.015,'curling-ghost-talon',taper=[1,.68,.03]),detail=True)
+    return leaf_ref('layered haunted flame with asymmetric claws, scowling eyes and a smoky ground plinth')
+
 def leaf_thespian():
- for x in [-.075,.075]:sole(x,color='brown')
- loft('orange',[(0,.06,0,.11,.08),(0,.26,0,.13,.09),(0,.44,0,.10,.07),(0,.49,0,.07,.05)],'actor-tunic',22)
- loft('red',[(0,.06,-.05,.20,.13),(0,.20,-.065,.17,.105),(0,.39,-.045,.14,.09),(0,.48,-.015,.09,.065)],'stage-cape',24)
- ruff((0,.47,.015),.06,.12)
- h=loft('orange',[(0,.48,.02,.055,.045),(0,.55,.02,.10,.075),(0,.67,.01,.11,.08),(0,.73,0,.065,.05)],'actor-head',22);eyes_on(h,.64,.043,.023)
- for x in [-.07,-.025,.025,.07]:L('brown',[(x,.56,.095),(x*.8,.48,.105),(x*.25,.45,.08)],.025,'actor-beard-lock',taper=[1,.8,.03])
- K('yellow',(0,.73,0),.11,.11,.06,'actor-crown-band')
- for i in range(6):a=i*math.pi/3;loft('yellow',[(math.cos(a)*.09,.75,math.sin(a)*.07,.025,.02),(math.cos(a)*.13,.88,math.sin(a)*.10,.003,.003)],'crown-point',10)
- for d in [-1,1]:L('orange',[(d*.10,.41,0),(d*.18,.33,.025),(d*.20,.43,.07)],.025,'actor-arm')
- L('brown',[(.22,.03,.08),(.22,.57,.08)],.009,'held-mask-stick');O('blue',(.22,.58,.08),(.08,.105,.025),'held-tragedy-mask')
- for x in [.19,.25]:L('paper',[(x-.018,.60,.107),(x,.59,.108),(x+.018,.60,.107)],.004,'mask-sad-eye')
- L('paper',[(.18,.53,.107),(.22,.55,.11),(.26,.53,.107)],.005,'mask-frown')
- return leaf_ref('crowned orange stage actor with red cape, white ruff, brown beard and separate blue tragedy mask')
+    sole(-.083,z=.054,color='ink')
+    sole(.077,z=-.028,color='ink')
+    matte(loft('violet',[(0,.055,0,.10,.076),(0,.24,.007,.143,.09),
+                         (-.014,.415,.018,.121,.085),(-.027,.469,.02,.077,.058)],'actor-doublet',22))
+    matte(loft('red',[(.026,.061,-.095,.186,.061),(.015,.201,-.074,.177,.074),
+                      (-.007,.356,-.068,.155,.081),(-.026,.475,-.022,.104,.069)],'velvet-stage-cape',22))
+    matte(ruff((-.027,.472,.020),.055,.133))
+    h=satin(O('orange',(-.035,.613,.021),(.117,.139,.097),'stage-actor-head'))
+    eyes_on(h,.636,.045,.023,cx=-.035)
+    satin(O('orange',(-.044,.598,.117),(.033,.03,.035),'stage-actor-nose'))
+    face_grin(h,-.036,.552,.051,.023,skew=.013,teeth=True)
+    matte(loft('violet',[(-.033,.713,.008,.118,.098),(-.068,.751,.008,.146,.107),
+                         (-.081,.786,.006,.106,.074),(-.082,.796,.006,.055,.045)],'slanted-feathered-beret',24))
+    matte(L('yellow',[(-.144,.748,0),(-.207,.825,-.021),(-.181,.897,-.028)],
+            .026,'beret-feather',taper=[.57,1,.07]))
+    arm_pose('violet','orange',[(-.135,.422,0),(-.19,.327,.063),(-.08,.333,.164)],.041,'hand-to-heart')
+    arm_pose('violet','orange',[(.089,.417,.015),(.183,.361,.079),(.283,.512,.121)],.041,'presenting-mask-arm',grip=True)
+    matte(L('brown',[(.278,.451,.124),(.292,.614,.134)],.012,'held-mask-handle'),bone='body')
+    gloss(O('paper',(.304,.628,.123),(.086,.108,.027),'held-porcelain-comedy-mask'),bone='body')
+    for d in [-1,1]:
+        gloss(O('ink',(.304+d*.038,.653,.146),(.022,.013,.008),'mask-eye-recess'),bone='body')
+    mouth_volume(.302,.597,.139,.046,.018,corners=.021,name='porcelain-mask-smile',bone='body')
+    gloss(O('paper',(.302,.627,.15),(.015,.02,.014),'mask-sculpted-nose'),bone='body')
+    return leaf_ref('ruffled actor with a plumed beret, hand to heart and raised porcelain comedy mask')
+
 def leaf_toucan():
  loft('pink',[(0,.11,0,.09,.075),(0,.26,-.02,.14,.10),(0,.44,0,.12,.085),(0,.56,.01,.10,.075),(0,.64,0,.05,.04)],'pink-toucan-body',24)
  O('yellow',(0,.51,.07),(.095,.10,.025),'yellow-face-patch')
@@ -167,14 +323,27 @@ def leaf_toucan():
  L('pink',[(0,.22,-.07),(0,.13,-.20)],.04,'toucan-tail',taper=[1,.1])
  return leaf_ref('pink toucan, yellow face patch, oversized blue beak with orange tip, dark feet and folded wings')
 def leaf_triangle():
- extruded_outline('yellow',[(-.23,.14),(.23,.14),(0,.75)],.16,'triangular-prism-body')
- # Green reverse panel preserves full prism thickness.
- fin('green',[(-.22,.15,-.083),(.22,.15,-.083),(0,.73,-.083)],'green-prism-back',.012)
- for d in [-1,1]:eye(d*.067,.38,.087,.035);L('yellow',[(d*.17,.28,0),(d*.24,.23,.02)],.016,'triangle-arm');L('yellow',[(d*.08,.14,0),(d*.08,.04,.01)],.014,'triangle-leg');sole(d*.08,color='ink',w=.035,length=.06)
- L('ink',[(-.07,.27,.087),(0,.25,.09),(.07,.27,.087)],.004,'triangle-smile')
- for d in [-1,1]:fin('pink',[(0,.20,.092),(d*.06,.23,.092),(d*.06,.17,.092)],'pink-bowtie',.016)
- O('pink',(0,.20,.105),(.014,.014,.01),'bowtie-knot')
- return leaf_ref('solid yellow triangular prism, green reverse/sides, pink bow tie, short limbs and black shoes')
+    satin(extruded_outline('yellow',[(-.223,.183),(-.207,.157),(.207,.157),(.223,.183),
+                                    (.025,.807),(0,.824),(-.021,.815)],.191,'beveled-delta-torso'))
+    matte(fin('green',[(-.18,.188,-.099),(.18,.188,-.099),(0,.75,-.099)],'reverse-enamel-insert',.015))
+    for d in [-1,1]:
+        eye(d*.065,.497,.101,.034,pupilx=.003)
+        satin(L('brown',[(d*.105,.571,.099),(d*.063,.568,.108),(d*.032,.549,.109)],
+                .013,'confident-angled-brow'),detail=True)
+    mouth_volume(.012,.388,.095,.066,.023,corners=.016,skew=.016,name='delta-confident-smile')
+    matte(fin('green',[(.054,.337,.097),(.122,.34,.097),(.122,.273,.097),
+                       (.09,.251,.097),(.049,.284,.097)],'angular-patch-pocket',.016))
+    gloss(O('yellow',(.085,.315,.108),(.013,.013,.006),'pocket-stud'))
+    for x,z,y in [(-.117,.046,.17),(.090,-.031,.193)]:
+        satin(L('yellow',[(x,y,0),(x*1.17,.056,z)],.025,'weighted-triangle-leg'))
+        sole(x*1.17,z=z,color='ink',w=.055,length=.077)
+    arm_pose('yellow','yellow',[(-.168,.318,0),(-.263,.302,.022),(-.191,.234,.104)],.028,'arm-akimbo',cloth=False)
+    arm_pose('yellow','yellow',[(.173,.322,0),(.239,.345,.022),(.309,.416,.061)],.027,'gesturing-triangle-arm',grip=True,cloth=False)
+    matte(round_box('brown',(.351,.432,.079),(.127,.044,.027),'held-wooden-ruler',.011),bone='body')
+    for x in [.308,.331,.354,.377,.4]:
+        matte(B('cream',(x,.437,.095),(.005,.021,.005),'ruler-tick'),bone='body')
+    return leaf_ref('thick yellow delta with green reverse, asymmetric arms, patch pocket and held ruler')
+
 def leaf_zombie():
  for d in [-1,1]:sole(d*.075,color='brown');loft('brown',[(d*.075,.04,0,.045,.05),(d*.075,.25,0,.055,.06)],'zombie-trouser',16)
  loft('blue',[(0,.21,0,.14,.09),(0,.36,0,.13,.085),(0,.48,0,.09,.065)],'torn-blue-shirt',22)

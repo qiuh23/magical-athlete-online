@@ -81,3 +81,70 @@ test('authored PBR channels and opacity survive both tiers without disposing sha
   for(const low of [true,false]){const material=cache.characterMaterial(source,low);assert.equal(material.map,map);assert.equal(material.normalMap,normalMap);assert.equal(material.roughnessMap,roughnessMap);assert.ok(material.normalScale.equals(source.normalScale));assert.equal(material.opacity,.65);assert.equal(material.alphaTest,.12);assert.equal(material.transparent,true);assert.equal(material.roughness,.82);assert.equal(material.vertexColors,true);assert.notEqual(material,source)}
   cache.dispose();assert.equal(disposed,0);source.dispose();map.dispose();normalMap.dispose();roughnessMap.dispose();
 });
+
+test('tier-aware shader variants keep separate programs and skip clearcoat on standard materials', async () => {
+  const { ShaderLib } = await import('three');
+  const source = new MeshStandardMaterial({ name: 'toy-paper', vertexColors: true });
+  const cache = new ToyResourceCache();
+  const keys = new Set<string>();
+  for (const lowQuality of [false, true]) {
+    const tiered = cache.characterMaterial(source, lowQuality, true);
+    assert.equal(tiered, cache.characterMaterial(source, lowQuality, true));
+    assert.notEqual(tiered, cache.characterMaterial(source, lowQuality));
+    keys.add(tiered.customProgramCacheKey());
+    const program = { ...(lowQuality ? ShaderLib.standard : ShaderLib.physical) };
+    // Execute the same hook Three calls before expanding shader chunks.
+    Reflect.apply(tiered.onBeforeCompile, tiered, [program]);
+    assert.match(program.vertexShader, /attribute float _mat_tier;/);
+    assert.match(program.vertexShader, /vMatTier = _mat_tier;/);
+    assert.match(program.fragmentShader, /roughnessFactor = vMatTier >= 0.70/);
+    assert.equal(program.fragmentShader.includes('material.clearcoat = vMatTier'), !lowQuality);
+  }
+  assert.equal(keys.size, 2);
+  cache.dispose();
+  source.dispose();
+});
+
+test('dark ownership rim fits the base and releases each shared resource once', () => {
+  const cache = new ToyResourceCache();
+  let disposed = 0;
+  for (const lowQuality of [false, true]) {
+    const geometry = cache.baseOutlineGeometry(lowQuality);
+    const ink = cache.baseOutlineMaterial(lowQuality);
+    assert.equal(cache.baseOutlineGeometry(lowQuality), geometry);
+    assert.equal(cache.baseOutlineMaterial(lowQuality), ink);
+    assert.equal(ink.color.getHexString(), '1e242b');
+    assert.equal(ink.roughness, .58);
+    assert.equal(ink.metalness, .05);
+    assert.equal(geometry.parameters.segments, lowQuality ? 12 : 24);
+    for (const point of geometry.parameters.points) {
+      assert.ok(point.x >= .324 && point.x <= .342 && point.y >= .002 && point.y <= .026);
+    }
+    for (const resource of [geometry, ink]) resource.addEventListener('dispose', () => disposed++);
+  }
+  cache.dispose();
+  cache.dispose();
+  assert.equal(disposed, 4);
+});
+
+test('warp opacity clones preserve tiered shader hooks and program cache keys', async () => {
+  const { BoxGeometry, Mesh } = await import('three');
+  const { PawnOpacity } = await import('../src/client/scene/mechanisms/pawn-opacity.js');
+  const source = new MeshStandardMaterial({ name: 'toy-paper', vertexColors: true });
+  const cache = new ToyResourceCache();
+  for (const lowQuality of [false, true]) {
+    const tiered = cache.characterMaterial(source, lowQuality, true);
+    const mesh = new Mesh(new BoxGeometry(), tiered);
+    const opacity = new PawnOpacity();
+    opacity.apply(mesh, .5);
+    const clone = mesh.material as MeshStandardMaterial;
+    assert.notEqual(clone, tiered);
+    assert.equal(clone.customProgramCacheKey(), tiered.customProgramCacheKey());
+    assert.equal(clone.onBeforeCompile, tiered.onBeforeCompile);
+    opacity.restore();
+    assert.equal(mesh.material, tiered);
+    mesh.geometry.dispose();
+  }
+  cache.dispose();
+  source.dispose();
+});

@@ -2,13 +2,13 @@
   "id": "extra-mile-pooh",
   "node": "toy_extra-mile-pooh",
   "url": "/models/extra-mile/extra-mile-pooh.glb",
-  "bytes": 46288,
+  "bytes": 47140,
   "triangles": 4500,
   "draws": 1,
   "bounds": [
-    0.525406672839814,
+    0.5254066733284549,
     0.9800103928338197,
-    0.333384202483605
+    0.33338420161046345
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-pooh.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-pooh.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: pale yellow bear hugging brown honey jar and holding red balloons, no red shirt in this specific artwork. Balloon strings physically connect to the hand; no background effects.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "7255808c9dfc099dc91b8ad7c0d1ec1f7db99c564764803786255bb2b1f966f7",
-  "glbSha256": "c7007af9179e607f735d0a7cafbe778eff10d5d7c07e072c6a41156decc5c191",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "3f399cb91c437ced4952c4077463d965851908062aac8c50c63097d01d28b8cf",
+  "glbSha256": "226901a367cea7b1e7d803a0dff46285a72dbb326c106b040d8028d5cb5e9167",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 34492,
+    "triangles": 2320,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5245826640478564,
+      0.9795831336884224,
+      0.3333841980276271
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-pooh-economy.glb",
+    "glbSha256": "5e2a737eb6244866705cd461cd9be328795b75e7a1c238c18eb7d84580c6b27e",
+    "reductionPct": 48.44444444444444,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

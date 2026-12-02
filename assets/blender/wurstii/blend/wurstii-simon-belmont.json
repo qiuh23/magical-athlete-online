@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-simon-belmont.glb",
   "portrait": "/avatars/wurstii/wurstii-simon-belmont.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-simon-belmont.blend",
-  "bytes": 53540,
+  "bytes": 50576,
   "triangles": 4556,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9336832940686008,
-    0.2616656995161144
+    0.5899227881710257,
+    0.9179662612200582,
+    0.25720999786370435
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-simon-belmont.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Simon Belmont: brown leather outfit/boots, pale muscular arms and brown hair; small coiled whip follows canonical equipment, not a new rule effect. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "a5ac55d0e7e32b5ff0c58317bd042313e5b707b4796f80ed1907c366cd93ca85",
-  "glbSha256": "1e0500461b3b83495be2e004dc78fa9018cfd56c1bd8e31a9e13792ec3ed4532",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "e1ae45205f331a7fa606a7c40443539b81cd5e5201378a375ce3c68367d4bcc7",
+  "glbSha256": "38013d51d0916ac1fabf7a8b6512faf21b3bda3f777759bdbf1a5e9681d1e84c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Simon Belmont: brown leather outfit/boots, pale muscular arms and brown hair; small coiled whip follows canonical equipment, not a new rule effect. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 38284,
+    "triangles": 2350,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5892818994720298,
+      0.9179662612200582,
+      0.25720999786370435
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-simon-belmont-economy.glb",
+    "glbSha256": "a2fac0fb781f4ccf782b459abd7227b1c1c007554d32d80e4db3df4dfcacc0f5",
+    "reductionPct": 48.419666374012294,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

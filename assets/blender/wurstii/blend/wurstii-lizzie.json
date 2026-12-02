@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-lizzie.glb",
   "portrait": "/avatars/wurstii/wurstii-lizzie.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-lizzie.blend",
-  "bytes": 48716,
+  "bytes": 49404,
   "triangles": 3976,
   "draws": 1,
   "bounds": [
-    0.5596179082613605,
+    0.5596484267708365,
     0.9800103928338197,
-    0.5609302041688284
+    0.5609912328283595
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-lizzie.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Lizzie: green upright reptile with pale yellow belly, heavy tail, dorsal spikes and bent claw arms. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "c86d5136054eb83a759a962c1f9ba048c82011371c9ab464caf52292aabe2e36",
-  "glbSha256": "dc623db06f04851a0f272a687b59354e91a92be50ccd7a07ece655cd56b8a549",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "6a8859d6b4dfdc5afc93bf35ac2944ed846baa620ae4c85c23d7cc83c606cbef",
+  "glbSha256": "40ed884b7d93bd0d8da96f3997f47c6a4de08126da267cba7d1446c51ac9ed63",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Lizzie: green upright reptile with pale yellow belly, heavy tail, dorsal spikes and bent claw arms. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 37788,
+    "triangles": 2046,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5588854640339366,
+      0.9800103928338197,
+      0.5608081384848882
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-lizzie-economy.glb",
+    "glbSha256": "9544b243483d62776f2409882e0a6ba396af6dcb506cf680ad846a34233c24b0",
+    "reductionPct": 48.541247484909455,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

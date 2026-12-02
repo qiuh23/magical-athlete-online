@@ -2,13 +2,13 @@
   "id": "extra-mile-saint-nick",
   "node": "toy_extra-mile-saint-nick",
   "url": "/models/extra-mile/extra-mile-saint-nick.glb",
-  "bytes": 60820,
+  "bytes": 59416,
   "triangles": 6932,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.916074113576156,
-    0.33893856624042484
+    0.5898922696615497,
+    0.9006622658314687,
+    0.3332621234778893
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-saint-nick.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-saint-nick.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: Saint Nick in red bishop mitre/coat, gold cross/crozier, white beard, green gloves and tan sack. This follows the supplied card rather than substituting a generic Santa cap.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "debcf19b7ca78d9b3c6aa7ac7c0576b01b44e45d0d7baf68837a6e809ba0d161",
-  "glbSha256": "8c5a8bda1cfc6196a6710245846eb3413b00432c1ed86cf72ffd55fe791d8ef4",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "3f0e9d0e1b13b6fdc8f0545cf2d2cd5a8053ba9fac97d0d273003f0cd5279668",
+  "glbSha256": "3377c8f76ab1a2c7307ddb2e91302bf54967c94823c678b0ceb853776ecacaeb",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 44920,
+    "triangles": 3578,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898922696615497,
+      0.9006622658314687,
+      0.3331095309305093
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-saint-nick-economy.glb",
+    "glbSha256": "9745a2967f92a4453d6705474c31d3eb4038be6aef8ceea60d868f3bf1dc071a",
+    "reductionPct": 48.38430467397576,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

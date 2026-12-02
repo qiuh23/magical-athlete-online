@@ -2,13 +2,13 @@
   "id": "extra-mile-heads",
   "node": "toy_extra-mile-heads",
   "url": "/models/extra-mile/extra-mile-heads.glb",
-  "bytes": 46384,
-  "triangles": 4446,
+  "bytes": 66476,
+  "triangles": 7794,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.6260872181013921,
-    0.4721213415936766
+    0.5898922696615497,
+    0.6501052888576921,
+    0.2638019959105198
   ],
   "pivotY": 0,
   "animations": [
@@ -24,19 +24,42 @@
   "referenceChecked": true,
   "reference": "https://johnnlds.github.io/Magical-Athlete-Racers/ExtraMile.pdf",
   "referenceDate": "2026-10-24",
-  "recognition": "ExtraMile.pdf viewed: horizontal copper coin with tall eyes, white limbs and embossed face. Coin rim and relief remain thick editable geometry; no floating tossed coin included.",
+  "recognition": "Upright oversized coin, milled between rolled rims, with raised facial relief and a carried laurel ribbon.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/extra-mile/extra-mile-heads.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-heads.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "ExtraMile.pdf viewed: horizontal copper coin with tall eyes, white limbs and embossed face. Coin rim and relief remain thick editable geometry; no floating tossed coin included.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Upright oversized coin, milled between rolled rims, with raised facial relief and a carried laurel ribbon.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "db315593d792a8cc7fbe6b45884477745710078c323289f170e4a2ae5006e6b9",
-  "glbSha256": "ae09d3ac3b357a1aefbdc0c7f22e851d4a9ca8c88fdaafe11de437eb1c358129",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "ee7ca91801afbfc47f954f8c43478af6576b2e70ed997c76874f1090bba06205",
+  "glbSha256": "ae5b24f9473b40319c4e6ffbb110a2f962875827a49fe1dbc11bcbf32236fedc",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 43016,
+    "triangles": 3946,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5897396771141697,
+      0.6491897335734123,
+      0.2638019959105198
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-heads-economy.glb",
+    "glbSha256": "72bd85e4395b8d5665a5c8fed053a1a19ba1a9c0672b2ee1724f3c8058eb22bf",
+    "reductionPct": 49.371311265075704,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

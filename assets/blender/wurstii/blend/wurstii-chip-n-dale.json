@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-chip-n-dale.glb",
   "portrait": "/avatars/wurstii/wurstii-chip-n-dale.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-chip-n-dale.blend",
-  "bytes": 59196,
-  "triangles": 5578,
+  "bytes": 67088,
+  "triangles": 7192,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.5996582085569935,
-    0.33997620063774403
+    0.5899227969615604,
+    0.5717642781090726,
+    0.3199560533463546
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-chip-n-dale.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Chip and Dale both present: two brown/cream chipmunks, Chip wearing fedora and black nose, Dale with red nose and separated teeth. Both have complete limbs and tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "52fa4ccaebecae671a1fb869c20e6c27c18e37d043a973fe99614762b842ed7e",
-  "glbSha256": "eea0efebb96ec7d145001ecc90dffa62d30ae63648369d0e4ffe64f24e18aa98",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "daa01990b5d9583da7905ed96a6147a821a0813b61489ee7167689fbf9f11332",
+  "glbSha256": "563e16eba775b4a689035804e9b7c67945119cfcc38469f2c72ac0d099bbbb44",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Chip and Dale both present: two brown/cream chipmunks, Chip wearing fedora and black nose, Dale with red nose and separated teeth. Both have complete limbs and tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 46308,
+    "triangles": 3684,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227969615604,
+      0.5717642919541162,
+      0.3199560533463546
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-chip-n-dale-economy.glb",
+    "glbSha256": "5e2622ed887041d6ea5b89bdd6570a42c8659135bd7e7f09c365458c7dc312d4",
+    "reductionPct": 48.77641824249166,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

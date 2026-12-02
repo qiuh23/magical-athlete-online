@@ -3,13 +3,13 @@
   "node": "toy_cheatah",
   "url": "/models/second-wind/cheatah.glb",
   "avatar": "/avatars/second-wind/cheatah.svg",
-  "bytes": 63204,
+  "bytes": 63892,
   "triangles": 6464,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9565721768577407,
-    0.5373088698278804
+    0.5899227881710257,
+    0.9404584033741863,
+    0.5282753915978033
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "quadruped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card image viewed: orange spotted cheetah, green spotted sweater and held die. Integrated muzzle, actual paw grip, rear spots and tail volume reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "fce336e520046332f5a219737f6e8f67d4080ba4318683aaf1bc5552022b660e",
-  "glbSha256": "3f5df0366256aa2b84428211741cecb3c363e46ce9a3cc1d609a4c93006b8bc0",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "98a3366632eea41645a3b359779cd30af5eb433f7cfa773c4565f20a7de435f7",
+  "glbSha256": "df77030c46016aac593022f855d327e7906b6534d6205088ecd4efbd6c8b411b",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 44548,
+    "triangles": 3334,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.9400616627391745,
+      0.5282753915978033
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/cheatah-economy.glb",
+    "glbSha256": "24b4e948d083f57b49c12a93fb2cc91e4266acea336de4fcf1926e0ee16b90eb",
+    "reductionPct": 48.42202970297029,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -177,9 +177,9 @@ test('3D dice settles on the authoritative face before movement; reconnect does 
     await canvasDiagnostics(room.host);
     await captureBoard(room.host, 'scene-warmup-desktop');
     const board = room.host.getByTestId('board-3d');
-    await expect(board.locator('canvas')).toHaveCount(2);
-    const diceCanvas = await room.host.locator('.dice-spotlight canvas').elementHandle();
-    expect(diceCanvas).not.toBeNull();
+    await expect(board.locator('canvas')).toHaveCount(1);
+    const boardCanvas = await board.locator('canvas').elementHandle();
+    expect(boardCanvas).not.toBeNull();
     await expect(room.host.locator('.dice-spotlight')).toBeHidden();
     if (process.env.CI) {
       // Compile the persistent dice renderer with a real confirmed UI throw.
@@ -194,7 +194,11 @@ test('3D dice settles on the authoritative face before movement; reconnect does 
     const started = Date.now();
     await room.host.getByRole('button', { name: '掷骰子', exact: true }).click();
     const thrown = await observedBeat(room.host, 'dice');
-    expect(await room.host.evaluate(original => document.querySelector('.dice-spotlight canvas') === original, diceCanvas)).toBe(true);
+    const spotlight = board.locator('[data-dice-renderer="shared-board-context"]');
+    await expect(spotlight.locator('[data-dice-stage="shared"]')).toBeVisible();
+    await expect(spotlight.locator('canvas')).toHaveCount(0);
+    await expect(board.locator('canvas')).toHaveCount(1);
+    expect(await room.host.evaluate(original => document.querySelector('.board-webgl canvas') === original, boardCanvas)).toBe(true);
     expect(thrown.rollDisabled).toBe(true);
     expect(thrown.choices).toBe(0);
     expect(application.rooms.get(room.code).game.lastRoll?.face).toBe(1);
@@ -202,8 +206,8 @@ test('3D dice settles on the authoritative face before movement; reconnect does 
     await expect.poll(async () => (await beats(room.host)).some(beat => beat.phase === 'dice' && beat.upFace === '1')).toBe(true);
     if (!process.env.CI) await captureBoard(room.host, 'dice-settled-desktop');
     await expect(board).toHaveAttribute('data-phase', 'idle');
-    expect(await room.host.evaluate(original => document.querySelector('.dice-spotlight canvas') === original, diceCanvas)).toBe(true);
-    await expect(board.locator('canvas')).toHaveCount(2);
+    expect(await room.host.evaluate(original => document.querySelector('.board-webgl canvas') === original, boardCanvas)).toBe(true);
+    await expect(board.locator('canvas')).toHaveCount(1);
     expect(Date.now() - started).toBeGreaterThanOrEqual(2300);
     expect((await beats(room.host)).filter((beat, index, records) => beat.phase === 'dice' && records[index - 1]?.phase !== 'dice')).toHaveLength(1);
 
@@ -234,7 +238,7 @@ test('back-to-back confirmed dice keep separate full throws without flashing the
   try {
     await seed(room, ['coach', 'alchemist', 'legs', 'banana'], [2, 8, 14, 22]);
     const board = room.host.getByTestId('board-3d');
-    const diceCanvas = await board.locator('.dice-spotlight canvas').elementHandle();
+    const boardCanvas = await board.locator('canvas').elementHandle();
     await recordBeats(room.host);
     // Stress the renderer's event protocol with adjacent confirmed throws.
     // No rule action or movement is inferred from a visual die event.
@@ -256,7 +260,7 @@ test('back-to-back confirmed dice keep separate full throws without flashing the
     expect(firstStart.upFace).toBe(''); expect(secondStart.upFace).toBe('');
     expect(secondStart.at - firstStart.at).toBeGreaterThanOrEqual(2300);
     expect(secondSettled.at - secondStart.at).toBeGreaterThanOrEqual(1900);
-    expect(await room.host.evaluate(original => document.querySelector('.dice-spotlight canvas') === original, diceCanvas)).toBe(true);
+    expect(await room.host.evaluate(original => document.querySelector('.board-webgl canvas') === original, boardCanvas)).toBe(true);
     for (const racer of saved.game.racers) await expect(token(room.host, racer.id)).toHaveAttribute('data-position', String(racer.position));
     writeFileSync('test-results/three-scene/consecutive-dice-events.json', JSON.stringify(records, null, 2));
     expect(room.errors).toEqual([]);
@@ -269,7 +273,7 @@ test('two human duel rolls reveal paired dice together before the winner moves',
   try {
     await seed(room, ['duelist', 'alchemist', 'legs', 'banana'], [5, 5, 14, 22], [5, 2]);
     const board = room.host.getByTestId('board-3d'), spotlight = room.host.locator('.dice-spotlight');
-    const diceCanvas = await spotlight.locator('canvas').elementHandle();
+    const boardCanvas = await board.locator('canvas').elementHandle();
     await choose(room, 'r1');
     await expect(room.host.getByRole('region', { name: '待处理技能' }).getByRole('button', { name: '掷决斗骰', exact: true })).toBeEnabled();
     await room.host.getByRole('button', { name: '掷决斗骰', exact: true }).click();
@@ -283,6 +287,8 @@ test('two human duel rolls reveal paired dice together before the winner moves',
     const rolling = await observedBeat(room.host, 'duel-dice', event.id);
     expect(rolling.upFaces).toBe(''); expect(rolling.positions.r0?.position).toBe('5'); expect(rolling.positions.r1?.position).toBe('5');
     await expect(spotlight).toHaveAttribute('data-dice-mode', 'duel');
+    await expect(spotlight).toHaveAttribute('data-dice-renderer', 'shared-board-context');
+    await expect(board.locator('canvas')).toHaveCount(1);
     await expect(spotlight).toHaveAttribute('data-result-read-ms', '1500');
     await expect(spotlight.locator('[data-duel-racer-id]')).toHaveCount(2);
     await expect(spotlight.locator('.duel-contenders')).toContainText('决斗家'); await expect(spotlight.locator('.duel-contenders')).toContainText('炼金术士');
@@ -297,7 +303,7 @@ test('two human duel rolls reveal paired dice together before the winner moves',
     expect(afterDuel.at - settled.at).toBeGreaterThanOrEqual(1450);
     const move = records.find(record => record.phase === 'move')!; expect(move).toBeDefined(); expect(move.at - rolling.at).toBeGreaterThanOrEqual(2900);
     await expect(token(room.host, 'r0')).toHaveAttribute('data-position', '7'); await expect(token(room.host, 'r1')).toHaveAttribute('data-position', '5');
-    expect(await room.host.evaluate(original => document.querySelector('.dice-spotlight canvas') === original, diceCanvas)).toBe(true);
+    expect(await room.host.evaluate(original => document.querySelector('.board-webgl canvas') === original, boardCanvas)).toBe(true);
     writeFileSync('test-results/three-scene/duel-paired-events.json', JSON.stringify(records, null, 2));
     await room.host.getByTestId('presentation-settings').click();
     await room.host.getByLabel('减少动效', { exact: true }).check(); await room.host.getByLabel('动画速度', { exact: true }).selectOption('4');

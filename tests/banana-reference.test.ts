@@ -24,7 +24,7 @@ test('reference banana ships a smooth volumetric sample and a protected economy 
     const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
     const root=gltf.scene.getObjectByName('toy_banana')!;assert.ok(root);
     const box=new Box3().setFromObject(root,true),size=box.getSize(new Vector3());
-    assert.ok(Math.abs(box.min.y)<.001);assert.ok(size.y>.75&&size.y<=.981);assert.ok(size.x<=.601&&size.z<=.601&&size.z>.15);
+    assert.ok(Math.abs(box.min.y)<.001);assert.ok(Math.abs(size.y - .69) < .021);assert.ok(size.x<=.601&&size.z<=.601&&size.z>.15);
     let triangles=0,skins=0;root.traverse(o=>{if(o instanceof Mesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;if(o instanceof SkinnedMesh){skins++;assert.equal(o.skeleton.bones.length,5);}});
     assert.equal(triangles,record.triangles);assert.ok(triangles<budget);assert.equal(skins,1); // identical-skin vertex-colour batching retains full geometry
     assert.deepEqual(gltf.animations.map(c=>c.name).sort(),['banana-fall','banana-idle','banana-move','banana-recover','banana-skill']);

@@ -2,13 +2,13 @@
   "id": "extra-mile-moneybags",
   "node": "toy_extra-mile-moneybags",
   "url": "/models/extra-mile/extra-mile-moneybags.glb",
-  "bytes": 54260,
+  "bytes": 53704,
   "triangles": 5232,
   "draws": 1,
   "bounds": [
     0.46143986327707753,
     0.9800103928338197,
-    0.3318582720419935
+    0.33185827587381156
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-moneybags.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-moneybags.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: pink pig gentleman, black top hat/suspenders, green trousers, red bow tie and curly tail. Snout has modeled nostrils and is integrated into a complete head.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "2850bd88e8a17ff708aa32a4381e4d3bf42e152bdcdfdc940137ef6d3555722d",
-  "glbSha256": "0c9922ee2912032fd3fe1e1ef61d2f54bd904ac3d1a74ab71099c0ac3136200a",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "8fcf6b11ae890be3204616d8c15f6ed78fa9bb7945544742f78f7920b581fbfe",
+  "glbSha256": "4542a192e0639988a7f622546180d28d9de71440e217865e459a21b0dfd55f4c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 40292,
+    "triangles": 2700,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.46143986327707753,
+      0.9800103928338197,
+      0.3317056833264316
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-moneybags-economy.glb",
+    "glbSha256": "6c502e943f39cefe57abbd223b5ba1a9de10b8d00fada2ad247d7a7710502575",
+    "reductionPct": 48.39449541284404,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -2,13 +2,13 @@
   "id": "bite-mark-were",
   "node": "toy_bite-mark-were",
   "url": "/models/second-wind/bite-mark-were.glb",
-  "bytes": 60952,
+  "bytes": 62668,
   "triangles": 4866,
   "draws": 1,
   "bounds": [
-    0.5999938558359946,
-    0.8394421339981162,
-    0.42493972594378493
+    0.5899227551216887,
+    0.8253120636896205,
+    0.41779839472640157
   ],
   "pivotY": 0,
   "animations": [
@@ -25,16 +25,39 @@
   "editableSource": "assets/blender/second-wind/bite-mark-were.blend",
   "motionProfile": "biped",
   "bones": 7,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Transformation design based on viewed Bite Mark skin/mane and documented W.E.R.E.M.O.U.T.H.; enlarged jaw, teeth, hands and reverse views are explicitly project-designed, not an original transformed illustration.",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
   "referenceDate": "2026-10-24",
-  "sourceSha256": "e60b9fb9bafcbc911a15c80a5b05c4d61222fdfaef42db912936b29bf4f04315",
-  "glbSha256": "420adfdb1540c95fd1c0777a5a128979e41fbcdb347b564b474dfc66475122f5",
+  "sourceSha256": "5a00d4cb5b99eab8d734dc17fda012e1520e2fa60bdc2f6083a1167d8180c0b6",
+  "glbSha256": "ff9dc1783d58a0e53efa80cbc99a79f940c0a832d6572670fc9dff7ad03c762f",
   "modelPreview": "/models/second-wind/avatars/bite-mark-were.png",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 47568,
+    "triangles": 2496,
+    "draws": 1,
+    "bones": 7,
+    "bounds": [
+      0.5894344570711497,
+      0.8253120636896205,
+      0.416455582551999
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/bite-mark-were-economy.glb",
+    "glbSha256": "b25550c0b76833fed5da1022d11d91f0b75392959008f3a787fd0e574741a59c",
+    "reductionPct": 48.70530209617756,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -3,13 +3,13 @@
   "node": "toy_tail",
   "url": "/models/second-wind/tail.glb",
   "avatar": "/avatars/second-wind/tail.svg",
-  "bytes": 32400,
+  "bytes": 33020,
   "triangles": 1974,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.86257516487034,
-    0.4376354211936021
+    0.5898922696615497,
+    0.8480483539268326,
+    0.43031097892478976
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "long",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: standalone green dinosaur tail, olive triangular back spines and top-mounted eyes. No added torso/head/person; complete curled underside rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "cef788be1bfb0c557d336be94a304bf0d64203cfbcca8fbb5b685b2aeb1965bf",
-  "glbSha256": "b2f6164a4c241999cf60917f36cd470f4f5f89c419c169a971a701062828ba14",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "ff91e5bbf65de5f5a7f17a47b7fbee0bdfcbf09d3ef94f60032894bd331b8faa",
+  "glbSha256": "8c8585421c15e136fb0a8632553bf53c20bf1baa3af6058b04a7d4ae3382e4fe",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 27092,
+    "triangles": 1020,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5887936012130504,
+      0.8480483539268326,
+      0.4289071275031497
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/tail-economy.glb",
+    "glbSha256": "90f44d660a43a645ae22ab156f9d0357f4cfb78ea8dcb77c734e33ded8e2cdab",
+    "reductionPct": 48.328267477203646,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generator": "Blender 5.2.2 LTS source assembly; replacement sculpts Blender 4.3.2",
+  "generator": "Blender 5.3.0",
   "units": "metres",
   "up": "+Y",
   "forward": "+Z",
@@ -9,12 +9,12 @@
     {
       "id": "alchemist",
       "node": "toy_alchemist",
-      "triangles": 7272,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5422528763695181,
-        0.9800103928338197,
-        0.4727317117831965
+        0.5414593951231422,
+        0.9801324668753617,
+        0.47245704984284376
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -27,13 +27,15 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p22: green bent hat/robe, orange beard, purple/pink hands and cauldron. Complete robe back and held cauldron depth inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p22: green bent hat/robe, orange beard, purple/pink hands and cauldron. Complete robe back and held cauldron depth inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/alchemist.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/alchemist.png",
+      "avatar": "/avatars/original/alchemist.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "baba-yaga",
@@ -56,23 +58,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p22: small orange-roofed hut on extremely long yellow chicken legs. Window, rear wall and roof thickness completed in project design.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p22: small orange-roofed hut on extremely long yellow chicken legs. Window, rear wall and roof thickness completed in project design.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/baba-yaga.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/baba-yaga.png",
+      "avatar": "/avatars/original/baba-yaga.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "banana",
       "node": "toy_banana",
-      "triangles": 3400,
+      "triangles": 3744,
       "draws": 1,
       "bounds": [
-        0.44953764458143863,
-        0.9800103928338197,
-        0.24622333768537852
+        0.5898922696615497,
+        0.6896267505271859,
+        0.17389446850109075
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -85,23 +89,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
-      "referenceBasis": "Publisher card p22: curved yellow banana, dark stem, orange birdlike feet and side-set face. Peel thickness and reverse seam are project interpretation.",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
+      "referenceBasis": "Publisher card p22: curved yellow banana, side-set face. Stadium miniature reference supplies the lacquer sneakers and arms. Peel thickness and rear profile are project interpretation.",
       "sculptStatus": "completed-local-validation",
-      "recognition": "Publisher card p22: curved yellow banana, dark stem, orange birdlike feet and side-set face. Peel thickness and reverse seam are project interpretation.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/banana.png"
+      "recognition": "Publisher card p22: curved yellow banana, side-set face. Stadium miniature reference supplies the lacquer sneakers and arms. Peel thickness and rear profile are project interpretation.",
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/banana.png",
+      "avatar": "/avatars/original/banana.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "blimp",
       "node": "toy_blimp",
-      "triangles": 3738,
+      "triangles": 3942,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.3857234412671285,
-        0.3206274605548265
+        0.5896786400952178,
+        0.41999572740867336,
+        0.3360698263496811
       ],
       "pivotY": 0,
       "refinement": "Surface-conforming eyes and mouth; no protruding cheek. Thin tail stabilisers and a connected gondola.",
@@ -114,23 +120,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "blimp-surface-face-closed-20261028",
-      "generator": "Blender 5.2.3 LTS Release Candidate",
-      "referenceBasis": "Publisher card p22: silver ribbed dirigible with small face near the nose. Face marks conform to the envelope, without a separate cheek or head. Thin tail stabilisers and a connected single gondola are project sculpt interpretation; explosion omitted from the static pawn.",
-      "sculptStatus": "verified-local-desktop-phone",
-      "recognition": "Publisher card p22: silver ribbed dirigible with small face near the nose. Face marks conform to the envelope, without a separate cheek or head. Thin tail stabilisers and a connected single gondola are project sculpt interpretation; explosion omitted from the static pawn.",
-      "assetVersion": "blimp-surface-face-closed-20261028",
-      "modelPreview": "/models/original/avatars/blimp.png"
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
+      "referenceBasis": "Publisher dirigible silhouette with printed face. Pink vinyl, brass nose, swept rudder and suspended wood passenger cabin follow the stadium art direction.",
+      "sculptStatus": "completed-local-validation",
+      "recognition": "Publisher dirigible silhouette with printed face. Pink vinyl, brass nose, swept rudder and suspended wood passenger cabin follow the stadium art direction.",
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/blimp.png",
+      "avatar": "/avatars/original/blimp.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "centaur",
       "node": "toy_centaur",
-      "triangles": 5496,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.3964964751121555,
-        0.8201239169240822,
-        0.5999939052387107
+        0.38984344004638816,
+        0.8064211057609838,
+        0.5898922696615497
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -143,23 +151,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p22: orange human torso, red equine body, long white hair and tail. Four legs, hooves and rear proportions reconstructed.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p22: orange human torso, red equine body, long white hair and tail. Four legs, hooves and rear proportions reconstructed.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/centaur.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/centaur.png",
+      "avatar": "/avatars/original/centaur.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "cheerleader",
       "node": "toy_cheerleader",
-      "triangles": 5468,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999939052387107,
-        0.7585070444557179,
-        0.3067110202337718
+        0.5898922740095218,
+        0.7457808041580724,
+        0.30146183660390025
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -173,25 +183,27 @@
       ],
       "bones": 5,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p22: round red furry cheerleader, huge purple nose, purple pom-poms and white gloves. Back fur and lower stance inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p22: round red furry cheerleader, huge purple nose, purple pom-poms and white gloves. Back fur and lower stance inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/cheerleader.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/cheerleader.png",
+      "avatar": "/avatars/original/cheerleader.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "coach",
       "node": "toy_coach",
-      "triangles": 8458,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999938535568006,
-        0.8889126393330435,
-        0.5287026660431875
+        0.5895261425911931,
+        0.8746910134897533,
+        0.5211951048310801
       ],
-      "pivotY": 0,
+      "pivotY": -0.00012207403790398877,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -203,25 +215,27 @@
       ],
       "bones": 7,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p22 viewed: green lizard, white/red varsity jacket, red cap, purple megaphone. Back tailoring/tail pose inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p22 viewed: green lizard, white/red varsity jacket, red cap, purple megaphone. Back tailoring/tail pose inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/coach.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/coach.png",
+      "avatar": "/avatars/original/coach.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "copycat",
       "node": "toy_copycat",
-      "triangles": 6346,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999938828871961,
-        0.8415173927043313,
-        0.270271927974162
+        0.5898617553649818,
+        0.7622608212304083,
+        0.2868129567749337
       ],
-      "pivotY": 0,
+      "pivotY": -0.00009155552842799158,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -232,23 +246,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
-      "referenceBasis": "Publisher card p22 viewed: two blue cats with white collars and yellow/purple ties. Staggered heights and complete backs/tails are project sculpt interpretation.",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
+      "referenceBasis": "Two sky-blue and indigo cats with offset ears and poses, contrasting ties and a continuous gap between their heads.",
       "sculptStatus": "completed-local-validation",
-      "recognition": "Publisher card p22 viewed: two blue cats with white collars and yellow/purple ties. Staggered heights and complete backs/tails are project sculpt interpretation.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/copycat.png"
+      "recognition": "Two sky-blue and indigo cats with offset ears and poses, contrasting ties and a continuous gap between their heads.",
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/copycat.png",
+      "avatar": "/avatars/original/copycat.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "dicemonger",
       "node": "toy_dicemonger",
-      "triangles": 7226,
+      "triangles": 3940,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9050569313269834,
-        0.3706167845991303
+        0.5899227881710257,
+        0.8899197501757656,
+        0.3645741142002624
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -261,23 +277,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p22: purple dealer, red coat/hat and colorful dice rack inside opened coat. Cabinet depth, sleeves and back tailored in 3D.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p22: purple dealer, red coat/hat and colorful dice rack inside opened coat. Cabinet depth, sleeves and back tailored in 3D.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/dicemonger.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/dicemonger.png",
+      "avatar": "/avatars/original/dicemonger.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "duelist",
       "node": "toy_duelist",
-      "triangles": 5736,
+      "triangles": 3942,
       "draws": 1,
       "bounds": [
-        0.522171697134312,
-        0.9800103928338197,
-        0.3429059775820017
+        0.522202215643788,
+        0.979918837302663,
+        0.34290597393163325
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -291,23 +309,25 @@
       ],
       "bones": 5,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23: blue feathered hat and coat, pale blue face, long red nose, white neck ruff and rapier. Full garment construction/back inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23: blue feathered hat and coat, pale blue face, long red nose, white neck ruff and rapier. Full garment construction/back inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/duelist.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/duelist.png",
+      "avatar": "/avatars/original/duelist.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "egg",
       "node": "toy_egg",
-      "triangles": 4868,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9365825525552253,
-        0.4219489120151372
+        0.5899227881710257,
+        0.9208655197066826,
+        0.4148686178167058
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -320,25 +340,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23: immense orange egg/shell canopy concealing a small blue/purple magician, red nose and two eyes on shell. Nested rear volumes inferred, no rule change.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23: immense orange egg/shell canopy concealing a small blue/purple magician, red nose and two eyes on shell. Nested rear volumes inferred, no rule change.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/egg.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/egg.png",
+      "avatar": "/avatars/original/egg.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "flip-flop",
       "node": "toy_flip-flop",
-      "triangles": 4324,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.7483748908450495,
-        0.4734641578022564
+        0.5899227881710257,
+        0.7358012738360388,
+        0.4654683077581876
       ],
-      "pivotY": -1.3557421101247672e-8,
+      "pivotY": -1.0634939053652095e-8,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -349,25 +371,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23: purple low soft creature, long yellow drooping moustache, swept grey hair. It is not a literal flip-flop shoe; back and underside inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23: purple low soft creature, long yellow drooping moustache, swept grey hair. It is not a literal flip-flop shoe; back and underside inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/flip-flop.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/flip-flop.png",
+      "avatar": "/avatars/original/flip-flop.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "genius",
       "node": "toy_genius",
-      "triangles": 9294,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5624561464051272,
-        0.9800103928338197,
-        0.4413892091335614
+        0.5641041459659452,
+        0.9801629853811997,
+        0.4409924660764914
       ],
-      "pivotY": 0,
+      "pivotY": -0.00015259254737998596,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "float",
       "animations": [
@@ -378,25 +402,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23: pink long-snouted genius, blue untidy hair, round spectacles, red vest and calculator. Limbs, back tailoring and hand grip inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23: pink long-snouted genius, blue untidy hair, round spectacles, red vest and calculator. Limbs, back tailoring and hand grip inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/genius.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/genius.png",
+      "avatar": "/avatars/original/genius.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "gunk",
       "node": "toy_gunk",
-      "triangles": 6080,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.625690463977246,
-        0.5003204458538388
+        0.5900753807184057,
+        0.6150395289009799,
+        0.49204993702236355
       ],
-      "pivotY": -5.118832266562173e-9,
+      "pivotY": 0.0001525912223800661,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "long",
       "animations": [
@@ -407,25 +433,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23 viewed: olive dripping goo, drooping elongated nose, drowsy eyes and pooled base. Free-standing rear is a project interpretation.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23 viewed: olive dripping goo, drooping elongated nose, drowsy eyes and pooled base. Free-standing rear is a project interpretation.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/gunk.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/gunk.png",
+      "avatar": "/avatars/original/gunk.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "hare",
       "node": "toy_hare",
-      "triangles": 6256,
+      "triangles": 3942,
       "draws": 1,
       "bounds": [
-        0.48960846211489173,
-        0.9800103928338197,
-        0.4013183936292529
+        0.49772638587744,
+        0.9808649111209761,
+        0.3968626944268121
       ],
-      "pivotY": 0,
+      "pivotY": -0.00012207403790398877,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -436,25 +464,27 @@
         "recover"
       ],
       "bones": 7,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
-      "referenceBasis": "Publisher card p23 viewed: sky-blue rabbit, swept long ears, red nose and incisors. Legs, back and tucked paws inferred.",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
+      "referenceBasis": "Swept-eared rabbit with one uninterrupted head and body surface, glossy incisors and matte paw pads.",
       "sculptStatus": "completed-local-validation",
-      "recognition": "Publisher card p23 viewed: sky-blue rabbit, swept long ears, red nose and incisors. Legs, back and tucked paws inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/hare.png"
+      "recognition": "Swept-eared rabbit with one uninterrupted head and body surface, glossy incisors and matte paw pads.",
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/hare.png",
+      "avatar": "/avatars/original/hare.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "heckler",
       "node": "toy_heckler",
-      "triangles": 6430,
+      "triangles": 3942,
       "draws": 1,
       "bounds": [
-        0.5999939141793164,
-        0.9188207795108527,
-        0.3926511429181799
+        0.5898007317105528,
+        0.9034394502738223,
+        0.3859981060661672
       ],
-      "pivotY": 0,
+      "pivotY": -0.00009155552842799158,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -466,23 +496,25 @@
       ],
       "bones": 5,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23: pink spotted hyena, huge ears, red nose, yellow swept mane, green collar and laughing teeth. Rear spots and standing limbs inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23: pink spotted hyena, huge ears, red nose, yellow swept mane, green collar and laughing teeth. Rear spots and standing limbs inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/heckler.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/heckler.png",
+      "avatar": "/avatars/original/heckler.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "huge-baby",
       "node": "toy_huge-baby",
-      "triangles": 5082,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
         0.56526383251442,
-        0.9800103928338197,
-        0.38575395977660454
+        0.9809564666557707,
+        0.38654744720500456
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -495,23 +527,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23: oversized pink head/body, small drowsy face, orange/blue pacifier and white diaper. Side ears, hands and back folds inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23: oversized pink head/body, small drowsy face, orange/blue pacifier and white diaper. Side ears, hands and back folds inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/huge-baby.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/huge-baby.png",
+      "avatar": "/avatars/original/huge-baby.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "hypnotist",
       "node": "toy_hypnotist",
-      "triangles": 8928,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999938940629534,
-        0.7868587406038657,
-        0.498245194921193
+        0.5891903442179649,
+        0.7743766698561882,
+        0.49162267052792746
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -524,13 +558,15 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p23: green/blue banded cobra, spiral eyes and red bow. Coiled rear and full hood thickness inferred; hypnotic detail is static geometry.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p23: green/blue banded cobra, spiral eyes and red bow. Coiled rear and full hood thickness inferred; hypnotic detail is static geometry.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/hypnotist.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/hypnotist.png",
+      "avatar": "/avatars/original/hypnotist.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "inchworm",
@@ -538,9 +574,9 @@
       "triangles": 3136,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.650166320446459,
-        0.15494247214819612
+        0.5898922696615497,
+        0.6392406947953542,
+        0.15234839771489023
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -553,23 +589,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: looping purple/blue furry inchworm with green face and antennae. Continuous 3D bends and underside inferred; no detached decorative legs.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: looping purple/blue furry inchworm with green face and antennae. Continuous 3D bends and underside inferred; no detached decorative legs.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/inchworm.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/inchworm.png",
+      "avatar": "/avatars/original/inchworm.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "lackey",
       "node": "toy_lackey",
-      "triangles": 4618,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5888851588488418,
-        0.9431440322881118,
-        0.5999938962981048
+        0.5789971617786187,
+        0.9275185549707259,
+        0.5898922594130507
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -583,23 +621,25 @@
       ],
       "bones": 5,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: hunched pink patched cloak, green elongated face/nose and green hands. Full back hump, hem and clasped stance inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: hunched pink patched cloak, green elongated face/nose and green hands. Full back hump, hem and clasped stance inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/lackey.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/lackey.png",
+      "avatar": "/avatars/original/lackey.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "leaptoad",
       "node": "toy_leaptoad",
-      "triangles": 4622,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.7270424189416536,
-        0.3603015228736228
+        0.5899227881710257,
+        0.7148045404411237,
+        0.3544419690542314
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -612,18 +652,20 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: bright blue frog, huge white eyes, long jumping limbs and orange webbed feet. Rear and relaxed jumping stance interpreted.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: bright blue frog, huge white eyes, long jumping limbs and orange webbed feet. Rear and relaxed jumping stance interpreted.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/leaptoad.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/leaptoad.png",
+      "avatar": "/avatars/original/leaptoad.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "legs",
       "node": "toy_legs",
-      "triangles": 5004,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
         0.4412366165789052,
@@ -641,25 +683,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24 shows dominant long green striped trousers, red shoes, purple coat and red bow; the cropped-off small yellow head is explicitly project completion, not independently visible original art.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24 shows dominant long green striped trousers, red shoes, purple coat and red bow; the cropped-off small yellow head is explicitly project completion, not independently visible original art.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/legs.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/legs.png",
+      "avatar": "/avatars/original/legs.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "lovable-loser",
       "node": "toy_lovable-loser",
-      "triangles": 9296,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.5999939059206505,
-        0.44642476737499937
+        0.5895870845667898,
+        0.5884273852606101,
+        0.43888669432886546
       ],
-      "pivotY": -1.1654515827380454e-8,
+      "pivotY": -0.00003052819405041413,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -671,23 +715,25 @@
       ],
       "bones": 5,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: green snail with large pink spiral shell, raised eye stalks and little flower. Shell reverse spiral and underside inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: green snail with large pink spiral shell, raised eye stalks and little flower. Shell reverse spiral and underside inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/lovable-loser.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/lovable-loser.png",
+      "avatar": "/avatars/original/lovable-loser.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "magician",
       "node": "toy_magician",
-      "triangles": 6112,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8147526590962308,
-        0.35389264115707464
+        0.5806756797997985,
+        0.8014160700577586,
+        0.347941526535844
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -701,23 +747,25 @@
       ],
       "bones": 5,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: purple elephant, blue jacket, orange waistcoat, white bow, wand and held blue hat/die. Back costume and trunk underside reconstructed.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: purple elephant, blue jacket, orange waistcoat, white bow, wand and held blue hat/die. Back costume and trunk underside reconstructed.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/magician.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/magician.png",
+      "avatar": "/avatars/original/magician.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "mastermind",
       "node": "toy_mastermind",
-      "triangles": 6202,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
         0.5178991212422686,
         0.9800103928338197,
-        0.4132816568635481
+        0.41334270053793076
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -730,23 +778,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: huge pale brain above orange long-nosed schemer, green cloak and steepled hands. Full dome and cloak rear sculpted, not the former red crowned cube.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: huge pale brain above orange long-nosed schemer, green cloak and steepled hands. Full dome and cloak rear sculpted, not the former red crowned cube.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/mastermind.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/mastermind.png",
+      "avatar": "/avatars/original/mastermind.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "mouth",
       "node": "toy_mouth",
-      "triangles": 6370,
+      "triangles": 3948,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.6196478315049924,
-        0.15826899014252144
+        0.5899227881710257,
+        0.6092715295979387,
+        0.15555284279915768
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -759,25 +809,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: red-lipped giant mouth with two tooth rows, tiny eyes, blue arms and legs. Recessed oral volume and reverse surface inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: red-lipped giant mouth with two tooth rows, tiny eyes, blue arms and legs. Recessed oral volume and reverse surface inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/mouth.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/mouth.png",
+      "avatar": "/avatars/original/mouth.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "party-animal",
       "node": "toy_party-animal",
-      "triangles": 5830,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5989562669759209,
-        0.9800103928338197,
-        0.38331248473032575
+        0.5898617511520737,
+        0.9652089152950235,
+        0.3775139641358134
       ],
-      "pivotY": 0,
+      "pivotY": -0.00006103701895199438,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -788,23 +840,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p24: yellow canine party animal, pink/green striped coat and hat, blue nose and raised hands. Rear coat and tail details inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p24: yellow canine party animal, pink/green striped coat and hat, blue nose and raised hands. Rear coat and tail details inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/party-animal.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/party-animal.png",
+      "avatar": "/avatars/original/party-animal.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "rocket-scientist",
       "node": "toy_rocket-scientist",
-      "triangles": 5280,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5999939052387107,
-        0.8901028612380788,
-        0.314889980773339
+        0.589678648608348,
+        0.8751182726387887,
+        0.3095492435095748
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -817,25 +871,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: green-faced scientist in white lab coat, huge goggles and swept yellow hair holding a red rocket. Grip and rocket reverse fins are project construction.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: green-faced scientist in white lab coat, huge goggles and swept yellow hair holding a red rocket. Grip and rocket reverse fins are project construction.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/rocket-scientist.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/rocket-scientist.png",
+      "avatar": "/avatars/original/rocket-scientist.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "romantic",
       "node": "toy_romantic",
-      "triangles": 6226,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5672170171208838,
-        0.9800103928338197,
-        0.545854056434399
+        0.5671559801019318,
+        0.9805902445293255,
+        0.5460676819169751
       ],
-      "pivotY": 0,
+      "pivotY": -0.00006103701895199438,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "float",
       "animations": [
@@ -846,23 +902,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: pink long-snouted romantic, yellow jacket/red collar, open book and lapel flower. Complete limbs, tail and book depth inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: pink long-snouted romantic, yellow jacket/red collar, open book and lapel flower. Complete limbs, tail and book depth inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/romantic.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/romantic.png",
+      "avatar": "/avatars/original/romantic.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "scoocher",
       "node": "toy_scoocher",
-      "triangles": 4606,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.6316721237828716,
-        0.3838007751701407
+        0.5899227881710257,
+        0.6210211366167161,
+        0.3773308511612293
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -875,25 +933,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: seated shaggy brown dog with spread drooping ears, sleepy lids and long pink tongue. Full back fur and resting paws inferred; no scooter invented.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: seated shaggy brown dog with spread drooping ears, sleepy lids and long pink tongue. Full back fur and resting paws inferred; no scooter invented.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/scoocher.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/scoocher.png",
+      "avatar": "/avatars/original/scoocher.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "sisyphus",
       "node": "toy_sisyphus",
-      "triangles": 4676,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.850062575612277,
-        0.39539780582507633
+        0.5899227969615602,
+        0.8358714682793722,
+        0.3888058107242043
       ],
-      "pivotY": 0,
+      "pivotY": -0.00012207403790398877,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -904,25 +964,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: orange figure with long nose, sparse white hair, white wrapped toga and raised arms. Back wrapping and pushing stance inferred; no oversized boulder crowds adjacent pawns.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: orange figure with long nose, sparse white hair, white wrapped toga and raised arms. Back wrapping and pushing stance inferred; no oversized boulder crowds adjacent pawns.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/sisyphus.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/sisyphus.png",
+      "avatar": "/avatars/original/sisyphus.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "skipper",
       "node": "toy_skipper",
-      "triangles": 6184,
+      "triangles": 3942,
       "draws": 1,
       "bounds": [
         0.5528733176671652,
-        0.9800103928338197,
-        0.40345469527814
+        0.9802850594227417,
+        0.4040955960146657
       ],
-      "pivotY": 0,
+      "pivotY": -0.00015259254737998596,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -934,23 +996,25 @@
       ],
       "bones": 5,
       "mouthSurfaceVersion": "surface-mouth-v2",
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: orange sailor in yellow coat and sou-wester holding a pink fake wheel. Wheel is an attached prop, not a locomotion system; back inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: orange sailor in yellow coat and sou-wester holding a pink fake wheel. Wheel is an attached prop, not a locomotion system; back inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/skipper.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/skipper.png",
+      "avatar": "/avatars/original/skipper.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "stickler",
       "node": "toy_stickler",
-      "triangles": 4686,
+      "triangles": 3946,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8820459744963015,
-        0.5594347913718012
+        0.5898922696615497,
+        0.8671834599385535,
+        0.550004579711674
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -963,13 +1027,15 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: pink coiled worm-like rules reader, blue hair, large nose and orange book. Back coils and book thickness inferred, not the former literal ruler.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: pink coiled worm-like rules reader, blue hair, large nose and orange book. Back coils and book thickness inferred, not the former literal ruler.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/stickler.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/stickler.png",
+      "avatar": "/avatars/original/stickler.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "suckerfish",
@@ -977,9 +1043,9 @@
       "triangles": 2756,
       "draws": 1,
       "bounds": [
-        0.4687032685323649,
-        0.439252906258025,
-        0.599993892602676
+        0.46131778923917355,
+        0.43195896912336584,
+        0.5898922655155601
       ],
       "pivotY": 0,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
@@ -992,25 +1058,27 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: green fish with large orange suction mouth, side eyes and swept dorsal rays. Complete tail and ventral supports inferred; no human legs.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: green fish with large orange suction mouth, side eyes and swept dorsal rays. Complete tail and ventral supports inferred; no human legs.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/suckerfish.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/suckerfish.png",
+      "avatar": "/avatars/original/suckerfish.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "third-wheel",
       "node": "toy_third-wheel",
-      "triangles": 5854,
+      "triangles": 3944,
       "draws": 1,
       "bounds": [
-        0.5655079974436792,
-        0.9800103854919932,
-        0.511001930280619
+        0.5658131741162611,
+        0.9805597186787116,
+        0.5115512645535282
       ],
-      "pivotY": 7.341826586379395e-9,
+      "pivotY": 7.342047469993673e-9,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "wheel",
       "animations": [
@@ -1021,25 +1089,27 @@
         "recover"
       ],
       "bones": 6,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: yellow long-nosed rat, red/pink striped shirt and one wheel. Full tire/spokes, rear tail and hands inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: yellow long-nosed rat, red/pink striped shirt and one wheel. Full tire/spokes, rear tail and hands inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/third-wheel.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/third-wheel.png",
+      "avatar": "/avatars/original/third-wheel.svg",
+      "avatarStyle": "flat-cartoon-svg"
     },
     {
       "id": "twin",
       "node": "toy_twin",
-      "triangles": 4984,
+      "triangles": 3942,
       "draws": 1,
       "bounds": [
-        0.5999939007684078,
-        0.7302163871427263,
-        0.3051545762504959
+        0.5530564266637255,
+        0.7308572322628439,
+        0.26779992065187536
       ],
-      "pivotY": 0,
+      "pivotY": -0.00009155552842799158,
       "refinement": "New character-specific volume, anatomical silhouette, inset face and authored costume; source reference priority.",
       "motionProfile": "biped",
       "animations": [
@@ -1050,20 +1120,25 @@
         "recover"
       ],
       "bones": 5,
-      "sculptVersion": "authored-20261024",
-      "generator": "Blender 4.3.2",
+      "sculptVersion": "phase6-20261202",
+      "generator": "Blender 5.3.0",
       "referenceBasis": "Publisher card p25: two yellow lizard-like twins, one black/white striped shirt and one pink shirt. Distinct bodies, tails and complete reverse views inferred.",
       "sculptStatus": "completed-local-validation",
       "recognition": "Publisher card p25: two yellow lizard-like twins, one black/white striped shirt and one pink shirt. Distinct bodies, tails and complete reverse views inferred.",
-      "assetVersion": "authored-sculpt-final-20261024",
-      "modelPreview": "/models/original/avatars/twin.png"
+      "assetVersion": "phase6-20261202",
+      "modelPreview": "/models/original/avatars/twin.png",
+      "avatar": "/avatars/original/twin.svg",
+      "avatarStyle": "flat-cartoon-svg"
     }
   ],
-  "totalTriangles": 202868,
+  "totalTriangles": 137878,
   "materialCount": 1,
   "textureCount": 0,
-  "bytes": 1962520,
-  "optimizedBytes": 1962520,
+  "bytes": 1618128,
+  "optimizedBytes": 1618128,
   "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions, no per-mesh transform; normals10bit, vertex colours8bit",
-  "skeletalAnimation": true
+  "skeletalAnimation": true,
+  "assetVersion": "phase6-20261202",
+  "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f",
+  "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551"
 }

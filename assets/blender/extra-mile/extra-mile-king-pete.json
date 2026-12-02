@@ -2,13 +2,13 @@
   "id": "extra-mile-king-pete",
   "node": "toy_extra-mile-king-pete",
   "url": "/models/extra-mile/extra-mile-king-pete.glb",
-  "bytes": 63912,
-  "triangles": 6772,
+  "bytes": 77812,
+  "triangles": 7794,
   "draws": 1,
   "bounds": [
-    0.47431867427594837,
-    0.9800103928338197,
-    0.2522660030876491
+    0.5899227881710257,
+    0.8288216923839553,
+    0.32349620044557026
   ],
   "pivotY": 0,
   "animations": [
@@ -24,19 +24,42 @@
   "referenceChecked": true,
   "reference": "https://johnnlds.github.io/Magical-Athlete-Racers/ExtraMile.pdf",
   "referenceDate": "2026-10-24",
-  "recognition": "ExtraMile.pdf viewed: blue young king, red 17 jersey, purple trousers, very tall gold crown and baseball bat. Crown/back clothing completed in project design.",
+  "recognition": "Regal aqua king with draped crimson cape, seven tilted jeweled fleurons and an extended orb scepter.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/extra-mile/extra-mile-king-pete.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-king-pete.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "ExtraMile.pdf viewed: blue young king, red 17 jersey, purple trousers, very tall gold crown and baseball bat. Crown/back clothing completed in project design.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Regal aqua king with draped crimson cape, seven tilted jeweled fleurons and an extended orb scepter.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "afbffe7379d454d712b6e835b7e4175692c147f696f090c86f8b39e5d9e471f3",
-  "glbSha256": "2abbeb4582e7408bb9f04fb368d73b6fa6d281329e164e18993ddad7a8caf359",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "ee8e2e193425b1817c0a92f8a865e104c3c1066e568ed799fe8da0c1c85fd02d",
+  "glbSha256": "9533275cdd1046fb391f468bfd308566ee28f7fe464fa8dee1a9da0579cf074c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 51712,
+    "triangles": 3990,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.587115085299234,
+      0.8288216923839553,
+      0.32349620572352905
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-king-pete-economy.glb",
+    "glbSha256": "ebff899eb244cacb9378ed80dfe948afe5af0618a9d4ee5ed33282887603db20",
+    "reductionPct": 48.80677444187837,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

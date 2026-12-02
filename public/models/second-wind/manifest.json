@@ -1,26 +1,26 @@
 {
   "version": 2,
   "edition": "second-wind",
-  "generator": "Blender 4.3.2 authored replacement sculptures",
+  "generator": "Blender 5.3.0",
   "source": "assets/blender/second-wind.blend",
   "units": "metres",
   "up": "+Y",
   "forward": "+Z",
   "pivot": "ground-centre",
-  "compression": "EXT_meshopt_compression",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "models": [
     {
       "id": "bite-mark",
       "node": "toy_bite-mark",
       "url": "/models/second-wind/bite-mark.glb",
       "avatar": "/avatars/second-wind/bite-mark.svg",
-      "bytes": 82360,
+      "bytes": 81996,
       "triangles": 7400,
       "draws": 1,
       "bounds": [
-        0.5895564830742187,
+        0.5895564990278132,
         0.9800103928338197,
-        0.43034150853498876
+        0.43034150271859267
       ],
       "pivotY": 0,
       "animations": [
@@ -39,30 +39,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 7,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Viewed registered Bite Mark art: ochre-olive skin, purple bouffant/sideburns, pointed ears, long nose, yellow worried eyes and off-white purple-trim shirt. Back hair, shoes and stance inferred.",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
       "originalAuthorImageChecked": true,
       "sculptStatus": "completed-local-validation",
       "referenceDate": "2026-10-24",
-      "sourceSha256": "d817b08662548fec8c9b17c4cd0768cb2dec1066612ddaa3906c29c652c12395",
-      "glbSha256": "9e5ae2a4d87cf193a17c9e64bcf658b19057abcd7396c83e5271997e3fc27e47",
+      "sourceSha256": "78b50a406442c34ab30d09df1b9442f2495d71f8bfcbc880853608ef7aa729ae",
+      "glbSha256": "e32a280c61112f9b69d11d1d244aec5638574f68533d45b7661f8451624b5d26",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 55332,
+        "triangles": 3820,
+        "draws": 1,
+        "bones": 7,
+        "bounds": [
+          0.589556499020747,
+          0.9800103928338197,
+          0.430066836125123
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/bite-mark-economy.glb",
+        "glbSha256": "eeaf9b78c94cbf126acc752fbc1c1cc8b9333b8cfdd46346a53a2cf1ea6c2073",
+        "reductionPct": 48.378378378378386,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "blunderdog",
       "node": "toy_blunderdog",
       "url": "/models/second-wind/blunderdog.glb",
       "avatar": "/avatars/second-wind/blunderdog.svg",
-      "bytes": 54772,
+      "bytes": 58180,
       "triangles": 5424,
       "draws": 1,
       "bounds": [
-        0.5999939141793164,
-        0.9396954406145482,
-        0.4114505508864851
+        0.5899228057520948,
+        0.9238563337244636,
+        0.4045228431043428
       ],
       "pivotY": 0,
       "animations": [
@@ -81,30 +104,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "quadruped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card image viewed: yellow masked superdog, red suit, blue chest star/boots/cape and raised fists. Sculpted back cape and complete limbs inferred.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "07efc51909af7188eb0c4550bfb61ab4c8d0b452989b1d634df884ddb6422e92",
-      "glbSha256": "e594780f71ea90ea5ae1e99205768e5e6f959cad2bfc8adfa300f5ca84e561fd",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "9f063706d7222b855bad9925fa66e5967add5d9a46e4798f7acc9b66cfd4010d",
+      "glbSha256": "d9569534b3372f8853992679e315e71dcbbb5ace9040da86c6c6d569f076d1bd",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 41300,
+        "triangles": 2794,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5889462134197583,
+          0.9238563337244636,
+          0.4045228431043428
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/blunderdog-economy.glb",
+        "glbSha256": "614ccb5e2cc6badac1e324e5771a84da6617336f6b59ff6627eddc3027ba0adf",
+        "reductionPct": 48.488200589970496,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "cheatah",
       "node": "toy_cheatah",
       "url": "/models/second-wind/cheatah.glb",
       "avatar": "/avatars/second-wind/cheatah.svg",
-      "bytes": 63204,
+      "bytes": 63892,
       "triangles": 6464,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9565721768577407,
-        0.5373088698278804
+        0.5899227881710257,
+        0.9404584033741863,
+        0.5282753915978033
       ],
       "pivotY": 0,
       "animations": [
@@ -123,30 +169,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "quadruped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card image viewed: orange spotted cheetah, green spotted sweater and held die. Integrated muzzle, actual paw grip, rear spots and tail volume reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "fce336e520046332f5a219737f6e8f67d4080ba4318683aaf1bc5552022b660e",
-      "glbSha256": "3f5df0366256aa2b84428211741cecb3c363e46ce9a3cc1d609a4c93006b8bc0",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "98a3366632eea41645a3b359779cd30af5eb433f7cfa773c4565f20a7de435f7",
+      "glbSha256": "df77030c46016aac593022f855d327e7906b6534d6205088ecd4efbd6c8b411b",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 44548,
+        "triangles": 3334,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.9400616627391745,
+          0.5282753915978033
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/cheatah-economy.glb",
+        "glbSha256": "24b4e948d083f57b49c12a93fb2cc91e4266acea336de4fcf1926e0ee16b90eb",
+        "reductionPct": 48.42202970297029,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "critic",
       "node": "toy_critic",
       "url": "/models/second-wind/critic.glb",
       "avatar": "/avatars/second-wind/critic.svg",
-      "bytes": 56092,
+      "bytes": 57968,
       "triangles": 5308,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9002350066860711,
-        0.5598010109742575
+        0.5899227881710257,
+        0.8850673070244681,
+        0.5502182147053376
       ],
       "pivotY": 0,
       "animations": [
@@ -165,30 +234,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card image viewed: blue turtle, purple shell, olive jacket, hand under chin and cup. Shell has complete rear seams and independent depth.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "69eb53ca1d6364b9e339f11257e640dbe84f03323724a8480a214a73b96fe581",
-      "glbSha256": "c0b6d667ba55137e6dca629ac5fec8124e427d6e8d3d3cf13269cca68ba89202",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "ee225c15e2a4581dd95a7b24e32c9aba4a60fbe1607366e09c1c8036ee9ac930",
+      "glbSha256": "bd1863c5e5b3499d5b1c9fc0b372a428c2fce5d8203dc332df671fb7d5dd085d",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 40436,
+        "triangles": 2738,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.8849757514933115,
+          0.5499130148917758
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/critic-economy.glb",
+        "glbSha256": "e343471a6b7bd1758a0246e7f6593589a3db34243c64b4ca7f5fb3d16d3e4e7f",
+        "reductionPct": 48.41748304446119,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "diva",
       "node": "toy_diva",
       "url": "/models/second-wind/diva.glb",
       "avatar": "/avatars/second-wind/diva.svg",
-      "bytes": 40028,
+      "bytes": 40096,
       "triangles": 3474,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.7139194921720023,
-        0.3424176763206885
+        0.5899227881710257,
+        0.7018951994384595,
+        0.3366496731037514
       ],
       "pivotY": 0,
       "animations": [
@@ -207,32 +299,55 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card image viewed: broad olive diva, pink feather boa, black sunglasses, red lips and mirror. Full closed body and boa backside reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "e1c5e74ef63a0101b010fd9e0a8c1d9eb32d19e8a97104b9092fb8aeb04e5de4",
-      "glbSha256": "1799347378ef26d37727d105e4a63df35ff93f59bc6020c7aae2ff38c1dea6c4",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "e200b6c2a8748a6dff5101033682eed3db5e8ef39b660a2078898f64a06f9960",
+      "glbSha256": "aff904bc53e7cca74605dc0c3579eb8fbf8c2b2e9a44c2428c2d455e335b7868",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 32424,
+        "triangles": 1780,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.7018951994384595,
+          0.33545946105157287
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/diva-economy.glb",
+        "glbSha256": "89f359cc553328326c60e8e1f1b43f95b9cba199ac7fcd68b21f98858e6dab8f",
+        "reductionPct": 48.762233736327,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "doppelgangster",
       "node": "toy_doppelgangster",
       "url": "/models/second-wind/doppelgangster.glb",
       "avatar": "/avatars/second-wind/doppelgangster.svg",
-      "bytes": 77708,
-      "triangles": 7794,
+      "bytes": 80652,
+      "triangles": 7790,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.819635620757914,
-        0.22089297158726767
+        0.5897091497932402,
+        0.7945799237304927,
+        0.23917355544090446
       ],
-      "pivotY": 0,
+      "pivotY": -3.051850947599719e-05,
       "animations": [
         "idle",
         "move",
@@ -240,7 +355,7 @@
         "fall",
         "recover"
       ],
-      "recognition": "Registered image viewed: two orange long-nosed gangsters in purple pinstripe suits/fedoras, red ties and roses. Separate staggered bodies, hands and full suit backs.",
+      "recognition": "Two staggered gangsters with violet and charcoal coats, opposed fedora tilts and separate closed expressions.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "referenceChecked": true,
       "referenceImage": "https://johnnlds.github.io/Magical-Athlete-Racers/images/expansion/Doppelgangster.png",
@@ -249,32 +364,55 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Registered image viewed: two orange long-nosed gangsters in purple pinstripe suits/fedoras, red ties and roses. Separate staggered bodies, hands and full suit backs.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Two staggered gangsters with violet and charcoal coats, opposed fedora tilts and separate closed expressions.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "e6f51e36dfaa18fc9df65d97f8be3dfa08259217b7b54f195b98e4e7cc13eb69",
-      "glbSha256": "6fa60b4154babd705ea7c85d1944b7a47a927d1cee8236708b02c8f3939a15fd",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "75c504468ca2d5caa29395a58e9eac0353b983b8c5e57e7ee7ba874febb2fc5e",
+      "glbSha256": "53b73b81bcd81414f99f6169f79e7762ab6ffb4c1c22ec919a54a5d5b867b85b",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 51880,
+        "triangles": 3940,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5872066408276619,
+          0.793267627784825,
+          0.2383190404980621
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/doppelgangster-economy.glb",
+        "glbSha256": "6bd1a224a12c8c5cd28c8dbe0c3da807becb83cf9871b0a46d88ac6767fa1b17",
+        "reductionPct": 49.42233632862645,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "gloth",
       "node": "toy_gloth",
       "url": "/models/second-wind/gloth.glb",
       "avatar": "/avatars/second-wind/gloth.svg",
-      "bytes": 46428,
+      "bytes": 47552,
       "triangles": 3934,
       "draws": 1,
       "bounds": [
-        0.5963316751609852,
-        0.9800103934385633,
-        0.36548966676143213
+        0.5899227881710257,
+        0.9678029900857114,
+        0.36094241673052063
       ],
-      "pivotY": 0,
+      "pivotY": -1.4060995848865553e-09,
       "animations": [
         "idle",
         "move",
@@ -291,30 +429,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "long",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: pale gothic sloth/panda face, black hair and robe, purple nose/collar and very long raised purple claws. Body and hidden hair back rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "41e87990cfd6cef4ca387a588f7487bc642a1e8b2c7adfab9886b53362e4323a",
-      "glbSha256": "6caa5e5e43a9406c17825294a8406602817fb5a694db5a4eac09cf5ffcee805f",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "0cfa16637470eb01cc281e68e76b14c6261675534c8d099b5072bc20adae9688",
+      "glbSha256": "192e5d32980641132744a931dc53b9c365ea232c7781c4590b08f2c8e7979a8f",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 36600,
+        "triangles": 2018,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.9678029905621389,
+          0.3609424223295409
+        ],
+        "pivotY": -1.882527096704075e-09,
+        "url": "/models/second-wind/gloth-economy.glb",
+        "glbSha256": "bbe202ca03813c20924df3796b8ae37b0493633f3be5a0b6e0d85dd1600dabb0",
+        "reductionPct": 48.70360955770209,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "hog-knight",
       "node": "toy_hog-knight",
       "url": "/models/second-wind/hog-knight.glb",
       "avatar": "/avatars/second-wind/hog-knight.svg",
-      "bytes": 65496,
+      "bytes": 67568,
       "triangles": 4968,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8394726525085017,
-        0.31641591096665095
+        0.5899227881710257,
+        0.825342582200006,
+        0.3110751665876925
       ],
       "pivotY": 0,
       "animations": [
@@ -333,30 +494,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 7,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Viewed registered Hog Knight card: rounded grey plate armour and pink surprised face. Complete standing legs, rear plate joints and hand pose inferred; rider remains separate from hog.",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
       "originalAuthorImageChecked": true,
       "sculptStatus": "completed-local-validation",
       "referenceDate": "2026-10-24",
-      "sourceSha256": "fffc7dd4878ef4adaf31beedc5be3b16fef50b0cadd36c462c9341a3f838f0ba",
-      "glbSha256": "c712119a7a82b968f48f896ce9465d2e4883025e3a141a576d9e612fdfeb8a2d",
+      "sourceSha256": "21149e10700275ebfcc3ab1006b36083632480ac38a0f22ab8c752ef1ed3e915",
+      "glbSha256": "314d2d559f65e3f2cc1f2958baa138890cab17ebcf16e81e014e23c43d90b98d",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 49036,
+        "triangles": 2556,
+        "draws": 1,
+        "bones": 7,
+        "bounds": [
+          0.5890377513962218,
+          0.825342582200006,
+          0.3110751665876925
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/hog-knight-economy.glb",
+        "glbSha256": "4567aa2b7f3bcf264e2ea1c186865bfe668e12a7bbb4d52aab324d878f0e6227",
+        "reductionPct": 48.550724637681164,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "hopfrog",
       "node": "toy_hopfrog",
       "url": "/models/second-wind/hopfrog.glb",
       "avatar": "/avatars/second-wind/hopfrog.svg",
-      "bytes": 36544,
+      "bytes": 37616,
       "triangles": 2668,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.6443983417500574,
-        0.29725028229621264
+        0.5899227881710257,
+        0.6335337339091673,
+        0.29224524674214913
       ],
       "pivotY": 0,
       "animations": [
@@ -375,30 +559,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "quadruped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: red frog, broad grinning face, tall paired eye stalks and spring-like legs. Distinct full body and webbed extremities rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "9a643cee6d9b958e1b7c588a3a29d1216d7c444c06f5fd0ba599ad5786502610",
-      "glbSha256": "1ae468437570730d8712e4e7903d05368347c2d7c9517476c20e5b809ee6ccdc",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "72be864b32a05ad49d2887764bc8aa7e8b86f6aebec313f495a7ea969014ba96",
+      "glbSha256": "403ed6d5623b0edbf213ff1f9837d05d86ae697799e4bb6062cfce50f2688ac9",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 30032,
+        "triangles": 1374,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5890377513962218,
+          0.6323129936754219,
+          0.29224524674214913
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/hopfrog-economy.glb",
+        "glbSha256": "46f362985310d3c003a14238c1844d60c646f0ff903162218aa9b9b07f413b05",
+        "reductionPct": 48.50074962518741,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "hotel",
       "node": "toy_hotel",
       "url": "/models/second-wind/hotel.glb",
       "avatar": "/avatars/second-wind/hotel.svg",
-      "bytes": 39480,
+      "bytes": 40528,
       "triangles": 3648,
       "draws": 1,
       "bounds": [
         0.5664845897760158,
         0.9800103928338197,
-        0.4271370649908949
+        0.4271065461940098
       ],
       "pivotY": 0,
       "animations": [
@@ -417,30 +624,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "wheel",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: red gable-roofed walking hotel, round nose, white grin and chimney. Real roof/wall volume, side/back windows and support feet rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "94175a0d949216daa004478406aebcbeb20cc5cf50dd827498f7d7053d0e53de",
-      "glbSha256": "bdfa6f6c9c1a7eac7f68c644f0bff2e6de9f62570b6a6ea13dc76953365667b5",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "d666dd1534cf50eb272a48680eeb4d9a38e080b0775164c8e1cc4f6fb13f4a58",
+      "glbSha256": "c245e6acde155cd6eeb31e6da9eaeceed07ad34678251fb9f4d690a6692a3314",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 31648,
+        "triangles": 1873,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5471358541915963,
+          0.9783623932730015,
+          0.4271065461940098
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/hotel-economy.glb",
+        "glbSha256": "c9891a311c71bc5570bbcde03c25117b198638de3f8d4f4b25a06de3e7a40132",
+        "reductionPct": 48.65679824561403,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "icarus",
       "node": "toy_icarus",
       "url": "/models/second-wind/icarus.glb",
       "avatar": "/avatars/second-wind/icarus.svg",
-      "bytes": 72904,
+      "bytes": 66328,
       "triangles": 7792,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8587603510721502,
-        0.25049592577898494
+        0.5899227881710257,
+        0.8442945771494138,
+        0.24625385296182134
       ],
       "pivotY": 0,
       "animations": [
@@ -459,30 +689,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "float",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: yellow aviator in pink coat/helmet, large upright green ribbed wings and held wing poles. Complete back harness and volumetric wings reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "c800c7238025842cd82f426663fe583570192b5f74e15e95e1781bd46cd04227",
-      "glbSha256": "10c74b9c47b218330f8491ff577ffd36c7e7137006a11194c5af9a490bf3cf1b",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "442a1ab8a1901eac11ad40d06f91f4b4c096aee5d0b1be49c5388d217fb95233",
+      "glbSha256": "503e623d9da9c145209374b19085875b212a0998bd18552b58c8f6949505c259",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 48296,
+        "triangles": 3962,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.8442945771494138,
+          0.24619281594286935
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/icarus-economy.glb",
+        "glbSha256": "bf81df8cc6cab58788521b5cd165aa152d8d6a44d2ba12f8ffa33f18f58617df",
+        "reductionPct": 49.152977412731005,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "kingtripper",
       "node": "toy_kingtripper",
       "url": "/models/second-wind/kingtripper.glb",
       "avatar": "/avatars/second-wind/kingtripper.svg",
-      "bytes": 68112,
+      "bytes": 69060,
       "triangles": 7016,
       "draws": 1,
       "bounds": [
-        0.5520798364207892,
+        0.5520798364207893,
         0.9800103928338197,
-        0.3663136665022769
+        0.36594744712668237
       ],
       "pivotY": 0,
       "animations": [
@@ -501,32 +754,55 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: green grinning lizard king, red/yellow jester crown, purple coat and golden sceptre. Side/back coat and grasp reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "440f052b97ec30ec862f47a9451969801c764d58c076af3b07d56dd1a61d33dc",
-      "glbSha256": "552544444bad4d614873800abef7adf3ffeae542ce613899020f7c66c56d1c90",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "09963491befd52d95467f760f35353c1fa7725cbc4eeb3391bc0308f69b8b592",
+      "glbSha256": "ce1c9c75cf4594d707bf06ced0d5345ce19b8dc91767f28d4fc63e8455905aaf",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 46348,
+        "triangles": 3626,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5517746513260293,
+          0.9799493558130487,
+          0.36594744008879754
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/kingtripper-economy.glb",
+        "glbSha256": "221c41131dbffd5499d8f7c31e9f2077c387aefb9a6078965c25d2a6c7a3b3df",
+        "reductionPct": 48.31812998859749,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "kraken",
       "node": "toy_kraken",
       "url": "/models/second-wind/kraken.glb",
       "avatar": "/avatars/second-wind/kraken.svg",
-      "bytes": 94768,
-      "triangles": 6320,
+      "bytes": 88352,
+      "triangles": 6788,
       "draws": 1,
       "bounds": [
-        0.5999938833405091,
-        0.6776940386551021,
-        0.4831080043120497
+        0.5899228949422759,
+        0.6619769958870774,
+        0.4746238224996785
       ],
-      "pivotY": 0,
+      "pivotY": 6.655598700669713e-09,
       "animations": [
         "idle",
         "move",
@@ -543,30 +819,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "float",
       "bones": 13,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Retrieved and viewed registered Kraken card image: pink tapered mantle, eight curled arms, low-set expressive eyes. Cream shape in background is not a body horn. Back/underside and poses inferred.",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
       "originalAuthorImageChecked": true,
       "sculptStatus": "completed-local-validation",
       "referenceDate": "2026-10-24",
-      "sourceSha256": "57c9e0136c141f1bdde0b537a0e4443829ea1978864c9391214c5309fc02b518",
-      "glbSha256": "6215fae70882e7026c8a3c7933259808863e446325d4ade6d3e3590232509689",
+      "sourceSha256": "ef168555896358c0900bb7a863eccbdf5ee6301f9edfc368efffe312f37a2895",
+      "glbSha256": "3b19e0475cea38e7ea339f25dc8630f33eadee63429e487e1e6c69a552e53022",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 68516,
+        "triangles": 3454,
+        "draws": 1,
+        "bones": 13,
+        "bounds": [
+          0.5898923260704139,
+          0.6619769761594557,
+          0.474623824273149
+        ],
+        "pivotY": 6.655598700669713e-09,
+        "url": "/models/second-wind/kraken-economy.glb",
+        "glbSha256": "1ee539189695731db095dab2185f2a56a49280602455cb8e21c62bc4359b90b1",
+        "reductionPct": 49.116087212728345,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "le-saboteur",
       "node": "toy_le-saboteur",
       "url": "/models/second-wind/le-saboteur.glb",
       "avatar": "/avatars/second-wind/le-saboteur.svg",
-      "bytes": 61052,
+      "bytes": 62592,
       "triangles": 5488,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9104892261756059,
-        0.5239417706839198
+        0.5899227881710257,
+        0.895168933962075,
+        0.5151219196410914
       ],
       "pivotY": 0,
       "animations": [
@@ -585,30 +884,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: green crocodile, black/white striped shirt, black beret and yellow gloves. Full tail, jaw and clothes reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "74e4e14e66542bfa8faae1c299dd325df4b79425bda280637c43c6a6b4ed5c04",
-      "glbSha256": "c3b96c8252cbc3e7a53e2ae86775fbe9a034dc27b0f2e98c312a361cf2c0d0b2",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "206b3718ae92655c71720639e6d6b4a69625fce0a265c94bcc3f97132d574c27",
+      "glbSha256": "574b993063f8cf4d61c00d7e93f047d6d02b82863c08ee350334b8f258b5b1e8",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 43504,
+        "triangles": 2826,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.895168933962075,
+          0.5151219196410914
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/le-saboteur-economy.glb",
+        "glbSha256": "0bfb7596776e657f5286485b6e3cb4e60c88f03a43674f74b16b3d2020ad1a67",
+        "reductionPct": 48.50583090379009,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "magical-athlete",
       "node": "toy_magical-athlete",
       "url": "/models/second-wind/magical-athlete.glb",
       "avatar": "/avatars/second-wind/magical-athlete.svg",
-      "bytes": 47004,
+      "bytes": 48304,
       "triangles": 4816,
       "draws": 1,
       "bounds": [
         0.47993408001953186,
         0.9800103928338197,
-        0.29584643086031676
+        0.2958464308603168
       ],
       "pivotY": 0,
       "animations": [
@@ -627,30 +949,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "float",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: orange wizard athlete, blue pointed hat and star-covered robe, violet staff. Tailored body/back and rigid grip reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "78a8bb360d10d2253d8c7ea28604d5c18346cb6a80cda1f62995a9d98bc29f1a",
-      "glbSha256": "77eb9908209b8b2af0a360aff78b437d135a043aa87af3072b1ba01695688a91",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "a3df9d73fb7ed14a9ca44086403ff74b56acbcab53121bcc737d1eea635d1029",
+      "glbSha256": "5972fbd293bda227c4ab50e52782a95b406fafe31b5517552be066b3dea0f02f",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 38612,
+        "triangles": 2488,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.47993408001953186,
+          0.9800103928338197,
+          0.29557176427503284
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/magical-athlete-economy.glb",
+        "glbSha256": "600d8e77c19ae8777d0b921f572e5d821b14ec6d07f0f404f71b6c6d1e7936ec",
+        "reductionPct": 48.33887043189369,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "mole",
       "node": "toy_mole",
       "url": "/models/second-wind/mole.glb",
       "avatar": "/avatars/second-wind/mole.svg",
-      "bytes": 44776,
-      "triangles": 4604,
+      "bytes": 44780,
+      "triangles": 4556,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.7068696861451798,
-        0.44032105471968747
+        0.5899227881710257,
+        0.6949980285438917,
+        0.4329050569170202
       ],
       "pivotY": 0,
       "animations": [
@@ -669,30 +1014,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: shaggy orange mole, pink nose/paws, two buckteeth and long whiskers. Back dirt clods and real foreleg transitions reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "bbd135d43bdb712269d12f4ca22a868245912e00e05cef4bd493491d104d9ec1",
-      "glbSha256": "83df021f2038a5d7e541c56de6dedabcc94cc134689ceba4b4a27729cb6bb86f",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "c5124a757ff3f6e59dd05875cf74fe5bafb2440706f3ece256201c36cac80c5a",
+      "glbSha256": "51423a08747a5b26ef7f7c0d54c6d902e42ae67c27eb40534132df25a8f0a0d6",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 34436,
+        "triangles": 2344,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.6949980285438917,
+          0.4319895016327403
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/mole-economy.glb",
+        "glbSha256": "4881350acf0146d9fea0d12fb2f4f0a51c0ed277e00cc271f9ab4623d6264da5",
+        "reductionPct": 48.5513608428446,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "mr-dice-guy",
       "node": "toy_mr-dice-guy",
       "url": "/models/second-wind/mr-dice-guy.glb",
       "avatar": "/avatars/second-wind/mr-dice-guy.svg",
-      "bytes": 58732,
+      "bytes": 58848,
       "triangles": 6476,
       "draws": 1,
       "bounds": [
         0.5629444257942442,
         0.9800103928338197,
-        0.28455457811400414
+        0.28458510510432233
       ],
       "pivotY": 0,
       "animations": [
@@ -711,30 +1079,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: olive dice magician, purple top hat, blue suit/red bow and four floating coloured dice. Levitation is intentional static artwork; no game random logic is added.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "77433a051b235c7d1032cbd776df1d200ed302baa875bc478c5efd37177c6f37",
-      "glbSha256": "60de8dad8b8e04983f4d929efe346a4adb5d8628db81763fb970bafebb4633ec",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "bcb24cf6ad76ba30b8ff45ee1013c41862306160b58bec3faaf2874651963810",
+      "glbSha256": "8a64ac00ef4b423b8667751a6327df6096133d5bc8a22dd89ff94e23375970b6",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 44008,
+        "triangles": 3338,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5629444257942442,
+          0.9800103928338197,
+          0.28437147129734186
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/mr-dice-guy-economy.glb",
+        "glbSha256": "1323c35da963b62c14e29ccf74ad32ae93eedb8f737c4465b455e4e10088aa91",
+        "reductionPct": 48.45583693638048,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "mush",
       "node": "toy_mush",
       "url": "/models/second-wind/mush.glb",
       "avatar": "/avatars/second-wind/mush.svg",
-      "bytes": 71560,
+      "bytes": 71284,
       "triangles": 6608,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.6449171179521291,
-        0.4704123087256457
+        0.5898922696615497,
+        0.6340525674311239,
+        0.4624774973098948
       ],
       "pivotY": 0,
       "animations": [
@@ -753,30 +1144,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "float",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card and registered four-expression interpretation: asymmetric blue multi-face blob. Unified connected body, independent front expressions and rear face volume rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "7d0e3ba36c331d571c96a18a46f944e395b54734be0a348bf2ef6654f2ced924",
-      "glbSha256": "a26c7cbd77f9c46163f2c2c60bfc608ddf2b15ff9b64da8f134d0f5373cfae36",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "324c91c497bd320cb45a5074224d6cd708ba28923dbe0b509bf361b8b8232adf",
+      "glbSha256": "7be051ecd85d1830f0d682e3e0e559b290811f10923383d812699c528e0d4018",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 46512,
+        "triangles": 3414,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5898617511520737,
+          0.6335337527545701,
+          0.4624774973082141
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/mush-economy.glb",
+        "glbSha256": "0599696cab7472f0260e2b97f517e25b2567261780719c66acb23a4ae14c4c15",
+        "reductionPct": 48.33535108958837,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "nemesis",
       "node": "toy_nemesis",
       "url": "/models/second-wind/nemesis.glb",
       "avatar": "/avatars/second-wind/nemesis.svg",
-      "bytes": 53616,
+      "bytes": 53636,
       "triangles": 4906,
       "draws": 1,
       "bounds": [
         0.5858638264107181,
         0.9800103762932219,
-        0.28724021332819194
+        0.28714865767379505
       ],
       "pivotY": 0,
       "animations": [
@@ -795,30 +1209,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "float",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: pale classical statue, curled hair, folded toga, upright sword and open expression. Complete rear drapery and held blade reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "2c9992cf18673c2ba81e54fe12d3d09ba16d9a683994c9ce53c4848b81ecdc79",
-      "glbSha256": "740556a629ab8d0d34598a0d72830afad9cb5cd0065de9ee48905813f530f583",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "03ace2cb9587bb6892437113a64e7f9db60f0472ee7d5a2d8f03c75fd63496fe",
+      "glbSha256": "7bc4f136480e9932222ca19449dc1e98fb19380247ba2a6d9b914d0c6bc23701",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 39320,
+        "triangles": 2516,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5858638264107181,
+          0.9800103762932219,
+          0.2866908790211757
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/nemesis-economy.glb",
+        "glbSha256": "4a24cbc00d361d9ed4673a0994a03ff70db7af7ecea64f915b9dc20f91f4c1a4",
+        "reductionPct": 48.71585813289849,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "nepo-baby",
       "node": "toy_nepo-baby",
       "url": "/models/second-wind/nepo-baby.glb",
       "avatar": "/avatars/second-wind/nepo-baby.svg",
-      "bytes": 49272,
+      "bytes": 50340,
       "triangles": 5064,
       "draws": 1,
       "bounds": [
         0.48573259681997133,
         0.9800103928338197,
-        0.3493758912751093
+        0.3493758960864831
       ],
       "pivotY": 0,
       "animations": [
@@ -837,30 +1274,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered Second Wind card viewed: round pink baby, oversized blue formal top hat/suit, orange pacifier/tie and silver rattle. Kept distinct from Leaf Nepo Baby.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "29c58e61b11065170d56386e755ebed62929e0145e2a2eeb48463d1f3ccf3950",
-      "glbSha256": "fdc76ed7ca286894a4d2438333b6cfd4fa3bef04f536ae659626e2d9a7433a62",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "cc1490ed815c65997f871db372b3992e9116b22750bb6fb1fa923e050b91f7c4",
+      "glbSha256": "004f9d195a90341fcf75ef3dd3238ed3c208952036fff96aaf2bb4a7fd1789f3",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 38756,
+        "triangles": 2614,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.48573259681997133,
+          0.9795220966676513,
+          0.3493148617701771
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/nepo-baby-economy.glb",
+        "glbSha256": "62ae16cb309749c0acb1168fe7e89418eab5a12598d969788eafba1325133ea7",
+        "reductionPct": 48.380726698262244,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "null",
       "node": "toy_null",
       "url": "/models/second-wind/null.glb",
       "avatar": "/avatars/second-wind/null.svg",
-      "bytes": 40468,
-      "triangles": 3644,
+      "bytes": 44752,
+      "triangles": 3704,
       "draws": 1,
       "bounds": [
-        0.5673390911587878,
-        0.9800103928338197,
-        0.43842890713217564
+        0.5368205816827907,
+        0.8800012343004717,
+        0.3290505691702017
       ],
       "pivotY": 0,
       "animations": [
@@ -870,7 +1330,7 @@
         "fall",
         "recover"
       ],
-      "recognition": "Registered card viewed: dark closed void with tiny paired eyes and subtle star-like surface specks. No invented humanoid limbs; all specks are fixed geometry, not random effects.",
+      "recognition": "A contoured obsidian hood with a carved cavity, white eyes, broken glossy halo and suspended shards.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "referenceChecked": true,
       "referenceImage": "https://johnnlds.github.io/Magical-Athlete-Racers/images/expansion/Null.png",
@@ -879,30 +1339,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "float",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Registered card viewed: dark closed void with tiny paired eyes and subtle star-like surface specks. No invented humanoid limbs; all specks are fixed geometry, not random effects.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "A contoured obsidian hood with a carved cavity, white eyes, broken glossy halo and suspended shards.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "3a85cca88089f952159e6b9ce82656a5f21de3bdc4c3614000a26c602cf8e65f",
-      "glbSha256": "758e7c0348b0a2aad5b730ab6ed8826312760948eda4b4c922e91c224acac290",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "fb090f67517edb36e766713e3bc3633d4ba9869849611f78817a5b369619983e",
+      "glbSha256": "a00da0d6cc12fe3c5042477a0f2b32a95932bd74bc69462a14e5ed6fee3681bb",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 35308,
+        "triangles": 1912,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5361186559648428,
+          0.8800012343004717,
+          0.32868434705648975
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/null-economy.glb",
+        "glbSha256": "114e796df965879c260f32a40b7c1d4963a50bc724215177114fc851be270e14",
+        "reductionPct": 48.38012958963282,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "overtaker",
       "node": "toy_overtaker",
       "url": "/models/second-wind/overtaker.glb",
       "avatar": "/avatars/second-wind/overtaker.svg",
-      "bytes": 59908,
-      "triangles": 5828,
+      "bytes": 61080,
+      "triangles": 5852,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8948026978362377,
-        0.3306985637541129
+        0.5899227881710257,
+        0.879757072664571,
+        0.3250526504335134
       ],
       "pivotY": 0,
       "animations": [
@@ -921,30 +1404,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: blue gravedigger with cream wrapped cap, brown coat, shovel and skull-topped staff. Full grip, cap seams and tool depth reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "cbfffdc9ff73abf497859cd028a2852b7e5f57b358703669d751d8377700f03a",
-      "glbSha256": "f4b198f42d57be9b2f92cfdcfa23b6e4c3fbb300c94c75acbcfbdd54aae1f1d9",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "74cc1c051e7c5ab4e8a289ff0a3cdca369b17eca8332b07ea1a9778f01bc6152",
+      "glbSha256": "722ccf23627fb054218f32139da65f16f0f36d041f49cd3fd52a35101dbea84e",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 43200,
+        "triangles": 3016,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.8794213690603351,
+          0.32459486445105246
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/overtaker-economy.glb",
+        "glbSha256": "ed194186d27ae498aff07d1181078785bb9f7f5cbee4eab9049333881c61c7bc",
+        "reductionPct": 48.46206425153794,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "party-pooper",
       "node": "toy_party-pooper",
       "url": "/models/second-wind/party-pooper.glb",
       "avatar": "/avatars/second-wind/party-pooper.svg",
-      "bytes": 66440,
+      "bytes": 67456,
       "triangles": 6944,
       "draws": 1,
       "bounds": [
         0.554887539292581,
         0.9800103928338197,
-        0.35895871380558053
+        0.35898923113267733
       ],
       "pivotY": 0,
       "animations": [
@@ -963,30 +1469,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: grumpy yellow cat in pink/green pajamas and drooping nightcap holding a tall candle. Static flame has no new gameplay or random effect.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "a8b2e2a352f00831aed50e046e14b1fcc5b7819b9c19d883016d0ee48f1eafae",
-      "glbSha256": "912d951d04bc86ab2b8d29c3b31d163f03261ed256a2ef6afb638bc740839509",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "3b951a4d75cff9c4717e41063dbbaf12d832d3e89f067c3124e3b97226afe703",
+      "glbSha256": "b53addc6026c5d884a2dedcbb1b024d94d41e1b3a75a557de9827071362d4f2b",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 46004,
+        "triangles": 3586,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5548875475610496,
+          0.9800103928338197,
+          0.35898923113267733
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/party-pooper-economy.glb",
+        "glbSha256": "7ff32ec81137a3239cf41d31492dd696d0b7477028b4fe25803cace8c7e4c958",
+        "reductionPct": 48.35829493087558,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "penguin",
       "node": "toy_penguin",
       "url": "/models/second-wind/penguin.glb",
       "avatar": "/avatars/second-wind/penguin.svg",
-      "bytes": 45612,
+      "bytes": 46444,
       "triangles": 5088,
       "draws": 1,
       "bounds": [
-        0.599993887357499,
-        0.7446211008774765,
-        0.3274025696584979
+        0.5899227881710257,
+        0.7320779943318273,
+        0.32190923381358166
       ],
       "pivotY": 0,
       "animations": [
@@ -1005,30 +1534,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "quadruped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: purple penguin, orange flat beak/feet, white buttoned belly and raised long flippers with small brown hat. Closed wing thickness and rear body rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "9cf9146f4701743b625dba0a7e79a5b7edd2cbaf5f04619039a227662cd16660",
-      "glbSha256": "3d8125de9e6cfcb45f8ba934238ada2675223ea114c6b5b488327a717f749b9e",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "9d5e0028ad962588a0f1b52c07ec011748aec5d10bf36d348d7642db77f39166",
+      "glbSha256": "8360764ac54619b52050b5774da10b125737cbef894c9cd35669f86f023a2424",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 37188,
+        "triangles": 2630,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.7320779943424872,
+          0.32190923381358166
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/penguin-economy.glb",
+        "glbSha256": "c362ff347430eb748e741396d64ae35bd2d962e89947864db03e67930c440266",
+        "reductionPct": 48.30974842767296,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "re-runner",
       "node": "toy_re-runner",
       "url": "/models/second-wind/re-runner.glb",
       "avatar": "/avatars/second-wind/re-runner.svg",
-      "bytes": 49504,
+      "bytes": 50640,
       "triangles": 5764,
       "draws": 1,
       "bounds": [
-        0.5935239722891934,
-        0.9800103928338197,
-        0.342356644403248
+        0.5899227881710257,
+        0.9740592833086432,
+        0.3403119032087625
       ],
       "pivotY": 0,
       "animations": [
@@ -1047,30 +1599,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: veteran runner with grey curly hair, purple sweatband, pink/yellow tracksuit and orange skin. One actual runner sculpt; illustrated motion echoes are not extra racers.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "c2a5412c633fc6c005fe9922c0aac0b6bcd8113b126e215996840b04b0b4fec7",
-      "glbSha256": "680bc5c52450e0e7701b6b2c1889596b4446e239b14de292950a8b36b72c4163",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "bd2b39d6b2850667e2ba9ba44f4b899ae41ea8222b81fb6563ee974e5eceb712",
+      "glbSha256": "8655b492abb25058f9ed8f724b619636ec0d8689b85056d302cf4fe334798281",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 39296,
+        "triangles": 2974,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5898007141331217,
+          0.9740592833086432,
+          0.3403119032087625
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/re-runner-economy.glb",
+        "glbSha256": "d6e0c0a280e56d5165dd7fc90fc813fa3ec684040216b903fd6eba2660845158",
+        "reductionPct": 48.40388619014573,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "show-off",
       "node": "toy_show-off",
       "url": "/models/second-wind/show-off.glb",
       "avatar": "/avatars/second-wind/show-off.svg",
-      "bytes": 58064,
+      "bytes": 58984,
       "triangles": 4428,
       "draws": 1,
       "bounds": [
         0.5465254676961577,
         0.9800103928338197,
-        0.4986724448377941
+        0.49870296334727016
       ],
       "pivotY": 0,
       "animations": [
@@ -1089,30 +1664,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 9,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: violet circus elephant, pink skates/hat, green skate wheels and tall cyan/yellow chair. Full chair back/legs and elephant grip/body depth reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "96806344e2d18f38a02ea348b96413c3bb8bd6239444eacb5cc83b03e57b0f8f",
-      "glbSha256": "55109463c47bb39f1a9b6e1edb543dfdc00d0a264b996644765ad43e698d5085",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "7f756be7e8ab3ec6f20686d3f1006047ad23810c6ba724bece4d15fa1a2b81dd",
+      "glbSha256": "3a5a8f1115dc8043ae4c731bed7458a0382be3435c45c39867d0587ad924d491",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 48084,
+        "triangles": 2276,
+        "draws": 1,
+        "bones": 9,
+        "bounds": [
+          0.5448164311655018,
+          0.9800103928338197,
+          0.49870296334727016
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/show-off-economy.glb",
+        "glbSha256": "d7c9bd45294e2f7971325a0ec7be6e4302267b034b25f4e601257ba2580956e3",
+        "reductionPct": 48.59981933152665,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "soulmate",
       "node": "toy_soulmate",
       "url": "/models/second-wind/soulmate.glb",
       "avatar": "/avatars/second-wind/soulmate.svg",
-      "bytes": 42464,
+      "bytes": 43396,
       "triangles": 3772,
       "draws": 1,
       "bounds": [
         0.5686208685567797,
         0.9800103928338197,
-        0.5216223561909652
+        0.5216528889790342
       ],
       "pivotY": 0,
       "animations": [
@@ -1131,30 +1729,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "float",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: yellow lovestruck creature with very large heart pupils, pink nose, tongue smile and curled tail. Entire closed side/back and sculpted heart pupils reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "afc45b8abaafc1558e75098df221070903e7f5c16cd69637a3b7658a515dc813",
-      "glbSha256": "0841b04018a0c33bb22b4a4aa3fc5c019bf564ec7445437953bfdae390c8e215",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "183d9548aee0fb05d152f02b7a5387705f9375e09e2829ff96580c6b12a34e74",
+      "glbSha256": "14b34653a302d6f4e67c60e1553a698d14a1c59fddd646684799e827eca6fef2",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 33224,
+        "triangles": 1946,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5686208685567797,
+          0.9800103928338197,
+          0.5202795560526143
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/soulmate-economy.glb",
+        "glbSha256": "ab1f917347f01c170b85ea3f8e72deb00d148e87a18fd89da0496c921da10cf9",
+        "reductionPct": 48.40933191940615,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "speed-demon",
       "node": "toy_speed-demon",
       "url": "/models/second-wind/speed-demon.glb",
       "avatar": "/avatars/second-wind/speed-demon.svg",
-      "bytes": 73860,
+      "bytes": 72084,
       "triangles": 7794,
       "draws": 1,
       "bounds": [
-        0.33533738212225717,
-        0.9180883352616003,
-        0.6000244148075808
+        0.3296609393597217,
+        0.9025238949649852,
+        0.5898922696615497
       ],
       "pivotY": 0,
       "animations": [
@@ -1173,30 +1794,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 7,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: olive horned biker, blue jacket, streaming orange hair, complete red motorcycle and yellow headlamp. Seated legs, wheel spokes and rigid handlebar grip rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "d5c3eb67a8b17319b0c9e6fc424fd809043a1d483139b2b68673ef33e7dab882",
-      "glbSha256": "6b1bfbc5d332cd8bdc0a2808ec687c5096c218a1d308a5f02e5b5b4ec22933a2",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "44b17c2867f41aa8ca9237c0048611801492fb5381e1001b72a7c0903c2b7947",
+      "glbSha256": "9b4cdfc61cb8e4d1923df903a1cb7eca535d7c8dcc8f71704c0f87cff5cd85fa",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 50144,
+        "triangles": 3958,
+        "draws": 1,
+        "bones": 7,
+        "bounds": [
+          0.3296609393597217,
+          0.9017304136949618,
+          0.5898312326425977
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/speed-demon-economy.glb",
+        "glbSha256": "036d49e95b6b89a537e6be76ad7fc71289324fff2d488f6608f8107359a273d6",
+        "reductionPct": 49.21734667693097,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "spoilsport",
       "node": "toy_spoilsport",
       "url": "/models/second-wind/spoilsport.glb",
       "avatar": "/avatars/second-wind/spoilsport.svg",
-      "bytes": 73392,
+      "bytes": 75040,
       "triangles": 7234,
       "draws": 1,
       "bounds": [
         0.5549485928502893,
         0.9800103928338197,
-        0.48414563432721947
+        0.48411511581774347
       ],
       "pivotY": 0,
       "animations": [
@@ -1215,30 +1859,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: pink sobbing pig, wide snout, upturned brows, curled tail and physical blue tears. Tears follow the actual sculpt surface, not particles or rule state.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "b5b94bd7b209ce15440a0c056a78f466ff47c53130f8718de1736ae532b339b0",
-      "glbSha256": "8bd676a93787bed8698d3f9e21fa422c049bd8fba66bd3c69112e400c8a45523",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "881a724e07bc2a4a52c046da2a85a8e0b86ad0546152054380c5252fec039c9d",
+      "glbSha256": "c54ed7b1daa308d7825f139fd86899287e17fbd3709abe88ac132ad71ddfffba",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 50028,
+        "triangles": 3754,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5532395562687002,
+          0.9800103928338197,
+          0.4840845973082675
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/spoilsport-economy.glb",
+        "glbSha256": "5c41b6dac8508e081a5ac2c17626028ce77aa888409549dbf84ceb65994a05d2",
+        "reductionPct": 48.1061653303843,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "stepdad",
       "node": "toy_stepdad",
       "url": "/models/second-wind/stepdad.glb",
       "avatar": "/avatars/second-wind/stepdad.svg",
-      "bytes": 52352,
+      "bytes": 52740,
       "triangles": 5252,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8657185583056124,
-        0.34113589892269663
+        0.5898922696615497,
+        0.8511307107760857,
+        0.33542893765068515
       ],
       "pivotY": 0,
       "animations": [
@@ -1257,30 +1924,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: violet walrus, brown moustache, white tusks, red suspenders, bow tie and orange foam finger. Foam prop has genuine thickness and a connected grip.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "8ff3b9fc0f4513994aa7a64426cf0b50e2b1b334d6948940eb96f8c002466ae6",
-      "glbSha256": "ef912588135c61eb023aa5032be87aec454f43c339642791da20e8c3ff165676",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "269d247c506bdc5a8ea7017bb62ae50bc9a9436a04b0f696020ed3e3629d3694",
+      "glbSha256": "414800477cb01c92b1a6a614a5460453f4804ff0918f0fe333ce80006e5c7940",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 40064,
+        "triangles": 2710,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5898922696615497,
+          0.8511307107760857,
+          0.33542893765068515
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/stepdad-economy.glb",
+        "glbSha256": "f355154d654e16c63b55666047632dfb26c9b96a41720a5cdab3d0e49937224b",
+        "reductionPct": 48.4006092916984,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "streaker",
       "node": "toy_streaker",
       "url": "/models/second-wind/streaker.glb",
       "avatar": "/avatars/second-wind/streaker.svg",
-      "bytes": 39244,
+      "bytes": 39988,
       "triangles": 2750,
       "draws": 1,
       "bounds": [
-        0.42439040542103623,
+        0.4243903990971266,
         0.9800103928338197,
-        0.4204229904067651
+        0.42042298761258423
       ],
       "pivotY": 0,
       "animations": [
@@ -1299,30 +1989,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: pale elongated pointed creature, long nose, hanging arms, narrow feet and swept tail. No invented clothing; full side/back volume reconstructed.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "564a0d21927491880061ba33c6f73128328ca1980349bf9844952b174849f993",
-      "glbSha256": "e167ddbf5d5a3a6859bfac11551b875e3b247806eb2fed15b6754dbe4a73f201",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "383d3eb658be33891e1360ad558ff35d2818629d844a8104aaa8562a4c10d07f",
+      "glbSha256": "249b10a6de2354bf454412c73a47fcbb2e3191e60bdcf5cd288849f897a1b567",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 31112,
+        "triangles": 1422,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.42439039277321694,
+          0.9800103928338197,
+          0.4204229834882836
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/streaker-economy.glb",
+        "glbSha256": "401097e932bead2a34ec0abcf037a20e22305c4af31ce321bc78badcff66ea87",
+        "reductionPct": 48.290909090909096,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "stunner",
       "node": "toy_stunner",
       "url": "/models/second-wind/stunner.glb",
       "avatar": "/avatars/second-wind/stunner.svg",
-      "bytes": 70732,
+      "bytes": 72548,
       "triangles": 6510,
       "draws": 1,
       "bounds": [
         0.5295571764275033,
         0.9800103928338197,
-        0.4510025330362865
+        0.4510330515457625
       ],
       "pivotY": 0,
       "animations": [
@@ -1341,30 +2054,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: five-lobed orange bell pepper, bent brown stalk, eyelashes, red lips and pink feet. Lobes are fused into one organic sculpture, not stacked spheres.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "f7920f368a32d0b12ddce25f148ca8b725ccfd4ece7f4735c3fcd7678bfc63bf",
-      "glbSha256": "9d298dde1be3aa2f619247c72b5b5ed59379a4055dfc6a826ae8647dadeeaf12",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "4b1146d738cd50143bd401567313fe482dad1a08136c0915bba3fbfc5acd5b17",
+      "glbSha256": "8fc19d71dfaea50b83159d8e0c51a672cb742465e55373e089e18944127f7eae",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 46656,
+        "triangles": 3364,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5295571764275033,
+          0.9800103928338197,
+          0.4510330515457625
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/stunner-economy.glb",
+        "glbSha256": "3801da124093566b899c259d63313ea7ad5387c8ac0c161056a3f942e2efa223",
+        "reductionPct": 48.325652841781874,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "switcharoo",
       "node": "toy_switcharoo",
       "url": "/models/second-wind/switcharoo.glb",
       "avatar": "/avatars/second-wind/switcharoo.svg",
-      "bytes": 58644,
+      "bytes": 59180,
       "triangles": 5132,
       "draws": 1,
       "bounds": [
-        0.4692526017029328,
+        0.4692831202124088,
         0.9800103928338197,
-        0.4392223883785516
+        0.4392529068880276
       ],
       "pivotY": 0,
       "animations": [
@@ -1383,30 +2119,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: yellow kangaroo with very long ears, feet and tail, pink round glasses, cream pouch and tucked forearms. Symmetric muzzle and surface-seated eyes rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "d8fd98e4499f5aacbe58047cd71667c252e5eab877a5030958682fbfd15256bd",
-      "glbSha256": "9037c56508bfd1833123c22e775ae7b23c564a0719070956e9ad2c39f1a41ded",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "bca322a664d623a937080064280b88c1c17596c7c8be412d31986b1764e61c6a",
+      "glbSha256": "426ca84241e05e0c95e4966b9005f91380128207df7685935743649aa4e9fb67",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 41268,
+        "triangles": 2650,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.46665852839747307,
+          0.9800103928338197,
+          0.43876461073641165
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/switcharoo-economy.glb",
+        "glbSha256": "693f284a27f361ca17e117ee8fd052f11e89c4887c31a7e21e4f7409af3a9b0b",
+        "reductionPct": 48.36321122369447,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "tail",
       "node": "toy_tail",
       "url": "/models/second-wind/tail.glb",
       "avatar": "/avatars/second-wind/tail.svg",
-      "bytes": 32400,
+      "bytes": 33020,
       "triangles": 1974,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.86257516487034,
-        0.4376354211936021
+        0.5898922696615497,
+        0.8480483539268326,
+        0.43031097892478976
       ],
       "pivotY": 0,
       "animations": [
@@ -1425,30 +2184,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "long",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: standalone green dinosaur tail, olive triangular back spines and top-mounted eyes. No added torso/head/person; complete curled underside rebuilt.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "cef788be1bfb0c557d336be94a304bf0d64203cfbcca8fbb5b685b2aeb1965bf",
-      "glbSha256": "b2f6164a4c241999cf60917f36cd470f4f5f89c419c169a971a701062828ba14",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "ff91e5bbf65de5f5a7f17a47b7fbee0bdfcbf09d3ef94f60032894bd331b8faa",
+      "glbSha256": "8c8585421c15e136fb0a8632553bf53c20bf1baa3af6058b04a7d4ae3382e4fe",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 27092,
+        "triangles": 1020,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5887936012130504,
+          0.8480483539268326,
+          0.4289071275031497
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/tail-economy.glb",
+        "glbSha256": "90f44d660a43a645ae22ab156f9d0357f4cfb78ea8dcb77c734e33ded8e2cdab",
+        "reductionPct": 48.328267477203646,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "the-hose",
       "node": "toy_the-hose",
       "url": "/models/second-wind/the-hose.glb",
       "avatar": "/avatars/second-wind/the-hose.svg",
-      "bytes": 78156,
+      "bytes": 67676,
       "triangles": 6700,
       "draws": 1,
       "bounds": [
-        0.6000244148075808,
-        0.7790765204555582,
-        0.2348704567341737
+        0.5898922696615497,
+        0.7659535609897848,
+        0.23093356809263063
       ],
       "pivotY": 0,
       "animations": [
@@ -1467,30 +2249,53 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "long",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: three open green garden-hose coils, eyed upright neck and brass nozzle. No opaque spray cone; true tube volume and actual nozzle holes represented.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "1d04929dd8e79dfa78f61f26a3f7156aee249611544bc986cba14f5dd0f1bad6",
-      "glbSha256": "4bd1c88f363b8251ba5504d453028ad1826fe2fd0b7bbf06549c90b481582473",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "5cf4d631c6f757b487a8e9feaf75c0e7c6809dde03e6b46fa48f1615d5841dc3",
+      "glbSha256": "c51394b2bc657e2a3246d830df44eacba23fe2ccd0559c3c1560d2ae44b8ab2a",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 45528,
+        "triangles": 3468,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5898922696615497,
+          0.7654042049922434,
+          0.23093356809240217
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/the-hose-economy.glb",
+        "glbSha256": "1081594ef012ad5c9409060623cce1115b9a0407fa6eb80c3dd8940539df547b",
+        "reductionPct": 48.23880597014926,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "understudy",
       "node": "toy_understudy",
       "url": "/models/second-wind/understudy.glb",
       "avatar": "/avatars/second-wind/understudy.svg",
-      "bytes": 55964,
+      "bytes": 57104,
       "triangles": 5426,
       "draws": 1,
       "bounds": [
-        0.5367595446638386,
+        0.5367595446638387,
         0.9800103928338197,
-        0.3442182747909961
+        0.3443098211532568
       ],
       "pivotY": 0,
       "animations": [
@@ -1509,17 +2314,40 @@
       "avatarStyle": "flat-cartoon-svg",
       "motionProfile": "biped",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Registered card viewed: purple long-nosed actor, yellow Elizabethan tunic, white pleated ruff, green feathered cap and script. Ruff is a closed pleated surface, not loose beads.",
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "e2c27877e3a42db288d4928e334c112c00abe8464531aa0ab3a9019137abe61d",
-      "glbSha256": "7dd93a43282ce07b9e5473e14e0db8327e7c6d1b32420c99feaa9f7f8e2f903c",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "f5c6163a623af3e5234719e202d2c49bce46c6bbb08015c022e6a55d42335229",
+      "glbSha256": "e23f792881981fb8e44b8058ee748c92c3dab5ab07e9c8014e5ac6d7b745a79b",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 42320,
+        "triangles": 2806,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5356303598132268,
+          0.9794915635617043,
+          0.3443098223310884
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/understudy-economy.glb",
+        "glbSha256": "c9f561746679f0d192c1d324d18feb0cc80f73c915251ca60321808d27cae14e",
+        "reductionPct": 48.286030224843344,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     }
   ],
   "variants": [
@@ -1527,13 +2355,13 @@
       "id": "bite-mark-were",
       "node": "toy_bite-mark-were",
       "url": "/models/second-wind/bite-mark-were.glb",
-      "bytes": 60952,
+      "bytes": 62668,
       "triangles": 4866,
       "draws": 1,
       "bounds": [
-        0.5999938558359946,
-        0.8394421339981162,
-        0.42493972594378493
+        0.5899227551216887,
+        0.8253120636896205,
+        0.41779839472640157
       ],
       "pivotY": 0,
       "animations": [
@@ -1550,32 +2378,55 @@
       "editableSource": "assets/blender/second-wind/bite-mark-were.blend",
       "motionProfile": "biped",
       "bones": 7,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Transformation design based on viewed Bite Mark skin/mane and documented W.E.R.E.M.O.U.T.H.; enlarged jaw, teeth, hands and reverse views are explicitly project-designed, not an original transformed illustration.",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
       "referenceDate": "2026-10-24",
-      "sourceSha256": "e60b9fb9bafcbc911a15c80a5b05c4d61222fdfaef42db912936b29bf4f04315",
-      "glbSha256": "420adfdb1540c95fd1c0777a5a128979e41fbcdb347b564b474dfc66475122f5",
+      "sourceSha256": "5a00d4cb5b99eab8d734dc17fda012e1520e2fa60bdc2f6083a1167d8180c0b6",
+      "glbSha256": "ff9dc1783d58a0e53efa80cbc99a79f940c0a832d6572670fc9dff7ad03c762f",
       "modelPreview": "/models/second-wind/avatars/bite-mark-were.png",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 47568,
+        "triangles": 2496,
+        "draws": 1,
+        "bones": 7,
+        "bounds": [
+          0.5894344570711497,
+          0.8253120636896205,
+          0.416455582551999
+        ],
+        "pivotY": 0,
+        "url": "/models/second-wind/bite-mark-were-economy.glb",
+        "glbSha256": "b25550c0b76833fed5da1022d11d91f0b75392959008f3a787fd0e574741a59c",
+        "reductionPct": 48.70530209617756,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "hog-knight-hog",
       "node": "toy_hog-knight-hog",
       "url": "/models/second-wind/hog-knight-hog.glb",
-      "bytes": 85852,
+      "bytes": 88144,
       "triangles": 7566,
       "draws": 1,
       "bounds": [
-        0.4751121696817699,
-        0.7371745631007005,
-        0.6000244148075808
+        0.46711630603961296,
+        0.7247535525550914,
+        0.5898922696615497
       ],
-      "pivotY": 0,
+      "pivotY": -2.6645352591003757e-15,
       "animations": [
         "idle",
         "move",
@@ -1590,26 +2441,52 @@
       "editableSource": "assets/blender/second-wind/hog-knight-hog.blend",
       "motionProfile": "quadruped",
       "bones": 9,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Viewed registered Hog Knight art: green broad-nosed boar, large pointed ears, tusks and four legs. Separate mount and saddle/underside inferred for runtime riding.",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
       "referenceDate": "2026-10-24",
-      "sourceSha256": "442f68ce42e11e6e47d523d76e7d99c21817bcc236bffa574a67ec8e88b0efb7",
-      "glbSha256": "b5aca1fdb6d814028f6db99ce1f086cce9283e5c7de16375431b73d32e9ae1bd",
+      "sourceSha256": "67d653b6b4c9d8b3f367c045f7a8947165f49fc8be194d751cef5a6a5c3e0c01",
+      "glbSha256": "0ba0501e051871d4a06c5951cf15f4cad9e1dcc05ae1b2e3eab3f0c3a1f7072a",
       "modelPreview": "/models/second-wind/avatars/hog-knight-hog.png",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 59476,
+        "triangles": 3904,
+        "draws": 1,
+        "bones": 9,
+        "bounds": [
+          0.46711630603961296,
+          0.7247535525741038,
+          0.5898922696615497
+        ],
+        "pivotY": -2.6645352591003757e-15,
+        "url": "/models/second-wind/hog-knight-hog-economy.glb",
+        "glbSha256": "03ee11e585f550ecf7d1282c004b3d272c6ecf6977412504b3dba1f4b1f93516",
+        "reductionPct": 48.400740153317464,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     }
   ],
-  "totalBytes": 2227916,
-  "totalTriangles": 206844,
+  "totalBytes": 2242516,
+  "totalTriangles": 207344,
   "materialCount": 1,
   "textureCount": 0,
   "referenceStatus": "36 fan-site illustrations visually inspected; closed-volume toy interpretations; unseen views explicitly inferred; not exact official production sculpts.",
   "skeletalAnimation": true,
-  "bytes": 2227916,
-  "animationMethod": "Five independent local skeletal clips; game owns route position and fall/recovery orientation"
+  "bytes": 2242516,
+  "animationMethod": "Five independent local skeletal clips; game owns route position and fall/recovery orientation",
+  "assetVersion": "phase6-20261202",
+  "totalEconomyBytes": 1625104,
+  "totalEconomyTriangles": 106701
 }

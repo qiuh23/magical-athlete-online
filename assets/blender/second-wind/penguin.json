@@ -3,13 +3,13 @@
   "node": "toy_penguin",
   "url": "/models/second-wind/penguin.glb",
   "avatar": "/avatars/second-wind/penguin.svg",
-  "bytes": 45612,
+  "bytes": 46444,
   "triangles": 5088,
   "draws": 1,
   "bounds": [
-    0.599993887357499,
-    0.7446211008774765,
-    0.3274025696584979
+    0.5899227881710257,
+    0.7320779943318273,
+    0.32190923381358166
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "quadruped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: purple penguin, orange flat beak/feet, white buttoned belly and raised long flippers with small brown hat. Closed wing thickness and rear body rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "9cf9146f4701743b625dba0a7e79a5b7edd2cbaf5f04619039a227662cd16660",
-  "glbSha256": "3d8125de9e6cfcb45f8ba934238ada2675223ea114c6b5b488327a717f749b9e",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "9d5e0028ad962588a0f1b52c07ec011748aec5d10bf36d348d7642db77f39166",
+  "glbSha256": "8360764ac54619b52050b5774da10b125737cbef894c9cd35669f86f023a2424",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 37188,
+    "triangles": 2630,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.7320779943424872,
+      0.32190923381358166
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/penguin-economy.glb",
+    "glbSha256": "c362ff347430eb748e741396d64ae35bd2d962e89947864db03e67930c440266",
+    "reductionPct": 48.30974842767296,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -3,13 +3,13 @@
   "node": "toy_overtaker",
   "url": "/models/second-wind/overtaker.glb",
   "avatar": "/avatars/second-wind/overtaker.svg",
-  "bytes": 59908,
-  "triangles": 5828,
+  "bytes": 61080,
+  "triangles": 5852,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8948026978362377,
-    0.3306985637541129
+    0.5899227881710257,
+    0.879757072664571,
+    0.3250526504335134
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: blue gravedigger with cream wrapped cap, brown coat, shovel and skull-topped staff. Full grip, cap seams and tool depth reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "cbfffdc9ff73abf497859cd028a2852b7e5f57b358703669d751d8377700f03a",
-  "glbSha256": "f4b198f42d57be9b2f92cfdcfa23b6e4c3fbb300c94c75acbcfbdd54aae1f1d9",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "74cc1c051e7c5ab4e8a289ff0a3cdca369b17eca8332b07ea1a9778f01bc6152",
+  "glbSha256": "722ccf23627fb054218f32139da65f16f0f36d041f49cd3fd52a35101dbea84e",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 43200,
+    "triangles": 3016,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.8794213690603351,
+      0.32459486445105246
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/overtaker-economy.glb",
+    "glbSha256": "ed194186d27ae498aff07d1181078785bb9f7f5cbee4eab9049333881c61c7bc",
+    "reductionPct": 48.46206425153794,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

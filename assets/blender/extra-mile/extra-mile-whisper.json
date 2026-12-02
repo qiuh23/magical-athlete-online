@@ -2,13 +2,13 @@
   "id": "extra-mile-whisper",
   "node": "toy_extra-mile-whisper",
   "url": "/models/extra-mile/extra-mile-whisper.glb",
-  "bytes": 39052,
+  "bytes": 39584,
   "triangles": 3156,
   "draws": 1,
   "bounds": [
-    0.5905941953794976,
-    0.9800103928338197,
-    0.3556016724143193
+    0.5899227881710257,
+    0.97885068943917,
+    0.35517441960283647
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-whisper.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-whisper.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: lavender timid ghost covering its mouth with both hands. Draped ghost form has scalloped hem, integrated limbs and full back; not a transparent planar sprite.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "36462ef20002a6420247bb8249690936d343c3092b58483f193eab7d7683f193",
-  "glbSha256": "7a9c33c99199d78a577946161a7ab760811579ee515dc540ecacc1346e7eaef1",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "fc258baa0b00792bffdd022366e695e9cd15e4b50c7ec046d7aaf6bcd5bf26ee",
+  "glbSha256": "43b3664f549162455182d30713b611687c92fcd8c580404956bbf88910ac8412",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 31444,
+    "triangles": 1630,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.97885068943917,
+      0.3548692344989812
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-whisper-economy.glb",
+    "glbSha256": "fd4a18a3d35f2df54dc4fd3df44e57dded85e521cd93c97930d38d1a5e634ed2",
+    "reductionPct": 48.35234474017744,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

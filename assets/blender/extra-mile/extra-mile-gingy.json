@@ -2,13 +2,13 @@
   "id": "extra-mile-gingy",
   "node": "toy_extra-mile-gingy",
   "url": "/models/extra-mile/extra-mile-gingy.glb",
-  "bytes": 64452,
-  "triangles": 6076,
+  "bytes": 65572,
+  "triangles": 6072,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9137546922208319,
-    0.1969359416486099
+    0.5899227881710257,
+    0.8984954374828333,
+    0.1936094215690633
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-gingy.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-gingy.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: bitten gingerbread head/body, white icing, blue bow/buttons and striped candy cane. Cookie is a thick unified sculpture with real bitten edge, not a painted card.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "c423c49a520ba8c621881c0f17d7c7ae246ac399946c6fabb223994a93fa157c",
-  "glbSha256": "e4d9a9279d6da7fc08f388c5e1a8ea390d95f0e891ecff4db44fba86c4a6a35c",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "8d7041dada65f1f7d15c8d1330d304b7e30c0ceda43f662e4cec3862e66558d6",
+  "glbSha256": "66981087b406a50c2bc09256c4093af65416d1304676ea412f6acfdaa1fc2eae",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 43248,
+    "triangles": 3140,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5896786400952178,
+      0.8984954374828333,
+      0.19318216498306223
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-gingy-economy.glb",
+    "glbSha256": "b9ee2bd9a3b69591ca47b7193b4a41eebe8a08ef708fed2e9f168e7a2710808f",
+    "reductionPct": 48.28722002635046,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

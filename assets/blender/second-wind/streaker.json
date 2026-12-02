@@ -3,13 +3,13 @@
   "node": "toy_streaker",
   "url": "/models/second-wind/streaker.glb",
   "avatar": "/avatars/second-wind/streaker.svg",
-  "bytes": 39244,
+  "bytes": 39988,
   "triangles": 2750,
   "draws": 1,
   "bounds": [
-    0.42439040542103623,
+    0.4243903990971266,
     0.9800103928338197,
-    0.4204229904067651
+    0.42042298761258423
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: pale elongated pointed creature, long nose, hanging arms, narrow feet and swept tail. No invented clothing; full side/back volume reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "564a0d21927491880061ba33c6f73128328ca1980349bf9844952b174849f993",
-  "glbSha256": "e167ddbf5d5a3a6859bfac11551b875e3b247806eb2fed15b6754dbe4a73f201",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "383d3eb658be33891e1360ad558ff35d2818629d844a8104aaa8562a4c10d07f",
+  "glbSha256": "249b10a6de2354bf454412c73a47fcbb2e3191e60bdcf5cd288849f897a1b567",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 31112,
+    "triangles": 1422,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.42439039277321694,
+      0.9800103928338197,
+      0.4204229834882836
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/streaker-economy.glb",
+    "glbSha256": "401097e932bead2a34ec0abcf037a20e22305c4af31ce321bc78badcff66ea87",
+    "reductionPct": 48.290909090909096,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

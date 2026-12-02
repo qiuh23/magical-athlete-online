@@ -5,7 +5,7 @@
   "model": "/models/wurstii/wurstii-olaf.glb",
   "portrait": "/avatars/wurstii/wurstii-olaf.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-olaf.blend",
-  "bytes": 67036,
+  "bytes": 66612,
   "triangles": 6608,
   "draws": 1,
   "bounds": [
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-olaf.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Olaf of The Lost Vikings: green tunic, yellow beard, grey horned helmet and brown rectangular shield, not Frozen snowman. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "4f40d998b1b4eaea65720ebf3f5327091b6020749d52f8e3e70ed2b064be0aac",
-  "glbSha256": "72138bae87c7d437c0954205ae3cd155d5c5ebfd740b235a57b2f83846beabb8",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "3ffd9b97e740e26a81d1982ad06c4854e0126259e69b1b2b043a24c77183bdc1",
+  "glbSha256": "b5a45392ebcae618c1d7566660492515942ad0f5f860e768bdaae0b78ad90b91",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Olaf of The Lost Vikings: green tunic, yellow beard, grey horned helmet and brown rectangular shield, not Frozen snowman. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 49648,
+    "triangles": 3404,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5526902066103092,
+      0.9800103928338197,
+      0.33112582781456956
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-olaf-economy.glb",
+    "glbSha256": "84f20840a3c9fa4a15f858ab14cc69829d2fd21eb1895e34dd45a78278becb42",
+    "reductionPct": 48.48668280871671,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

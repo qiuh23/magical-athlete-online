@@ -2,13 +2,13 @@
   "id": "extra-mile-gluebert",
   "node": "toy_extra-mile-gluebert",
   "url": "/models/extra-mile/extra-mile-gluebert.glb",
-  "bytes": 35248,
+  "bytes": 35940,
   "triangles": 2668,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9710074322700915,
-    0.2660603656117435
+    0.5899227881710257,
+    0.9546495107034527,
+    0.26157414471877194
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-gluebert.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-gluebert.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: white glue bottle, orange nozzle and orange/blue face label, flowing white glue limbs. Entire bottle/limbs have volume and the puddle forms the character, not a game base.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "e8a8072d8b7f131b902f6fc72d5ef47188a29157e7120b341bf96e9def63df02",
-  "glbSha256": "b650f60f8481af52dc254120e51214b9ba4bd46e718d87a51d203a2e85acccf4",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "c35a46edd693837a4a52f626a27fbca19f546b42d2a6a84ab22b4cc88588018b",
+  "glbSha256": "86de80cc47b4fbc9557760003df036e8650eb831e230d150206019d635ec7381",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 29268,
+    "triangles": 1372,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.9544053626203686,
+      0.2605059961310715
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-gluebert-economy.glb",
+    "glbSha256": "ec63fa15080814fa8ead74e9d7f6b3b915033d1397f3fd30e118e1bb1781e98e",
+    "reductionPct": 48.575712143928044,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

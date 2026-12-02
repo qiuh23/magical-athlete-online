@@ -5,7 +5,7 @@
   "model": "/models/wurstii/wurstii-jason-vorhees.glb",
   "portrait": "/avatars/wurstii/wurstii-jason-vorhees.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-jason-vorhees.blend",
-  "bytes": 50656,
+  "bytes": 48872,
   "triangles": 3944,
   "draws": 1,
   "bounds": [
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-jason-vorhees.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Jason NES sprite: purple outfit, cyan hockey mask and cyan hands. No additional weapon or gore added beyond source. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "2bdd8f21fe52ad902b7ba67cce01108698646943fcfb3238348e15a64ed8e077",
-  "glbSha256": "dc7666348b3643f97bc8bfebc0b571e9871dd9fff149376554d8ac02ffdc8eb1",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "03bd1b201abe1a89d220f504e0c91b836b4f3c115a705cfafbe33bbccdad368c",
+  "glbSha256": "822cdb84d64c358460207679b487c82684b7cd140b14e6d73758dc21136e0c46",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Jason NES sprite: purple outfit, cyan hockey mask and cyan hands. No additional weapon or gore added beyond source. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 37972,
+    "triangles": 2028,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5611743522446364,
+      0.9800103928338197,
+      0.31369976357326346
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-jason-vorhees-economy.glb",
+    "glbSha256": "a08ac6c1806781e9209ec2a9047d1231c7342f23c9b4aaff9eeab4f03de48282",
+    "reductionPct": 48.58012170385395,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

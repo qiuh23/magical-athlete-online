@@ -3,13 +3,13 @@
   "node": "toy_speed-demon",
   "url": "/models/second-wind/speed-demon.glb",
   "avatar": "/avatars/second-wind/speed-demon.svg",
-  "bytes": 73860,
+  "bytes": 72084,
   "triangles": 7794,
   "draws": 1,
   "bounds": [
-    0.33533738212225717,
-    0.9180883352616003,
-    0.6000244148075808
+    0.3296609393597217,
+    0.9025238949649852,
+    0.5898922696615497
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 7,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: olive horned biker, blue jacket, streaming orange hair, complete red motorcycle and yellow headlamp. Seated legs, wheel spokes and rigid handlebar grip rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "d5c3eb67a8b17319b0c9e6fc424fd809043a1d483139b2b68673ef33e7dab882",
-  "glbSha256": "6b1bfbc5d332cd8bdc0a2808ec687c5096c218a1d308a5f02e5b5b4ec22933a2",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "44b17c2867f41aa8ca9237c0048611801492fb5381e1001b72a7c0903c2b7947",
+  "glbSha256": "9b4cdfc61cb8e4d1923df903a1cb7eca535d7c8dcc8f71704c0f87cff5cd85fa",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 50144,
+    "triangles": 3958,
+    "draws": 1,
+    "bones": 7,
+    "bounds": [
+      0.3296609393597217,
+      0.9017304136949618,
+      0.5898312326425977
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/speed-demon-economy.glb",
+    "glbSha256": "036d49e95b6b89a537e6be76ad7fc71289324fff2d488f6608f8107359a273d6",
+    "reductionPct": 49.21734667693097,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

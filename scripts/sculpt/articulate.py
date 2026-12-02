@@ -2,11 +2,28 @@
 import bpy,math
 from mathutils import Vector
 
+from registry import REGISTRY
+from semantic_tags import RIGID_BONES
+
+
 def articulate(game,arm,id,prefix):
+ kind = REGISTRY[id]['articulation']
+ if kind != 'none':
+  add_joints(game,arm,id,prefix,kind)
+ for mesh in (child for child in game.children if child.type=='MESH'):
+  rigid=mesh.data.attributes['sculpt_rigid']
+  for code,bone in enumerate(RIGID_BONES[1:],1):
+   indices=[v.index for v in mesh.data.vertices if round(rigid.data[v.index].value)==code]
+   if indices:
+    for group in mesh.vertex_groups: group.remove(indices)
+    mesh.vertex_groups[id+'_'+bone].add(indices,1,'REPLACE')
+
+
+def add_joints(game,arm,id,prefix,kind):
  meshes=[o for o in game.children if o.type=='MESH'];pts=[v.co for o in meshes for v in o.data.vertices];height=max(v.z for v in pts);width=max(v.x for v in pts)-min(v.x for v in pts)
- layout={};kind='arms'
- if id in ['speed-demon','third-wheel','show-off','leaf-race-car']:
-  kind='wheels';wheel_points={}
+ layout={}
+ if kind=='wheels':
+  wheel_points={}
   for mesh in meshes:
    attr=mesh.data.attributes.get('sculpt_wheel')
    if attr:
@@ -15,15 +32,13 @@ def articulate(game,arm,id,prefix):
      if number>0:wheel_points.setdefault(number,[]).append(v.co.copy())
   for number,points in wheel_points.items():
    center=Vector([(min(p[k]for p in points)+max(p[k]for p in points))/2 for k in range(3)]);axis=Vector((0,.1,0))if id=='third-wheel'else Vector((.1,0,0));layout['wheel_'+str(number)]=(center,center+axis)
- elif id=='kraken':
-  kind='tentacles'
+ elif kind=='tentacles':
   for i in range(8):
-   a=i*math.pi/4;layout['tentacle_'+str(i)]=((math.cos(a)*.1,-math.sin(a)*.1,.15),(math.cos(a)*.26,-math.sin(a)*.20,.14))
- elif id=='hog-knight-hog':
-  kind='quadruped'
+   a=(i+.5)*math.pi/4;layout['tentacle_'+str(i)]=((math.cos(a)*.1,-math.sin(a)*.1,.15),(math.cos(a)*.26,-math.sin(a)*.20,.14))
+ elif kind=='quadruped':
   for side,x in [('L',-.13),('R',.13)]:
    for end,y in [('front',-.1),('back',.16)]:layout[end+'_'+side]=((x,y,.23),(x,y,.03))
- elif id in ['coach','hare','hog-knight','bite-mark','bite-mark-were']:
+ elif kind=='arms':
   for side,d in [('L',-1),('R',1)]:layout['arm_'+side]=((d*width*.22,0,height*.52),(d*width*.40,-.05,height*.40))
  else:return
  bpy.context.view_layer.objects.active=arm;bpy.ops.object.mode_set(mode='EDIT')
@@ -45,8 +60,9 @@ def articulate(game,arm,id,prefix):
        foot_weight+=g.weight;mesh.vertex_groups[g.group].remove([v.index])
      if foot_weight:mesh.vertex_groups[id+'_body'].add([v.index],foot_weight,'ADD')
    elif kind=='tentacles':
-    radius=math.hypot(x,y)
-    if radius>.12 and z<height*.72:name='tentacle_'+str(round(math.atan2(-y,x)/(math.pi/4))%8);weight=min(.88,max(0,(radius-.12)/.1))
+    tentacle=round(mesh.data.attributes['sculpt_tentacle'].data[v.index].value)
+    if tentacle:
+     name='tentacle_'+str(tentacle-1);weight=min(.88,max(0,(math.hypot(x,y)-.10)/.1))
    elif kind=='quadruped':
     if z<.23:name=('front'if y<.02 else'back')+('_L'if x<0 else'_R');weight=min(1,(.23-z)/.10)
    else:

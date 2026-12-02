@@ -82,7 +82,7 @@ def profile(id):
     if id in ('dark-horse','lonely-wolf'): return 'quadruped'
     return 'float' if id in FLOAT else 'long' if id in LONG else 'wheel' if id in WHEEL else 'quadruped' if id in QUAD else 'biped'
 
-def rig(game,id,prefix):
+def rig(game,id,prefix,bodytype=None,*,head_joint_height=.61,fall_squash=False):
     scene=bpy.context.scene
     meshes=[o for o in game.children if o.type=='MESH']
     for previous in [o for o in game.children if o.type=='ARMATURE']:
@@ -93,7 +93,7 @@ def rig(game,id,prefix):
         mesh.vertex_groups.clear()
     if prefix:
         for action in [a for a in bpy.data.actions if a.name.startswith(prefix)]: bpy.data.actions.remove(action)
-    if id=='banana':
+    if bodytype is None and id=='banana':
         total=sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in meshes)
         limit=9000 if total>7000 else 3400
         if total>limit:
@@ -104,11 +104,11 @@ def rig(game,id,prefix):
     game.animation_data_clear(); game.location=(0,0,0); game.rotation_euler=(0,0,0); game.scale=(1,1,1)
     data=bpy.data.armatures.new('RIG-'+id); arm=bpy.data.objects.new('RIG-'+id,data); scene.collection.objects.link(arm); arm.parent=game
     select([arm]); bpy.ops.object.mode_set(mode='EDIT')
-    layout={'body':((0,0,.23),(0,0,.61)), 'head':((0,0,.61),(0,0,.9)), 'left':((-.115,0,.2),(-.115,0,.04)), 'right':((.115,0,.2),(.115,0,.04)), 'secondary':((0,.06,.48),(0,.12,.77))}
+    layout={'body':((0,0,.23),(0,0,.61)), 'head':((0,0,head_joint_height),(0,0,head_joint_height+.29)), 'left':((-.115,0,.2),(-.115,0,.04)), 'right':((.115,0,.2),(.115,0,.04)), 'secondary':((0,.06,.48),(0,.12,.77))}
     for name,(head,tail) in layout.items():
         bone=data.edit_bones.new(id+'_'+name); bone.head=head; bone.tail=tail
         if name in ('head','secondary'): bone.parent=data.edit_bones[id+'_body']
-    bpy.ops.object.mode_set(mode='OBJECT'); bodytype=profile(id)
+    bpy.ops.object.mode_set(mode='OBJECT'); bodytype=bodytype or profile(id)
     for mesh in meshes:
         groups={name:mesh.vertex_groups.new(name=id+'_'+name) for name in layout}
         for vertex in mesh.data.vertices:
@@ -145,12 +145,18 @@ def rig(game,id,prefix):
                 body.scale=(1+hump*.025,1-hump*.035,1+hump*.025)
             # Fall/recovery intentionally contain no second body spin: the
             # server-state driven pawn-fall pose is the sole tilt authority.
-            elif name in ('fall','recover'): head.rotation_euler.x=(-hump if name=='fall' else hump)*.065
+            elif name in ('fall','recover'):
+                head.rotation_euler.x=(-hump if name=='fall' else hump)*.065
+                # Low silhouettes have few or no vertices driven by the head.
+                # Compress their local body gently while gameplay owns the tilt.
+                if fall_squash: body.scale=(1,1-.034*hump,1)
             channels=[(body,'rotation_euler'),(head,'rotation_euler')]
             if name=='move': channels.extend([(left,'rotation_euler'),(right,'rotation_euler'),(secondary,'rotation_euler')])
             if name=='skill': channels.extend([(body,'scale'),(secondary,'rotation_euler')])
             if bodytype=='float' and name in ('idle','move'): channels.append((body,'location'))
-            if name in ('fall','recover'): channels=[(head,'rotation_euler')]
+            if name in ('fall','recover'):
+                channels=[(head,'rotation_euler')]
+                if fall_squash: channels.append((body,'scale'))
             for bone,prop in channels: bone.keyframe_insert(prop,frame=frame,group=bone.name)
         track=arm.animation_data.nla_tracks.new(); track.name=clip; strip=track.strips.new(clip,1,action); strip.name=clip; track.mute=True
     arm.animation_data.action=None; scene.frame_set(1)

@@ -2,13 +2,13 @@
   "id": "extra-mile-cletus",
   "node": "toy_extra-mile-cletus",
   "url": "/models/extra-mile/extra-mile-cletus.glb",
-  "bytes": 51536,
-  "triangles": 5592,
+  "bytes": 73872,
+  "triangles": 7792,
   "draws": 1,
   "bounds": [
-    0.46681112094485305,
-    0.9800103928338197,
-    0.32099368266853845
+    0.5898922696615497,
+    0.80413220618305,
+    0.27249977111117896
   ],
   "pivotY": 0,
   "animations": [
@@ -24,19 +24,42 @@
   "referenceChecked": true,
   "reference": "https://johnnlds.github.io/Magical-Athlete-Racers/ExtraMile.pdf",
   "referenceDate": "2026-10-24",
-  "recognition": "ExtraMile.pdf viewed: pink cartoon hunter, tall brown hat, red shirt, blue trousers and stylized double-barrel toy rifle. Prop is nonfunctional, simplified and held in both hands.",
+  "recognition": "Original angler sculpt with woven sun hat, denim bib, brass hardware, a deep grin and raised fishing rod.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/extra-mile/extra-mile-cletus.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-cletus.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "ExtraMile.pdf viewed: pink cartoon hunter, tall brown hat, red shirt, blue trousers and stylized double-barrel toy rifle. Prop is nonfunctional, simplified and held in both hands.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Original angler sculpt with woven sun hat, denim bib, brass hardware, a deep grin and raised fishing rod.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "03788c580b231b08deb42d4a81ddcde17197471b2e0bd65aa2931ec153f533eb",
-  "glbSha256": "468fc0ecc379ade6cc178f80ca873538b97a27a861c9460430f95b73efa5dcc8",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "a234ee1e74ba02522407bcb2130053fe4ac41505e624faac790db7dcdc9beba7",
+  "glbSha256": "51891fbabaa794c97c583bd0509d47eeae9730a79391016a0dc7f1177743395f",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 50660,
+    "triangles": 3956,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898922696615497,
+      0.80413220618305,
+      0.271523178807947
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-cletus-economy.glb",
+    "glbSha256": "2b8139991210b82231c3930f27798d2219437faf6097f74e0676fc3f543a4916",
+    "reductionPct": 49.2299794661191,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

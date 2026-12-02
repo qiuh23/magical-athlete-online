@@ -1,7 +1,8 @@
+import { joinCharacter } from './stage-geometry.mjs';
 import{resolve}from'node:path';import{pathToFileURL}from'node:url';import fs from'node:fs/promises';
 import{createRequire}from'node:module';
 const require=createRequire(pathToFileURL(resolve(process.env.SCULPT_NODE_MODULES??'.tools/sculpt/node_modules','__resolve__.cjs'))),load=p=>import(pathToFileURL(require.resolve(p)).href);
-const{NodeIO}=await load('@gltf-transform/core'),{EXTMeshoptCompression,KHRMeshQuantization,ALL_EXTENSIONS}=await load('@gltf-transform/extensions'),{dedup,prune,resample,mergeDocuments,unpartition,quantize,joinPrimitives}=await load('@gltf-transform/functions'),{MeshoptEncoder,MeshoptDecoder}=await load('meshoptimizer/index.js');await MeshoptEncoder.ready;await MeshoptDecoder.ready;
+const{NodeIO}=await load('@gltf-transform/core'),{EXTMeshoptCompression,KHRMeshQuantization,ALL_EXTENSIONS}=await load('@gltf-transform/extensions'),{dedup,prune,resample,mergeDocuments,unpartition,quantize,joinPrimitives}=await load('@gltf-transform/functions'),{MeshoptEncoder,MeshoptDecoder}=await load('meshoptimizer');await MeshoptEncoder.ready;await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
 const finalized=process.argv.includes('--finalized');
 const requested=process.argv.slice(2).filter(value=>value!=='--finalized');
@@ -18,14 +19,11 @@ for(const quality of ['','-economy']){const path=`public/models/toy-racers${qual
   const existing=p.getAttribute('COLOR_0');for(let i=0;i<count;i++){const tint=existing?existing.getElement(i,[]):[1,1,1,1];values.set(color.map((v,k)=>v*(tint[k]??1)),i*4);}
   p.setAttribute('COLOR_0',doc.createAccessor().setType('VEC4').setArray(values).setBuffer(doc.getRoot().listBuffers()[0]));p.setMaterial(paper);
  }
- paper.setBaseColorFactor([1,1,1,1]).setRoughnessFactor(.74).setMetallicFactor(0);
+ paper.setBaseColorFactor([1,1,1,1]).setRoughnessFactor(.42).setMetallicFactor(0);
  // Merge sibling meshes only when they have exactly the same skin and
  // identity local transforms. Joint indices remain unchanged, unlike flattening.
  await doc.transform(dedup());
- for(const id of ids){const root=doc.getRoot().listNodes().find(n=>n.getName()===`toy_${id}`);const meshes=root.listChildren().filter(n=>n.getMesh());if(meshes.length<2)continue;
-  const skin=meshes[0].getSkin();for(const n of meshes){if(n.getSkin()!==skin||n.listChildren().length||n.getTranslation().some(v=>v!==0)||n.getScale().some(v=>v!==1)||n.getRotation().some((v,i)=>v!==(i===3?1:0)))throw Error('Unsafe skinned join '+id);}
-  const prims=meshes.flatMap(n=>n.getMesh().listPrimitives()),merged=joinPrimitives(prims);meshes[0].setMesh(doc.createMesh(`${id}_sculpt`).addPrimitive(merged)).setName(`${id}_sculpt`);for(const n of meshes.slice(1))n.dispose();
- }
+ for(const id of ids) joinCharacter(doc,id,joinPrimitives);
  // Fixed world-unit SNORM16 grid: no per-mesh translations/scales are added,
  // so static clones and inverse bind matrices remain in the same coordinate space.
  if(!finalized)for(const mesh of doc.getRoot().listMeshes())for(const p of mesh.listPrimitives()){
@@ -33,5 +31,5 @@ for(const quality of ['','-economy']){const path=`public/models/toy-racers${qual
  }
  doc.createExtension(KHRMeshQuantization).setRequired(true);
  // A finalised single-character replacement must not requantise other racers.
- await doc.transform(...(finalized?[dedup(),prune(),unpartition()]:[dedup(),resample(),quantize({pattern:/^(NORMAL|TANGENT|COLOR_)/,quantizeNormal:10,quantizeColor:8}),prune(),unpartition()]));doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:finalized?EXTMeshoptCompression.EncoderMethod.QUANTIZE:EXTMeshoptCompression.EncoderMethod.FILTER});await io.write(path,doc);console.log(path,(await fs.stat(path)).size);
+ await doc.transform(...(finalized?[dedup(),prune({keepAttributes:true}),unpartition()]:[dedup(),resample(),quantize({pattern:/^(NORMAL|TANGENT|COLOR_)/,quantizeNormal:10,quantizeColor:8}),prune({keepAttributes:true}),unpartition()]));doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:finalized?EXTMeshoptCompression.EncoderMethod.QUANTIZE:EXTMeshoptCompression.EncoderMethod.FILTER});await io.write(path,doc);console.log(path,(await fs.stat(path)).size);
 }

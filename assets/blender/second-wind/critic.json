@@ -3,13 +3,13 @@
   "node": "toy_critic",
   "url": "/models/second-wind/critic.glb",
   "avatar": "/avatars/second-wind/critic.svg",
-  "bytes": 56092,
+  "bytes": 57968,
   "triangles": 5308,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9002350066860711,
-    0.5598010109742575
+    0.5899227881710257,
+    0.8850673070244681,
+    0.5502182147053376
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card image viewed: blue turtle, purple shell, olive jacket, hand under chin and cup. Shell has complete rear seams and independent depth.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "69eb53ca1d6364b9e339f11257e640dbe84f03323724a8480a214a73b96fe581",
-  "glbSha256": "c0b6d667ba55137e6dca629ac5fec8124e427d6e8d3d3cf13269cca68ba89202",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "ee225c15e2a4581dd95a7b24e32c9aba4a60fbe1607366e09c1c8036ee9ac930",
+  "glbSha256": "bd1863c5e5b3499d5b1c9fc0b372a428c2fce5d8203dc332df671fb7d5dd085d",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 40436,
+    "triangles": 2738,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.8849757514933115,
+      0.5499130148917758
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/critic-economy.glb",
+    "glbSha256": "e343471a6b7bd1758a0246e7f6593589a3db34243c64b4ca7f5fb3d16d3e4e7f",
+    "reductionPct": 48.41748304446119,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

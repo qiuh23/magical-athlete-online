@@ -3,13 +3,13 @@
   "node": "toy_le-saboteur",
   "url": "/models/second-wind/le-saboteur.glb",
   "avatar": "/avatars/second-wind/le-saboteur.svg",
-  "bytes": 61052,
+  "bytes": 62592,
   "triangles": 5488,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9104892261756059,
-    0.5239417706839198
+    0.5899227881710257,
+    0.895168933962075,
+    0.5151219196410914
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: green crocodile, black/white striped shirt, black beret and yellow gloves. Full tail, jaw and clothes reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "74e4e14e66542bfa8faae1c299dd325df4b79425bda280637c43c6a6b4ed5c04",
-  "glbSha256": "c3b96c8252cbc3e7a53e2ae86775fbe9a034dc27b0f2e98c312a361cf2c0d0b2",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "206b3718ae92655c71720639e6d6b4a69625fce0a265c94bcc3f97132d574c27",
+  "glbSha256": "574b993063f8cf4d61c00d7e93f047d6d02b82863c08ee350334b8f258b5b1e8",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 43504,
+    "triangles": 2826,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.895168933962075,
+      0.5151219196410914
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/le-saboteur-economy.glb",
+    "glbSha256": "0bfb7596776e657f5286485b6e3cb4e60c88f03a43674f74b16b3d2020ad1a67",
+    "reductionPct": 48.50583090379009,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

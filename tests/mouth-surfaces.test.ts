@@ -5,7 +5,7 @@ test('historical mouth repair evidence remains intact and replacement sources ha
  assert.equal(historical.models.find((r:{id:string})=>r.id==='extra-mile-thief').eyePairs,1);
  // Every source was deliberately replaced, not just the Revolutionary. Keep
  // historical evidence unchanged and verify current files against the new audit.
- const audit=JSON.parse(await readFile('docs/sculpt-20261024/source-audit.json','utf8'));assert.equal(audit.version,'authored-20261024');assert.equal(audit.passed,true);assert.equal(audit.sources.length,153);const hashes=new Map<string,string>();const hash=async(p:string)=>{if(!hashes.has(p))hashes.set(p,createHash('sha256').update(await readFile(p)).digest('hex'));return hashes.get(p)};
+ const audit=JSON.parse(await readFile('docs/sculpt-20261024/source-audit.json','utf8'));assert.equal(audit.version,'phase6-20261202');assert.equal(audit.passed,true);assert.equal(audit.sources.length,153);const hashes=new Map<string,string>();const hash=async(p:string)=>{if(!hashes.has(p))hashes.set(p,createHash('sha256').update(await readFile(p)).digest('hex'));return hashes.get(p)};
  for(const r of audit.sources){assert.equal(r.reopened,true,r.id);assert.equal(r.boundaryEdges,0,r.id);assert.equal(r.looseEdges,0,r.id);assert.equal(await hash(r.source),r.sourceSha256,`${r.id}: stale audit for ${r.source}`);assert.equal(await hash(r.glb),r.glbSha256,`${r.id}: stale audit for ${r.glb}`)}
  const blimp=audit.sources.find((r:{id:string})=>r.id==='blimp');
  assert.deepEqual(blimp.faceAttachmentProbes.map((p:{kind:string})=>p.kind).sort(),['eye','eye','mouth']);

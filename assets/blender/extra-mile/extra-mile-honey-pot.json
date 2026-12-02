@@ -2,13 +2,13 @@
   "id": "extra-mile-honey-pot",
   "node": "toy_extra-mile-honey-pot",
   "url": "/models/extra-mile/extra-mile-honey-pot.glb",
-  "bytes": 62652,
+  "bytes": 62896,
   "triangles": 6574,
   "draws": 1,
   "bounds": [
-    0.5514694662312692,
+    0.5514389477217934,
     0.9800103928338197,
-    0.4610126041444136
+    0.4609820856349376
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-honey-pot.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-honey-pot.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: yellow/black bee emerging from blue honey pot, white wings, antennae and held honey dipper. Honey drips are modeled onto the pot; pot belongs to the character, not a player base.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "971a9e62ea125f11ee0068a80b7612fcb87166fd8ebc319810825372d2f4fd28",
-  "glbSha256": "8c5c7d637e9876d114aa476b43f2efbae949bd0504d97964e756dd221dd92ede",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "2c6415e353c51335e3b8c13bd36f0c574f01b456592e960c2aeea73633290de8",
+  "glbSha256": "fd1093e345a2e48cfc90043852f0d945d4bf75a3c64b372d40338f835ad49f0c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 45932,
+    "triangles": 3396,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5514389416268559,
+      0.9798578002818921,
+      0.4609820856349376
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-honey-pot-economy.glb",
+    "glbSha256": "236dfbec157322cc9419004e3437bbd3eb12560ced266e598249d64bcc34e931",
+    "reductionPct": 48.34195314876787,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

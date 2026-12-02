@@ -3,13 +3,13 @@
   "node": "toy_magical-athlete",
   "url": "/models/second-wind/magical-athlete.glb",
   "avatar": "/avatars/second-wind/magical-athlete.svg",
-  "bytes": 47004,
+  "bytes": 48304,
   "triangles": 4816,
   "draws": 1,
   "bounds": [
     0.47993408001953186,
     0.9800103928338197,
-    0.29584643086031676
+    0.2958464308603168
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "float",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: orange wizard athlete, blue pointed hat and star-covered robe, violet staff. Tailored body/back and rigid grip reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "78a8bb360d10d2253d8c7ea28604d5c18346cb6a80cda1f62995a9d98bc29f1a",
-  "glbSha256": "77eb9908209b8b2af0a360aff78b437d135a043aa87af3072b1ba01695688a91",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "a3df9d73fb7ed14a9ca44086403ff74b56acbcab53121bcc737d1eea635d1029",
+  "glbSha256": "5972fbd293bda227c4ab50e52782a95b406fafe31b5517552be066b3dea0f02f",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 38612,
+    "triangles": 2488,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.47993408001953186,
+      0.9800103928338197,
+      0.29557176427503284
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/magical-athlete-economy.glb",
+    "glbSha256": "600d8e77c19ae8777d0b921f572e5d821b14ec6d07f0f404f71b6c6d1e7936ec",
+    "reductionPct": 48.33887043189369,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "generator": "Blender 4.3.2 authored replacement sculptures",
+  "generator": "Blender 5.3.0",
   "up": "+Y",
   "forward": "+Z",
   "portraitMethod": "Existing selection portraits retained unchanged; new GLB renders are separate modelPreview files under /models/wurstii/avatars/",
@@ -12,13 +12,13 @@
       "model": "/models/wurstii/wurstii-bart-simpson.glb",
       "portrait": "/avatars/wurstii/wurstii-bart-simpson.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-bart-simpson.blend",
-      "bytes": 53664,
+      "bytes": 53880,
       "triangles": 4140,
       "draws": 1,
       "bounds": [
         0.46143986327707753,
         0.9800103928338197,
-        0.27643665471435536
+        0.2764366588335826
       ],
       "animations": [
         "idle",
@@ -31,8 +31,8 @@
       "avatar": "/avatars/wurstii/wurstii-bart-simpson.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Bart Simpson: yellow spiked head, orange T-shirt, blue shorts/shoes and narrow limbs. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -40,12 +40,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "572a863981ecabd8fc9f42eb45f78fb6b31a8565cde89d83319ca096ae23264a",
-      "glbSha256": "3d6775702f98bb032c668c5cc520569a8a58c0c40737b2f30ce7d0cd1d2dbba2",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "aa266a7442a764332432fcd42b851d88d76fd0f3ab8f46866d4eef4f4c5bf700",
+      "glbSha256": "9e3096a9aaed9286c138a1c8fabfabb1f3524b777be5c740bec0742f324b3f0e",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Bart Simpson: yellow spiked head, orange T-shirt, blue shorts/shoes and narrow limbs. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 41448,
+        "triangles": 2128,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.46143986327707753,
+          0.9800103928338197,
+          0.2764366629528098
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-bart-simpson-economy.glb",
+        "glbSha256": "4587ded29004d304da6bc69db9b1df2e16de056a10b75e2b418ecdc1782ebb38",
+        "reductionPct": 48.59903381642512,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-bucky-ohare",
@@ -54,7 +77,7 @@
       "model": "/models/wurstii/wurstii-bucky-ohare.glb",
       "portrait": "/avatars/wurstii/wurstii-bucky-ohare.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-bucky-ohare.blend",
-      "bytes": 56932,
+      "bytes": 57540,
       "triangles": 5072,
       "draws": 1,
       "bounds": [
@@ -73,8 +96,8 @@
       "avatar": "/avatars/wurstii/wurstii-bucky-ohare.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Bucky O Hare: green rabbit with long ears, purple-magenta space uniform, gold trim and orange gloves/boots. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -82,12 +105,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "70f6337f183908a0aa269a2609c863d91e0f4c208ac61058064494c7a4534e4d",
-      "glbSha256": "edd4ea9698645e6ef530af3b528e779713d8c71d1322c7c3c7dbc50aab82753c",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "42eb94341412f95c8028331b58d192ce3ce65edca496e387953dd448b54373fc",
+      "glbSha256": "e579f50d44ca940c204d390ff84851061ff7fc75491ca96ccb296645cf8bff97",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Bucky O Hare: green rabbit with long ears, purple-magenta space uniform, gold trim and orange gloves/boots. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 43376,
+        "triangles": 2622,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.46888637958922086,
+          0.9800103928338197,
+          0.24707785271767327
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-bucky-ohare-economy.glb",
+        "glbSha256": "8a9f0b8ee7ba16d1724d04fb13a9406efac446a794fa45b19ba553570046a2e7",
+        "reductionPct": 48.30441640378549,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-bullet-bill",
@@ -96,13 +142,13 @@
       "model": "/models/wurstii/wurstii-bullet-bill.glb",
       "portrait": "/avatars/wurstii/wurstii-bullet-bill.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-bullet-bill.blend",
-      "bytes": 57696,
+      "bytes": 55340,
       "triangles": 4782,
       "draws": 1,
       "bounds": [
-        0.5940733054597613,
-        0.3526413769951476,
-        0.5999938916912417
+        0.5840021973326823,
+        0.3465987121189001,
+        0.5899227835965046
       ],
       "animations": [
         "idle",
@@ -115,8 +161,8 @@
       "avatar": "/avatars/wurstii/wurstii-bullet-bill.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Bullet Bill: black horizontal rounded cannon shell, white angry eyes and gloves, recessed rear rim. No legs, person body or game base added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -124,12 +170,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "b6c67e4ed7881da06a34a7e9e0ab582c6d1d692aa21993981883db5829efda6f",
-      "glbSha256": "3ee33fa67ca98eb29369cb3ecd0e2dce0461b6d735495971739165d7ba5a0014",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "4041667674c035399abbe39599ff9edffb3305dc399b186baeecfbf9e89c0ebc",
+      "glbSha256": "6c5647bc1e9abe2f6c1390e912de15583afc6059a1f4373a76a7b18e81461497",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Bullet Bill: black horizontal rounded cannon shell, white angry eyes and gloves, recessed rear rim. No legs, person body or game base added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 39400,
+        "triangles": 2478,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5829035309915463,
+          0.3465987121189001,
+          0.5898922813650636
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-bullet-bill-economy.glb",
+        "glbSha256": "e1c7159f10f98ce9e872df36ea6e7fa7288852e37d0ca09f07e70df4a2c10365",
+        "reductionPct": 48.180677540777914,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-chip-n-dale",
@@ -138,13 +207,13 @@
       "model": "/models/wurstii/wurstii-chip-n-dale.glb",
       "portrait": "/avatars/wurstii/wurstii-chip-n-dale.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-chip-n-dale.blend",
-      "bytes": 59196,
-      "triangles": 5578,
+      "bytes": 67088,
+      "triangles": 7192,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.5996582085569935,
-        0.33997620063774403
+        0.5899227969615604,
+        0.5717642781090726,
+        0.3199560533463546
       ],
       "animations": [
         "idle",
@@ -157,8 +226,8 @@
       "avatar": "/avatars/wurstii/wurstii-chip-n-dale.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Chip and Dale both present: two brown/cream chipmunks, Chip wearing fedora and black nose, Dale with red nose and separated teeth. Both have complete limbs and tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -166,12 +235,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "52fa4ccaebecae671a1fb869c20e6c27c18e37d043a973fe99614762b842ed7e",
-      "glbSha256": "eea0efebb96ec7d145001ecc90dffa62d30ae63648369d0e4ffe64f24e18aa98",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "daa01990b5d9583da7905ed96a6147a821a0813b61489ee7167689fbf9f11332",
+      "glbSha256": "563e16eba775b4a689035804e9b7c67945119cfcc38469f2c72ac0d099bbbb44",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Chip and Dale both present: two brown/cream chipmunks, Chip wearing fedora and black nose, Dale with red nose and separated teeth. Both have complete limbs and tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 46308,
+        "triangles": 3684,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227969615604,
+          0.5717642919541162,
+          0.3199560533463546
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-chip-n-dale-economy.glb",
+        "glbSha256": "5e2622ed887041d6ea5b89bdd6570a42c8659135bd7e7f09c365458c7dc312d4",
+        "reductionPct": 48.77641824249166,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-diddy-kong",
@@ -180,7 +272,7 @@
       "model": "/models/wurstii/wurstii-diddy-kong.glb",
       "portrait": "/avatars/wurstii/wurstii-diddy-kong.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-diddy-kong.blend",
-      "bytes": 63896,
+      "bytes": 63588,
       "triangles": 5676,
       "draws": 1,
       "bounds": [
@@ -199,8 +291,8 @@
       "avatar": "/avatars/wurstii/wurstii-diddy-kong.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Diddy Kong: brown monkey, red cap/shirt and long curled tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -208,12 +300,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "7c1a0969c9f9a49833aa1fd28610d0c1bec949b39b54a5c4bfa15c17c7d901f7",
-      "glbSha256": "0204e761b9539dd8adaaf23293336be9c5ae946f260fea61f435b569802a06de",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "5eb721ecbef848179880c87873b54b3eaa6b7345e170af5a9fbc8210716d404c",
+      "glbSha256": "8ba7e99202bce12705c8e9a3c6a6d23f138d756108327233fad2e187d2cfcc65",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Diddy Kong: brown monkey, red cap/shirt and long curled tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 46796,
+        "triangles": 2928,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5255287331766717,
+          0.9800103928338197,
+          0.48701438147504283
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-diddy-kong-economy.glb",
+        "glbSha256": "385f54c1327e40197a2042d597e5cc65e89ce5858cf6ae87d52a376ca751366d",
+        "reductionPct": 48.41437632135307,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-dixie-kong",
@@ -222,7 +337,7 @@
       "model": "/models/wurstii/wurstii-dixie-kong.glb",
       "portrait": "/avatars/wurstii/wurstii-dixie-kong.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-dixie-kong.blend",
-      "bytes": 67480,
+      "bytes": 66524,
       "triangles": 5400,
       "draws": 1,
       "bounds": [
@@ -241,8 +356,8 @@
       "avatar": "/avatars/wurstii/wurstii-dixie-kong.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Dixie Kong: brown monkey, pink beret/top and long blonde ponytail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -250,12 +365,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "3a6c1915ae77b323e273c9ce7254e66179a78197000137fbf922e0c03b5ea97a",
-      "glbSha256": "67ad21b7757d1a8deabe99d43abbdb355cca81e32d5e24d1cf55b264e5208833",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "4414dad548547d83180df9addecc944f97586be6ae02e9f7c5e5acc75ba9c182",
+      "glbSha256": "3fc1bf07d9fc576e0da727627f015b4eefdcdfbb6cc74c5cce3cb6d8b031684f",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Dixie Kong: brown monkey, pink beret/top and long blonde ponytail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 48588,
+        "triangles": 2790,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.4965361417664139,
+          0.9800103928338197,
+          0.4196905485677898
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-dixie-kong-economy.glb",
+        "glbSha256": "3f8b04c6cbf6ae064431bc3a4e40152626f86ed336b6356a7411a3b982786652",
+        "reductionPct": 48.33333333333333,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-dr-wily",
@@ -264,7 +402,7 @@
       "model": "/models/wurstii/wurstii-dr-wily.glb",
       "portrait": "/avatars/wurstii/wurstii-dr-wily.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-dr-wily.blend",
-      "bytes": 51868,
+      "bytes": 51932,
       "triangles": 4672,
       "draws": 1,
       "bounds": [
@@ -283,8 +421,8 @@
       "avatar": "/avatars/wurstii/wurstii-dr-wily.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Dr Wily: bald tan head, wild white side hair/moustache, white lab coat, dark tie/trousers and black shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -292,12 +430,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "e5c73d522a5b2ae92b7fe9f4577a616e5a082a6834a60eabae96f8636164ba82",
-      "glbSha256": "d9ca8851bdb6c75332fb9f8ac5cb2bf52cb5178c392b385718ff4f0aa2cdea29",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "315f1f0cc4a847eb344f96c13176a4ad36d7e4c0a5784b3e02a9fe25a26ef0a2",
+      "glbSha256": "92e3b805edcb6fc748904643cd86f6cb229ed4d1ca76707a86fb72bdac0a5052",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Dr Wily: bald tan head, wild white side hair/moustache, white lab coat, dark tie/trousers and black shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 40464,
+        "triangles": 2402,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.543351542710654,
+          0.9800103928338197,
+          0.33948790446793764
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-dr-wily-economy.glb",
+        "glbSha256": "b9e70a82465ac7c83e4de83a2b2ba5a03ce7989d796ecaba59126c61f093b146",
+        "reductionPct": 48.58732876712328,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-dry-bones",
@@ -306,13 +467,13 @@
       "model": "/models/wurstii/wurstii-dry-bones.glb",
       "portrait": "/avatars/wurstii/wurstii-dry-bones.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-dry-bones.blend",
-      "bytes": 53692,
+      "bytes": 53208,
       "triangles": 4062,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9652699523176137,
-        0.48921170690023497
+        0.5899227881710257,
+        0.9490035862821317,
+        0.48097170934171574
       ],
       "animations": [
         "idle",
@@ -325,8 +486,8 @@
       "avatar": "/avatars/wurstii/wurstii-dry-bones.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Dry Bones: complete white turtle skeleton, dark eye sockets, grey shell/shoes and ribbed pale plastron. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -334,12 +495,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "0a3ecb7801f5906c000849ba40c4195702f89adf7bc46c7e133cacd30e5c33c2",
-      "glbSha256": "d684ecb8cc500ffd662c751772468f93147ff514e72448168f5e4d3a2aafc802",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "751d51719e0bae576bac8e1ffc3f48d9324f0280f8771bc0b3374277ba85b6b8",
+      "glbSha256": "29b38aa806576d05bc1da5774d42c6cdf56a0c0fa3e0175ae593bff55b7b4890",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Dry Bones: complete white turtle skeleton, dark eye sockets, grey shell/shoes and ribbed pale plastron. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 38016,
+        "triangles": 2076,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.9489425492613606,
+          0.48094119083223974
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-dry-bones-economy.glb",
+        "glbSha256": "5178a71ed243f12621a0898b5c55c678cfb4ecf117bf7f10fec802541c1cbffd",
+        "reductionPct": 48.89217134416543,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-eric",
@@ -348,7 +532,7 @@
       "model": "/models/wurstii/wurstii-eric.glb",
       "portrait": "/avatars/wurstii/wurstii-eric.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-eric.blend",
-      "bytes": 62148,
+      "bytes": 61848,
       "triangles": 5788,
       "draws": 1,
       "bounds": [
@@ -367,8 +551,8 @@
       "avatar": "/avatars/wurstii/wurstii-eric.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Eric of The Lost Vikings: red hair/long beard, grey white-horned helmet, blue trousers and red boots. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -376,12 +560,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "350bbc2262c3c8493018ed10cd5abfd4ce8ecaf6ab5c78d90dff5989cbdb0b00",
-      "glbSha256": "47d607087ed5dfc0911fb1ad529e64fc318e3a5d67f3306f7e07f463601a3fce",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "400090884069831e38d6d7857de8390a36850f690c2bb2b368294bcbe9c6e234",
+      "glbSha256": "5faf510fc4c0be9d0c5b2576e968364bf05c3e23adcaf18056e8a127e5180cf8",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Eric of The Lost Vikings: red hair/long beard, grey white-horned helmet, blue trousers and red boots. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 47024,
+        "triangles": 2984,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.500198370311594,
+          0.9800103928338197,
+          0.30042420728171637
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-eric-economy.glb",
+        "glbSha256": "0a723a1178114760ca416a6cb6c9dd5d2e15cfc50b2e16390438bd1f7bb56dd4",
+        "reductionPct": 48.445058742225285,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-falco-lombardi",
@@ -390,13 +597,13 @@
       "model": "/models/wurstii/wurstii-falco-lombardi.glb",
       "portrait": "/avatars/wurstii/wurstii-falco-lombardi.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-falco-lombardi.blend",
-      "bytes": 49188,
+      "bytes": 49700,
       "triangles": 3728,
       "draws": 1,
       "bounds": [
         0.5144199957274087,
         0.9800103928338197,
-        0.3599353061233648
+        0.35993530075991087
       ],
       "animations": [
         "idle",
@@ -409,8 +616,8 @@
       "avatar": "/avatars/wurstii/wurstii-falco-lombardi.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Falco Lombardi: blue bird with swept crest, orange brows, yellow beak, white flight jacket, red shirt and dark trousers. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -418,12 +625,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "86453dd54bd583548b8d9af212e60eafcbce325f3560b2b24d133930100b30f4",
-      "glbSha256": "89e321449655c9704b76a44ce32b0ab0adc836f595bf6394e1acaeb9dbec6254",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "f87651a6ffa92efdd992788d2da35198076352171301f0cfd9b404c40e770e7e",
+      "glbSha256": "ce0dd988719b68c47456875e9aa956f5fdad79fdaf0212beb915595355b8a992",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Falco Lombardi: blue bird with swept crest, orange brows, yellow beak, white flight jacket, red shirt and dark trousers. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 39000,
+        "triangles": 1922,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5144199957274087,
+          0.9800103928338197,
+          0.35993530075991087
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-falco-lombardi-economy.glb",
+        "glbSha256": "5424cac8bf020d3799c0e84bb3f1ada003d27cf7c3f6668cd5db775cf2d4a1c1",
+        "reductionPct": 48.44420600858369,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-frogger",
@@ -432,13 +662,13 @@
       "model": "/models/wurstii/wurstii-frogger.glb",
       "portrait": "/avatars/wurstii/wurstii-frogger.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-frogger.blend",
-      "bytes": 44244,
-      "triangles": 3124,
+      "bytes": 54348,
+      "triangles": 5048,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.3272499771111179,
-        0.5705130161442915
+        0.5844294564653463,
+        0.47999511703848385,
+        0.586931974242378
       ],
       "animations": [
         "idle",
@@ -451,21 +681,44 @@
       "avatar": "/avatars/wurstii/wurstii-frogger.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
-      "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Frogger: low green four-legged frog, yellow dorsal stripe, raised eyes and splayed toes; not upright humanoid. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
+      "referenceBasis": "User-provided Wurstii reference card crop actually viewed: a low crouch with domed glossy eyes, a sculpted cheeky smile and splayed haunches on a beveled lily pad. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "c3ab1971384de442715fd0faa011fbe025cbc8376446e8c2271115c4c5fb871e",
-      "glbSha256": "86abb2396306b5b7706c84b8db3ce78f6edd5a76a8b5441f8cce88165cc9ce55",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "46346e80be19cca6519ebc230a6ad1639e81dee5b3335935b529455dbe5bbc6a",
+      "glbSha256": "aae3889f603f95485ad7d83ba48b25ae2125ec224d419053377ef91662b72c8f",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "recognition": "User-provided Wurstii reference card crop actually viewed: Frogger: low green four-legged frog, yellow dorsal stripe, raised eyes and splayed toes; not upright humanoid. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "recognition": "User-provided Wurstii reference card crop actually viewed: a low crouch with domed glossy eyes, a sculpted cheeky smile and splayed haunches on a beveled lily pad. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 38516,
+        "triangles": 2578,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5779595324564348,
+          0.4795068208868679,
+          0.5807672353282265
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-frogger-economy.glb",
+        "glbSha256": "e66326d5646dbf6fc7236056f355f764f87e64a336a4c9b4c42d11e687e93b30",
+        "reductionPct": 48.930269413629155,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-hoagie",
@@ -474,13 +727,13 @@
       "model": "/models/wurstii/wurstii-hoagie.glb",
       "portrait": "/avatars/wurstii/wurstii-hoagie.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-hoagie.blend",
-      "bytes": 55268,
+      "bytes": 53852,
       "triangles": 5048,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.87960449366546,
-        0.3575548570207831
+        0.5899227881710257,
+        0.8647724976180975,
+        0.35151219214453566
       ],
       "animations": [
         "idle",
@@ -493,8 +746,8 @@
       "avatar": "/avatars/wurstii/wurstii-hoagie.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Hoagie: broad heavy figure, long black hair, blue cap/jeans, black skull-and-orange-flame shirt, white shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -502,12 +755,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "03a4b73508ec4dadc66214c8951336d8c9bd327f83e72071d105f0e8a195c946",
-      "glbSha256": "d3bbcd17c4075d032c7920449901f66157252db6970ece3cd3024003f5edd70b",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "bfbfe353c6a6aeca4333d3bc7ad89798f959295d55c302a0f17925733a97fb11",
+      "glbSha256": "4972f1cc665dee1c4df03854340c3411516054c463f1f726b35eb3e19a51b2b8",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Hoagie: broad heavy figure, long black hair, blue cap/jeans, black skull-and-orange-flame shirt, white shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 40736,
+        "triangles": 2602,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.8647724976180975,
+          0.35151219214453566
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-hoagie-economy.glb",
+        "glbSha256": "e62d63dda0cfeeb49e97f9d0b14f913a891e4c8eec5bee25df79b4303103de04",
+        "reductionPct": 48.454833597464344,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-jason-vorhees",
@@ -516,7 +792,7 @@
       "model": "/models/wurstii/wurstii-jason-vorhees.glb",
       "portrait": "/avatars/wurstii/wurstii-jason-vorhees.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-jason-vorhees.blend",
-      "bytes": 50656,
+      "bytes": 48872,
       "triangles": 3944,
       "draws": 1,
       "bounds": [
@@ -535,8 +811,8 @@
       "avatar": "/avatars/wurstii/wurstii-jason-vorhees.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Jason NES sprite: purple outfit, cyan hockey mask and cyan hands. No additional weapon or gore added beyond source. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -544,12 +820,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "2bdd8f21fe52ad902b7ba67cce01108698646943fcfb3238348e15a64ed8e077",
-      "glbSha256": "dc7666348b3643f97bc8bfebc0b571e9871dd9fff149376554d8ac02ffdc8eb1",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "03bd1b201abe1a89d220f504e0c91b836b4f3c115a705cfafbe33bbccdad368c",
+      "glbSha256": "822cdb84d64c358460207679b487c82684b7cd140b14e6d73758dc21136e0c46",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Jason NES sprite: purple outfit, cyan hockey mask and cyan hands. No additional weapon or gore added beyond source. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 37972,
+        "triangles": 2028,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5611743522446364,
+          0.9800103928338197,
+          0.31369976357326346
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-jason-vorhees-economy.glb",
+        "glbSha256": "a08ac6c1806781e9209ec2a9047d1231c7342f23c9b4aaff9eeab4f03de48282",
+        "reductionPct": 48.58012170385395,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-knuckles",
@@ -558,13 +857,13 @@
       "model": "/models/wurstii/wurstii-knuckles.glb",
       "portrait": "/avatars/wurstii/wurstii-knuckles.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-knuckles.blend",
-      "bytes": 54124,
+      "bytes": 53808,
       "triangles": 4388,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8117618450784498,
-        0.31849116073885453
+        0.5899227881710257,
+        0.798089552425737,
+        0.31311990806212614
       ],
       "animations": [
         "idle",
@@ -577,8 +876,8 @@
       "avatar": "/avatars/wurstii/wurstii-knuckles.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Knuckles: red echidna, hanging head spines, cream muzzle, white crescent chest, large white spiked gloves and red/yellow shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -586,12 +885,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "9ab1a947e1ba3593922160f80673f477f18a68ad619a7bce5e24597a38961833",
-      "glbSha256": "42446c3d37391bd28ec01227280a9b23393e69826fa57d442c2004d7376c46a0",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "e2b8168c471c4b92205f43b9865b3e23a84456dbf615bf824f29094190d5e144",
+      "glbSha256": "6c73a059ed9f10f20c09c4f94d2055101a163d74662d73e44bf82984874b10a8",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Knuckles: red echidna, hanging head spines, cream muzzle, white crescent chest, large white spiked gloves and red/yellow shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 39884,
+        "triangles": 2264,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5887630848109379,
+          0.798089552425737,
+          0.3130283557779221
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-knuckles-economy.glb",
+        "glbSha256": "908d33cd852d4388df611e7c5ca1c308146413d2391f030152e33a7e11102ca6",
+        "reductionPct": 48.40474020054695,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-lakitu",
@@ -600,13 +922,13 @@
       "model": "/models/wurstii/wurstii-lakitu.glb",
       "portrait": "/avatars/wurstii/wurstii-lakitu.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-lakitu.blend",
-      "bytes": 64740,
+      "bytes": 61308,
       "triangles": 5132,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.6897793636208331,
-        0.3488876003295999
+        0.5899227881710257,
+        0.6781518119510703,
+        0.3435163426618244
       ],
       "animations": [
         "idle",
@@ -619,8 +941,8 @@
       "avatar": "/avatars/wurstii/wurstii-lakitu.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Lakitu: yellow turtle in white smiling cloud, green shell and black-rimmed goggles. Cloud is integral character silhouette and grounded without a game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -628,12 +950,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "a15aad97df8a824cb131a2c5f5903aa4830c8bf2244eb188dd8e07ebf522a3b2",
-      "glbSha256": "96b39ce999e79ba13097a497e985ab5169a4f8d3ae09dd3c81d067d1b78769d7",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "4a71b48d95df0ea4c39bf51b108dd12c6d2467dc09284a4b0f51495fdcdeb65f",
+      "glbSha256": "723b660e59297d2840c9b8617cccc232dc925353943a1275c28f962f9e1f5214",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Lakitu: yellow turtle in white smiling cloud, green shell and black-rimmed goggles. Cloud is integral character silhouette and grounded without a game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 42860,
+        "triangles": 2654,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5892818994720298,
+          0.6779381826858333,
+          0.34299752800073247
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-lakitu-economy.glb",
+        "glbSha256": "3ee2a21cdd1f581914b778055ab69c40ebc1584a098340a346e0a51b100ee35e",
+        "reductionPct": 48.28526890101325,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-lizzie",
@@ -642,13 +987,13 @@
       "model": "/models/wurstii/wurstii-lizzie.glb",
       "portrait": "/avatars/wurstii/wurstii-lizzie.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-lizzie.blend",
-      "bytes": 48716,
+      "bytes": 49404,
       "triangles": 3976,
       "draws": 1,
       "bounds": [
-        0.5596179082613605,
+        0.5596484267708365,
         0.9800103928338197,
-        0.5609302041688284
+        0.5609912328283595
       ],
       "animations": [
         "idle",
@@ -661,8 +1006,8 @@
       "avatar": "/avatars/wurstii/wurstii-lizzie.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Lizzie: green upright reptile with pale yellow belly, heavy tail, dorsal spikes and bent claw arms. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -670,12 +1015,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "c86d5136054eb83a759a962c1f9ba048c82011371c9ab464caf52292aabe2e36",
-      "glbSha256": "dc623db06f04851a0f272a687b59354e91a92be50ccd7a07ece655cd56b8a549",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "6a8859d6b4dfdc5afc93bf35ac2944ed846baa620ae4c85c23d7cc83c606cbef",
+      "glbSha256": "40ed884b7d93bd0d8da96f3997f47c6a4de08126da267cba7d1446c51ac9ed63",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Lizzie: green upright reptile with pale yellow belly, heavy tail, dorsal spikes and bent claw arms. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 37788,
+        "triangles": 2046,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5588854640339366,
+          0.9800103928338197,
+          0.5608081384848882
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-lizzie-economy.glb",
+        "glbSha256": "9544b243483d62776f2409882e0a6ba396af6dcb506cf680ad846a34233c24b0",
+        "reductionPct": 48.541247484909455,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-magikarp",
@@ -684,13 +1052,13 @@
       "model": "/models/wurstii/wurstii-magikarp.glb",
       "portrait": "/avatars/wurstii/wurstii-magikarp.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-magikarp.blend",
-      "bytes": 45460,
+      "bytes": 45260,
       "triangles": 3656,
       "draws": 1,
       "bounds": [
-        0.42756431775872067,
-        0.44602801599169895,
-        0.5999938899055035
+        0.4219489120151372,
+        0.43946653645435957,
+        0.5899227818346825
       ],
       "animations": [
         "idle",
@@ -703,21 +1071,44 @@
       "avatar": "/avatars/wurstii/wurstii-magikarp.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Existing repository Magikarp SVG / registered recognizable orange fish, white-yellow fins, whiskers and open mouth. Full body, underside and tail thickness interpreted in 3D; no new original-author-image claim.",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
       "originalAuthorImageChecked": true,
       "sculptStatus": "completed-local-validation",
       "pivotY": 0,
       "referenceChecked": true,
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
-      "sourceSha256": "4bc333ce167826efbd77d41518c46bfbf881973d8c516a748a3eb38ba4987df7",
-      "glbSha256": "ea85fe278315828b753152cbfd398a4882bfa9cf9711b0370ab929e44631a69b",
+      "sourceSha256": "a4a9c1913e1013c7f5fcf33491c38917440c71f4ca50a50277f3f858b9670800",
+      "glbSha256": "8779f03dda108e68d189f679899b99ee41808d8be3eb943680a67e65769d9ba0",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "Existing repository Magikarp SVG / registered recognizable orange fish, white-yellow fins, whiskers and open mouth. Full body, underside and tail thickness interpreted in 3D; no new original-author-image claim.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 34000,
+        "triangles": 1880,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.4219489120151372,
+          0.43946653645435957,
+          0.5895565596978141
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-magikarp-economy.glb",
+        "glbSha256": "a12016d54e5dba892a94ee93cdb6b6aafa1bce2ac01faa35d5c6a32674c00442",
+        "reductionPct": 48.57768052516411,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-mario",
@@ -726,7 +1117,7 @@
       "model": "/models/wurstii/wurstii-mario.glb",
       "portrait": "/avatars/wurstii/wurstii-mario.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-mario.blend",
-      "bytes": 76784,
+      "bytes": 75792,
       "triangles": 7560,
       "draws": 1,
       "bounds": [
@@ -745,8 +1136,8 @@
       "avatar": "/avatars/wurstii/wurstii-mario.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Mario: red cap/shirt, blue overalls, yellow fasteners, brown moustache/shoes, white gloves. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -754,12 +1145,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "503d59ece6e97d4cb52bab903eb06581baedf807070155536b09b7bd2c6317e7",
-      "glbSha256": "e9669253ddb76c7875af88682a2ea4f1f67e1eb8cfbf94baf3b09433e9e2f7b7",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "041ad023cda4238770cb43ae0a78942c7ac2fec7263bd5f78c62041e9c5e4fc7",
+      "glbSha256": "25862dfb43c11c0e36d9d938f058815eacce9ce0f6f2cbf256b3cd5e93a4ff21",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Mario: red cap/shirt, blue overalls, yellow fasteners, brown moustache/shoes, white gloves. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 54860,
+        "triangles": 3894,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5617236854152043,
+          0.9800103928338197,
+          0.36317027358768383
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-mario-economy.glb",
+        "glbSha256": "bdc89e6a8e8a076dfa029fdec665d1ce2ff5725d28176ca9ce9a87fad880a773",
+        "reductionPct": 48.492063492063494,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-mr-game-and-watch",
@@ -768,13 +1182,13 @@
       "model": "/models/wurstii/wurstii-mr-game-and-watch.glb",
       "portrait": "/avatars/wurstii/wurstii-mr-game-and-watch.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-mr-game-and-watch.blend",
-      "bytes": 37340,
+      "bytes": 36648,
       "triangles": 1942,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8239692492326577,
-        0.18552201910458693
+        0.5899227881710257,
+        0.8101443640280173,
+        0.18237861262855923
       ],
       "animations": [
         "idle",
@@ -787,8 +1201,8 @@
       "avatar": "/avatars/wurstii/wurstii-mr-game-and-watch.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Mr Game and Watch: black profile silhouette with projecting round nose and gloved hands. Kept intentionally monochrome but all parts are closed thick volumes with complete side/back. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -796,12 +1210,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "f79589b79626510125d15b31598cba9998e6979d6ed8189be0fa73a1b6828650",
-      "glbSha256": "5e50a5524bcfcf27fb04e5851930b51ab253a41d436ac01981cda1f4c4d1390b",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "3b8e0cb8b3c6c0807b2c3e4b01edb96db5666ef6fc4ef0446bfc18fa8388618f",
+      "glbSha256": "89ec031391250c35feda8b96b9a966556be31359f900862351a5c856090b653a",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Mr Game and Watch: black profile silhouette with projecting round nose and gloved hands. Kept intentionally monochrome but all parts are closed thick volumes with complete side/back. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 29828,
+        "triangles": 1000,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5896786400952178,
+          0.8101443640280173,
+          0.18237861262855923
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-mr-game-and-watch-economy.glb",
+        "glbSha256": "277729b5e62e9d304d9b2d42a1df61993f094fe2023fbdf86f0e5aa54121858b",
+        "reductionPct": 48.506694129763126,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-olaf",
@@ -810,7 +1247,7 @@
       "model": "/models/wurstii/wurstii-olaf.glb",
       "portrait": "/avatars/wurstii/wurstii-olaf.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-olaf.blend",
-      "bytes": 67036,
+      "bytes": 66612,
       "triangles": 6608,
       "draws": 1,
       "bounds": [
@@ -829,8 +1266,8 @@
       "avatar": "/avatars/wurstii/wurstii-olaf.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Olaf of The Lost Vikings: green tunic, yellow beard, grey horned helmet and brown rectangular shield, not Frozen snowman. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -838,12 +1275,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "4f40d998b1b4eaea65720ebf3f5327091b6020749d52f8e3e70ed2b064be0aac",
-      "glbSha256": "72138bae87c7d437c0954205ae3cd155d5c5ebfd740b235a57b2f83846beabb8",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "3ffd9b97e740e26a81d1982ad06c4854e0126259e69b1b2b043a24c77183bdc1",
+      "glbSha256": "b5a45392ebcae618c1d7566660492515942ad0f5f860e768bdaae0b78ad90b91",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Olaf of The Lost Vikings: green tunic, yellow beard, grey horned helmet and brown rectangular shield, not Frozen snowman. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 49648,
+        "triangles": 3404,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5526902066103092,
+          0.9800103928338197,
+          0.33112582781456956
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-olaf-economy.glb",
+        "glbSha256": "84f20840a3c9fa4a15f858ab14cc69829d2fd21eb1895e34dd45a78278becb42",
+        "reductionPct": 48.48668280871671,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-pitfall-harry",
@@ -852,7 +1312,7 @@
       "model": "/models/wurstii/wurstii-pitfall-harry.glb",
       "portrait": "/avatars/wurstii/wurstii-pitfall-harry.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-pitfall-harry.blend",
-      "bytes": 53596,
+      "bytes": 53060,
       "triangles": 4480,
       "draws": 1,
       "bounds": [
@@ -871,8 +1331,8 @@
       "avatar": "/avatars/wurstii/wurstii-pitfall-harry.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Pitfall Harry card-specific turquoise hat/clothes, blue footwear and pale face/arms. Side/back inferred, no unrelated whip or jungle props added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -880,12 +1340,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "edd1b7318afe11de46e115175e138174d39f7a8bc44706f3dd037b1b53703211",
-      "glbSha256": "0ca6ab8895fdeb7fb2ff7420927d363f9b3b754694a3953e8588905bbf670882",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "30256d9b520fef91cfc6d94e4a90c02d5a554ca2cd17f7639bf507a924bb380e",
+      "glbSha256": "7098d65a007bbe64a80c0d79f4871239cf667aba794b039ce31c02125514fe7c",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Pitfall Harry card-specific turquoise hat/clothes, blue footwear and pale face/arms. Side/back inferred, no unrelated whip or jungle props added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 41612,
+        "triangles": 2308,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.4508804589983825,
+          0.9800103928338197,
+          0.284005253401995
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-pitfall-harry-economy.glb",
+        "glbSha256": "9b08eb2b75c31434600ece88c0a389a91cff1d71100e018bc86d3401bd7118df",
+        "reductionPct": 48.48214285714286,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-simon-belmont",
@@ -894,13 +1377,13 @@
       "model": "/models/wurstii/wurstii-simon-belmont.glb",
       "portrait": "/avatars/wurstii/wurstii-simon-belmont.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-simon-belmont.blend",
-      "bytes": 53540,
+      "bytes": 50576,
       "triangles": 4556,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9336832940686008,
-        0.2616656995161144
+        0.5899227881710257,
+        0.9179662612200582,
+        0.25720999786370435
       ],
       "animations": [
         "idle",
@@ -913,8 +1396,8 @@
       "avatar": "/avatars/wurstii/wurstii-simon-belmont.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Simon Belmont: brown leather outfit/boots, pale muscular arms and brown hair; small coiled whip follows canonical equipment, not a new rule effect. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -922,12 +1405,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "a5ac55d0e7e32b5ff0c58317bd042313e5b707b4796f80ed1907c366cd93ca85",
-      "glbSha256": "1e0500461b3b83495be2e004dc78fa9018cfd56c1bd8e31a9e13792ec3ed4532",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "e1ae45205f331a7fa606a7c40443539b81cd5e5201378a375ce3c68367d4bcc7",
+      "glbSha256": "38013d51d0916ac1fabf7a8b6512faf21b3bda3f777759bdbf1a5e9681d1e84c",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Simon Belmont: brown leather outfit/boots, pale muscular arms and brown hair; small coiled whip follows canonical equipment, not a new rule effect. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 38284,
+        "triangles": 2350,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5892818994720298,
+          0.9179662612200582,
+          0.25720999786370435
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-simon-belmont-economy.glb",
+        "glbSha256": "a2fac0fb781f4ccf782b459abd7227b1c1c007554d32d80e4db3df4dfcacc0f5",
+        "reductionPct": 48.419666374012294,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-tails",
@@ -936,13 +1442,13 @@
       "model": "/models/wurstii/wurstii-tails.glb",
       "portrait": "/avatars/wurstii/wurstii-tails.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-tails.blend",
-      "bytes": 57144,
+      "bytes": 56264,
       "triangles": 4696,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9186376684485397,
-        0.48707541123691517
+        0.5899227881710257,
+        0.9031647836830812,
+        0.47889645783346113
       ],
       "animations": [
         "idle",
@@ -955,8 +1461,8 @@
       "avatar": "/avatars/wurstii/wurstii-tails.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Tails: orange fox, white muzzle/chest/gloves, red-white shoes and TWO large independently sculpted white-tipped tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -964,12 +1470,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "14d61a37997df21ab13382e199db20f99b973e0340efbb4685fe9d624d57f607",
-      "glbSha256": "0cf92c404a29486a28508c4a52b94eb8cc2f25d92003c21d687536fd98459dc3",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "7ef2f1f19942e127cedf1a399afb1f3345dc3c95d8f4f7fed63ce3bde1e4c6bd",
+      "glbSha256": "575487ba69d22a784346f17d632cb679e40c0c1f3ad164340241f7aedc4e1d9a",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Tails: orange fox, white muzzle/chest/gloves, red-white shoes and TWO large independently sculpted white-tipped tails. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 41332,
+        "triangles": 2416,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899227881710257,
+          0.9031647836830812,
+          0.47889645783346113
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-tails-economy.glb",
+        "glbSha256": "c43142c42dfd8f7d1687679571a0bdfe83f84604e7195a309a62485fc3bdb7bb",
+        "reductionPct": 48.5519591141397,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-yoshi",
@@ -978,13 +1507,13 @@
       "model": "/models/wurstii/wurstii-yoshi.glb",
       "portrait": "/avatars/wurstii/wurstii-yoshi.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-yoshi.blend",
-      "bytes": 54488,
+      "bytes": 51296,
       "triangles": 4462,
       "draws": 1,
       "bounds": [
-        0.5029450361644338,
-        0.9329203313089629,
-        0.6000244148075808
+        0.4945219275490585,
+        0.9172338169708057,
+        0.5899227881710257
       ],
       "animations": [
         "idle",
@@ -997,8 +1526,8 @@
       "avatar": "/avatars/wurstii/wurstii-yoshi.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Yoshi: green dinosaur with large snout/tall eyes, white jaw/belly, orange shoes/spines, red saddle and tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -1006,12 +1535,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "f95707ee6eee8467254b6aca89767f561e756fa61288a6a01f09e30c785e6808",
-      "glbSha256": "720fca7a55b4556049b818aa4cc5901a4fe0ae65299a60ea9852044a786a28b1",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "9ae9320d6da7ed0593b1b20efd67f1a480ad0ad5214116285fed40923ddfecd3",
+      "glbSha256": "bd8f1649eefd71e22fea448fb26655b145e9eacd6bb004e225953e248ac27ee0",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Yoshi: green dinosaur with large snout/tall eyes, white jaw/belly, orange shoes/spines, red saddle and tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 38060,
+        "triangles": 2300,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.4945219275490585,
+          0.9164708542111678,
+          0.5894955202560128
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-yoshi-economy.glb",
+        "glbSha256": "0db249281ca3246a0f6492f2e51b879b47bef2693b4f22049367f2933ef44547",
+        "reductionPct": 48.453608247422686,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-rollercoaster-tycoon-guest",
@@ -1020,7 +1572,7 @@
       "model": "/models/wurstii/wurstii-rollercoaster-tycoon-guest.glb",
       "portrait": "/avatars/wurstii/wurstii-rollercoaster-tycoon-guest.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-rollercoaster-tycoon-guest.blend",
-      "bytes": 51728,
+      "bytes": 51240,
       "triangles": 4752,
       "draws": 1,
       "bounds": [
@@ -1039,8 +1591,8 @@
       "avatar": "/avatars/wurstii/wurstii-rollercoaster-tycoon-guest.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: RollerCoaster Tycoon Guest: brown hair, green shirt, turquoise shorts and brown shoes. No balloon or extra theme invented. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -1048,12 +1600,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "270ffcec6174156419a75561628fb70ac684603d6066a6bd765d87e30f4a2501",
-      "glbSha256": "d9f29af65d1cb8f81db888643c79a5c5c9721f48e9ae6ad88f634bdafe622e2d",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "3689f51d99ef56d290382e7a46a26ddc33cb1fd9d4adfc37127d32270810f66b",
+      "glbSha256": "ac1d2e2763d9ad7c4dda98ee2f89a58433064ba46b61de3f2f9fb98315414a16",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: RollerCoaster Tycoon Guest: brown hair, green shirt, turquoise shorts and brown shoes. No balloon or extra theme invented. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 39076,
+        "triangles": 2452,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.49269081698049866,
+          0.9800103928338197,
+          0.2687154759361553
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-rollercoaster-tycoon-guest-economy.glb",
+        "glbSha256": "901425af4168412341fa7bf77a672326a48ec0e25d8e0c060e42be0897963dcd",
+        "reductionPct": 48.4006734006734,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-spot",
@@ -1062,13 +1637,13 @@
       "model": "/models/wurstii/wurstii-spot.glb",
       "portrait": "/avatars/wurstii/wurstii-spot.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-spot.blend",
-      "bytes": 42956,
+      "bytes": 41144,
       "triangles": 3256,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.6835535471812538,
-        0.21558275093844417
+        0.5899227881710257,
+        0.6720480902596431,
+        0.2119815668202765
       ],
       "animations": [
         "idle",
@@ -1081,8 +1656,8 @@
       "avatar": "/avatars/wurstii/wurstii-spot.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Spot: red oval mascot wearing black sunglasses, thin black limbs, white gloves/shoes and held red yo-yo. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -1090,12 +1665,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "53e3061767457ea9a604cf64ed44dfd87bbbc4e734d1fb5d4eb989c057b22e18",
-      "glbSha256": "4bef917c23b24727988223526d8d8e6cab31ed32975ada6c7f65720ba2b80997",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "8f30edc5c4a65903cfb48f44b7ff8e8f1851f4edf05f99bb01025162ae9153ab",
+      "glbSha256": "43c18f2167f977d41674009eb24f87e6862df79a2e5dcac563a5044086a3a3a1",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Spot: red oval mascot wearing black sunglasses, thin black limbs, white gloves/shoes and held red yo-yo. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 32828,
+        "triangles": 1690,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5895870845667898,
+          0.6720480902596431,
+          0.2119510483108005
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-spot-economy.glb",
+        "glbSha256": "ddc1b291add773cc8b4bce5f772f29b8d067af12b99084279e29e4c4a26d3f0d",
+        "reductionPct": 48.0958230958231,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-rockford",
@@ -1104,7 +1702,7 @@
       "model": "/models/wurstii/wurstii-rockford.glb",
       "portrait": "/avatars/wurstii/wurstii-rockford.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-rockford.blend",
-      "bytes": 54584,
+      "bytes": 53424,
       "triangles": 4412,
       "draws": 1,
       "bounds": [
@@ -1123,8 +1721,8 @@
       "avatar": "/avatars/wurstii/wurstii-rockford.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Rockford: squat pale miner face, red helmet/cap and warm orange clothing. Not replaced by a namesake character. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -1132,12 +1730,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "22d8f5284f1cf4aaffd7d77611ae48f20ed8624321c9c9ffc2cd7d733192c075",
-      "glbSha256": "684148bf8965b51ce5689edb2426658c8bf3f386b2055f0e0f68e7dbcc0925e4",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "2a325bdee92b6f5c917ee74eeddef13f0bcf0f6d5b3202d17b6c3aa7461067ee",
+      "glbSha256": "6527fd995317cecc990c5bfbdd932fba9c3647ab9b79f7ba07b0c03833f62d9e",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Rockford: squat pale miner face, red helmet/cap and warm orange clothing. Not replaced by a namesake character. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 42120,
+        "triangles": 2274,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.48567155980101934,
+          0.9800103928338197,
+          0.3285012408928646
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-rockford-economy.glb",
+        "glbSha256": "e3ddba4e044b8344985b81733db50ada2f08e4b0a97b7115f6c049eba3a94c79",
+        "reductionPct": 48.458748866727106,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-burt",
@@ -1146,13 +1767,13 @@
       "model": "/models/wurstii/wurstii-burt.glb",
       "portrait": "/avatars/wurstii/wurstii-burt.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-burt.blend",
-      "bytes": 56480,
+      "bytes": 55904,
       "triangles": 5140,
       "draws": 1,
       "bounds": [
         0.5667287209692679,
         0.9800103928338197,
-        0.4288460887664078
+        0.42884609515671257
       ],
       "animations": [
         "idle",
@@ -1165,8 +1786,8 @@
       "avatar": "/avatars/wurstii/wurstii-burt.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "pivotY": 0,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Burt: rounded tan creature with black tuft, elongated brown nose, pink cheek and blue-white vertically striped trousers; explicitly not Sesame Street Bert. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
@@ -1174,12 +1795,35 @@
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "cafadab83ffbd6ad2c367e195500dcd98b77d5a8cb415147060b255ba3656a98",
-      "glbSha256": "a97fc8fdb9ce3d09552e27b94e449616fbe39b73abf35d98ed0601a0cb49bd21",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "170e83b07e4176d6fa72e987f46634ee0cea71bee4c0f408aa90dfb86698ca25",
+      "glbSha256": "5c423d012bb0589c9ee3d4d00f3339331b10ac9a63ad848ea61dc8b62a5da854",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Burt: rounded tan creature with black tuft, elongated brown nose, pink cheek and blue-white vertically striped trousers; explicitly not Sesame Street Bert. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 43388,
+        "triangles": 2652,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5667287209692679,
+          0.97973572624035,
+          0.42884609515671257
+        ],
+        "pivotY": 0,
+        "url": "/models/wurstii/wurstii-burt-economy.glb",
+        "glbSha256": "8b14f941033c946ff64785e360006b34ce115229f28bf4a5d596f218d32abc37",
+        "reductionPct": 48.40466926070038,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-piranha-plant",
@@ -1188,13 +1832,13 @@
       "model": "/models/wurstii/wurstii-piranha-plant.glb",
       "portrait": "/avatars/wurstii/wurstii-piranha-plant.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-piranha-plant.blend",
-      "bytes": 48640,
+      "bytes": 47740,
       "triangles": 3400,
       "draws": 1,
       "bounds": [
         0.4079714346751305,
-        0.9800104031519418,
-        0.35743278456414207
+        0.9800104031519453,
+        0.3574327898903059
       ],
       "animations": [
         "idle",
@@ -1207,21 +1851,44 @@
       "avatar": "/avatars/wurstii/wurstii-piranha-plant.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "pivotY": 0,
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "pivotY": -1.0318125527137091e-08,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Piranha Plant: red spotted open jaws with white lips/teeth, green stem/leaves emerging from green pipe. Pipe is integral reference prop, not a separate game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "939abaf9935718ee2da39fdc8facfb25354ac9424718dc3e022d75db63b5502b",
-      "glbSha256": "b90034896112dc34c27b25870ddcff274830f67e677a497f8dad8ef4921306d4",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "1e18935aeb28018933a9518d862dae8768d2b6f9ca9d539e851dfdddcd602e1a",
+      "glbSha256": "e06f84fe1b7dafba89e309e8a275a54c18d5b679b19ee70491fa811e5c52ef27",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Piranha Plant: red spotted open jaws with white lips/teeth, green stem/leaves emerging from green pipe. Pipe is integral reference prop, not a separate game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 37024,
+        "triangles": 1734,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.4079714346751305,
+          0.9792779589026763,
+          0.3574327898050501
+        ],
+        "pivotY": -1.0318109179563054e-08,
+        "url": "/models/wurstii/wurstii-piranha-plant-economy.glb",
+        "glbSha256": "47040f16e86026cea9d2f7ff32260b17c8b384d0fcff7fa03a5ad68e54296773",
+        "reductionPct": 49.0,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "wurstii-fluffin-puffins",
@@ -1230,13 +1897,13 @@
       "model": "/models/wurstii/wurstii-fluffin-puffins.glb",
       "portrait": "/avatars/wurstii/wurstii-fluffin-puffins.png",
       "editableSource": "assets/blender/wurstii/blend/wurstii-fluffin-puffins.blend",
-      "bytes": 76272,
+      "bytes": 71768,
       "triangles": 6760,
       "draws": 1,
       "bounds": [
-        0.599993887357499,
-        0.5125583601597955,
-        0.47938474918421387
+        0.5899227837757584,
+        0.5039216368548521,
+        0.47132786255618264
       ],
       "animations": [
         "idle",
@@ -1249,29 +1916,55 @@
       "avatar": "/avatars/wurstii/wurstii-fluffin-puffins.svg",
       "avatarStyle": "flat-cartoon-svg",
       "bones": 5,
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "pivotY": 0,
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "pivotY": -8.007274784060966e-09,
       "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Fluffin/Huffin Puffins bird group: one larger white-headed bird with yellow belly and three complete small companions; never reduced to one generic bird. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
       "referenceChecked": true,
       "originalAuthorImageChecked": true,
       "referenceDate": "2026-10-24",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "7c2700e0a859b2e6b0b1bd5cbde14b894fd9a0e67b8025ca2aa03933963104f8",
-      "glbSha256": "de4dbde332841d439abc4cdc958f832a306f329473e71b4832870931ff34aabd",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "3ee5805626eb7aa0437aae6a4cbb141c7a77d10893aca733f0d41a7a7396dd49",
+      "glbSha256": "5805da5d4c283ea863df947e1d61c435410c9c56eeab29489c2f2bcde76644f6",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
       "recognition": "User-provided Wurstii reference card crop actually viewed: Fluffin/Huffin Puffins bird group: one larger white-headed bird with yellow belly and three complete small companions; never reduced to one generic bird. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 47804,
+        "triangles": 3464,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5899228057520949,
+          0.5027314148701915,
+          0.4712057886739689
+        ],
+        "pivotY": -8.007274784060966e-09,
+        "url": "/models/wurstii/wurstii-fluffin-puffins-economy.glb",
+        "glbSha256": "bf29d6eea1831389b5f7175faa4fed5137b245c17a0480b2dcd7d5120cfaf9a4",
+        "reductionPct": 48.75739644970414,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     }
   ],
-  "totalBytes": 1669556,
-  "totalTriangles": 140190,
+  "totalBytes": 1658968,
+  "totalTriangles": 143728,
   "pivot": "ground-centre",
   "skeletalAnimation": true,
-  "compression": "EXT_meshopt_compression",
-  "bytes": 1669556,
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "bytes": 1658968,
   "materialCount": 1,
-  "textureCount": 0
+  "textureCount": 0,
+  "assetVersion": "phase6-20261202",
+  "totalEconomyBytes": 1238040,
+  "totalEconomyTriangles": 74004
 }
