@@ -174,6 +174,7 @@ test('network rejection does not poison or permanently deduplicate failed reques
 
 test('both delivery variants provide immutable media and revalidated worker/manifest headers', () => {
   const headers = readFileSync('public/_headers', 'utf8');
+  assert.match(headers, /^\/\*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n/m);
   assert.match(headers, /\/game-assets\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
   assert.match(headers, /\/asset-cache-sw.js\n  Cache-Control: no-cache/);
   const server = readFileSync('src/server/index.ts', 'utf8');

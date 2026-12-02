@@ -25,6 +25,7 @@ export class Rooms {
   constructor(readonly store: Store, readonly defaultTimeout = 120, readonly now=Date.now, readonly siteEdition:SiteEdition=readSiteEdition(process.env.SITE_EDITION,process.env.NODE_ENV==='production')) {
     if(siteEdition==='cn')store.security.enabled=false;
     const restoredAt=this.now();
+    store.cleanupCreationReceipts(restoredAt);
     for(const room of store.load()) {
       if(room.siteEdition&&room.siteEdition!==siteEdition)throw Error('存档站点策略与 SITE_EDITION 不匹配。');
       if(store.security.targets(room.code,'closed').size){store.closeRoom({code:room.code,closedAt:restoredAt,reason:'dismissed'});continue;}
@@ -119,10 +120,11 @@ export class Rooms {
     const rules=validateRoomConfigForPlayers(config??legacyRoomConfig(characterPool,mode==='practice'),maxPlayers,mode==='practice');
     if(config)characterPool=legacyPoolForConfig(rules);
     const request=JSON.stringify({name,maxPlayers,timeoutSeconds:timeoutSeconds??this.defaultTimeout,mode,aiCount,characterPool,config:rules});
-    const prior=requestId?this.store.creationReceipt<{identity:Identity;room:RoomView}>(requestId):undefined;
+    const now=this.now();
+    const prior=requestId?this.store.creationReceipt<{identity:Identity;room:RoomView}>(requestId,now):undefined;
     if(prior){if(prior.request!==request)throw Error('同一建房请求编号不能用于不同设置。');const code=prior.result.identity.roomCode;if(this.siteEdition==='cn'||this.store.security.targets(code,'name').size||this.store.security.targets(code,'closed').size){const room=this.get(code);return {...prior.result,room:this.view(room,prior.result.identity.playerId)};}return prior.result;}
     const fixedId=this.siteEdition==='cn'?requestedNickname(name,nicknameId):undefined;
-    const p = this.player(uniqueNickname(name,[]),0);if(this.siteEdition==='cn')Object.assign(p,assignFixedNickname([],fixedId)); const now=this.now();
+    const p = this.player(uniqueNickname(name,[]),0);if(this.siteEdition==='cn')Object.assign(p,assignFixedNickname([],fixedId));
     this.store.security.append({kind:'security',operation:'create',outcome:'authorized',roomCode:code,playerId:p.id});
     const players=[p,...Array.from({length:mode==='ai'?aiCount:0},(_,i)=>({...this.player(`电脑${i+1}`,i+1),isAI:true,ready:true,connected:true}))];
     for(let i=1;i<players.length;i++)players[i]!.name=uniqueNickname(players[i]!.name,players.slice(0,i).map(person=>person.name));

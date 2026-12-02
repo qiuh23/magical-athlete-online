@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {createWriteStream} from 'node:fs';
-import {mkdir,mkdtemp,readFile,realpath,rename,rm,writeFile} from 'node:fs/promises';
+import {lstat,mkdir,mkdtemp,readdir,readFile,realpath,rename,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -21,6 +21,32 @@ export function rollbackDestinationCommit(active,base){
   const [commit,buildId]=basename(active).split('-');
   releaseName(commit,buildId);
   return commit;
+}
+
+export async function pruneReleases(base){
+  const releases=join(base,'releases');
+  if(await realpath(releases)!==releases||!(await lstat(releases)).isDirectory())throw Error('Unsafe releases directory.');
+  const keep=new Set();
+  for(const name of ['current','previous']){
+    const pointer=join(base,name);
+    if(name==='previous'&&!(await lstat(pointer).catch(error=>{
+      if(error.code!=='ENOENT')throw error;
+    })))continue;
+    const target=await realpath(pointer);
+    rollbackDestinationCommit(target,base);
+    if(!(await lstat(target)).isDirectory())throw Error(`Invalid ${name} release directory.`);
+    keep.add(target);
+  }
+  const history=[];
+  for(const entry of await readdir(releases,{withFileTypes:true})){
+    const path=join(releases,entry.name);
+    if(!entry.isDirectory()||keep.has(path))continue;
+    try{rollbackDestinationCommit(path,base);}catch{continue;}
+    const stat=await lstat(path,{bigint:true});
+    if(stat.isDirectory())history.push({path,mtime:stat.mtimeNs});
+  }
+  history.sort((a,b)=>a.mtime===b.mtime?a.path.localeCompare(b.path):a.mtime>b.mtime?-1:1);
+  for(const {path} of history.slice(1))await rm(path,{recursive:true});
 }
 export function validateRequest(encoded,sudoUser){
   if(typeof encoded!=='string'||encoded.length>32_000||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error('Invalid deployment request encoding.');

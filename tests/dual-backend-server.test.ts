@@ -8,6 +8,7 @@ import { io, type Socket } from 'socket.io-client';
 import { createApplication } from '../src/server/index.js';
 import { Store } from '../src/server/store.js';
 import { Rooms } from '../src/server/rooms.js';
+import { CREATION_RECEIPT_TTL_MS } from '../src/shared/constants.js';
 import { connectivityInfo, multiplayerQuota, trustedOrigins } from '../src/shared/backend-protocol.js';
 
 function productionAssets(){const cwd=process.cwd(),directory=mkdtempSync(join(tmpdir(),'athlete-production-assets-'));mkdirSync(join(directory,'dist/client'),{recursive:true});writeFileSync(join(directory,'dist/client/site-edition.json'),JSON.stringify({siteEdition:'cn'}));process.chdir(directory);return()=>{process.chdir(cwd);rmSync(directory,{recursive:true,force:true});};}
@@ -37,6 +38,34 @@ test('reducing quota preserves existing rooms; creation receipts survive restart
     rooms.create('练习',2,0,'practice');rooms.create('人机',2,0,'ai',1);
     assert.equal(rooms.capacity().used,16);
   }finally{store.close();rmSync(directory,{recursive:true,force:true});}
+});
+
+test('SQLite creation receipts expire at 24 hours and the old three-column writer survives migration',t=>{
+  const directory=mkdtempSync(join(tmpdir(),'athlete-receipts-')),path=join(directory,'rooms.sqlite');
+  let store=new Store(path);
+  t.after(()=>{store.close();rmSync(directory,{recursive:true,force:true});});
+  let now=Date.UTC(2026,11,2);
+  const requestId=crypto.randomUUID(),legacyId=crypto.randomUUID();
+  let rooms=new Rooms(store,120,()=>now,'global');
+  const create=(name:string,id:string)=>rooms.create(name,2,120,'multiplayer',3,'original',undefined,id);
+  const first=create('房主',requestId);
+  const saved=store.creationReceipt(requestId,now)!;
+  store.db.exec('DROP INDEX create_receipts_by_time');
+  store.db.prepare('INSERT INTO create_receipts VALUES(?,?,?)').run(legacyId,saved.request,JSON.stringify(saved.result));
+  store.close();store=new Store(path);rooms=new Rooms(store,120,()=>now,'global');
+  const rolledBackId=crypto.randomUUID();
+  store.db.prepare('INSERT INTO create_receipts VALUES(?,?,?)').run(rolledBackId,saved.request,JSON.stringify(saved.result));
+  now+=CREATION_RECEIPT_TTL_MS-1;
+  assert.equal(JSON.stringify(create('房主',legacyId)),JSON.stringify(first));
+  assert.throws(()=>create('其他房主',requestId),/不同设置/);
+  assert.equal(JSON.stringify(store.creationReceipt(rolledBackId,now)?.result),JSON.stringify(first));
+  now++;
+  assert.equal(store.creationReceipt(requestId,now),undefined);
+  assert.notEqual(create('其他房主',requestId).identity.token,first.identity.token);
+  assert.equal(store.db.prepare('SELECT count(*) AS total FROM create_receipts').get()!.total,1);
+  now+=CREATION_RECEIPT_TTL_MS;
+  store.cleanupCreationReceipts(now);
+  assert.equal(store.db.prepare('SELECT count(*) AS total FROM create_receipts').get()!.total,0);
 });
 
 test('Node lightweight HTTP/realtime probes, CORS, private launch gate and authenticated recovery',async()=>{
