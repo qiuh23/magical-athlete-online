@@ -3,7 +3,29 @@ import assert from 'node:assert/strict';
 import { Euler, Vector3 } from 'three';
 import { applyGameAction, createGame, resolveTasks } from '../src/engine/index.js';
 import { TRACKS } from '../src/shared/tracks.js';
-import { BOARD_CENTER_SPAN, TILE, TRACK_FIRST_CORNER, TRACK_SECOND_CORNER, boardPoint, diceTopRotation } from '../src/client/scene/math.js';
+import { BOARD_CENTER_SPAN, TILE, TRACK_FIRST_CORNER, TRACK_SECOND_CORNER, boardPoint, diceTopRotation, trackSvgLayout } from '../src/client/scene/math.js';
+import { layoutMinimapChoiceNodes } from '../src/client/choice-interaction.js';
+
+test('coincident Bridges targets get separate minimap positions with their exact option IDs', () => {
+  const { point } = trackSvgLayout('bridges', 220, 104, 24);
+  const pairs = [[3, 8], [10, 13], [15, 18], [20, 23]] as const;
+  const options = new Map([...pairs.flat(), 14].map(node => [node, { id: `opaque-${node}`, label: `第${node}格` }]));
+  const markers = layoutMinimapChoiceNodes(options, point);
+  assert.equal(markers.length, options.size);
+  assert.equal(new Set(markers.map(({ x, y }) => `${x},${y}`)).size, options.size);
+  for (const [upper, lower] of pairs) {
+    assert.deepEqual(point(upper), point(lower));
+    for (const node of [upper, lower]) {
+      const marker = markers.find(value => value.node === node)!;
+      assert.deepEqual(marker.anchor, point(node));
+      assert.equal(marker.option.id, `opaque-${node}`);
+      assert.equal(marker.shared, true);
+      assert.equal(Math.abs(marker.y - marker.anchor.y), 9);
+    }
+  }
+  const single = markers.find(marker => marker.node === 14)!;
+  assert.deepEqual({ x: single.x, y: single.y }, point(14));
+});
 
 // Independent face layout oracle matching the numbered pip meshes in Die.
 const faceNormals = [new Vector3(0, 1, 0), new Vector3(0, 0, 1), new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, -1), new Vector3(0, -1, 0)];

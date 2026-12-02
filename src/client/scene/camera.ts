@@ -1,5 +1,6 @@
 import { activeMechanismLayout } from './mechanisms/layout.js';
 import type { Racer, RoomView } from '../../shared/types.js';
+import { extractOptionNode, extractOptionRacerId } from '../choice-interaction.js';
 import { TRACKS, type TrackId } from '../../shared/tracks.js';
 import type { PresentationBeat } from '../presentation.js';
 import { BOARD_CENTER_SPAN, boardBounds, boardPoint, routeChoice, TILE } from './math.js';
@@ -16,9 +17,24 @@ export const ACTION_HOLD_MS = 700;
 export const INTRO_STEP_MS = 1350;
 export const INTRO_REDUCED_MS = 1000;
 export const MAX_CAMERA_ZOOM = 160;
+export const CAMERA_DRAG_THRESHOLD_PX = 8;
 export const START_EXTENSION = TILE * 3;
 export const START_CENTER_OFFSET = -START_EXTENSION / 2;
 export const START_GRID_SPACING = 1.3;
+
+export function shouldEngageManualCamera({ displacementPx, pointerCount, isZoomDelta }: { displacementPx: number; pointerCount: number; isZoomDelta?: boolean }): boolean {
+  return pointerCount >= 2 || !!isZoomDelta || displacementPx > CAMERA_DRAG_THRESHOLD_PX;
+}
+
+export function resolveCameraFocus({ cameraMode, manualCamera, choiceOverridden, choosing, active, introFocus, actionFocus, idleFocus }: {
+  cameraMode: CameraMode; manualCamera: boolean; choiceOverridden: boolean; choosing?: CameraFocus; active?: string;
+  introFocus?: CameraFocus; actionFocus?: CameraFocus; idleFocus: CameraFocus;
+}): CameraFocus {
+  if (choosing && !choiceOverridden && cameraMode !== 'overview' && !manualCamera) return choosing;
+  if (cameraMode === 'overview') return { state: 'overview', ids: active ? [active] : [], positions: [] };
+  if (manualCamera) return { state: 'manual', ids: [], positions: [] };
+  return choosing ?? introFocus ?? actionFocus ?? idleFocus;
+}
 
 /** Bound visible travel even after a long suspended frame or distant teleport. */
 export function cameraStep(distance: number, zoom: number, delta: number, reducedMotion = false) {
@@ -116,14 +132,15 @@ export function ownFocus(room: RoomView, racers: Racer[]): CameraFocus {
 
 export function choiceFocus(room: RoomView, racers: Racer[]): CameraFocus | undefined {
   const pending = room.pending;
-  if (!pending || pending.playerId !== room.selfId) return;
-  const ids = [...new Set([pending.racerId, ...pending.options.map(option => option.id)].filter((id): id is string => !!id && racers.some(racer => racer.id === id)))];
-  const positions = ids.flatMap(id => racers.filter(racer => racer.id === id).map(racer => racer.position));
+  if (!pending || pending.playerId !== room.selfId || room.role === 'spectator') return;
+  const ids = [...new Set([pending.racerId, ...pending.options.map(option => extractOptionRacerId(option, racers))].filter((id): id is string => !!id && racers.some(racer => racer.id === id)))];
   const route = routeChoice(room);
-  if (route) return { state: 'choice', ids: [], positions: [route.from, ...route.options.map(option => option.to)] };
-  // Some abilities select a numbered cell rather than a racer.
-  if (pending.kind === 'third-wheel' || pending.kind === 'track-branch') positions.push(...pending.options.map(option => Number(option.id)).filter(value => Number.isInteger(value) && value >= 0 && (TRACKS[room.track].nodes ? !!TRACKS[room.track].nodes![value] : value <= TRACKS[room.track].finish)));
-  return { state: 'choice', ids, positions: positions.length ? positions : ownFocus(room, racers).positions };
+  const positions = route ? [route.from] : ids.flatMap(id => racers.filter(racer => racer.id === id).map(racer => racer.position));
+  for (const option of pending.options) {
+    const node = extractOptionNode(option, pending, room.track);
+    if (node !== undefined) positions.push(node);
+  }
+  return { state: 'choice', ids, positions: positions.length ? [...new Set(positions)] : ownFocus(room, racers).positions };
 }
 
 /**
@@ -138,6 +155,14 @@ export function cameraView(compact: boolean, portrait = false) {
   const right: [number, number, number] = [offset[2] / horizontal, 0, -offset[0] / horizontal];
   const up: [number, number, number] = [-offset[0] * offset[1] / (horizontal * distance), horizontal / distance, -offset[2] * offset[1] / (horizontal * distance)];
   return { offset, right, up };
+}
+
+export function cameraRotationLimits(compact: boolean, portrait = false) {
+  const { offset } = cameraView(compact, portrait);
+  const baseAzimuth = Math.atan2(offset[0], offset[2]);
+  const basePolar = Math.acos(offset[1] / Math.hypot(offset[0], offset[1], offset[2]));
+  const maxYawOffset = (40 * Math.PI) / 180;
+  return { baseAzimuth, basePolar, minAzimuthAngle: baseAzimuth - maxYawOffset, maxAzimuthAngle: baseAzimuth + maxYawOffset, minPolarAngle: 0.42, maxPolarAngle: 1.24 };
 }
 
 /** Orthographic screen coordinates in world units, before zoom. */

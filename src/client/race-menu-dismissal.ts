@@ -5,16 +5,53 @@ export function canDismissRaceMenu(panel: HTMLElement | null, confirmDiscard: (m
 }
 
 export type RaceMenuDismissReason = 'keyboard' | 'outside';
+export const PROTECTED_MENU_OUTSIDE_SELECTOR = '.floating-roll, [data-testid="roll-button"], [data-testid="enter-turn-now"], [data-testid="skill-choice"], .race-choice-dock, .route-choice-overlay, [data-choice-target], [data-board-choice-active="true"] canvas';
+
+export function isProtectedRaceActionTarget(target: EventTarget | null): boolean {
+  const element = target as Element | null;
+  return typeof element?.closest === 'function' && !!element.closest(PROTECTED_MENU_OUTSIDE_SELECTOR);
+}
 
 // A nonmodal menu leaves board input and normal Tab navigation available.
 export function installRaceMenuDismissal(panel: HTMLElement, trigger: HTMLElement | null, dismiss: (reason: RaceMenuDismissReason) => boolean, doc: Document = document) {
   const hasModal = () => !!doc.querySelector('[aria-modal="true"], dialog[open]');
+  const consume = (event: Event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+  let cancelClickGuard: (() => void) | undefined;
+  const guardNextClick = (pointerId: number | undefined) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const matches = (event: MouseEvent & { pointerId?: number }) => pointerId === undefined || event.pointerId === undefined || event.pointerId === pointerId;
+    const swallow = (event: MouseEvent) => {
+      if (!matches(event)) return;
+      disarm();
+      consume(event);
+    };
+    const release = (event: PointerEvent) => {
+      if (matches(event) && timer === undefined) timer = setTimeout(disarm, 400);
+    };
+    const disarm = () => {
+      clearTimeout(timer);
+      doc.removeEventListener('click', swallow, true);
+      doc.removeEventListener('pointerup', release, true);
+      doc.removeEventListener('pointercancel', release, true);
+      doc.removeEventListener('pointerdown', disarm, true);
+      cancelClickGuard = undefined;
+    };
+    cancelClickGuard = disarm;
+    doc.addEventListener('click', swallow, true);
+    doc.addEventListener('pointerup', release, true);
+    doc.addEventListener('pointercancel', release, true);
+    doc.addEventListener('pointerdown', disarm, true);
+  };
   const outside = (event: PointerEvent) => {
+    cancelClickGuard?.();
     if (hasModal() || !event.target || panel.contains(event.target as Node) || trigger?.contains(event.target as Node)) return;
-    if (!dismiss('outside')) { event.preventDefault(); event.stopImmediatePropagation(); }
+    const protectedAction = isProtectedRaceActionTarget(event.target);
+    if (protectedAction) guardNextClick(event.pointerId);
+    if (!dismiss('outside') || protectedAction) consume(event);
   };
   const key = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || hasModal()) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229
+      || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || hasModal()) return;
     event.preventDefault(); event.stopPropagation(); dismiss('keyboard');
   };
   doc.addEventListener('pointerdown', outside, true); doc.addEventListener('keydown', key);

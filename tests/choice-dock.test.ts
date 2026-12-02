@@ -8,7 +8,10 @@ import { TRACKS } from '../src/shared/tracks.js';
 import { ChoiceDock } from '../src/client/ChoiceDock.js';
 import { ChoiceOptions } from '../src/client/ChoiceOptions.js';
 import { choiceAction, choiceDockReducer, choicePromptTitle, initialChoiceDockState } from '../src/client/choice-dock.js';
+import { buildChoiceTargetMap, choiceConfirmText, extractOptionNode, extractOptionRacerId, requiresChoiceConfirmation } from '../src/client/choice-interaction.js';
 import { routeChoice } from '../src/client/scene/math.js';
+import { RouteButtons } from '../src/client/scene/RouteChoices.js';
+import { CellPickerHeader } from '../src/client/scene/BoardChoiceTargets.js';
 
 const choice: PendingChoiceView = { id: 'choice-1', playerId: 'p0', racerId: 'r0', title: '教练：选择目标', optional: false, kind: 'coach', options: [{ id: '4', label: '支付1分，移动4格' }, { id: 'skip', label: '不使用技能' }] };
 function room(pending: PendingChoiceView = choice): RoomView {
@@ -87,6 +90,26 @@ test('offered characters remain private and character choices retain inspection 
   assert.doesNotMatch(spectator, /data-testid="offered-character"/); assert.match(spectator, /等待选手选择/);
 });
 
+test('the race mounts only its own choice and the dock never reads another viewer’s private fields', () => {
+  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
+  assert.match(app, /const ownChoice = pendingChoice\?\.playerId === room\.selfId && !spectator \? pendingChoice : undefined/);
+  assert.match(app, /: ownChoice \? <ChoiceDock\b/);
+  assert.doesNotMatch(app, /: pendingChoice \? <ChoiceDock\b/);
+  const view = room({
+    ...choice, kind: 'flip-flop',
+    get title(): string { throw new Error('private title was read'); },
+    get options(): never { throw new Error('private options were read'); },
+    get offeredCharacterId(): string { throw new Error('private offer was read'); },
+  });
+  for (const observer of [{ ...view, role: 'spectator' as const }, { ...view, selfId: 'p1' }]) {
+    const markup = html(observer);
+    assert.match(markup, /aria-label="等 1 号选择换位目标"/);
+    assert.match(markup, /title="等 1 号选择换位目标"/);
+    assert.match(markup, /class="choice-dock-wait">等待选手选择/);
+    assert.doesNotMatch(markup, /<button|offered-character|choice-dock-options/);
+  }
+});
+
 test('route choices stay explicit and visible without an extra disclosure, and preserve roll context', () => {
   const view = room(); view.track = 'boardwalks';
   const branch = Object.entries(TRACKS.boardwalks.edges!).find(([from, targets]) => {
@@ -98,8 +121,118 @@ test('route choices stay explicit and visible without an extra disclosure, and p
   view.pending = { ...choice, kind: 'track-branch', options: branch[1].map(to => ({ id: String(to), label: `前往第${to}格` })) };
   view.lastRoll = { racerId: 'r0', face: 5, distance: 7 };
   const markup = html(view);
-  for (const option of view.pending.options) { assert(markup.includes(`aria-label="${option.label}"`)); assert(markup.includes(`去 ${option.id} 格`)); }
+  const route = routeChoice(view)!;
+  const arrows = renderToStaticMarkup(createElement(RouteButtons, { route, buttons: { current: new Map() }, disabled: false, onChoose: noop, selectedOptionId: route.options[0]?.id }));
+  for (const option of route.options) {
+    assert(markup.includes(`aria-label="${option.label}"`));
+    for (const surface of [markup, arrows]) {
+      assert(surface.includes(`去 ${option.to} 格`));
+      assert(surface.includes(`剩 ${TRACKS.boardwalks.remaining?.[option.to]} 步`));
+    }
+    assert.equal(requiresChoiceConfirmation(view.pending, option, view.racers, view.track), false);
+  }
+  assert.match(arrows, /route-arrow is-selected/);
   assert.match(markup, /上次骰面 5，主移动 7 格/); assert.doesNotMatch(markup, /<details/);
+});
+
+test('structured consequences take priority and selected high-impact actions render a separate CTA', () => {
+  const option = { id: '4', label: '支付1分，移动4格', pointCost: 2, moveDelta: -3, remainingSteps: 21 };
+  const view = room({ ...choice, options: [option, choice.options[1]!] });
+  const selected = renderToStaticMarkup(createElement(ChoiceDock, { room: view, busy: false, act: noop, onDetail: noop, selectedOptionId: '4', onSelectOption: noop }));
+  assert.match(selected, /choice-dock-option is-number is-selected/);
+  assert.match(selected, /aria-label="支付1分，移动4格"/);
+  assert.match(selected, /−2分/);
+  assert.match(selected, /−3格/);
+  assert.match(selected, /剩 21 步/);
+  assert.match(selected, /data-testid="choice-confirm"[^>]*>确认付2分 · 移动-3格/);
+  assert.match(selected, />取消<\/button>/);
+  assert.doesNotMatch(html(view), /data-testid="choice-confirm"/);
+  const actions: GameAction[] = [], previews: string[] = [];
+  const tree = elements(ChoiceOptions({ room: view, busy: false, duel: false, act: action => actions.push(action), onDetail: noop, onExplain: noop, onPreselect: id => previews.push(id) }));
+  button(tree, option.label).props.onClick();
+  assert.deepEqual(previews, ['4']); assert.deepEqual(actions, []);
+  button(tree, '不使用技能').props.onClick();
+  assert.deepEqual(actions, [{ type: 'choose', choiceId: choice.id, optionId: 'skip' }]);
+});
+
+test('Race Car confirms a main-move bonus and Snake Eyes shows a wager', () => {
+  for (const [kind, option, cta] of [
+    ['leaf-race-car', { id: 'use', label: '使用技能', pointCost: 1, moveDelta: 3 }, '确认付1分 · 主移动+3格'],
+    ['em-bet-amount', { id: '2', label: '下注2分', pointCost: 2 }, '确认下注2分'],
+  ] as const) {
+    const prompt = { ...choice, kind, options: [option] };
+    const view = room(prompt);
+    assert.equal(choiceConfirmText(view, prompt, option), cta);
+    const markup = renderToStaticMarkup(createElement(ChoiceDock, { room: view, busy: false, act: noop, onDetail: noop, selectedOptionId: option.id }));
+    assert.ok(markup.includes(`>${cta}</button>`));
+    if (kind === 'em-bet-amount') {
+      assert.match(markup, /<small>下注2分<\/small>/);
+      assert.doesNotMatch(markup, /−2分|支付2分/);
+    }
+  }
+});
+
+test('cancelling preselection clears the cell picker and the touch header closes it directly', () => {
+  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
+  const dock = readFileSync(new URL('../src/client/ChoiceDock.tsx', import.meta.url), 'utf8');
+  const board = readFileSync(new URL('../src/client/scene/Board3D.tsx', import.meta.url), 'utf8');
+  assert.match(dock, /className="choice-dock-confirm-cancel" onClick=\{\(\) => select\(undefined\)\}/);
+  assert.match(app, /if \(optionId === undefined\) \{\s*setPreselection\(null\);\s*changeCellPicker\(undefined\);/);
+  assert.match(board, /<CellPickerHeader node=\{pickerNode\} onClose=\{\(\) => onCellPickerChange\?\.\(undefined\)\}/);
+
+  let dismissed = false;
+  const header = CellPickerHeader({ node: 8, onClose: () => { dismissed = true; } });
+  const markup = renderToStaticMarkup(header);
+  assert.match(markup, /第 8 格 · 选目标/);
+  assert.match(markup, /<button type="button" aria-label="关闭候选列表"><svg[^>]*width="16"/);
+  button(elements(header), '关闭候选列表').props.onClick();
+  assert.equal(dismissed, true);
+  const css = readFileSync(new URL('../src/client/scene/scene.css', import.meta.url), 'utf8');
+  assert.match(css, /\.board-cell-picker button \{[^}]*min-width: 44px; min-height: 44px;/);
+});
+
+test('board targets group only offered racers on a shared cell and never expose input to other viewers', () => {
+  const view = room({ ...choice, kind: 'flip-flop', options: [
+    { id: 'legacy:r1', label: '旧选项' }, { id: 'opaque', targetRacerId: 'r2', racerId: 'r1', label: '新选项' }, { id: 'skip', label: '不换' },
+  ] });
+  const second = view.racers[1]!;
+  view.racers.push({ ...second, id: 'r2' }, { ...second, id: 'not-offered' });
+  const targets = buildChoiceTargetMap(view, view.racers);
+  assert.equal(targets.actorRacer?.id, 'r0');
+  assert.equal(targets.isInteractive, true);
+  assert.deepEqual([...targets.racerOptions.keys()], ['r1', 'r2']);
+  assert.deepEqual(targets.cellRacerGroups.get(12)?.map(({ racer, option }) => [racer.id, option.id]), [['r1', 'legacy:r1'], ['r2', 'opaque']]);
+  assert.equal(extractOptionRacerId(view.pending!.options[1]!, view.racers), 'r2');
+  assert.equal(choiceConfirmText(view, view.pending!, view.pending!.options[0]!), '确认换位 · 2格 ↔ 2号12格');
+  for (const blocked of [{ ...view, selfId: 'p1' }, { ...view, role: 'spectator' as const }, { ...view, pause: { at: 1, playerId: 'p0', remainingMs: null } }]) {
+    const blockedTargets = buildChoiceTargetMap(blocked, view.racers);
+    assert.equal(blockedTargets.isInteractive, false);
+    assert.equal(blockedTargets.racerOptions.size + blockedTargets.cellRacerGroups.size, 0);
+  }
+});
+
+test('cell, swap, payment, block, and card confirmation explain the selected consequence', () => {
+  const view = room();
+  const node = { id: 'place', targetNode: 9, remainingSteps: 21, label: '放这里' };
+  const place = { ...choice, kind: 'track-place', options: [node, { id: '999', label: '无效' }] };
+  assert.equal(extractOptionNode(node, place, view.track), 9);
+  assert.deepEqual([...buildChoiceTargetMap({ ...view, pending: place }, view.racers).nodeOptions.keys()], [9]);
+  assert.equal(choiceConfirmText(view, place, node), '确认选第9格 · 剩21步');
+  const target = { id: 'r1', label: '教练' };
+  for (const [kind, option, caption] of [
+    ['thirds-swap-second', target, '确认选2号换位 · 12格'],
+    ['twist-swap', target, '确认替换 · 2号教练'],
+    ['hypnotist', target, '确认召唤 · 2号教练(12格)'],
+    ['leaf-film-card', { id: 'genius', label: '天才' }, '确认弃牌复制 · 天才'],
+    ['em-fox', { id: 'block', label: '阻止' }, '确认消耗1次 · 阻止技能'],
+    ['thirds-pay', { id: 'use', label: '支付1分重掷' }, '确认付1分 · 支付1分重掷'],
+    ['leaf-race-car', { id: 'use', label: '使用技能' }, '确认付1分 · 主移动+3格'],
+  ] as const) {
+    const pending = { ...choice, kind, options: [option] };
+    assert.equal(requiresChoiceConfirmation(pending, option, view.racers, view.track), true);
+    assert.equal(choiceConfirmText(view, pending, option), caption);
+  }
+  for (const id of ['no', 'keep', 'allow', 'roll']) assert.equal(requiresChoiceConfirmation(place, { ...node, id }, view.racers, view.track), false);
 });
 
 test('duels keep the exact action and do not reveal hidden faces', () => {

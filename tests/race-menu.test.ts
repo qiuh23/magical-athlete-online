@@ -6,7 +6,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {LobbyReturnChip, RoomCodeChip} from '../src/client/FamilyChrome.js';
 import {Modal} from '../src/client/Modal.js';
 import {RaceMenuPanel} from '../src/client/RaceMenuPanel.js';
-import {installRaceMenuDismissal} from '../src/client/race-menu-dismissal.js';
+import {installRaceMenuDismissal,isProtectedRaceActionTarget,PROTECTED_MENU_OUTSIDE_SELECTOR} from '../src/client/race-menu-dismissal.js';
 
 test('ordinary match menu has no modal backdrop or modal semantics',()=>{
  const html=renderToStaticMarkup(createElement(RaceMenuPanel,{onClose(){},children:'设置'}));
@@ -22,15 +22,90 @@ test('menu dismissal allows normal tabbing, preserves outside input and yields t
  const panel={contains(target:unknown){return target===inside;}} as HTMLElement;
  const trigger={contains(target:unknown){return target===triggerTarget;}} as HTMLElement;
  const remove=installRaceMenuDismissal(panel,trigger,reason=>{reasons.push(reason);return allowed;},doc);
- const event=(target:unknown,key='')=>({target,key,defaultPrevented:false,prevented:false,stopped:false,preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},stopImmediatePropagation(){this.stopped=true;}});
+ const event=(target:unknown,key='',overrides:Partial<KeyboardEvent>={})=>({target,key,defaultPrevented:false,prevented:false,stopped:false,preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},stopImmediatePropagation(){this.stopped=true;},...overrides});
  const fire=(name:string,e:ReturnType<typeof event>)=>handlers.get(name)!(e as unknown as Event);
  for(const target of [inside,triggerTarget])fire('pointerdown',event(target));assert.deepEqual(reasons,[]);
  const tab=event(inside,'Tab');fire('keydown',tab);assert.equal(tab.prevented,false);assert.deepEqual(reasons,[]);
  const click=event(outside);fire('pointerdown',click);assert.deepEqual(reasons,['outside']);assert.equal(click.prevented,false);
+ for (const modifier of [{isComposing:true},{keyCode:229},{metaKey:true},{ctrlKey:true},{altKey:true},{shiftKey:true}]) {
+   const modifiedEscape=event(inside,'Escape',modifier);fire('keydown',modifiedEscape);
+   assert.equal(modifiedEscape.prevented,false);assert.equal(modifiedEscape.stopped,false);
+ }
+ assert.deepEqual(reasons,['outside']);
  const escape=event(inside,'Escape');fire('keydown',escape);assert.equal(escape.prevented,true);assert.equal(reasons.at(-1),'keyboard');
  modal=true;const count=reasons.length;fire('keydown',event(inside,'Escape'));fire('pointerdown',event(outside));assert.equal(reasons.length,count);
  modal=false;allowed=false;const rejected=event(outside);fire('pointerdown',rejected);assert.equal(rejected.prevented,true);assert.equal(rejected.stopped,true);
  remove();assert.equal(handlers.size,0);
+});
+
+test('a protected dismissal guards a long press through release and expires 400 ms after release', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const handlers = new Map<string, Set<EventListener>>();
+  const doc = {
+    querySelector: () => null,
+    addEventListener(name: string, handler: EventListener) {
+      const listeners = handlers.get(name) ?? new Set();
+      listeners.add(handler);
+      handlers.set(name, listeners);
+    },
+    removeEventListener(name: string, handler: EventListener) {
+      const listeners = handlers.get(name);
+      listeners?.delete(handler);
+      if (!listeners?.size) handlers.delete(name);
+    },
+  } as unknown as Document;
+  const panel = { contains: () => false } as unknown as HTMLElement;
+  const protectedTarget = {
+    closest(selector: string) {
+      assert.equal(selector, PROTECTED_MENU_OUTSIDE_SELECTOR);
+      return selector.includes('[data-choice-target]') ? this : null;
+    },
+  } as unknown as EventTarget;
+  assert.equal(isProtectedRaceActionTarget(null), false);
+  assert.equal(isProtectedRaceActionTarget(protectedTarget), true);
+  assert.ok(PROTECTED_MENU_OUTSIDE_SELECTOR.includes('[data-board-choice-active="true"] canvas'));
+  let dismissed = 0;
+  const mount = () => installRaceMenuDismissal(panel, null, () => { dismissed++; return true; }, doc);
+  const tap = (type: string, target: EventTarget | null, pointerId?: number) => {
+    const event = {
+      target, pointerId, prevented: false, stopped: false,
+      preventDefault() { this.prevented = true; },
+      stopImmediatePropagation() { this.stopped = true; },
+    };
+    for (const handler of [...handlers.get(type) ?? []]) {
+      if (event.stopped) break;
+      if (handlers.get(type)?.has(handler)) handler(event as unknown as Event);
+    }
+    return event;
+  };
+  const remove = mount();
+  const down = tap('pointerdown', protectedTarget, 1);
+  assert.equal(dismissed, 1);
+  assert.equal(down.prevented && down.stopped, true);
+  remove();
+  tap('pointerup', protectedTarget, 2);
+  t.mock.timers.tick(600);
+  tap('pointerup', protectedTarget, 1);
+  assert.equal(tap('click', protectedTarget, 2).prevented, false);
+  const click = tap('click', protectedTarget, 1);
+  assert.equal(click.prevented && click.stopped, true);
+  assert.equal(tap('click', protectedTarget).prevented, false);
+  const arm = (pointerId?: number) => {
+    const removeMenu = mount();
+    tap('pointerdown', protectedTarget, pointerId);
+    removeMenu();
+  };
+  arm();
+  t.mock.timers.tick(600);
+  tap('pointercancel', protectedTarget, 3);
+  t.mock.timers.tick(399);
+  assert.equal(handlers.has('click'), true);
+  t.mock.timers.tick(1);
+  assert.equal(tap('click', protectedTarget, 3).prevented, false);
+  arm(4);
+  assert.equal(tap('pointerdown', protectedTarget, 5).prevented, false);
+  assert.equal(tap('click', protectedTarget, 5).prevented, false);
+  assert.equal(handlers.size, 0);
 });
 
 test('all menu exits keep unsaved settings on cancel and block a submitting form',async()=>{

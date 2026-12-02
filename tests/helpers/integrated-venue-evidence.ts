@@ -110,6 +110,8 @@ const archivedSourceInputs:Record<string,string>={
  // Pre-Phase 4 safe-area camera framing update; historical venue reports keep original camera bytes.
  'src/client/scene/camera.ts':'tests/fixtures/integrated-venue-pre-phase4/camera.ts.txt',
  'src/client/scene/CameraRig.tsx':'tests/fixtures/integrated-venue-pre-phase4/CameraRig.tsx.txt',
+ // Phase 5 adds route-option metadata to the presentation helper.
+ 'src/client/scene/math.ts':'tests/fixtures/integrated-venue-pre-phase5/math.ts.txt',
 };
 function archivedInputDigest(path:string,root:string){
  return sha(resolve(root,archivedSourceInputs[path]??path));

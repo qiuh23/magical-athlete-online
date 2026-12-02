@@ -20,6 +20,7 @@ const archived=[
  ['tests/punch-r1-evidence.test.ts','tests/fixtures/integrated-venue-pre-phase2/punch-r1-evidence.ts.txt'],
  ['src/client/scene/camera.ts','tests/fixtures/integrated-venue-pre-phase4/camera.ts.txt'],
  ['src/client/scene/CameraRig.tsx','tests/fixtures/integrated-venue-pre-phase4/CameraRig.tsx.txt'],
+ ['src/client/scene/math.ts','tests/fixtures/integrated-venue-pre-phase5/math.ts.txt'],
 ] as const;
 // The fixture only links existing inputs. Changed files are unlinked before
 // writing, so negative tests cannot edit a real source, asset or report.
