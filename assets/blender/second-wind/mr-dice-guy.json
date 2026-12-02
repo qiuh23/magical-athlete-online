@@ -3,13 +3,13 @@
   "node": "toy_mr-dice-guy",
   "url": "/models/second-wind/mr-dice-guy.glb",
   "avatar": "/avatars/second-wind/mr-dice-guy.svg",
-  "bytes": 58732,
+  "bytes": 58848,
   "triangles": 6476,
   "draws": 1,
   "bounds": [
     0.5629444257942442,
     0.9800103928338197,
-    0.28455457811400414
+    0.28458510510432233
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: olive dice magician, purple top hat, blue suit/red bow and four floating coloured dice. Levitation is intentional static artwork; no game random logic is added.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "77433a051b235c7d1032cbd776df1d200ed302baa875bc478c5efd37177c6f37",
-  "glbSha256": "60de8dad8b8e04983f4d929efe346a4adb5d8628db81763fb970bafebb4633ec",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "bcb24cf6ad76ba30b8ff45ee1013c41862306160b58bec3faaf2874651963810",
+  "glbSha256": "8a64ac00ef4b423b8667751a6327df6096133d5bc8a22dd89ff94e23375970b6",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 44008,
+    "triangles": 3338,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5629444257942442,
+      0.9800103928338197,
+      0.28437147129734186
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/mr-dice-guy-economy.glb",
+    "glbSha256": "1323c35da963b62c14e29ccf74ad32ae93eedb8f737c4465b455e4e10088aa91",
+    "reductionPct": 48.45583693638048,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -3,13 +3,13 @@
   "node": "toy_null",
   "url": "/models/second-wind/null.glb",
   "avatar": "/avatars/second-wind/null.svg",
-  "bytes": 40468,
-  "triangles": 3644,
+  "bytes": 44752,
+  "triangles": 3704,
   "draws": 1,
   "bounds": [
-    0.5673390911587878,
-    0.9800103928338197,
-    0.43842890713217564
+    0.5368205816827907,
+    0.8800012343004717,
+    0.3290505691702017
   ],
   "pivotY": 0,
   "animations": [
@@ -19,7 +19,7 @@
     "fall",
     "recover"
   ],
-  "recognition": "Registered card viewed: dark closed void with tiny paired eyes and subtle star-like surface specks. No invented humanoid limbs; all specks are fixed geometry, not random effects.",
+  "recognition": "A contoured obsidian hood with a carved cavity, white eyes, broken glossy halo and suspended shards.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "referenceChecked": true,
   "referenceImage": "https://johnnlds.github.io/Magical-Athlete-Racers/images/expansion/Null.png",
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "float",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "Registered card viewed: dark closed void with tiny paired eyes and subtle star-like surface specks. No invented humanoid limbs; all specks are fixed geometry, not random effects.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "A contoured obsidian hood with a carved cavity, white eyes, broken glossy halo and suspended shards.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "3a85cca88089f952159e6b9ce82656a5f21de3bdc4c3614000a26c602cf8e65f",
-  "glbSha256": "758e7c0348b0a2aad5b730ab6ed8826312760948eda4b4c922e91c224acac290",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "fb090f67517edb36e766713e3bc3633d4ba9869849611f78817a5b369619983e",
+  "glbSha256": "a00da0d6cc12fe3c5042477a0f2b32a95932bd74bc69462a14e5ed6fee3681bb",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 35308,
+    "triangles": 1912,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5361186559648428,
+      0.8800012343004717,
+      0.32868434705648975
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/null-economy.glb",
+    "glbSha256": "114e796df965879c260f32a40b7c1d4963a50bc724215177114fc851be270e14",
+    "reductionPct": 48.38012958963282,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

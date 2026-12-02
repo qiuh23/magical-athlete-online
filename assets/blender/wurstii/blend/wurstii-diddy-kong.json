@@ -5,7 +5,7 @@
   "model": "/models/wurstii/wurstii-diddy-kong.glb",
   "portrait": "/avatars/wurstii/wurstii-diddy-kong.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-diddy-kong.blend",
-  "bytes": 63896,
+  "bytes": 63588,
   "triangles": 5676,
   "draws": 1,
   "bounds": [
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-diddy-kong.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Diddy Kong: brown monkey, red cap/shirt and long curled tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "7c1a0969c9f9a49833aa1fd28610d0c1bec949b39b54a5c4bfa15c17c7d901f7",
-  "glbSha256": "0204e761b9539dd8adaaf23293336be9c5ae946f260fea61f435b569802a06de",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "5eb721ecbef848179880c87873b54b3eaa6b7345e170af5a9fbc8210716d404c",
+  "glbSha256": "8ba7e99202bce12705c8e9a3c6a6d23f138d756108327233fad2e187d2cfcc65",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Diddy Kong: brown monkey, red cap/shirt and long curled tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 46796,
+    "triangles": 2928,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5255287331766717,
+      0.9800103928338197,
+      0.48701438147504283
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-diddy-kong-economy.glb",
+    "glbSha256": "385f54c1327e40197a2042d597e5cc65e89ce5858cf6ae87d52a376ca751366d",
+    "reductionPct": 48.41437632135307,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

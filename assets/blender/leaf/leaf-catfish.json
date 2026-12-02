@@ -2,13 +2,13 @@
   "id": "leaf-catfish",
   "node": "toy_leaf-catfish",
   "url": "/models/leaf/leaf-catfish.glb",
-  "bytes": 59676,
+  "bytes": 62088,
   "triangles": 5726,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.7864009629480829,
-    0.47578356529875965
+    0.5899227881710257,
+    0.7747123734704289,
+    0.4678182270860165
   ],
   "pivotY": 0,
   "animations": [
@@ -30,14 +30,37 @@
   "avatar": "/avatars/leaf/leaf-catfish.svg",
   "modelPreview": "/models/leaf/avatars/leaf-catfish.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Repository SVG actually viewed; registered traits: blue catfish with cream belly, catlike head, long white whiskers and upright curled tail. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "a975ea7fda28afdeb056e8b9ce6988e831faa1079faed35cb8638ed551e94379",
-  "glbSha256": "b0446b22c71e5d56eb52fbe5e72f2b6147b8999b63c3197d059f863f0b63c390",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "ae1d3d135ced3dae17153ee7c8e501deb0e8ef7ca1afc6f8302a0a59abdd40c2",
+  "glbSha256": "e46beabaf6fc8bac2b2155ae9d25ee80cad8c071cb006b892a649c3e7ec0341a",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 40012,
+    "triangles": 2960,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5897396771141697,
+      0.7743461513458026,
+      0.46772668802447126
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-catfish-economy.glb",
+    "glbSha256": "8a27aef0a80f90d00b295a216953891028cc330896468f52f1387d00bab96861",
+    "reductionPct": 48.305972755850505,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

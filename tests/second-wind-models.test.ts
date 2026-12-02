@@ -14,7 +14,7 @@ test('Second Wind has exactly 36 individually shipped Blender sculptures and two
   assert.deepEqual(manifest.models.map((m: { id: string }) => m.id).sort(), SECOND_WIND_CHARACTERS.map(c => c.id).sort());
   assert.deepEqual(manifest.variants.map((m: { id: string }) => m.id).sort(), ['bite-mark-were', 'hog-knight-hog']);
   assert.equal(manifest.up, '+Y'); assert.equal(manifest.forward, '+Z');
-  assert.match(manifest.generator, /^Blender 4\.3\.2/);
+  assert.match(manifest.generator, /^Blender 5\./);
   assert.ok((await stat(new URL('../assets/blender/second-wind.blend', import.meta.url))).size > 100_000);
   for (const model of [...manifest.models, ...manifest.variants]) {
     assert.ok((await stat(new URL(`../${model.editableSource}`, import.meta.url))).size > 50_000);

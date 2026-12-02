@@ -2,13 +2,13 @@
   "id": "extra-mile-witch-hazel",
   "node": "toy_extra-mile-witch-hazel",
   "url": "/models/extra-mile/extra-mile-witch-hazel.glb",
-  "bytes": 47976,
+  "bytes": 48948,
   "triangles": 5332,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8445082067221124,
-    0.2774132490699247
+    0.5898922696615497,
+    0.8302865808824603,
+    0.27274392099602707
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-witch-hazel.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-witch-hazel.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: green witch with hooked nose, black dress/crooked white-banded hat, red shoes and broom. Broom is visibly gripped and body fully modeled; no flying motion added to game rules.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "69ec5ce8a73025538398721634cf24ecd8179afad9c77cb5aa790656af7efb24",
-  "glbSha256": "e76e6f3522cecb1a856e2a9f7f29bbb9ae9eb9c5c5df1476c7a1ede772666e04",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "723ff060ddc9e9ddec6f3e083655476975603a2099222c134ada9febdbb0dfaa",
+  "glbSha256": "e5ab3e56f2d7ae16223775e523d8d50c4a5adc2a363bf73ba78013d2532f842c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 37964,
+    "triangles": 2748,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898922696615497,
+      0.8302865808824603,
+      0.27219458871770064
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-witch-hazel-economy.glb",
+    "glbSha256": "acba0f6c75d5d3a273d23c763e95803a25fbd3d72f25e182ad7ed20ecc48d4bc",
+    "reductionPct": 48.46211552888222,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

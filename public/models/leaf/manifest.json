@@ -1,12 +1,12 @@
 {
   "version": 1,
   "edition": "leaf",
-  "generator": "Blender 4.3.2 authored replacement sculptures",
+  "generator": "Blender 5.3.0",
   "units": "metres",
   "up": "+Y",
   "forward": "+Z",
   "pivot": "ground-centre",
-  "compression": "EXT_meshopt_compression",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "skeletalAnimation": true,
   "referenceDate": "2026-10-22",
   "models": [
@@ -14,13 +14,13 @@
       "id": "leaf-catfish",
       "node": "toy_leaf-catfish",
       "url": "/models/leaf/leaf-catfish.glb",
-      "bytes": 59676,
+      "bytes": 62088,
       "triangles": 5726,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.7864009629480829,
-        0.47578356529875965
+        0.5899227881710257,
+        0.7747123734704289,
+        0.4678182270860165
       ],
       "pivotY": 0,
       "animations": [
@@ -42,28 +42,51 @@
       "avatar": "/avatars/leaf/leaf-catfish.svg",
       "modelPreview": "/models/leaf/avatars/leaf-catfish.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: blue catfish with cream belly, catlike head, long white whiskers and upright curled tail. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "a975ea7fda28afdeb056e8b9ce6988e831faa1079faed35cb8638ed551e94379",
-      "glbSha256": "b0446b22c71e5d56eb52fbe5e72f2b6147b8999b63c3197d059f863f0b63c390",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "ae1d3d135ced3dae17153ee7c8e501deb0e8ef7ca1afc6f8302a0a59abdd40c2",
+      "glbSha256": "e46beabaf6fc8bac2b2155ae9d25ee80cad8c071cb006b892a649c3e7ec0341a",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 40012,
+        "triangles": 2960,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5897396771141697,
+          0.7743461513458026,
+          0.46772668802447126
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-catfish-economy.glb",
+        "glbSha256": "8a27aef0a80f90d00b295a216953891028cc330896468f52f1387d00bab96861",
+        "reductionPct": 48.305972755850505,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-crash-dummy",
       "node": "toy_leaf-crash-dummy",
       "url": "/models/leaf/leaf-crash-dummy.glb",
-      "bytes": 54460,
-      "triangles": 4892,
+      "bytes": 58668,
+      "triangles": 5386,
       "draws": 1,
       "bounds": [
-        0.5600146488845484,
-        0.9800103928338197,
-        0.255439928120448
+        0.5898922696615497,
+        0.8250679156065364,
+        0.43214209418012023
       ],
       "pivotY": 0,
       "animations": [
@@ -80,33 +103,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / crash-dummy",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: orange segmented crash dummy with round dark joints and black/yellow calibration target. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: segmented crash mannequin with a shielding arm, staggered feet, visor and two quadrant targets. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-crash-dummy.svg",
       "modelPreview": "/models/leaf/avatars/leaf-crash-dummy.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: orange segmented crash dummy with round dark joints and black/yellow calibration target. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: segmented crash mannequin with a shielding arm, staggered feet, visor and two quadrant targets. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "e263c637d456c7d5f4e0ed7eec7faba98bd20b2a33976db0673bbd90430617c8",
-      "glbSha256": "5574b659d73304dce6f6112451052c14b87757119d95fb6854ef89696b5cf5dd",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "26501b903d3da0b3617b774e3fa821758aec8354583de8c57f6066f2844d1612",
+      "glbSha256": "d9b13ea2f0db2b4b83a61d7d22acec739db2c314ec7840cea2a83dabc7a73577",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 42212,
+        "triangles": 2762,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5894955290383617,
+          0.8247016934819101,
+          0.43162328699530284
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-crash-dummy-economy.glb",
+        "glbSha256": "99fe29328dca5c168adedce98feca1195dac60cbd8d0caf635eab6c0e8c46b2c",
+        "reductionPct": 48.71890085406609,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-dark-horse",
       "node": "toy_leaf-dark-horse",
       "url": "/models/leaf/leaf-dark-horse.glb",
-      "bytes": 47968,
+      "bytes": 47276,
       "triangles": 3942,
       "draws": 1,
       "bounds": [
-        0.3031708731345561,
-        0.8250068785857653,
-        0.5999938907102262
+        0.2980437635425886,
+        0.811120956360354,
+        0.5898922743760594
       ],
       "pivotY": 0,
       "animations": [
@@ -128,28 +174,51 @@
       "avatar": "/avatars/leaf/leaf-dark-horse.svg",
       "modelPreview": "/models/leaf/avatars/leaf-dark-horse.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: blue four-legged horse, long face, black mane/tail, grey muzzle and dark hooves. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "78298f449a85065bc23dea1e74d7bfeefa6cbbd6271445749ccacb1ab890308d",
-      "glbSha256": "2d8e9d5567fd56137894dcac32572b6adf6a1c38aa313201f839dd5b9ec010b1",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "543c32de7985a29a6e9185486e5aecc75bda2f5e460dc01adbc2120a64d0bfee",
+      "glbSha256": "98c9a450522b5b5795138d0423c1c7af6e89a2e494e74bc117824b3389af7389",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 34748,
+        "triangles": 2018,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.2973723563341166,
+          0.811120956360354,
+          0.5897702003381554
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-dark-horse-economy.glb",
+        "glbSha256": "77524f6ad6985527a293079aab33b59e9d95bcc7681ce75755242cf75cf6e688",
+        "reductionPct": 48.80771182141045,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-filmmaker",
       "node": "toy_leaf-filmmaker",
       "url": "/models/leaf/leaf-filmmaker.glb",
-      "bytes": 58088,
+      "bytes": 58672,
       "triangles": 6372,
       "draws": 1,
       "bounds": [
         0.5861384929960021,
         0.9800103928338197,
-        0.37305825844483936
+        0.37305825907059087
       ],
       "pivotY": 0,
       "animations": [
@@ -171,28 +240,51 @@
       "avatar": "/avatars/leaf/leaf-filmmaker.svg",
       "modelPreview": "/models/leaf/avatars/leaf-filmmaker.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: green-haired pink filmmaker, white shirt/light-blue jeans, yellow boots and volumetric grey twin-reel movie camera. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "4b7da79bee2e5a7f7992d1f1fa550dceb81a7736bea69f07d2715419320b5fac",
-      "glbSha256": "b7b43e5859962f6c75a3634d9bce4bf9f42a2c6269f2e2d1f929e18ab6e66c30",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "0a1b0b6ca714f528d6db407e38ba78ce01a2652e80416c6ccbd4464f05327722",
+      "glbSha256": "65cbfee5fd838acf9c7df0e86875c63860d480937a907a106c74005499d13ed4",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 43344,
+        "triangles": 3286,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5855586413159581,
+          0.9800103928338197,
+          0.37305825907059087
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-filmmaker-economy.glb",
+        "glbSha256": "20728170864c9bec7ecabe12e119b9d68018a33be4c42034376f843fd10feb0e",
+        "reductionPct": 48.43063402385436,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-kangaroo",
       "node": "toy_leaf-kangaroo",
       "url": "/models/leaf/leaf-kangaroo.glb",
-      "bytes": 47544,
+      "bytes": 48044,
       "triangles": 3796,
       "draws": 1,
       "bounds": [
-        0.4448988332125245,
+        0.4448988320818744,
         0.9800103928338197,
-        0.5491500595110935
+        0.5491195410016174
       ],
       "pivotY": 0,
       "animations": [
@@ -214,30 +306,53 @@
       "avatar": "/avatars/leaf/leaf-kangaroo.svg",
       "modelPreview": "/models/leaf/avatars/leaf-kangaroo.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: orange kangaroo with long upright ears, cream pouch, powerful haunches, long feet and support tail. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "4b3ff32655b1baac78484a37620fbdcaa9b2ae0dde2bfbfb46d35efdf835ea1d",
-      "glbSha256": "293ef3bbd966e399ad10dceba78594c309faacba9b9717ffd0e224234600e3a1",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "3da143e57a4baf3268d8d89c9da2e693f76544837c4755b38148119533a250db",
+      "glbSha256": "c7d681e8110b6e22e9113d02ae3ec8184304dd68d6cc3206f9a563b118f95f26",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 35796,
+        "triangles": 1952,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.4448988320818744,
+          0.9800103928338197,
+          0.5457625049592578
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-kangaroo-economy.glb",
+        "glbSha256": "e7ace43a014e074334cac6ef5a02fc6780457f59e66f59ccc4c156454ebdc9c7",
+        "reductionPct": 48.57744994731296,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-loan-shark",
       "node": "toy_leaf-loan-shark",
       "url": "/models/leaf/leaf-loan-shark.glb",
-      "bytes": 44208,
-      "triangles": 4144,
+      "bytes": 61236,
+      "triangles": 6366,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.868037978229348,
-        0.4432508316293832
+        0.5898922696615497,
+        0.7285988886685724,
+        0.5377056121841017
       ],
-      "pivotY": 0,
+      "pivotY": -4.180870422781798e-09,
       "animations": [
         "idle",
         "move",
@@ -252,33 +367,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / loan-shark",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: upright blue loan shark in red fedora, wide orange-edged toothy grin and lateral/dorsal fins. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: blue shark financier with tailored waistcoat, layered toothy jaw, forked tail and held gold-clasp ledger. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-loan-shark.svg",
       "modelPreview": "/models/leaf/avatars/leaf-loan-shark.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: upright blue loan shark in red fedora, wide orange-edged toothy grin and lateral/dorsal fins. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: blue shark financier with tailored waistcoat, layered toothy jaw, forked tail and held gold-clasp ledger. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "f5bc1049990804943700ddb74210383c79f1e588b265eb9d868342c9bb2f8f4d",
-      "glbSha256": "50c648e8d041dd121455fd89e7f1d3361f684656ffa60d606b60085094fe7863",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "08926f6b60f0b1ce3a4f64a4170748bb0ca393f55a47b612c4a1ca8720b53c61",
+      "glbSha256": "48740205306cc254d8f8ee18b0fd7e32b33f6d25476c7b4a7a67e1a716a6d169",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 44056,
+        "triangles": 3272,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5894650105288858,
+          0.7285989102586266,
+          0.5377056121848253
+        ],
+        "pivotY": -3.8196348987776015e-09,
+        "url": "/models/leaf/leaf-loan-shark-economy.glb",
+        "glbSha256": "7cdfe3064d6d497782bb64b0421fadb3315d1dbd21ace6c2088c15cf11f0172c",
+        "reductionPct": 48.60194784794219,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-lonely-wolf",
       "node": "toy_leaf-lonely-wolf",
       "url": "/models/leaf/leaf-lonely-wolf.glb",
-      "bytes": 40652,
+      "bytes": 41364,
       "triangles": 3448,
       "draws": 1,
       "bounds": [
-        0.31946775719473863,
-        0.707083336764225,
-        0.5999938962981048
+        0.31406598101748706,
+        0.6951811395927933,
+        0.5898922696615497
       ],
       "pivotY": 0,
       "animations": [
@@ -300,28 +438,51 @@
       "avatar": "/avatars/leaf/leaf-lonely-wolf.svg",
       "modelPreview": "/models/leaf/avatars/leaf-lonely-wolf.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: grey four-legged wolf with pointed ears, pale chest ruff, black nose and curled raised tail. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "5a4409e44d4d7b9dfd8ef6dbdc578c9fb97c1812750c1d0a6d69e35c4e9d9e81",
-      "glbSha256": "15dbdb2849cf4fa1cfad3c2c4ce1f75c5fb1bd4953d5a3c42b697df9ca0034be",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "362b9e9e8d5e90aa0151d2e5b1b2eeed7a8dcb7f3a4f8da9ebc442d3a344f23b",
+      "glbSha256": "864bfa34c62c782c11ef82ed927a9896fe933dc99cef4e077fee70ab0a9fffd9",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 30980,
+        "triangles": 1766,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.3119296853541673,
+          0.6951811188780426,
+          0.5898922696615497
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-lonely-wolf-economy.glb",
+        "glbSha256": "58ae52017a9ba19fa83c13a54137cd55fe56bb762aa83e72302a6ab0dd623c73",
+        "reductionPct": 48.78190255220418,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-nepo-baby",
       "node": "toy_leaf-nepo-baby",
       "url": "/models/leaf/leaf-nepo-baby.glb",
-      "bytes": 63828,
+      "bytes": 63656,
       "triangles": 6288,
       "draws": 1,
       "bounds": [
         0.5313272499771111,
         0.9800103928338197,
-        0.3186132484248252
+        0.3186437669352107
       ],
       "pivotY": 0,
       "animations": [
@@ -343,28 +504,51 @@
       "avatar": "/avatars/leaf/leaf-nepo-baby.svg",
       "modelPreview": "/models/leaf/avatars/leaf-nepo-baby.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: Leaf-specific pink baby, pink ribbed knit cap, orange pacifier, gold necklace and white diaper; not Second Wind Nepo Baby. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "f6a68c839e2a81140deb5492bc660e4e43302eefe0ad54a830dbfeea1b4f59a3",
-      "glbSha256": "c80bcb2779ace2a6f3dde0cdc1402db8d8031bbf761c7d46d07a25a35988f061",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "637641203f4748afaa880cbb79e339f27e8add7f0dc8bc10795402d00c0cb7ed",
+      "glbSha256": "7a02e83563e739570bf069476a0669c63d05e0c6807670a86628b5444540608b",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 45048,
+        "triangles": 3244,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5313272499771111,
+          0.9800103928338197,
+          0.318369100341741
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-nepo-baby-economy.glb",
+        "glbSha256": "6002cbd3f431965931837a6db03075ec4880b96a5e67002a47286ed1f5d9c0fa",
+        "reductionPct": 48.409669211195926,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-philanthropist",
       "node": "toy_leaf-philanthropist",
       "url": "/models/leaf/leaf-philanthropist.glb",
-      "bytes": 51176,
-      "triangles": 5248,
+      "bytes": 50492,
+      "triangles": 5230,
       "draws": 1,
       "bounds": [
-        0.5923032319101535,
-        0.9800103928338197,
-        0.2486037818959581
+        0.5898922696615497,
+        0.9760124679733165,
+        0.24759667063667468
       ],
       "pivotY": 0,
       "animations": [
@@ -386,28 +570,51 @@
       "avatar": "/avatars/leaf/leaf-philanthropist.svg",
       "modelPreview": "/models/leaf/avatars/leaf-philanthropist.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: narrow brown philanthropist, powder-blue waistcoat/top hat, pink band and held heart/coin. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "077248200b5b2a1174f9578a815924cac34ce0808c96a30a347d00071ebac90c",
-      "glbSha256": "bb53d6301b21ca0c59006060abf45d74618bf172524aae00ce64283a4c290ff6",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "4dc434b67a01f33d1939aab17a60a80ad540db635b057f79c19f0a26ffe0f368",
+      "glbSha256": "bfefab9301ba35d945ce9bf4d0f5e41d0c8055d3871179da29af66626aebb789",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 39308,
+        "triangles": 2700,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5889461958677937,
+          0.9760124679733165,
+          0.24759667063667468
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-philanthropist-economy.glb",
+        "glbSha256": "2a92819bf2261022aa43dd430d5dd5aea7c9f065ea35e20d17f70131bf1e5c75",
+        "reductionPct": 48.374760994263866,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-race-car",
       "node": "toy_leaf-race-car",
       "url": "/models/leaf/leaf-race-car.glb",
-      "bytes": 43728,
-      "triangles": 3056,
+      "bytes": 54312,
+      "triangles": 4536,
       "draws": 1,
       "bounds": [
-        0.5082552568132572,
-        0.3556627094332713,
-        0.5999938962981048
+        0.5262001403851436,
+        0.500015259254738,
+        0.5652638325144199
       ],
       "pivotY": 0,
       "animations": [
@@ -424,33 +631,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / race-car",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: red Formula racing car with four black tyres, front wing, rear spoiler and windshield eyes; no driver or game base added. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: red open-wheel racer with rubber tires, metal spokes, high rear wing, helmeted driver and front headlights. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-race-car.svg",
       "modelPreview": "/models/leaf/avatars/leaf-race-car.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: red Formula racing car with four black tyres, front wing, rear spoiler and windshield eyes; no driver or game base added. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: red open-wheel racer with rubber tires, metal spokes, high rear wing, helmeted driver and front headlights. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "775631d3f758f8037fd5392123eca0059f68f215859b5fe8acbf2ffa743918fb",
-      "glbSha256": "18fad093516a2ff2f655a129be9fbd12c1365731775dff95296917f3e037612e",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "c05331e485c612168e8e38e0183202d9cf361a16f25a26afa39a4d3faec00230",
+      "glbSha256": "9feee48e1c25d77c5bd1b61d846c6017c567eceafed8a8baa213d7e2c23c1693",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 43816,
+        "triangles": 2328,
+        "draws": 1,
+        "bones": 9,
+        "bounds": [
+          0.5262001403851436,
+          0.4991607409894101,
+          0.5652638325144199
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-race-car-economy.glb",
+        "glbSha256": "f9fc36f138a5a93d7c693d73d352674e34507f654b21862bf20621e093013dc9",
+        "reductionPct": 48.67724867724868,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-revolutionary",
       "node": "toy_leaf-revolutionary",
       "url": "/models/leaf/leaf-revolutionary.glb",
-      "bytes": 69072,
+      "bytes": 69664,
       "triangles": 6898,
       "draws": 1,
       "bounds": [
-        0.5725882747886594,
+        0.5725577562791833,
         0.9800103928338197,
-        0.30060732281888
+        0.30060732323271266
       ],
       "pivotY": 0,
       "animations": [
@@ -473,30 +703,53 @@
       "modelPreview": "/models/leaf/avatars/leaf-revolutionary.png",
       "avatarStyle": "flat-cartoon-svg",
       "referenceBasis": "Repository SVG and registered pink character / purple coat / soft drooping cap / black boots / staff; original Leaf author image not obtained. Refined face, tailoring and back are project interpretations.",
-      "sculptVersion": "authored-20261024",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+      "sculptVersion": "phase6-20261202",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
       "originalAuthorImageChecked": false,
-      "generator": "Blender 4.3.2",
+      "generator": "Blender 5.3.0",
       "compressionTool": "glTF Transform 4.5.1; lossless-position Meshopt",
       "sculptStatus": "completed-local-validation",
-      "sourceSha256": "8a7c0075b93684b2111512b276d1f9ec7f1a5a2c5077fc191eb5eece219aee46",
-      "glbSha256": "8f3a61c2bf226fcde1d777670ef2f9245dd6bbe6ad9fed5e4d5e8a3b548cf6e6",
+      "sourceSha256": "816ffe3468aeb65ee6e6b22337876f033376bdf1b1a5329b214bcd81361a42f9",
+      "glbSha256": "71d035faa0c2a67327d5e96a4557e0956d65dcd0ef9ca58cff58f7ad9c7707df",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 45996,
+        "triangles": 3564,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5722830896938993,
+          0.9800103928338197,
+          0.300607313444432
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-revolutionary-economy.glb",
+        "glbSha256": "ee0dcf60d2ab7162e378fd3ee1b927a587747dedee4c478412f1fa3173104032",
+        "reductionPct": 48.332850101478684,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-sole-survivor",
       "node": "toy_leaf-sole-survivor",
       "url": "/models/leaf/leaf-sole-survivor.glb",
-      "bytes": 52444,
-      "triangles": 4976,
+      "bytes": 77176,
+      "triangles": 7788,
       "draws": 1,
       "bounds": [
-        0.5146641438032167,
-        0.9800103762932219,
-        0.2633747367778558
+        0.5895260475478378,
+        0.8274178289132359,
+        0.3575243385113071
       ],
-      "pivotY": 0,
+      "pivotY": -0.00015259254737998596,
       "animations": [
         "idle",
         "move",
@@ -511,33 +764,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / sole-survivor",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: orange survivor, olive helmet, broad striped moustache, grass skirt and spear. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: sun-tanned castaway with layered beard, woven leaves and an outward tilted spear. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-sole-survivor.svg",
       "modelPreview": "/models/leaf/avatars/leaf-sole-survivor.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: orange survivor, olive helmet, broad striped moustache, grass skirt and spear. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: sun-tanned castaway with layered beard, woven leaves and an outward tilted spear. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "6e7175c49237b82155cd0458c7598a3ec7c1e96115ce4776f98778ececb1d7e2",
-      "glbSha256": "4858ade83ef40d507c94eb449dc521295944291d5a83f9a3dcb40c1ca6486ca0",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "a7f4c315205ed2d18766cb3322a6698e326aa7b8a1f244caa4215ecb47fef0f7",
+      "glbSha256": "dac3fc9fa9e83f71ffcada06023027ce85a945ffdba872fdc87493225855408a",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 49952,
+        "triangles": 3920,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5891903439436018,
+          0.8271431623279519,
+          0.35715811639759515
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-sole-survivor-economy.glb",
+        "glbSha256": "b1fb10df892a63a81872199f766dd56d6dde0741d4f4a0e39d700019115f4dc9",
+        "reductionPct": 49.666153055983564,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-sore-loser",
       "node": "toy_leaf-sore-loser",
       "url": "/models/leaf/leaf-sore-loser.glb",
-      "bytes": 46248,
-      "triangles": 3612,
+      "bytes": 56112,
+      "triangles": 5404,
       "draws": 1,
       "bounds": [
-        0.599993887357499,
-        0.8233283605145617,
-        0.4223761711478011
+        0.5898922696615497,
+        0.751152061463233,
+        0.4304025391399884
       ],
       "pivotY": 0,
       "animations": [
@@ -554,33 +830,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / sore-loser",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: orange angry athlete, enormous nose, blue shorts and raised clenched fists. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: stomping sulk with crossed arm, heavy V-brows, a jutting lip and a broken medal. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-sore-loser.svg",
       "modelPreview": "/models/leaf/avatars/leaf-sore-loser.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: orange angry athlete, enormous nose, blue shorts and raised clenched fists. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: stomping sulk with crossed arm, heavy V-brows, a jutting lip and a broken medal. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "c3107ed57bd8d9ef10f822e02efe14c75efde057dc15e133477d20d5fc93fa07",
-      "glbSha256": "305ddb96578b3d066f941f18294c305863a3ef5c20f3db6bd9b44e6c0c6c67f4",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "273b0ed98b4ea06115786e38e9c9837d47dad3f3220506643596b19f88b03dbb",
+      "glbSha256": "b392bfeb720198a468fa4068205d293b2d628868a883afd6a430a75516cf15bb",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 40988,
+        "triangles": 2788,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5896176030762658,
+          0.751152061463233,
+          0.4296395692296848
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-sore-loser-economy.glb",
+        "glbSha256": "0bab002df692f704d3cfc3350d59b2b4fbad35ff4098851ed743f7ec66416dc7",
+        "reductionPct": 48.408586232420426,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-spiteful-spirit",
       "node": "toy_leaf-spiteful-spirit",
       "url": "/models/leaf/leaf-spiteful-spirit.glb",
-      "bytes": 35912,
-      "triangles": 2600,
+      "bytes": 58040,
+      "triangles": 6560,
       "draws": 1,
       "bounds": [
-        0.46479689585643047,
-        0.9800103928338197,
-        0.2990203558458205
+        0.5898922696615497,
+        0.7739494107107909,
+        0.27008880886257514
       ],
       "pivotY": 0,
       "animations": [
@@ -597,33 +896,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / spiteful-spirit",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: orange living flame with multiple curved tips, yellow interior, narrow eyes and jagged red mouth; continuous volumetric flame, no humanoid legs. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: layered haunted flame with asymmetric claws, scowling eyes and a smoky ground plinth. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-spiteful-spirit.svg",
       "modelPreview": "/models/leaf/avatars/leaf-spiteful-spirit.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: orange living flame with multiple curved tips, yellow interior, narrow eyes and jagged red mouth; continuous volumetric flame, no humanoid legs. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: layered haunted flame with asymmetric claws, scowling eyes and a smoky ground plinth. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "95921d6d8ca2c03420c2cebf58a86f39c3c4a1b45e10481489ea1174dc6ce533",
-      "glbSha256": "c513922a9595f86e4caaeebfee6af3f740c2b626dd207eeb9d837ea11b47e132",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "d6faca3b9bff2b2604dc24b00d9c606c33ac321077c67fe94c5c97656b26bbc8",
+      "glbSha256": "e6c288d7f4e4cb2082af0f16c6b993520934466240b6c1f223705dc89722c5bc",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 41580,
+        "triangles": 3382,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5884884182256538,
+          0.7736137070965503,
+          0.26987517929624316
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-spiteful-spirit-economy.glb",
+        "glbSha256": "25553fe78e943f3e2ece4af3f1fc98aa53009c502a32a27170af9831e7fb9ee9",
+        "reductionPct": 48.44512195121952,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-thespian",
       "node": "toy_leaf-thespian",
       "url": "/models/leaf/leaf-thespian.glb",
-      "bytes": 57104,
-      "triangles": 6408,
+      "bytes": 60776,
+      "triangles": 6788,
       "draws": 1,
       "bounds": [
-        0.5831476790673543,
-        0.9800103928338197,
-        0.34400463881344034
+        0.5825067968514345,
+        0.8399914671850555,
+        0.33726004821924493
       ],
       "pivotY": 0,
       "animations": [
@@ -640,33 +962,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / thespian",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: crowned orange stage actor with red cape, white ruff, brown beard and separate blue tragedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: ruffled actor with a plumed beret, hand to heart and raised porcelain comedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-thespian.svg",
       "modelPreview": "/models/leaf/avatars/leaf-thespian.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: crowned orange stage actor with red cape, white ruff, brown beard and separate blue tragedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: ruffled actor with a plumed beret, hand to heart and raised porcelain comedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "28262bd355208126fe6d7bfc675e0261096d35f7ee4bbb6d0ec1b64445c44819",
-      "glbSha256": "0dfd5f80118ea47f0f7f0a9c6873d12e161532c2bd6323c64d256e0e586a080b",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "e0d3d0e412c1bd2701c9f5118d1d6800f58d0505225862c8d08bb58cc52c1500",
+      "glbSha256": "84779bd4f17dec869244bd5863ec47463d957b23e4342659283b28fe3c3c8829",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 44740,
+        "triangles": 3508,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5825067968514345,
+          0.8398693931435134,
+          0.33719901120029294
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-thespian-economy.glb",
+        "glbSha256": "7f635f8f10d3704198deb5200da17affdda99e72d2a75b57afb1f5af14efcda7",
+        "reductionPct": 48.32056570418385,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-toucan",
       "node": "toy_leaf-toucan",
       "url": "/models/leaf/leaf-toucan.glb",
-      "bytes": 45580,
+      "bytes": 44576,
       "triangles": 3744,
       "draws": 1,
       "bounds": [
-        0.3098239082003235,
-        0.7057710409458858,
-        0.5999938962981048
+        0.304574724570452,
+        0.6938993415644126,
+        0.5898922696615497
       ],
       "pivotY": 0,
       "animations": [
@@ -688,28 +1033,51 @@
       "avatar": "/avatars/leaf/leaf-toucan.svg",
       "modelPreview": "/models/leaf/avatars/leaf-toucan.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: pink toucan, yellow face patch, oversized blue beak with orange tip, dark feet and folded wings. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "41e7b2f58405e88a03b7e18f98ad5735edfaeb5ceeeb4454bd4afdfaf7d0f1ed",
-      "glbSha256": "3393de2dba4b4ef6fe513b46764a9657a4da956c23b60edab78cecfcc4238e0b",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "6e69db318fb4d90d22d120c3be2126cc17a636bc21ddca9352a34d8522f6d85c",
+      "glbSha256": "791a32de8528ea4de2d6ad8326041e69af9b7db0e6c60453c9f3de0361a2c404",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 34796,
+        "triangles": 1932,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.304574724570452,
+          0.6938993622548348,
+          0.5897701956236456
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-toucan-economy.glb",
+        "glbSha256": "268703f4f9d8afe64a3cea6ec361ddca09d54652827843864ac3a7b84fc5bb7d",
+        "reductionPct": 48.39743589743589,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-triangle-man",
       "node": "toy_leaf-triangle-man",
       "url": "/models/leaf/leaf-triangle-man.glb",
-      "bytes": 36252,
-      "triangles": 2788,
+      "bytes": 48380,
+      "triangles": 4624,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.8987395996771808,
-        0.24549089388302073
+        0.5899227881710257,
+        0.6866053978298012,
+        0.20032349948382167
       ],
       "pivotY": 0,
       "animations": [
@@ -726,33 +1094,56 @@
       "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
       "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / triangle-man",
       "referenceDate": "2026-10-24",
-      "recognition": "Repository SVG actually viewed; registered traits: solid yellow triangular prism, green reverse/sides, pink bow tie, short limbs and black shoes. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "recognition": "Repository SVG actually viewed; registered traits: thick yellow delta with green reverse, asymmetric arms, patch pocket and held ruler. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
       "avatar": "/avatars/leaf/leaf-triangle-man.svg",
       "modelPreview": "/models/leaf/avatars/leaf-triangle-man.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
-      "referenceBasis": "Repository SVG actually viewed; registered traits: solid yellow triangular prism, green reverse/sides, pink bow tie, short limbs and black shoes. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
+      "referenceBasis": "Repository SVG actually viewed; registered traits: thick yellow delta with green reverse, asymmetric arms, patch pocket and held ruler. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "b66036ff4a06f1679a0a86c29fc4cf1f365a38441964200b6c7a1cceee6c0652",
-      "glbSha256": "f54a7bb83c7c4376821b55a1af11e0615ffa34e93c3c711ef14bf8123554845f",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "b11dfb5deba06a6530b5899c731ebf7fab551820139a2c264e8a5129c393814d",
+      "glbSha256": "c4e9e8422b14be323de181423c48a943a508bea0231f5f77e09b42a9830f89f9",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 35232,
+        "triangles": 2376,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5897701956236457,
+          0.6866054183211423,
+          0.19983520333038665
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-triangle-man-economy.glb",
+        "glbSha256": "53367ac74deec80e6b8f45fdc932273374e6c472efefef2fcc2a44f29a77b00c",
+        "reductionPct": 48.615916955017305,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     },
     {
       "id": "leaf-zombie",
       "node": "toy_leaf-zombie",
       "url": "/models/leaf/leaf-zombie.glb",
-      "bytes": 54084,
+      "bytes": 53768,
       "triangles": 5496,
       "draws": 1,
       "bounds": [
-        0.5999938962981048,
-        0.9115268555287135,
-        0.3297219763786737
+        0.5899227881710257,
+        0.8962065633151826,
+        0.3241370891445662
       ],
       "pivotY": 0,
       "animations": [
@@ -774,23 +1165,49 @@
       "avatar": "/avatars/leaf/leaf-zombie.svg",
       "modelPreview": "/models/leaf/avatars/leaf-zombie.png",
       "avatarStyle": "flat-cartoon-svg",
-      "generator": "Blender 4.3.2",
-      "sculptVersion": "authored-20261024",
+      "generator": "Blender 5.3.0",
+      "sculptVersion": "phase6-20261202",
       "referenceBasis": "Repository SVG actually viewed; registered traits: green zombie, exposed pink brain patch, torn blue shirt, brown trousers, uneven teeth and outstretched hands. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
       "originalAuthorImageChecked": false,
       "sculptStatus": "completed-local-validation",
-      "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-      "sourceSha256": "5b13c93482240fe2466ce228d94475002b6177d9ffc8c595a9938eecb30c47c1",
-      "glbSha256": "78668fd2743825f3d7c980ac3064274380ed101090a558e0d96245b119b4c6e2",
+      "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+      "sourceSha256": "13bb6b2a8b498421ceb10aadfb08fada04fdb048908a8e1825fbd11ab6d2764b",
+      "glbSha256": "32293749385cdc658b319259c3aec9a3a0e6d7d67a8f32a3b1f63cc29349dfee",
       "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-      "assetVersion": "authored-sculpt-final-20261024"
+      "assetVersion": "phase6-20261202",
+      "modelPreviewVersion": "authored-sculpt-final-20261024",
+      "economy": {
+        "bytes": 40048,
+        "triangles": 2834,
+        "draws": 1,
+        "bones": 5,
+        "bounds": [
+          0.5895565660573138,
+          0.8962065633151826,
+          0.3241370891445662
+        ],
+        "pivotY": 0,
+        "url": "/models/leaf/leaf-zombie-economy.glb",
+        "glbSha256": "d60a65e434f0a44bdb315014092e30ab8d2b8abcda793384b162c7963348c787",
+        "reductionPct": 48.435225618631726,
+        "animations": [
+          "idle",
+          "move",
+          "skill",
+          "fall",
+          "recover"
+        ]
+      }
     }
   ],
-  "totalBytes": 908024,
-  "totalTriangles": 83434,
-  "bytes": 908024,
+  "totalBytes": 1014300,
+  "totalTriangles": 98392,
+  "bytes": 1014300,
   "materialCount": 1,
   "textureCount": 0,
   "animationMethod": "Five independent local skeletal clips; game owns route position and fall/recovery orientation",
-  "referenceStatus": "Repository SVG and registered recognition traits; original author gamepiece archive not obtained for this rebuild; unseen volumes are project interpretations"
+  "referenceStatus": "Repository SVG and registered recognition traits; original author gamepiece archive not obtained for this rebuild; unseen volumes are project interpretations",
+  "assetVersion": "phase6-20261202",
+  "totalEconomyBytes": 732652,
+  "totalEconomyTriangles": 50592
 }

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Color, Group, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { DioramaStadium } from './DioramaStadium.js';
+import { validateSceneAssemblyContract } from './environment/map-assembly.js';
 import { StudioLightingV7 } from './StudioLightingV7.js';
 import { ToyCharacter } from './ToyCharacter.js';
 import { boardBounds, boardPoint } from './math.js';
@@ -23,8 +24,10 @@ interface Props {
   onUnavailable: () => void;
   onReady: () => void;
 }
-const extent = boardBounds('mild');
-const finish = boardPoint(30, false);
+const homeTrack = 'mild';
+const homeAssembly = validateSceneAssemblyContract(homeTrack, 'home');
+const extent = boardBounds(homeTrack);
+const finish = boardPoint(30, false, homeTrack);
 const confettiColors = ['#f44735', '#ffda27', '#254de4', '#b5d66b', '#f6a8d0'];
 const particleCount = 65;
 const compactQuery = '(max-width: 640px)';
@@ -97,7 +100,7 @@ function Runner({ index, frame, dragged, characterId, paused, reduceMotion, lowQ
       <ringGeometry args={[.35, .46, 24]} /><meshBasicMaterial ref={halo} color={initial.color} transparent depthWrite={false} />
     </mesh>
     <ToyCharacter characterId={characterId} color={initial.color} lowQuality={lowQuality} castShadow={!lowQuality}
-      animation={animation} paused={paused || reduceMotion} motionEnabled={!reduceMotion} />
+      animation={animation === 'skill' ? 'cast' : animation} paused={paused || reduceMotion} motionEnabled={!reduceMotion} />
     <mesh position-y={.72} onPointerOver={event => { event.stopPropagation(); onHover(characterId); }}
       onPointerOut={() => onHover(null)} onClick={event => {
         event.stopPropagation();
@@ -248,8 +251,8 @@ export default function HomeStage3D(props: Props) {
   return <Canvas className="home-stage-canvas" shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]}
     gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }}
     frameloop={paused || reduceMotion ? 'demand' : 'always'} camera={{ fov: compact ? 42 : 34, near: .2, far: 160 }}>
-    <StudioLightingV7 compact={compact} lowQuality={lowQuality} mode="day" stadiumLights={false} boardExtent={extent} />
-    <DioramaStadium environmentReady={false} compact={false} labelCompact={compact} track="mild" lowQuality={lowQuality} racers={[]} showTallDecor={true} />
+    {homeAssembly.lightingRig === 'studio-day' && <StudioLightingV7 compact={compact} lowQuality={lowQuality} mode="day" stadiumLights={false} boardExtent={extent} />}
+    {(homeAssembly.stadiumBuilder === 'diorama' || homeAssembly.fallbackStadium === 'diorama') && <DioramaStadium environmentReady={false} compact={false} labelCompact={compact} track={homeTrack} lowQuality={lowQuality} racers={[]} showTallDecor={true} />}
     <Performance {...props} reduceMotion={reduceMotion} layout={layout} />
   </Canvas>;
 }

@@ -3,13 +3,13 @@
   "node": "toy_party-pooper",
   "url": "/models/second-wind/party-pooper.glb",
   "avatar": "/avatars/second-wind/party-pooper.svg",
-  "bytes": 66440,
+  "bytes": 67456,
   "triangles": 6944,
   "draws": 1,
   "bounds": [
     0.554887539292581,
     0.9800103928338197,
-    0.35895871380558053
+    0.35898923113267733
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: grumpy yellow cat in pink/green pajamas and drooping nightcap holding a tall candle. Static flame has no new gameplay or random effect.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "a8b2e2a352f00831aed50e046e14b1fcc5b7819b9c19d883016d0ee48f1eafae",
-  "glbSha256": "912d951d04bc86ab2b8d29c3b31d163f03261ed256a2ef6afb638bc740839509",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "3b951a4d75cff9c4717e41063dbbaf12d832d3e89f067c3124e3b97226afe703",
+  "glbSha256": "b53addc6026c5d884a2dedcbb1b024d94d41e1b3a75a557de9827071362d4f2b",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 46004,
+    "triangles": 3586,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5548875475610496,
+      0.9800103928338197,
+      0.35898923113267733
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/party-pooper-economy.glb",
+    "glbSha256": "7ff32ec81137a3239cf41d31492dd696d0b7477028b4fe25803cace8c7e4c958",
+    "reductionPct": 48.35829493087558,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

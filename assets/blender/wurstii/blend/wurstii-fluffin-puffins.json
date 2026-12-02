@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-fluffin-puffins.glb",
   "portrait": "/avatars/wurstii/wurstii-fluffin-puffins.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-fluffin-puffins.blend",
-  "bytes": 76272,
+  "bytes": 71768,
   "triangles": 6760,
   "draws": 1,
   "bounds": [
-    0.599993887357499,
-    0.5125583601597955,
-    0.47938474918421387
+    0.5899227837757584,
+    0.5039216368548521,
+    0.47132786255618264
   ],
   "animations": [
     "idle",
@@ -24,19 +24,42 @@
   "avatar": "/avatars/wurstii/wurstii-fluffin-puffins.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "pivotY": 0,
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "pivotY": -8.007274784060966e-09,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Fluffin/Huffin Puffins bird group: one larger white-headed bird with yellow belly and three complete small companions; never reduced to one generic bird. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "7c2700e0a859b2e6b0b1bd5cbde14b894fd9a0e67b8025ca2aa03933963104f8",
-  "glbSha256": "de4dbde332841d439abc4cdc958f832a306f329473e71b4832870931ff34aabd",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "3ee5805626eb7aa0437aae6a4cbb141c7a77d10893aca733f0d41a7a7396dd49",
+  "glbSha256": "5805da5d4c283ea863df947e1d61c435410c9c56eeab29489c2f2bcde76644f6",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Fluffin/Huffin Puffins bird group: one larger white-headed bird with yellow belly and three complete small companions; never reduced to one generic bird. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 47804,
+    "triangles": 3464,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899228057520949,
+      0.5027314148701915,
+      0.4712057886739689
+    ],
+    "pivotY": -8.007274784060966e-09,
+    "url": "/models/wurstii/wurstii-fluffin-puffins-economy.glb",
+    "glbSha256": "bf29d6eea1831389b5f7175faa4fed5137b245c17a0480b2dcd7d5120cfaf9a4",
+    "reductionPct": 48.75739644970414,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

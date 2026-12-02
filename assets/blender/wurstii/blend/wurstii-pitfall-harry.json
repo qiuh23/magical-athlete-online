@@ -5,7 +5,7 @@
   "model": "/models/wurstii/wurstii-pitfall-harry.glb",
   "portrait": "/avatars/wurstii/wurstii-pitfall-harry.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-pitfall-harry.blend",
-  "bytes": 53596,
+  "bytes": 53060,
   "triangles": 4480,
   "draws": 1,
   "bounds": [
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-pitfall-harry.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Pitfall Harry card-specific turquoise hat/clothes, blue footwear and pale face/arms. Side/back inferred, no unrelated whip or jungle props added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "edd1b7318afe11de46e115175e138174d39f7a8bc44706f3dd037b1b53703211",
-  "glbSha256": "0ca6ab8895fdeb7fb2ff7420927d363f9b3b754694a3953e8588905bbf670882",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "30256d9b520fef91cfc6d94e4a90c02d5a554ca2cd17f7639bf507a924bb380e",
+  "glbSha256": "7098d65a007bbe64a80c0d79f4871239cf667aba794b039ce31c02125514fe7c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Pitfall Harry card-specific turquoise hat/clothes, blue footwear and pale face/arms. Side/back inferred, no unrelated whip or jungle props added. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 41612,
+    "triangles": 2308,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.4508804589983825,
+      0.9800103928338197,
+      0.284005253401995
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-pitfall-harry-economy.glb",
+    "glbSha256": "9b08eb2b75c31434600ece88c0a389a91cff1d71100e018bc86d3401bd7118df",
+    "reductionPct": 48.48214285714286,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

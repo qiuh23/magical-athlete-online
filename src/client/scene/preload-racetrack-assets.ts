@@ -1,7 +1,8 @@
 import './asset-loading.js';
 import { useGLTF } from '@react-three/drei';
 import type { TrackId } from '../../shared/tracks.js';
-import { COMMON_ASSETS, environmentUrl, mapEnvironmentAssets } from './environment/layout.js';
+import { environmentUrl } from './environment/layout.js';
+import { COMMON_ASSETS, getMapAssembly } from './environment/map-assembly.js';
 import { FLOODLIGHT_ASSETS, floodlightUrl } from './environment/floodlights.js';
 import { DISPLAY_URLS, fullCoveragePlacements } from './environment/full-coverage.js';
 import { mechanismPadUrl } from './mechanisms/models.js';
@@ -14,7 +15,8 @@ export type RacetrackAssetGroup = string | string[];
 export function racetrackAssetGroups(track: TrackId, lowQuality: boolean, search: string): RacetrackAssetGroup[] {
   const query = new URLSearchParams(search);
   if (query.get('environment') !== '1') return [];
-  const groups: RacetrackAssetGroup[] = [COMMON_ASSETS.map(environmentUrl), mapEnvironmentAssets(track).map(environmentUrl), FLOODLIGHT_ASSETS.map(floodlightUrl)];
+  const urls = getMapAssembly(track).preloadAssets.map(environmentUrl);
+  const groups: RacetrackAssetGroup[] = [urls.slice(0, COMMON_ASSETS.length), urls.slice(COMMON_ASSETS.length), FLOODLIGHT_ASSETS.map(floodlightUrl)];
   if (query.get('mechanisms') === '1') {
     groups.push(mechanismPadUrl(lowQuality));
     for (const variant of new Set(fullCoveragePlacements(track).map(p => p.variant))) groups.push(DISPLAY_URLS[variant]);

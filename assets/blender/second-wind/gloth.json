@@ -3,15 +3,15 @@
   "node": "toy_gloth",
   "url": "/models/second-wind/gloth.glb",
   "avatar": "/avatars/second-wind/gloth.svg",
-  "bytes": 46428,
+  "bytes": 47552,
   "triangles": 3934,
   "draws": 1,
   "bounds": [
-    0.5963316751609852,
-    0.9800103934385633,
-    0.36548966676143213
+    0.5899227881710257,
+    0.9678029900857114,
+    0.36094241673052063
   ],
-  "pivotY": 0,
+  "pivotY": -1.4060995848865553e-09,
   "animations": [
     "idle",
     "move",
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "long",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: pale gothic sloth/panda face, black hair and robe, purple nose/collar and very long raised purple claws. Body and hidden hair back rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "41e87990cfd6cef4ca387a588f7487bc642a1e8b2c7adfab9886b53362e4323a",
-  "glbSha256": "6caa5e5e43a9406c17825294a8406602817fb5a694db5a4eac09cf5ffcee805f",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "0cfa16637470eb01cc281e68e76b14c6261675534c8d099b5072bc20adae9688",
+  "glbSha256": "192e5d32980641132744a931dc53b9c365ea232c7781c4590b08f2c8e7979a8f",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 36600,
+    "triangles": 2018,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.9678029905621389,
+      0.3609424223295409
+    ],
+    "pivotY": -1.882527096704075e-09,
+    "url": "/models/second-wind/gloth-economy.glb",
+    "glbSha256": "bbe202ca03813c20924df3796b8ae37b0493633f3be5a0b6e0d85dd1600dabb0",
+    "reductionPct": 48.70360955770209,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

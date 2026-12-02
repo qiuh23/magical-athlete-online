@@ -3,13 +3,13 @@
   "node": "toy_show-off",
   "url": "/models/second-wind/show-off.glb",
   "avatar": "/avatars/second-wind/show-off.svg",
-  "bytes": 58064,
+  "bytes": 58984,
   "triangles": 4428,
   "draws": 1,
   "bounds": [
     0.5465254676961577,
     0.9800103928338197,
-    0.4986724448377941
+    0.49870296334727016
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 9,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: violet circus elephant, pink skates/hat, green skate wheels and tall cyan/yellow chair. Full chair back/legs and elephant grip/body depth reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "96806344e2d18f38a02ea348b96413c3bb8bd6239444eacb5cc83b03e57b0f8f",
-  "glbSha256": "55109463c47bb39f1a9b6e1edb543dfdc00d0a264b996644765ad43e698d5085",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "7f756be7e8ab3ec6f20686d3f1006047ad23810c6ba724bece4d15fa1a2b81dd",
+  "glbSha256": "3a5a8f1115dc8043ae4c731bed7458a0382be3435c45c39867d0587ad924d491",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 48084,
+    "triangles": 2276,
+    "draws": 1,
+    "bones": 9,
+    "bounds": [
+      0.5448164311655018,
+      0.9800103928338197,
+      0.49870296334727016
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/show-off-economy.glb",
+    "glbSha256": "d7c9bd45294e2f7971325a0ec7be6e4302267b034b25f4e601257ba2580956e3",
+    "reductionPct": 48.59981933152665,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

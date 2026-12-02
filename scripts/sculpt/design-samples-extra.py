@@ -1,13 +1,17 @@
 # Per-character authored designs. Uses the construction helpers from build-samples.py.
 def kraken():
  mantle=loft('pink',[(0,.08,0,.11,.09),(0,.17,0,.18,.14),(0,.32,-.01,.18,.15),(0,.49,-.03,.14,.13),(0,.66,-.06,.075,.075),(0,.76,-.08,.008,.012)],'tapered-squid-mantle',24)
+ tag_part(mantle,material_tier=MAT_TIER_SATIN)
  # Eight different curled arms: broad roots merge at the mantle, tapered tips curl independently.
  for i in range(8):
-  a=i*math.pi/4+math.pi/8;dx,dz=math.cos(a),math.sin(a);height=.28+(i%3)*.07
+  a=(i+.5)*math.pi/4;dx,dz=math.cos(a),math.sin(a);height=.21+(i%3)*.075 if dz<.7 else .195
   pts=[(dx*.11,.15,dz*.09),(dx*.25,.045,dz*.19),(dx*.32,.16,dz*.25),(dx*.31,height,dz*.23),(dx*.23,height+.045,dz*.18),(dx*.21,height-.015,dz*.15)]
-  L('pink',pts,.035,'curl-arm-'+str(i),taper=[1.6,1.4,1,.65,.40,.05])
+  tag_part(L('pink',pts,.031,'curl-arm-'+str(i),taper=[1.55,1.25,1,.65,.40,.09]),material_tier=MAT_TIER_SATIN,preserve_detail=True)
   for j in [1,2,3]:
-   x,y,z=pts[j];O('violet',(x,y+.014,z),(.018,.009,.018),'suction-'+str(i)+'-'+str(j))
+   x,y,z=pts[j];offset=[0,.035,.025,.017][j];tag_part(O('violet',(x+dx*offset,y+.007,z+dz*offset),(.017,.013,.016),'suction-'+str(i)+'-'+str(j)),material_tier=MAT_TIER_GLOSSY,preserve_detail=True)
+ tag_part(K('brown',(0,.177,.143),.008,.032,.043,'beak'),material_tier=MAT_TIER_GLOSSY)
+ for d in [-1,1]:
+  tag_part(L('orange',[(0,.59,-.05),(d*.044,.69,-.057),(d*.077,.735,-.059)],.019,'coral-crest',taper=[1,1,.15]),material_tier=MAT_TIER_MATTE)
  for x in [-.065,.065]:eye(x,.22,.135,.040,pupilx=-.008 if x>0 else .008)
  for d in [-1,1]:L('pink',[(d*.025,.272,.144),(d*.065,.285,.138),(d*.10,.26,.12)],.020,'mantle-brow')
  return 'Retrieved and viewed registered Kraken card image: pink tapered mantle, eight curled arms, low-set expressive eyes. Cream shape in background is not a body horn. Back/underside and poses inferred.'

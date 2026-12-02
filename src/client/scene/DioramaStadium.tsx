@@ -11,6 +11,7 @@ import { buildTileOverlay, drawSpecialTile, specialTileTexture, tileLabelTexture
 import { tileLabelAtlasCellSize } from './environment/tile-finish.js';
 import { CarnivalDetails } from './CarnivalDetails.js';
 import { TopologyStadium } from './TopologyStadium.js';
+import { getMapAssembly } from './environment/map-assembly.js';
 import { StadiumAssets, StadiumModel, StadiumDecor } from './stadium/StadiumAssets.js';
 import { isClassicStadium, stadiumTileAsset, type StadiumModels } from './stadium/models.js';
 
@@ -345,7 +346,7 @@ function LawnDetails({lowQuality,kit}:{lowQuality:boolean;kit:Kit}) {
 export function DioramaStadium({ compact, labelCompact, track, reversed = false, lowQuality, beat, racers, showTallDecor = false, environmentReady = false }: { compact: boolean; labelCompact?: boolean; track: RoomView['track']; reversed?: boolean; lowQuality: boolean; beat?: PresentationBeat; racers: Racer[]; showTallDecor?: boolean; environmentReady?:boolean }) {
   const triggered = new Set(beat?.motions.map(motion => motion.to) ?? []);
   if (beat && ['score', 'trip'].includes(beat.kind)) for (const racer of racers) if (beat.targets.includes(racer.id) || beat.source === racer.id) triggered.add(racer.position);
-  if (TRACKS[track].nodes) return <TopologyStadium {...{ track, compact, labelCompact, triggered, lowQuality, environmentReady }} />;
+  if (getMapAssembly(track).sceneContract.stadiumBuilder === 'topology') return <TopologyStadium {...{ track, compact, labelCompact, triggered, lowQuality, environmentReady }} />;
   return <ClassicDiorama {...{compact,labelCompact,track,reversed,lowQuality,triggered,showTallDecor,environmentReady}}/>;
 }
 function ClassicDiorama({compact,labelCompact,track,reversed,lowQuality,triggered,showTallDecor,environmentReady}:{compact:boolean;labelCompact?:boolean;track:RoomView['track'];reversed:boolean;lowQuality:boolean;triggered:Set<number>;showTallDecor:boolean;environmentReady:boolean}) {

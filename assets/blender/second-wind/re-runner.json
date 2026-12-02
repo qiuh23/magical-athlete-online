@@ -3,13 +3,13 @@
   "node": "toy_re-runner",
   "url": "/models/second-wind/re-runner.glb",
   "avatar": "/avatars/second-wind/re-runner.svg",
-  "bytes": 49504,
+  "bytes": 50640,
   "triangles": 5764,
   "draws": 1,
   "bounds": [
-    0.5935239722891934,
-    0.9800103928338197,
-    0.342356644403248
+    0.5899227881710257,
+    0.9740592833086432,
+    0.3403119032087625
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: veteran runner with grey curly hair, purple sweatband, pink/yellow tracksuit and orange skin. One actual runner sculpt; illustrated motion echoes are not extra racers.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "c2a5412c633fc6c005fe9922c0aac0b6bcd8113b126e215996840b04b0b4fec7",
-  "glbSha256": "680bc5c52450e0e7701b6b2c1889596b4446e239b14de292950a8b36b72c4163",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "bd2b39d6b2850667e2ba9ba44f4b899ae41ea8222b81fb6563ee974e5eceb712",
+  "glbSha256": "8655b492abb25058f9ed8f724b619636ec0d8689b85056d302cf4fe334798281",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 39296,
+    "triangles": 2974,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898007141331217,
+      0.9740592833086432,
+      0.3403119032087625
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/re-runner-economy.glb",
+    "glbSha256": "d6e0c0a280e56d5165dd7fc90fc813fa3ec684040216b903fd6eba2660845158",
+    "reductionPct": 48.40388619014573,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

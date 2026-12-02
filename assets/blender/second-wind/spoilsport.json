@@ -3,13 +3,13 @@
   "node": "toy_spoilsport",
   "url": "/models/second-wind/spoilsport.glb",
   "avatar": "/avatars/second-wind/spoilsport.svg",
-  "bytes": 73392,
+  "bytes": 75040,
   "triangles": 7234,
   "draws": 1,
   "bounds": [
     0.5549485928502893,
     0.9800103928338197,
-    0.48414563432721947
+    0.48411511581774347
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: pink sobbing pig, wide snout, upturned brows, curled tail and physical blue tears. Tears follow the actual sculpt surface, not particles or rule state.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "b5b94bd7b209ce15440a0c056a78f466ff47c53130f8718de1736ae532b339b0",
-  "glbSha256": "8bd676a93787bed8698d3f9e21fa422c049bd8fba66bd3c69112e400c8a45523",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "881a724e07bc2a4a52c046da2a85a8e0b86ad0546152054380c5252fec039c9d",
+  "glbSha256": "c54ed7b1daa308d7825f139fd86899287e17fbd3709abe88ac132ad71ddfffba",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 50028,
+    "triangles": 3754,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5532395562687002,
+      0.9800103928338197,
+      0.4840845973082675
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/spoilsport-economy.glb",
+    "glbSha256": "5c41b6dac8508e081a5ac2c17626028ce77aa888409549dbf84ceb65994a05d2",
+    "reductionPct": 48.1061653303843,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

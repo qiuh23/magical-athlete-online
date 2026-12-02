@@ -2,13 +2,13 @@
   "id": "leaf-kangaroo",
   "node": "toy_leaf-kangaroo",
   "url": "/models/leaf/leaf-kangaroo.glb",
-  "bytes": 47544,
+  "bytes": 48044,
   "triangles": 3796,
   "draws": 1,
   "bounds": [
-    0.4448988332125245,
+    0.4448988320818744,
     0.9800103928338197,
-    0.5491500595110935
+    0.5491195410016174
   ],
   "pivotY": 0,
   "animations": [
@@ -30,14 +30,37 @@
   "avatar": "/avatars/leaf/leaf-kangaroo.svg",
   "modelPreview": "/models/leaf/avatars/leaf-kangaroo.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Repository SVG actually viewed; registered traits: orange kangaroo with long upright ears, cream pouch, powerful haunches, long feet and support tail. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "4b3ff32655b1baac78484a37620fbdcaa9b2ae0dde2bfbfb46d35efdf835ea1d",
-  "glbSha256": "293ef3bbd966e399ad10dceba78594c309faacba9b9717ffd0e224234600e3a1",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "3da143e57a4baf3268d8d89c9da2e693f76544837c4755b38148119533a250db",
+  "glbSha256": "c7d681e8110b6e22e9113d02ae3ec8184304dd68d6cc3206f9a563b118f95f26",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 35796,
+    "triangles": 1952,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.4448988320818744,
+      0.9800103928338197,
+      0.5457625049592578
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-kangaroo-economy.glb",
+    "glbSha256": "e7ace43a014e074334cac6ef5a02fc6780457f59e66f59ccc4c156454ebdc9c7",
+    "reductionPct": 48.57744994731296,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -2,13 +2,13 @@
   "id": "leaf-thespian",
   "node": "toy_leaf-thespian",
   "url": "/models/leaf/leaf-thespian.glb",
-  "bytes": 57104,
-  "triangles": 6408,
+  "bytes": 60776,
+  "triangles": 6788,
   "draws": 1,
   "bounds": [
-    0.5831476790673543,
-    0.9800103928338197,
-    0.34400463881344034
+    0.5825067968514345,
+    0.8399914671850555,
+    0.33726004821924493
   ],
   "pivotY": 0,
   "animations": [
@@ -25,19 +25,42 @@
   "reference": "https://boardgamegeek.com/filepage/327878/leafs-fan-expansion-for-magical-athlete",
   "referenceFile": "PNG_Images_-_Leaf's_Fan_Expansion.zip / Gamepiece images / thespian",
   "referenceDate": "2026-10-24",
-  "recognition": "Repository SVG actually viewed; registered traits: crowned orange stage actor with red cape, white ruff, brown beard and separate blue tragedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+  "recognition": "Repository SVG actually viewed; registered traits: ruffled actor with a plumed beret, hand to heart and raised porcelain comedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/leaf/leaf-thespian.svg",
   "modelPreview": "/models/leaf/avatars/leaf-thespian.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "Repository SVG actually viewed; registered traits: crowned orange stage actor with red cape, white ruff, brown beard and separate blue tragedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Repository SVG actually viewed; registered traits: ruffled actor with a plumed beret, hand to heart and raised porcelain comedy mask. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "28262bd355208126fe6d7bfc675e0261096d35f7ee4bbb6d0ec1b64445c44819",
-  "glbSha256": "0dfd5f80118ea47f0f7f0a9c6873d12e161532c2bd6323c64d256e0e586a080b",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "e0d3d0e412c1bd2701c9f5118d1d6800f58d0505225862c8d08bb58cc52c1500",
+  "glbSha256": "84779bd4f17dec869244bd5863ec47463d957b23e4342659283b28fe3c3c8829",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 44740,
+    "triangles": 3508,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5825067968514345,
+      0.8398693931435134,
+      0.33719901120029294
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-thespian-economy.glb",
+    "glbSha256": "7f635f8f10d3704198deb5200da17affdda99e72d2a75b57afb1f5af14efcda7",
+    "reductionPct": 48.32056570418385,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -2,13 +2,13 @@
   "id": "extra-mile-doctor-dice",
   "node": "toy_extra-mile-doctor-dice",
   "url": "/models/extra-mile/extra-mile-doctor-dice.glb",
-  "bytes": 50344,
-  "triangles": 4980,
+  "bytes": 66612,
+  "triangles": 7794,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8273873104037599,
-    0.32776879665634545
+    0.5899227881710257,
+    0.6772057103712165,
+    0.34510330515457627
   ],
   "pivotY": 0,
   "animations": [
@@ -24,19 +24,42 @@
   "referenceChecked": true,
   "reference": "https://johnnlds.github.io/Magical-Athlete-Racers/ExtraMile.pdf",
   "referenceDate": "2026-10-24",
-  "recognition": "ExtraMile.pdf viewed: white die doctor, black pips, blue limbs, silver head mirror and stethoscope. Distinct hard body and softly bevelled corners; pips are not extra eyes.",
+  "recognition": "Ivory dice doctor sculpt with true recessed pips, an open lab coat, hinged mirror and a red-cross satchel.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/extra-mile/extra-mile-doctor-dice.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-doctor-dice.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "ExtraMile.pdf viewed: white die doctor, black pips, blue limbs, silver head mirror and stethoscope. Distinct hard body and softly bevelled corners; pips are not extra eyes.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Ivory dice doctor sculpt with true recessed pips, an open lab coat, hinged mirror and a red-cross satchel.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "5512ec45d09dd0d6a1da5c9c73efd121a654249f702b6a19920dacc9b1cfc5a2",
-  "glbSha256": "eeb1a778c9b0684a8d677ae2b93163e4a038390888fe54cac3737167012368ac",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "e939521d114648a93eed84b64308a4a4935bd0cb883ea266151bd5648371e818",
+  "glbSha256": "053d6b67954209abfce7e2a9774dcf4b1d4636d2a70bf44c82726f4bf32e7235",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 44720,
+    "triangles": 3948,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.586260567033906,
+      0.6772057103712165,
+      0.3426618243964965
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-doctor-dice-economy.glb",
+    "glbSha256": "dbbb3c72abdea40614645af1dd1217f98bcf496614f64f5db59aa3c23647edc4",
+    "reductionPct": 49.345650500384906,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

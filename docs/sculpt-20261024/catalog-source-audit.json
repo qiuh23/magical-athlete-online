@@ -1,13 +1,13 @@
 [
   {
     "source": "assets/blender/toy-racers.blend",
-    "sourceSha256": "a1aacba5d21ce1e769418f82c1c747d67b13811c83af8a1dcf88ab005e05f4f1",
-    "openedWith": "Blender 5.2.3 LTS Release Candidate",
+    "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
+    "openedWith": "Blender 5.3.0",
     "rootCount": 36,
     "models": [
       {
         "id": "alchemist",
-        "triangles": 7272,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 24
       },
@@ -19,97 +19,97 @@
       },
       {
         "id": "banana",
-        "triangles": 3400,
+        "triangles": 3744,
         "bones": 5,
-        "editableParts": 17
+        "editableParts": 16
       },
       {
         "id": "blimp",
-        "triangles": 3738,
+        "triangles": 3942,
         "bones": 5,
-        "editableParts": 18
+        "editableParts": 26
       },
       {
         "id": "centaur",
-        "triangles": 5496,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 22
       },
       {
         "id": "cheerleader",
-        "triangles": 5468,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 35
       },
       {
         "id": "coach",
-        "triangles": 8458,
+        "triangles": 3944,
         "bones": 7,
         "editableParts": 37
       },
       {
         "id": "copycat",
-        "triangles": 6346,
+        "triangles": 3944,
         "bones": 5,
-        "editableParts": 54
+        "editableParts": 46
       },
       {
         "id": "dicemonger",
-        "triangles": 7226,
+        "triangles": 3940,
         "bones": 5,
         "editableParts": 45
       },
       {
         "id": "duelist",
-        "triangles": 5736,
+        "triangles": 3942,
         "bones": 5,
         "editableParts": 22
       },
       {
         "id": "egg",
-        "triangles": 4868,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 16
       },
       {
         "id": "flip-flop",
-        "triangles": 4324,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 15
       },
       {
         "id": "genius",
-        "triangles": 9294,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 38
       },
       {
         "id": "gunk",
-        "triangles": 6080,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 12
       },
       {
         "id": "hare",
-        "triangles": 6256,
+        "triangles": 3942,
         "bones": 7,
-        "editableParts": 24
+        "editableParts": 22
       },
       {
         "id": "heckler",
-        "triangles": 6430,
+        "triangles": 3942,
         "bones": 5,
         "editableParts": 30
       },
       {
         "id": "huge-baby",
-        "triangles": 5082,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 20
       },
       {
         "id": "hypnotist",
-        "triangles": 8928,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 20
       },
@@ -121,85 +121,85 @@
       },
       {
         "id": "lackey",
-        "triangles": 4618,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 15
       },
       {
         "id": "leaptoad",
-        "triangles": 4622,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 18
       },
       {
         "id": "legs",
-        "triangles": 5004,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 19
       },
       {
         "id": "lovable-loser",
-        "triangles": 9296,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 19
       },
       {
         "id": "magician",
-        "triangles": 6112,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 26
       },
       {
         "id": "mastermind",
-        "triangles": 6202,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 19
       },
       {
         "id": "mouth",
-        "triangles": 6370,
+        "triangles": 3948,
         "bones": 5,
         "editableParts": 29
       },
       {
         "id": "party-animal",
-        "triangles": 5830,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 20
       },
       {
         "id": "rocket-scientist",
-        "triangles": 5280,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 19
       },
       {
         "id": "romantic",
-        "triangles": 6226,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 28
       },
       {
         "id": "scoocher",
-        "triangles": 4606,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 16
       },
       {
         "id": "sisyphus",
-        "triangles": 4676,
+        "triangles": 3944,
         "bones": 5,
         "editableParts": 22
       },
       {
         "id": "skipper",
-        "triangles": 6184,
+        "triangles": 3942,
         "bones": 5,
         "editableParts": 20
       },
       {
         "id": "stickler",
-        "triangles": 4686,
+        "triangles": 3946,
         "bones": 5,
         "editableParts": 22
       },
@@ -211,23 +211,23 @@
       },
       {
         "id": "third-wheel",
-        "triangles": 5854,
+        "triangles": 3944,
         "bones": 6,
         "editableParts": 27
       },
       {
         "id": "twin",
-        "triangles": 4984,
+        "triangles": 3942,
         "bones": 5,
-        "editableParts": 26
+        "editableParts": 28
       }
     ],
     "passed": true
   },
   {
     "source": "assets/blender/second-wind.blend",
-    "sourceSha256": "058318c903af89e980ae3ff9dcf9a3645f5fcdbed74525482a142ed049b67e39",
-    "openedWith": "Blender 5.2.3 LTS Release Candidate",
+    "sourceSha256": "f6aec04574869f84d1b7ad95f54feedd511ad487693ae026bf46525a615d3570",
+    "openedWith": "Blender 5.3.0",
     "rootCount": 38,
     "models": [
       {
@@ -268,9 +268,9 @@
       },
       {
         "id": "doppelgangster",
-        "triangles": 7794,
+        "triangles": 7790,
         "bones": 5,
-        "editableParts": 40
+        "editableParts": 50
       },
       {
         "id": "gloth",
@@ -316,9 +316,9 @@
       },
       {
         "id": "kraken",
-        "triangles": 6320,
+        "triangles": 6788,
         "bones": 13,
-        "editableParts": 39
+        "editableParts": 42
       },
       {
         "id": "le-saboteur",
@@ -334,7 +334,7 @@
       },
       {
         "id": "mole",
-        "triangles": 4604,
+        "triangles": 4556,
         "bones": 5,
         "editableParts": 23
       },
@@ -364,13 +364,13 @@
       },
       {
         "id": "null",
-        "triangles": 3644,
+        "triangles": 3704,
         "bones": 5,
-        "editableParts": 13
+        "editableParts": 12
       },
       {
         "id": "overtaker",
-        "triangles": 5828,
+        "triangles": 5852,
         "bones": 5,
         "editableParts": 21
       },

@@ -2,13 +2,13 @@
   "id": "extra-mile-toll-troll",
   "node": "toy_extra-mile-toll-troll",
   "url": "/models/extra-mile/extra-mile-toll-troll.glb",
-  "bytes": 50028,
+  "bytes": 51208,
   "triangles": 4752,
   "draws": 1,
   "bounds": [
-    0.5999938784168933,
-    0.9403973663534151,
-    0.285348061474565
+    0.5899227881710257,
+    0.9245582594633305,
+    0.28055665821949366
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-toll-troll.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-toll-troll.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: green troll with huge eyes/ears, upright brown spiky hair, tan laced rag vest and raised hands. Reference bridge/rail is scenery and deliberately not included as pawn base.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "cbde092bdd0c4b68c89554fb71baf0c359beefd950cb691ae64c6e7a40f01b4b",
-  "glbSha256": "3f1b988d69fe8dab6211a93cab25726893bd0e4d3081e42fc5c2b303ab444925",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "86c84558a10279d33227702af198a735b4a7b00f5478afd7e8ff33639e6cf55e",
+  "glbSha256": "fa316333a046fcb190c028b529119753516c97c9147abb196b44dc156809b3b7",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 38768,
+    "triangles": 2438,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227837757585,
+      0.9245582594633305,
+      0.28055665821949366
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-toll-troll-economy.glb",
+    "glbSha256": "2e82ffa553c2a172d2f0f6a53be8ebd5cf742a16757855309477842dc47dbf56",
+    "reductionPct": 48.695286195286194,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

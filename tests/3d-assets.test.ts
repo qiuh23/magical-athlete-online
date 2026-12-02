@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { Box3, LoadingManager, Mesh, MeshStandardMaterial, Vector3 } from 'three';
@@ -17,6 +18,7 @@ for (const variant of [
   const manifest = JSON.parse(await readFile(new URL(`../public/models/${variant.name}.manifest.json`, import.meta.url), 'utf8'));
   assert.equal(manifest.models.length, CHARACTER_IDS.length);
   assert.deepEqual(manifest.models.map((model: { id: string }) => model.id).sort(), [...CHARACTER_IDS].sort());
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), manifest.glbSha256);
   assert.equal(bytes.byteLength, manifest.optimizedBytes, 'manifest must describe the actual shipped compressed asset');
   assert.ok(bytes.byteLength < variant.bytes, 'all 36 refined models must fit the download budget for this quality');
   assert.match(manifest.generator, /^Blender 5\./, 'shipping models must come from the real Blender refinement pipeline');
@@ -33,7 +35,11 @@ for (const variant of [
   // Exercise the same Three.js decoder that useGLTF uses, including real quantized geometry.
   const manager = new LoadingManager();
   manager.setURLModifier(url => { throw new Error(`Unexpected external asset dependency: ${url}`); });
-  const { scene } = await new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).parseAsync(binary, '');
+  assert.ok(json.extensionsRequired.includes('EXT_meshopt_compression'));
+  assert.ok(json.extensionsRequired.includes('KHR_mesh_quantization'));
+  assert.equal(json.meshes.length, CHARACTER_IDS.length);
+  assert.ok(json.meshes.every((mesh: { primitives: unknown[] }) => mesh.primitives.length === 1));
+  const { scene, animations } = await new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).parseAsync(binary, '');
   assert.equal(scene.children.length, CHARACTER_IDS.length);
   assert.deepEqual(scene.children.map(node => node.name).sort(), CHARACTER_IDS.map(id => `toy_${id}`).sort());
 
@@ -59,6 +65,9 @@ for (const variant of [
     model.traverse(object => {
       if (!(object instanceof Mesh)) return;
       draws++;
+      const tier = object.geometry.getAttribute('_mat_tier');
+      assert.equal(tier.count, object.geometry.getAttribute('position').count);
+      assert.deepEqual([...new Set(tier.array)].sort(), [0, .5, 1], id);
       triangles += (object.geometry.index?.count ?? object.geometry.attributes.position.count) / 3;
       const material = object.material as MeshStandardMaterial;
       assert.ok(material.isMeshStandardMaterial, `${id} must respond to scene lighting`);
@@ -66,7 +75,10 @@ for (const variant of [
       assert.equal(material.map, null, `${id} must share a texture-free palette`);
       sharedMaterials.add(material);
     });
-    assert.ok(draws >= 1 && draws <= 8, `${id} has an excessive draw-call budget`);
+    assert.equal(draws, 1);
+    const clips = animations.filter(clip => clip.name.startsWith(`${id}-`));
+    assert.deepEqual(clips.map(clip => clip.name.slice(id.length + 1)).sort(), ['fall', 'idle', 'move', 'recover', 'skill']);
+    assert.ok(clips.every(clip => clip.duration > 0 && Number.isFinite(clip.duration) && clip.validate()));
     assert.ok(triangles < variant.modelTriangles, `${id} has an excessive triangle budget`);
     allTriangles += triangles;
   }

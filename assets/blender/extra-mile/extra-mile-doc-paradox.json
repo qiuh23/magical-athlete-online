@@ -2,13 +2,13 @@
   "id": "extra-mile-doc-paradox",
   "node": "toy_extra-mile-doc-paradox",
   "url": "/models/extra-mile/extra-mile-doc-paradox.glb",
-  "bytes": 65448,
+  "bytes": 64952,
   "triangles": 7514,
   "draws": 1,
   "bounds": [
-    0.5679799798577837,
+    0.5680104983672597,
     0.9800103762932219,
-    0.3246864223151341
+    0.3246559038056581
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-doc-paradox.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-doc-paradox.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: blue scientist with swept white hair/glasses emerging through an upright green portal. Portal has a real open hole and thick 3D rim, not a billboard.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "b6ce874a89e86a9af349dd3dfedf9854c59634da52859782ab73914b0eb59217",
-  "glbSha256": "6b09041f554f1a8654d8590077bc7401f6ae2c1c1a569b3096932f8fdabdf95f",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "4a32320adab15284643572f849e3948b1e35467629837512c30555eecbd728f9",
+  "glbSha256": "bd4f4c720195c3f40b91bada80192767d834eafc6a258ac1b70cb767d92b4daa",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 47336,
+    "triangles": 3888,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5680104983672597,
+      0.9798577837458419,
+      0.3230384228034303
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-doc-paradox-economy.glb",
+    "glbSha256": "9602225ed74b641c7146553d9283033ba0aa56a060348c6518d462a2cacef9b6",
+    "reductionPct": 48.25658770295449,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

@@ -36,26 +36,46 @@ def baba():
  for y in [.54,.59,.69]:L('grey',[(-.18,y,.14),(.18,y,.14)],.004,'wall-cladding')
  return 'Publisher card p22: small orange-roofed hut on extremely long yellow chicken legs. Window, rear wall and roof thickness completed in project design.'
 def banana():
- # Broad curved peel, side profile recognizable from all views; no cylindrical body template.
- body=loft('yellow',[(-.17,.10,0,.025,.055),(-.15,.18,0,.075,.10),(-.055,.30,0,.11,.105),(.045,.45,0,.11,.10),(.11,.63,0,.095,.085),(.12,.79,0,.06,.065),(.08,.88,0,.025,.04)],'curved-banana-peel',24)
- L('brown',[(.08,.87,0),(.065,.93,0)],.026,'stem')
- L('orange',[(-.18,.12,.03),(-.12,.26,.085),(0,.43,.105),(.075,.64,.08)],.006,'peel-seam')
- for x,attachment in [(-.10,.23),(.03,.32)]:
-  L('orange',[(x,attachment,0),(x,.025,.01)],.018,'bird-ankle')
-  for dx in [-.04,0,.04]:L('orange',[(x,.025,.015),(x+dx,0,.10)],.012,'banana-toe',taper=[1,.1])
- for x in [.045,.10]:
-  z=front_at(body,x,.66);eye(x,.66,z+.002,.023,pupilx=.004)
- nose=O('yellow',(.13,.57,.07),(.038,.035,.06),'banana-nose')
- L('ink',[(x,y,front_at(body,x,y)+.005)for x,y in [(.005,.49),(.06,.475),(.11,.50)]],.004,'banana-smile')
- return 'Publisher card p22: curved yellow banana, dark stem, orange birdlike feet and side-set face. Peel thickness and reverse seam are project interpretation.'
+ # A swept oval section follows the peel around its lower hook. A stack of
+ # horizontal rings would flatten the upturned blossom end into the legs.
+ vertices=[];faces=[];rings=33;sides=20
+ for j in range(rings):
+  t=j/(rings-1);a=-.78+3.12*t
+  cx=-.095+.345*math.sin(a);up=.54-.40*math.cos(a)
+  radial=Vector((-.40*math.sin(a),.345*math.cos(a))).normalized()
+  swell=math.sin(math.pi*t)**.70
+  for i in range(sides):
+   phase=i*math.tau/sides;w=(.018+.084*swell)*math.cos(phase)
+   vertices.append((cx+w*radial.x,up+w*radial.y,(.022+.062*swell)*math.sin(phase)))
+ faces.append(tuple(reversed(range(sides))))
+ for j in range(rings-1):
+  for i in range(sides):
+   n=(i+1)%sides;faces.append((j*sides+i,j*sides+n,(j+1)*sides+n,(j+1)*sides+i))
+ faces.append(tuple(range((rings-1)*sides,rings*sides)))
+ mesh=bpy.data.meshes.new('Swept peel');mesh.from_pydata(vertices,[],faces);mesh.update()
+ obj=bpy.data.objects.new('Curved banana',mesh);scene.collection.objects.link(obj)
+ body=tag_part(add(obj,'yellow','curved-banana-peel'),material_tier=MAT_TIER_SATIN)
+ tag_part(L('brown',[(.153,.817,0),(.130,.855,0)],.024,'stem'),material_tier=MAT_TIER_MATTE)
+ tag_part(O('brown',(-.337,.258,0),(.019,.020,.022),'bottom-nub'),material_tier=MAT_TIER_MATTE)
+ for x,y in [(-.13,.14),(.025,.19)]:
+  L('yellow',[(x,y,0),(x,.055,.014)],.020,'ankle')
+  sole(x,z=.039,color='ink',w=.062,length=.087)
+ for path in [[(.175,.39,0),(.040,.355,.015),(-.036,.39,.045)],
+              [(.306,.40,0),(.335,.34,.01),(.357,.325,.055)]]:
+  tag_part(L('yellow',path,.019,'peel-arm'),material_tier=MAT_TIER_SATIN)
+  O('yellow',path[-1],(.029,.031,.027),'hand')
+ for x in [.177,.262]:
+  y=.545;eye(x,y,front_at(body,x,y)+.003,.035,pupilx=.004)
+ L('ink',[(x,y,front_at(body,x,y)+.006)for x,y in [(.174,.459),(.205,.444),(.239,.468)]],.007,'banana-smile')
+ return 'Publisher card p22: curved yellow banana, side-set face. Stadium miniature reference supplies the lacquer sneakers and arms. Peel thickness and rear profile are project interpretation.'
 def blimp():
- # Keep the established silver envelope; the face is printed on its skin.
- envelope=O('grey',(0,.43,0),(.29,.15,.14),'silver-envelope')
+ envelope=tag_part(O('pink',(0,.43,0),(.29,.15,.14),'pink-envelope'),material_tier=MAT_TIER_SATIN)
+ tag_part(O('yellow',(-.273,.43,0),(.041,.065,.068),'brass-nose-cap'),material_tier=MAT_TIER_GLOSSY)
  for z in [-.075,0,.075]:L('paper',[(-.27,.43,z*.25),(-.13,.53,z),(.12,.53,z),(.27,.43,z*.25)],.004,'envelope-rib')
  # The nose is at -X: anchor thin stabilisers at the opposite end of the hull.
- fin('grey',[(.16,.47,0),(.24,.59,0),(.30,.59,0),(.28,.43,0)],'tail-fin-vertical',.014)
- fin('grey',[(.16,.43,0),(.28,.43,0),(.31,.43,.16),(.23,.43,.16)],'tail-fin-right',.014)
- fin('grey',[(.16,.43,0),(.23,.43,-.16),(.31,.43,-.16),(.28,.43,0)],'tail-fin-left',.014)
+ fin('red',[(.13,.47,0),(.255,.625,0),(.33,.64,0),(.28,.43,0)],'tail-fin-vertical',.014)
+ fin('red',[(.13,.43,0),(.27,.43,0),(.335,.43,.185),(.24,.43,.175)],'tail-fin-right',.014)
+ fin('red',[(.13,.43,0),(.24,.43,-.175),(.335,.43,-.185),(.27,.43,0)],'tail-fin-left',.014)
  def skin_mark(color,x,y,rx,ry,tag,offset=.001):
   # Sample the real envelope, so every part of the expression hugs its curve.
   vertices=[(x,y,front_at(envelope,x,y)+offset)]
@@ -80,11 +100,14 @@ def blimp():
   skin_mark('paper',x,.455,.016,.021,'eye-white')
   skin_mark('ink',x-.003,.455,.006,.012,'eye-pupil',.0018)
  skin_mark('red',-.197,.410,.020,.008,'small-gasp')
- # Two short struts connect a single gondola to the envelope.
- for x in [-.07,.07]:L('grey',[(x,.30,0),(x,.26,0)],.009,'gondola-strut')
- O('grey',(0,.24,.01),(.115,.035,.048),'gondola')
- for x in [-.055,0,.055]:B('ink',(x,.248,.054),(.033,.018,.003),'gondola-window')
- return 'Publisher card p22: silver ribbed dirigible with small face near the nose. Face marks conform to the envelope, without a separate cheek or head. Thin tail stabilisers and a connected single gondola are project sculpt interpretation; explosion omitted from the static pawn.'
+ for d in [-1,1]:
+  for f in [-1,1]:
+   L('brown',[(d*.12,.334,f*.072),(d*.087,.247,f*.052)],.009,'rigging-wood')
+ tag_part(loft('brown',[(0,.178,0,.095,.047),(0,.19,0,.132,.057),(0,.243,0,.143,.061),(0,.252,0,.13,.059)],'gondola-cabin'),material_tier=MAT_TIER_MATTE)
+ for d in [-1,1]:
+  B('dark',(0,.222,d*.057),(.228,.032,.012),'cabin-window-strip')
+  for x in [-.07,0,.07]:B('cream',(x,.222,d*.063),(.01,.033,.008),'window-mullion')
+ return 'Publisher dirigible silhouette with printed face. Pink vinyl, brass nose, swept rudder and suspended wood passenger cabin follow the stadium art direction.'
 def centaur():
  body=O('red',(0,.30,-.06),(.17,.13,.24),'horse-barrel')
  for d in [-1,1]:
@@ -428,14 +451,18 @@ def thirdwheel():
  return 'Publisher card p25: yellow long-nosed rat, red/pink striped shirt and one wheel. Full tire/spokes, rear tail and hands inferred.'
 def twin():
  for k,d in enumerate([-1,1]):
-  x=d*.14;shirt='paper'if k==0 else'pink'
+  before=set(current['root'].children);x=d*.154;shirt='paper'if k==0 else'red';skin='yellow' if k==0 else 'orange'
   for dx in [-.045,.045]:sole(x+dx,color='yellow',w=.035,length=.06)
   loft(shirt,[(x,.05,0,.08,.06),(x,.20,0,.11,.075),(x,.36,0,.09,.065),(x,.42,0,.06,.05)],'individual-shirt',16)
   if k==0:
    for y in [.15,.22,.29,.36]:L('ink',[(x-.07,y,.04),(x,y,.079),(x+.07,y,.04)],.012,'striped-twin-shirt')
-  h=loft('yellow',[(x,.40,0,.06,.05),(x,.47,0,.10,.07),(x,.58,0,.11,.08),(x,.64,-.01,.07,.05)],'individual-lizard-head',20)
-  O('yellow',(x,.49,.10),(.095,.045,.065),'twin-snout');eyes_on(h,.588,.035,.019,cx=x)
-  L('yellow',[(x+d*.07,.31,0),(x+d*.12,.24,.02)],.023,'outer-twin-arm')
-  L('yellow',[(x,.15,-.05),(x+d*.07,.10,-.10),(x+d*.09,.20,-.11)],.014,'individual-tail',taper=[1,.8,.05])
+  h=loft(skin,[(x,.40,0,.06,.05),(x,.47,0,.10,.07),(x,.58,0,.11,.08),(x,.64,-.01,.07,.05)],'individual-lizard-head',20)
+  O(skin,(x,.49,.10),(.095,.045,.065),'twin-snout');eyes_on(h,.588,.035,.019,cx=x)
+  L(skin,[(x+d*.07,.31,0),(x+d*.12,.24,.02)],.023,'outer-twin-arm')
+  L(skin,[(x,.15,-.05),(x+d*.07,.10,-.10),(x+d*.09,.20,-.11)],.014,'individual-tail',taper=[1,.8,.05])
+  tag_part(O('cream',(x,.405,0),(.079,.022,.062),'collar'),material_tier=MAT_TIER_MATTE)
+  for part in set(current['root'].children)-before:
+   if part == h: tag_part(part,material_tier=MAT_TIER_SATIN,preserve_detail=True)
+   if k==0:part.data.transform(Matrix.Diagonal((1,1,1.14,1)))
  return 'Publisher card p25: two yellow lizard-like twins, one black/white striped shirt and one pink shirt. Distinct bodies, tails and complete reverse views inferred.'
 BUILDERS.update({'mastermind':mastermind,'mouth':mouth,'party-animal':partyanimal,'rocket-scientist':rocket_scientist,'romantic':romantic,'scoocher':scoocher,'sisyphus':sisyphus,'skipper':skipper,'stickler':stickler,'suckerfish':suckerfish,'third-wheel':thirdwheel,'twin':twin})

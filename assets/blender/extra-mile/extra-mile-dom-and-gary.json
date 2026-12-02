@@ -2,13 +2,13 @@
   "id": "extra-mile-dom-and-gary",
   "node": "toy_extra-mile-dom-and-gary",
   "url": "/models/extra-mile/extra-mile-dom-and-gary.glb",
-  "bytes": 59912,
+  "bytes": 60864,
   "triangles": 5720,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8307748770486285,
-    0.3519394565215061
+    0.5898922696615497,
+    0.816766880781675,
+    0.34598834036966286
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-dom-and-gary.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-dom-and-gary.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: Dom orange cat and Gary small grey mouse. Both have full independent heads, bodies, limbs and tails; Gary is intentionally held by the cat, not an omitted companion.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "9621b15f04559f9b5393f4c147a3db7d6a9a7c9f14c021c51af9dd0c4c0c39b7",
-  "glbSha256": "dbe6af6beb502a10716fa3dc4576eb658507b3e28f0103e86faa8bd78a33e7d2",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "689e08dc697f27dc464ff810290914b9f34d9d6491cce1843737155e9d3c825b",
+  "glbSha256": "0588c0c55e0d4a271210c48de6c1aa66a298b2945aeb3b56b9aa5800ffb582a3",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 43580,
+    "triangles": 2950,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898922777808567,
+      0.816766880781675,
+      0.3459273095009017
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-dom-and-gary-economy.glb",
+    "glbSha256": "7b1aa7605de99e17e48c33a973c33ed9baa391a615dbea593073b93f8f9cdc8a",
+    "reductionPct": 48.42657342657343,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

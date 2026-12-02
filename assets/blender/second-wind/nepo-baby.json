@@ -3,13 +3,13 @@
   "node": "toy_nepo-baby",
   "url": "/models/second-wind/nepo-baby.glb",
   "avatar": "/avatars/second-wind/nepo-baby.svg",
-  "bytes": 49272,
+  "bytes": 50340,
   "triangles": 5064,
   "draws": 1,
   "bounds": [
     0.48573259681997133,
     0.9800103928338197,
-    0.3493758912751093
+    0.3493758960864831
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered Second Wind card viewed: round pink baby, oversized blue formal top hat/suit, orange pacifier/tie and silver rattle. Kept distinct from Leaf Nepo Baby.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "29c58e61b11065170d56386e755ebed62929e0145e2a2eeb48463d1f3ccf3950",
-  "glbSha256": "fdc76ed7ca286894a4d2438333b6cfd4fa3bef04f536ae659626e2d9a7433a62",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "cc1490ed815c65997f871db372b3992e9116b22750bb6fb1fa923e050b91f7c4",
+  "glbSha256": "004f9d195a90341fcf75ef3dd3238ed3c208952036fff96aaf2bb4a7fd1789f3",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 38756,
+    "triangles": 2614,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.48573259681997133,
+      0.9795220966676513,
+      0.3493148617701771
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/nepo-baby-economy.glb",
+    "glbSha256": "62ae16cb309749c0acb1168fe7e89418eab5a12598d969788eafba1325133ea7",
+    "reductionPct": 48.380726698262244,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

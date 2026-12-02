@@ -43,21 +43,51 @@ def sw_diva():
  L('olive',[(.17,.36,0),(.25,.39,.04),(.25,.48,.12)],.03,'mirror-arm');L('pink',[(.25,.44,.12),(.25,.64,.12)],.012,'mirror-handle');O('grey',(.25,.65,.12),(.055,.075,.012),'hand-mirror')
  return 'Registered card image viewed: broad olive diva, pink feather boa, black sunglasses, red lips and mirror. Full closed body and boa backside reconstructed.'
 def sw_doppelgangster():
- for k,d in enumerate([-1,1]):
-  x=d*.14;dy=.035*k
-  for dx in [-.04,.04]:sole(x+dx,color='ink',w=.032,length=.055)
-  body=loft('violet',[(x,.05,0,.08,.06),(x,.20,0,.105,.075),(x,.37+dy,0,.085,.065),(x,.43+dy,0,.055,.045)],'individual-pinstripe-suit',18)
-  head=loft('orange',[(x,.40+dy,0,.05,.04),(x,.46+dy,0,.085,.063),(x,.57+dy,0,.09,.07),(x,.63+dy,0,.06,.045)],'gangster-face',18)
-  O('orange',(x+.01,.49+dy,.08),(.034,.045,.035),'long-gangster-nose');eyes_on(head,.565+dy,.033,.019,cx=x)
-  for offset in [-.055,0,.055]:
-   coords=[(x+offset*(1-.15*t/6),.12+(.22+dy)*t/6)for t in range(7)]
-   L('paper',[(px,py,front_at(body,px,py)+.0015)for px,py in coords],.0025,'fine-suit-pinstripe')
-  for dd in [-1,1]:L('violet',[(x+dd*.055,.40+dy,.04),(x+dd*.026,.33+dy,.075)],.011,'rolled-lapel')
-  L('red',[(x,.39+dy,.069),(x,.26+dy,.078)],.011,'red-tie')
-  loft('violet',[(x,.60+dy,0,.12,.09),(x,.63+dy,0,.12,.09),(x,.70+dy,0,.075,.055),(x,.73+dy,0,.065,.05)],'fedora',18)
-  L('red',[(x-.07,.66+dy,.03),(x,.66+dy,.06),(x+.07,.66+dy,.03)],.008,'fedora-band')
-  O('red',(x+d*.045,.34+dy,.07),(.016,.018,.007),'lapel-rose');L('violet',[(x+d*.07,.32,0),(x+d*.115,.23,.025)],.021,'outer-arm');O('orange',(x+d*.115,.22,.035),(.025,.028,.022),'hand')
- return 'Registered image viewed: two orange long-nosed gangsters in purple pinstripe suits/fedoras, red ties and roses. Separate staggered bodies, hands and full suit backs.'
+    for d,coat,band_color in [(-1,'violet','red'),(1,'ink','aqua')]:
+        x=d*.157;z=d*.016
+        before=set(current['root'].children)
+        for dx in [-.039,.039]:
+            sole(x+dx,z=z,color='dark',w=.041,length=.065)
+        body=matte(loft(coat,[(x,.062,z,.087,.065),(x,.197,z,.109,.08),
+                              (x,.333,z,.106,.078),(x,.419,z,.081,.061),
+                              (x,.449,z,.056,.047)],'pinstripe-gangster-coat',20))
+        face=satin(loft('orange',[(x,.427,z,.055,.05),(x,.478,z,.087,.068),
+                                  (x,.563,z,.097,.076),(x,.63,z,.076,.065)],
+                        'orange-gangster-head',20),detail=True)
+        eyes_on(face,.567,.036,.024,cx=x)
+        satin(O('orange',(x+.009,.518,z+.080),(.039,.042,.040),'long-gangster-nose'))
+        face_grin(face,x,.482,.047,.019,skew=.008*d,teeth=True)
+        for offset in [-.074,-.043,0,.043,.074]:
+            coords=[(x+offset*(1-.17*t/5),.125+.23*t/5) for t in range(6)]
+            matte(L('grey',[(px,py,front_at(body,px,py)+.004) for px,py in coords],
+                    .004,'raised-pinstripe'))
+        for side in [-1,1]:
+            matte(fin(coat,[(x+side*.071,.425,z+.051),(x+side*.029,.414,z+.079),
+                             (x+side*.029,.336,z+.078),(x+side*.079,.368,z+.059)],
+                      'turned-gangster-lapel',.018))
+        gloss(L('red',[(x,.414,z+.085),(x,.332,z+.093),(x-.008,.29,z+.085)],
+                .016,'silk-gangster-tie',taper=[.78,1,.28]))
+        gloss(O('yellow',(x+d*.062,.375,z+.07),(.018,.017,.01),'lapel-pin'))
+        hat_start=set(current['root'].children)
+        matte(loft(coat,[(x,.603,z,.121,.101),(x,.63,z,.126,.10),
+                          (x,.644,z,.081,.068),(x,.729,z-.012,.071,.056),
+                          (x,.744,z-.015,.055,.042)],'molded-fedora',24),detail=True)
+        matte(band(band_color,'contrasting-fedora-band',(x,.661,z-.003),.08,.069,.012))
+        pivot=Vector((x,-z,.62))
+        matrix=Matrix.Translation(pivot)@Matrix.Rotation(-d*.14,4,'Y')@Matrix.Translation(-pivot)
+        for part in set(current['root'].children)-hat_start:
+            part.data.transform(matrix)
+        if d<0:
+            arm_pose(coat,'orange',[(x-.075,.376,z),(x-.13,.304,z+.049),(x-.075,.262,z+.119)],
+                     .028,'left-coat-hand')
+        else:
+            arm_pose(coat,'orange',[(x+.075,.375,z),(x+.127,.297,z),(x+.125,.22,z+.054)],
+                     .027,'right-coat-hand')
+        if d<0:
+            for part in set(current['root'].children)-before:
+                part.data.transform(Matrix.Diagonal((1,1,1.127,1)))
+    return 'Two staggered gangsters with violet and charcoal coats, opposed fedora tilts and separate closed expressions.'
+
 def sw_gloth():
  for x in [-.08,.08]:sole(x,color='ink')
  loft('ink',[(0,.06,0,.16,.12),(0,.23,0,.19,.13),(0,.43,-.01,.14,.10),(0,.51,0,.095,.075)],'black-goth-robe',24)
@@ -187,11 +217,35 @@ def sw_nepobaby():
  L('orange',[(0,.47,.09),(0,.33,.125)],.016,'orange-tie');L('grey',[(.20,.38,.15),(.20,.60,.15)],.01,'held-rattle');O('grey',(.20,.63,.15),(.035,.045,.035),'rattle-head')
  return 'Registered Second Wind card viewed: round pink baby, oversized blue formal top hat/suit, orange pacifier/tie and silver rattle. Kept distinct from Leaf Nepo Baby.'
 def sw_null():
- body=loft('dark',[(0,0,0,.13,.11),(0,.10,0,.20,.15),(0,.30,0,.22,.17),(0,.52,0,.19,.15),(0,.70,0,.12,.09),(0,.76,0,.005,.01)],'closed-void-volume',28)
- for x in [-.027,.027]:
-  z=front_at(body,x,.43);O('paper',(x,.43,z+.002),(.012,.016,.005),'tiny-void-eye');O('dark',(x,.43,z+.007),(.006,.008,.002),'void-pupil')
- for x,y in [(-.09,.20),(.08,.27),(-.12,.50),(.06,.62),(.13,.40),(-.04,.64),(.02,.15),(-.15,.34)]:O('grey',(x,y,front_at(body,x,y)+.001),(.0025,.0025,.0015),'fixed-star-speck')
- return 'Registered card viewed: dark closed void with tiny paired eyes and subtle star-like surface specks. No invented humanoid limbs; all specks are fixed geometry, not random effects.'
+    shell=matte(loft('ink',[(.035,0,-.023,.168,.116),(.008,.045,-.032,.222,.141),
+                            (.031,.191,-.047,.198,.134),(-.014,.333,-.019,.161,.124),
+                            (-.039,.527,.001,.184,.131),(-.029,.653,-.014,.153,.13),
+                            (.004,.782,-.044,.092,.074),(.063,.889,-.067,.006,.009)],
+                     'obsidian-hooded-cloak',32))
+    recess=O('dark',(-.034,.556,.129),(.133,.154,.115),'cavity-cutter')
+    mod=shell.modifiers.new('Recessed opening in hood','BOOLEAN')
+    mod.operation='DIFFERENCE'
+    mod.object=recess
+    baked_modifier(shell,mod)
+    bpy.data.objects.remove(recess,do_unlink=True)
+    satin(O('dark',(-.036,.556,.031),(.116,.131,.046),'deep-void-mask'))
+    for x in [-.085,.011]:
+        gloss(O('paper',(x,.565,.104),(.031,.022,.022),'white-void-eye'))
+    for a0,a1 in [(-.69,.58),(.82,2.42),(2.67,4.40)]:
+        points=[]
+        for i in range(11):
+            a=a0+(a1-a0)*i/10
+            points.append((-.034+.159*math.cos(a),.559+.18*math.sin(a),.115-.018*math.sin(a)))
+        gloss(L('ink',points,.022,'broken-obsidian-halo',taper=[.63,.78,.93,1,1,1,1,.98,.94,.77,.57]),detail=True)
+    for d in [-1,1]:
+        matte(L('violet',[(.031+d*.14,.11,-.007),(.01+d*.16,.268,.017),
+                          (-.046+d*.125,.400,.065)],.025,'cloak-depth-fold',taper=[.65,1,.42]))
+    for points in [[(-.264,.405,.087),(-.226,.481,.079),(-.23,.353,.089)],
+                   [(.234,.575,.026),(.273,.659,.021),(.278,.563,.018)],
+                   [(.165,.718,-.068),(.201,.785,-.062),(.206,.702,-.063)]]:
+        gloss(fin('violet',points,'suspended-void-shard',.031),detail=True)
+    return 'A contoured obsidian hood with a carved cavity, white eyes, broken glossy halo and suspended shards.'
+
 def sw_overtaker():
  for x in [-.09,.09]:sole(x,color='brown')
  loft('brown',[(0,.07,0,.15,.11),(0,.24,0,.18,.12),(0,.44,0,.15,.105),(0,.51,0,.10,.07)],'gravedigger-coat',24)

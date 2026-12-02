@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-hoagie.glb",
   "portrait": "/avatars/wurstii/wurstii-hoagie.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-hoagie.blend",
-  "bytes": 55268,
+  "bytes": 53852,
   "triangles": 5048,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.87960449366546,
-    0.3575548570207831
+    0.5899227881710257,
+    0.8647724976180975,
+    0.35151219214453566
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-hoagie.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Hoagie: broad heavy figure, long black hair, blue cap/jeans, black skull-and-orange-flame shirt, white shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "03a4b73508ec4dadc66214c8951336d8c9bd327f83e72071d105f0e8a195c946",
-  "glbSha256": "d3bbcd17c4075d032c7920449901f66157252db6970ece3cd3024003f5edd70b",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "bfbfe353c6a6aeca4333d3bc7ad89798f959295d55c302a0f17925733a97fb11",
+  "glbSha256": "4972f1cc665dee1c4df03854340c3411516054c463f1f726b35eb3e19a51b2b8",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Hoagie: broad heavy figure, long black hair, blue cap/jeans, black skull-and-orange-flame shirt, white shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 40736,
+    "triangles": 2602,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.8647724976180975,
+      0.35151219214453566
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-hoagie-economy.glb",
+    "glbSha256": "e62d63dda0cfeeb49e97f9d0b14f913a891e4c8eec5bee25df79b4303103de04",
+    "reductionPct": 48.454833597464344,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

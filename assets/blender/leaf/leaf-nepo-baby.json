@@ -2,13 +2,13 @@
   "id": "leaf-nepo-baby",
   "node": "toy_leaf-nepo-baby",
   "url": "/models/leaf/leaf-nepo-baby.glb",
-  "bytes": 63828,
+  "bytes": 63656,
   "triangles": 6288,
   "draws": 1,
   "bounds": [
     0.5313272499771111,
     0.9800103928338197,
-    0.3186132484248252
+    0.3186437669352107
   ],
   "pivotY": 0,
   "animations": [
@@ -30,14 +30,37 @@
   "avatar": "/avatars/leaf/leaf-nepo-baby.svg",
   "modelPreview": "/models/leaf/avatars/leaf-nepo-baby.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Repository SVG actually viewed; registered traits: Leaf-specific pink baby, pink ribbed knit cap, orange pacifier, gold necklace and white diaper; not Second Wind Nepo Baby. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "f6a68c839e2a81140deb5492bc660e4e43302eefe0ad54a830dbfeea1b4f59a3",
-  "glbSha256": "c80bcb2779ace2a6f3dde0cdc1402db8d8031bbf761c7d46d07a25a35988f061",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "637641203f4748afaa880cbb79e339f27e8add7f0dc8bc10795402d00c0cb7ed",
+  "glbSha256": "7a02e83563e739570bf069476a0669c63d05e0c6807670a86628b5444540608b",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 45048,
+    "triangles": 3244,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5313272499771111,
+      0.9800103928338197,
+      0.318369100341741
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-nepo-baby-economy.glb",
+    "glbSha256": "6002cbd3f431965931837a6db03075ec4880b96a5e67002a47286ed1f5d9c0fa",
+    "reductionPct": 48.409669211195926,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

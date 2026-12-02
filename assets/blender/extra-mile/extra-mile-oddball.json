@@ -2,13 +2,13 @@
   "id": "extra-mile-oddball",
   "node": "toy_extra-mile-oddball",
   "url": "/models/extra-mile/extra-mile-oddball.glb",
-  "bytes": 52560,
+  "bytes": 49024,
   "triangles": 5026,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.624011968896671,
-    0.5580004272591327
+    0.5899227881710257,
+    0.6134830745404122,
+    0.5486007378292646
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-oddball.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-oddball.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: white baseball with red stitches, round black spectacles, cheeky grin and buck teeth. No artificial humanoid torso or legs added; sphere is the complete rolling body.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "0703cafd06ae27cda009f65157577ffd051010f9e1e44ac3c45ea04bc99626c3",
-  "glbSha256": "2c415a558c3e5b327eaf30152e7bd84c72de0b57c6a33dd2a09af4a755233a25",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "cd5eed85fef0c8bd296561bcc643957136b8816938b218e890ad47430efbfc7b",
+  "glbSha256": "7d4efe3e0b731d4f240b4ecea509afb8c143ccc005fd073f8a17a4ebdb1aed1e",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 35780,
+    "triangles": 2574,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.6112247234022713,
+      0.5486007378206326
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-oddball-economy.glb",
+    "glbSha256": "33781b11122944eac184ecfa5d2eec3823e34499ca7a8336e04033794451dc86",
+    "reductionPct": 48.78631118185436,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

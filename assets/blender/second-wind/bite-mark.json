@@ -3,13 +3,13 @@
   "node": "toy_bite-mark",
   "url": "/models/second-wind/bite-mark.glb",
   "avatar": "/avatars/second-wind/bite-mark.svg",
-  "bytes": 82360,
+  "bytes": 81996,
   "triangles": 7400,
   "draws": 1,
   "bounds": [
-    0.5895564830742187,
+    0.5895564990278132,
     0.9800103928338197,
-    0.43034150853498876
+    0.43034150271859267
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 7,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Viewed registered Bite Mark art: ochre-olive skin, purple bouffant/sideburns, pointed ears, long nose, yellow worried eyes and off-white purple-trim shirt. Back hair, shoes and stance inferred.",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
   "referenceDate": "2026-10-24",
-  "sourceSha256": "d817b08662548fec8c9b17c4cd0768cb2dec1066612ddaa3906c29c652c12395",
-  "glbSha256": "9e5ae2a4d87cf193a17c9e64bcf658b19057abcd7396c83e5271997e3fc27e47",
+  "sourceSha256": "78b50a406442c34ab30d09df1b9442f2495d71f8bfcbc880853608ef7aa729ae",
+  "glbSha256": "e32a280c61112f9b69d11d1d244aec5638574f68533d45b7661f8451624b5d26",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 55332,
+    "triangles": 3820,
+    "draws": 1,
+    "bones": 7,
+    "bounds": [
+      0.589556499020747,
+      0.9800103928338197,
+      0.430066836125123
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/bite-mark-economy.glb",
+    "glbSha256": "eeaf9b78c94cbf126acc752fbc1c1cc8b9333b8cfdd46346a53a2cf1ea6c2073",
+    "reductionPct": 48.378378378378386,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

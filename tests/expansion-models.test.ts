@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import test from 'node:test';
 import { AnimationMixer, Box3, LoadingManager, Mesh, Raycaster, SkinnedMesh, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { expansionModels } from '../src/client/scene/expansion-models.js';
+import { characterModelUrl, expansionEconomyModels, expansionModels } from '../src/client/scene/expansion-models.js';
 
 for(const variant of ['toy-racers','toy-racers-economy']) test(`${variant}: all 36 established racers use independent local skeletons`,async()=>{
   const bytes=await readFile(new URL(`../public/models/${variant}.glb`,import.meta.url));
@@ -59,3 +60,88 @@ for (const [pack, count] of [['extra-mile',31],['leaf',18]] as const) {
     assert.ok(model.referenceChecked&&model.recognition.length>30&&model.inferred.length>30);
   });
 }
+
+const economyReport = JSON.parse(await readFile(new URL('../docs/evidence/phase6/economy-decimation-report.json', import.meta.url), 'utf8'));
+const economyRoster = [
+  ['second-wind', 38], ['extra-mile', 31], ['leaf', 18], ['wurstii', 30],
+] as const;
+const expansionIds = new Set<string>();
+
+for (const [pack, count] of economyRoster) {
+  const folder = new URL(`../public/models/${pack}/`, import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('manifest.json', folder), 'utf8'));
+  const models = [...manifest.models, ...(manifest.variants ?? [])];
+  test(`${pack} publishes both model tiers for ${count} logical forms`, () => {
+    assert.equal(models.length, count);
+    assert.equal(manifest.totalEconomyBytes, models.reduce((sum, model) => sum + model.economy.bytes, 0));
+    assert.equal(manifest.totalEconomyTriangles, models.reduce((sum, model) => sum + model.economy.triangles, 0));
+  });
+  for (const model of models) {
+    expansionIds.add(model.id);
+    test(`${model.id}: both installed LODs decode and Economy reduces triangles by 40–60%`, async () => {
+      const evidence = economyReport.models.find((row: { id: string }) => row.id === model.id);
+      assert.ok(evidence);
+      const loader = new GLTFLoader(new LoadingManager().setURLModifier(url => {
+        throw new Error(`Unexpected dependency ${url}`);
+      })).setMeshoptDecoder(MeshoptDecoder);
+      const triangles: number[] = [];
+      for (const economy of [false, true]) {
+        const file = `${model.id}${economy ? '-economy' : ''}.glb`;
+        const url = `/models/${pack}/${file}`;
+        assert.equal(characterModelUrl(model.id, economy), `${url}?v=phase6-20261202`);
+        const record = economy ? model.economy : model;
+        if (economy) assert.equal(record.url, url);
+        const bytes = await readFile(new URL(file, folder));
+        assert.equal(bytes.length, record.bytes);
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), record.glbSha256);
+        assert.equal(bytes.length, economy ? evidence.economyBytes : evidence.fullBytes);
+        const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
+        const json = gltf.parser.json;
+        assert.ok(json.extensionsRequired.includes('EXT_meshopt_compression'));
+        assert.ok(json.extensionsRequired.includes('KHR_mesh_quantization'));
+        assert.equal(json.meshes.length, 1);
+        assert.equal(json.meshes[0].primitives.length, 1);
+        const root = gltf.scene.getObjectByName(model.node);
+        assert.ok(root);
+        const mesh = root.getObjectByProperty('isSkinnedMesh', true);
+        assert.ok(mesh instanceof SkinnedMesh);
+        const position = mesh.geometry.getAttribute('position');
+        const tier = mesh.geometry.getAttribute('_mat_tier');
+        assert.equal(tier.count, position.count);
+        assert.deepEqual([...new Set(tier.array)].sort(), [0, .5, 1]);
+        const count = (mesh.geometry.index?.count ?? position.count) / 3;
+        assert.equal(count, record.triangles);
+        assert.equal(count, economy ? evidence.economyTris : evidence.fullTris);
+        triangles.push(count);
+
+        const bounds = new Box3().setFromObject(root, true);
+        const size = bounds.getSize(new Vector3());
+        assert.ok(Math.abs(bounds.min.y) < .001);
+        assert.ok(size.x <= .601 && size.z <= .601);
+        assert.equal(bounds.min.y, economy ? evidence.minY : evidence.fullMinY);
+        assert.equal(Math.max(size.x, size.z), economy ? evidence.maxXZ : evidence.fullMaxXZ);
+        assert.deepEqual(gltf.animations.map(clip => clip.name).sort(), ['fall', 'idle', 'move', 'recover', 'skill']);
+        for (const clip of gltf.animations) {
+          assert.ok(clip.duration > 0 && Number.isFinite(clip.duration) && clip.validate());
+          assert.ok(clip.tracks.every(track => track.times.every(Number.isFinite) && track.values.every(Number.isFinite)));
+        }
+      }
+      const [full, economy] = triangles as [number, number];
+      const reduction = 100 * (1 - economy / full);
+      assert.ok(reduction >= 40 && reduction <= 60);
+      assert.ok(economy < 4000);
+      assert.equal(reduction, evidence.reductionPct);
+    });
+  }
+}
+
+test('model lookup covers every expansion form, both Original bundles and standalone Banana', () => {
+  assert.equal(expansionIds.size, 117);
+  assert.deepEqual(Object.keys(expansionModels).sort(), [...expansionIds].sort());
+  assert.deepEqual(Object.keys(expansionEconomyModels).sort(), [...expansionIds].sort());
+  for (const lowQuality of [false, true]) {
+    const suffix = lowQuality ? '-economy' : '';
+    assert.equal(characterModelUrl('hare', lowQuality), `/models/toy-racers${suffix}.glb?v=phase6-20261202`);
+    assert.equal(characterModelUrl('banana', lowQuality), `/models/banana/banana${suffix}.glb?v=phase6-20261202`);
+  }
+});

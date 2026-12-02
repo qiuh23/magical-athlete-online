@@ -2,13 +2,13 @@
   "id": "leaf-lonely-wolf",
   "node": "toy_leaf-lonely-wolf",
   "url": "/models/leaf/leaf-lonely-wolf.glb",
-  "bytes": 40652,
+  "bytes": 41364,
   "triangles": 3448,
   "draws": 1,
   "bounds": [
-    0.31946775719473863,
-    0.707083336764225,
-    0.5999938962981048
+    0.31406598101748706,
+    0.6951811395927933,
+    0.5898922696615497
   ],
   "pivotY": 0,
   "animations": [
@@ -30,14 +30,37 @@
   "avatar": "/avatars/leaf/leaf-lonely-wolf.svg",
   "modelPreview": "/models/leaf/avatars/leaf-lonely-wolf.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Repository SVG actually viewed; registered traits: grey four-legged wolf with pointed ears, pale chest ruff, black nose and curled raised tail. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "5a4409e44d4d7b9dfd8ef6dbdc578c9fb97c1812750c1d0a6d69e35c4e9d9e81",
-  "glbSha256": "15dbdb2849cf4fa1cfad3c2c4ce1f75c5fb1bd4953d5a3c42b697df9ca0034be",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "362b9e9e8d5e90aa0151d2e5b1b2eeed7a8dcb7f3a4f8da9ebc442d3a344f23b",
+  "glbSha256": "864bfa34c62c782c11ef82ed927a9896fe933dc99cef4e077fee70ab0a9fffd9",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 30980,
+    "triangles": 1766,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.3119296853541673,
+      0.6951811188780426,
+      0.5898922696615497
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-lonely-wolf-economy.glb",
+    "glbSha256": "58ae52017a9ba19fa83c13a54137cd55fe56bb762aa83e72302a6ab0dd623c73",
+    "reductionPct": 48.78190255220418,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

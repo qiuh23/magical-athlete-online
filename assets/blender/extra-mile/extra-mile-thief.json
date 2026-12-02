@@ -2,13 +2,13 @@
   "id": "extra-mile-thief",
   "node": "toy_extra-mile-thief",
   "url": "/models/extra-mile/extra-mile-thief.glb",
-  "bytes": 54500,
-  "triangles": 5396,
+  "bytes": 71268,
+  "triangles": 7790,
   "draws": 1,
   "bounds": [
-    0.5685598347149033,
-    0.9800103928338197,
-    0.45893734806455805
+    0.5898922696615497,
+    0.6677144821063538,
+    0.40174565874202706
   ],
   "pivotY": 0,
   "animations": [
@@ -24,19 +24,42 @@
   "referenceChecked": true,
   "reference": "https://johnnlds.github.io/Magical-Athlete-Racers/ExtraMile.pdf",
   "referenceDate": "2026-10-24",
-  "recognition": "ExtraMile.pdf viewed: green goblin thief, black cap/mask, grey striped clothes and tan loot sack. Sack neck is physically held, ears and full back reconstructed from the card.",
+  "recognition": "Forward-leaning green sneak with open domino eye frames, knit stripes and an outward gold-tied canvas sack.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/extra-mile/extra-mile-thief.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-thief.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "ExtraMile.pdf viewed: green goblin thief, black cap/mask, grey striped clothes and tan loot sack. Sack neck is physically held, ears and full back reconstructed from the card.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Forward-leaning green sneak with open domino eye frames, knit stripes and an outward gold-tied canvas sack.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "cc66a21bddfdc30054f1c696e8a1a91e60611813d7c12dc5b335c5250aac259b",
-  "glbSha256": "6718a49f4a1a7ec1afaa3b81f581c22fa5439452d7d6bff0579d781b9b71e2d1",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "da4a1c65b7555779ba06aac6c4ed727ec8bc4f4d664f5d1a11fb7d7a6cca52b3",
+  "glbSha256": "6eafa48a8b0e84d1c715856e74433f196fdfa9aaf952323b8e4bed037f0bba9c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 46368,
+    "triangles": 3936,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5895565660573138,
+      0.6677144821063359,
+      0.4013489216151571
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-thief-economy.glb",
+    "glbSha256": "499cce27d6acad3fa72a55728847a84c0c68608bb5ef38d640cb5f0daa45eb16",
+    "reductionPct": 49.473684210526315,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

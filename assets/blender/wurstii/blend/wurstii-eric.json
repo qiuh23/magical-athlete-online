@@ -5,7 +5,7 @@
   "model": "/models/wurstii/wurstii-eric.glb",
   "portrait": "/avatars/wurstii/wurstii-eric.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-eric.blend",
-  "bytes": 62148,
+  "bytes": 61848,
   "triangles": 5788,
   "draws": 1,
   "bounds": [
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-eric.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Eric of The Lost Vikings: red hair/long beard, grey white-horned helmet, blue trousers and red boots. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "350bbc2262c3c8493018ed10cd5abfd4ce8ecaf6ab5c78d90dff5989cbdb0b00",
-  "glbSha256": "47d607087ed5dfc0911fb1ad529e64fc318e3a5d67f3306f7e07f463601a3fce",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "400090884069831e38d6d7857de8390a36850f690c2bb2b368294bcbe9c6e234",
+  "glbSha256": "5faf510fc4c0be9d0c5b2576e968364bf05c3e23adcaf18056e8a127e5180cf8",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Eric of The Lost Vikings: red hair/long beard, grey white-horned helmet, blue trousers and red boots. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 47024,
+    "triangles": 2984,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.500198370311594,
+      0.9800103928338197,
+      0.30042420728171637
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-eric-economy.glb",
+    "glbSha256": "0a723a1178114760ca416a6cb6c9dd5d2e15cfc50b2e16390438bd1f7bb56dd4",
+    "reductionPct": 48.445058742225285,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

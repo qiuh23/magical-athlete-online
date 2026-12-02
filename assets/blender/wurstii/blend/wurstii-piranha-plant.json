@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-piranha-plant.glb",
   "portrait": "/avatars/wurstii/wurstii-piranha-plant.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-piranha-plant.blend",
-  "bytes": 48640,
+  "bytes": 47740,
   "triangles": 3400,
   "draws": 1,
   "bounds": [
     0.4079714346751305,
-    0.9800104031519418,
-    0.35743278456414207
+    0.9800104031519453,
+    0.3574327898903059
   ],
   "animations": [
     "idle",
@@ -24,19 +24,42 @@
   "avatar": "/avatars/wurstii/wurstii-piranha-plant.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "pivotY": 0,
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "pivotY": -1.0318125527137091e-08,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Piranha Plant: red spotted open jaws with white lips/teeth, green stem/leaves emerging from green pipe. Pipe is integral reference prop, not a separate game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "939abaf9935718ee2da39fdc8facfb25354ac9424718dc3e022d75db63b5502b",
-  "glbSha256": "b90034896112dc34c27b25870ddcff274830f67e677a497f8dad8ef4921306d4",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "1e18935aeb28018933a9518d862dae8768d2b6f9ca9d539e851dfdddcd602e1a",
+  "glbSha256": "e06f84fe1b7dafba89e309e8a275a54c18d5b679b19ee70491fa811e5c52ef27",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Piranha Plant: red spotted open jaws with white lips/teeth, green stem/leaves emerging from green pipe. Pipe is integral reference prop, not a separate game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 37024,
+    "triangles": 1734,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.4079714346751305,
+      0.9792779589026763,
+      0.3574327898050501
+    ],
+    "pivotY": -1.0318109179563054e-08,
+    "url": "/models/wurstii/wurstii-piranha-plant-economy.glb",
+    "glbSha256": "47040f16e86026cea9d2f7ff32260b17c8b384d0fcff7fa03a5ad68e54296773",
+    "reductionPct": 49.0,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

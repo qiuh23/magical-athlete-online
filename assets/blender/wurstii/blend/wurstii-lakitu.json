@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-lakitu.glb",
   "portrait": "/avatars/wurstii/wurstii-lakitu.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-lakitu.blend",
-  "bytes": 64740,
+  "bytes": 61308,
   "triangles": 5132,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.6897793636208331,
-    0.3488876003295999
+    0.5899227881710257,
+    0.6781518119510703,
+    0.3435163426618244
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-lakitu.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Lakitu: yellow turtle in white smiling cloud, green shell and black-rimmed goggles. Cloud is integral character silhouette and grounded without a game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "a15aad97df8a824cb131a2c5f5903aa4830c8bf2244eb188dd8e07ebf522a3b2",
-  "glbSha256": "96b39ce999e79ba13097a497e985ab5169a4f8d3ae09dd3c81d067d1b78769d7",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "4a71b48d95df0ea4c39bf51b108dd12c6d2467dc09284a4b0f51495fdcdeb65f",
+  "glbSha256": "723b660e59297d2840c9b8617cccc232dc925353943a1275c28f962f9e1f5214",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Lakitu: yellow turtle in white smiling cloud, green shell and black-rimmed goggles. Cloud is integral character silhouette and grounded without a game base. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 42860,
+    "triangles": 2654,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5892818994720298,
+      0.6779381826858333,
+      0.34299752800073247
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-lakitu-economy.glb",
+    "glbSha256": "3ee2a21cdd1f581914b778055ab69c40ebc1584a098340a346e0a51b100ee35e",
+    "reductionPct": 48.28526890101325,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

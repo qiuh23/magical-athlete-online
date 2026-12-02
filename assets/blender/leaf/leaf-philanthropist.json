@@ -2,13 +2,13 @@
   "id": "leaf-philanthropist",
   "node": "toy_leaf-philanthropist",
   "url": "/models/leaf/leaf-philanthropist.glb",
-  "bytes": 51176,
-  "triangles": 5248,
+  "bytes": 50492,
+  "triangles": 5230,
   "draws": 1,
   "bounds": [
-    0.5923032319101535,
-    0.9800103928338197,
-    0.2486037818959581
+    0.5898922696615497,
+    0.9760124679733165,
+    0.24759667063667468
   ],
   "pivotY": 0,
   "animations": [
@@ -30,14 +30,37 @@
   "avatar": "/avatars/leaf/leaf-philanthropist.svg",
   "modelPreview": "/models/leaf/avatars/leaf-philanthropist.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Repository SVG actually viewed; registered traits: narrow brown philanthropist, powder-blue waistcoat/top hat, pink band and held heart/coin. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "077248200b5b2a1174f9578a815924cac34ce0808c96a30a347d00071ebac90c",
-  "glbSha256": "bb53d6301b21ca0c59006060abf45d74618bf172524aae00ce64283a4c290ff6",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "4dc434b67a01f33d1939aab17a60a80ad540db635b057f79c19f0a26ffe0f368",
+  "glbSha256": "bfefab9301ba35d945ce9bf4d0f5e41d0c8055d3871179da29af66626aebb789",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 39308,
+    "triangles": 2700,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5889461958677937,
+      0.9760124679733165,
+      0.24759667063667468
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-philanthropist-economy.glb",
+    "glbSha256": "2a92819bf2261022aa43dd430d5dd5aea7c9f065ea35e20d17f70131bf1e5c75",
+    "reductionPct": 48.374760994263866,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

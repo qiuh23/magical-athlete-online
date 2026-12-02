@@ -107,6 +107,45 @@
   .dice-spotlight.is-multi > div:not([class]) { inset: 60px 0 85px !important; height: auto !important; }
   .dice-spotlight.has-reason { height: 370px; }
   .dice-spotlight.has-reason > div:not([class]) { inset: 136px 0 52px !important; height: auto !important; }
+  .dice-spotlight.is-shared-stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: transparent;
+    border-color: color-mix(in srgb, var(--ui-text) 72%, transparent);
+    box-shadow: var(--shadow-1);
+  }
+  .board-scene:is([data-phase="dice"], [data-phase="duel-dice"]) .scene-labels { opacity: 0; pointer-events: none; }
+  .dice-spotlight.is-shared-stage[hidden] { display: none; }
+  .dice-spotlight.is-shared-stage.is-settled { border-color: var(--ui-gold); }
+  .dice-stage-header {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 4px;
+    padding: 8px 12px;
+    background: var(--ui-surface);
+  }
+  .dice-stage-header :is(.dice-caption, .duel-contenders, .dice-reason) { position: relative; inset: auto; }
+  .is-shared-stage .dice-stage-slot { grid-area: 2 / 1; min-height: 0; }
+  .dice-spotlight.is-shared-stage .dice-result {
+    position: relative;
+    grid-area: 3 / 1;
+    inset: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 8px 12px;
+    background: var(--ui-surface);
+  }
+  .is-shared-stage .dice-reason { background: var(--ui-surface); }
+  .dice-spotlight.is-shared-stage .dice-renderer-fallback {
+    position: relative;
+    grid-area: 2 / 1;
+    inset: auto;
+    margin: auto;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--ui-surface);
+  }
   .dice-caption { position: absolute; top: 16px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 800; color: var(--ui-text-muted); z-index: var(--z-sticky); }
   .dice-caption > span { display: block; }
   .dice-caption strong { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--ui-text); margin-top: 4px; }

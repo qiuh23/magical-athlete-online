@@ -2,13 +2,13 @@
   "id": "leaf-dark-horse",
   "node": "toy_leaf-dark-horse",
   "url": "/models/leaf/leaf-dark-horse.glb",
-  "bytes": 47968,
+  "bytes": 47276,
   "triangles": 3942,
   "draws": 1,
   "bounds": [
-    0.3031708731345561,
-    0.8250068785857653,
-    0.5999938907102262
+    0.2980437635425886,
+    0.811120956360354,
+    0.5898922743760594
   ],
   "pivotY": 0,
   "animations": [
@@ -30,14 +30,37 @@
   "avatar": "/avatars/leaf/leaf-dark-horse.svg",
   "modelPreview": "/models/leaf/avatars/leaf-dark-horse.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Repository SVG actually viewed; registered traits: blue four-legged horse, long face, black mane/tail, grey muzzle and dark hooves. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "78298f449a85065bc23dea1e74d7bfeefa6cbbd6271445749ccacb1ab890308d",
-  "glbSha256": "2d8e9d5567fd56137894dcac32572b6adf6a1c38aa313201f839dd5b9ec010b1",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "543c32de7985a29a6e9185486e5aecc75bda2f5e460dc01adbc2120a64d0bfee",
+  "glbSha256": "98c9a450522b5b5795138d0423c1c7af6e89a2e494e74bc117824b3389af7389",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 34748,
+    "triangles": 2018,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.2973723563341166,
+      0.811120956360354,
+      0.5897702003381554
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-dark-horse-economy.glb",
+    "glbSha256": "77524f6ad6985527a293079aab33b59e9d95bcc7681ce75755242cf75cf6e688",
+    "reductionPct": 48.80771182141045,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

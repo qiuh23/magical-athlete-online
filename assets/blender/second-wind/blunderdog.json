@@ -3,13 +3,13 @@
   "node": "toy_blunderdog",
   "url": "/models/second-wind/blunderdog.glb",
   "avatar": "/avatars/second-wind/blunderdog.svg",
-  "bytes": 54772,
+  "bytes": 58180,
   "triangles": 5424,
   "draws": 1,
   "bounds": [
-    0.5999939141793164,
-    0.9396954406145482,
-    0.4114505508864851
+    0.5899228057520948,
+    0.9238563337244636,
+    0.4045228431043428
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "quadruped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card image viewed: yellow masked superdog, red suit, blue chest star/boots/cape and raised fists. Sculpted back cape and complete limbs inferred.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "07efc51909af7188eb0c4550bfb61ab4c8d0b452989b1d634df884ddb6422e92",
-  "glbSha256": "e594780f71ea90ea5ae1e99205768e5e6f959cad2bfc8adfa300f5ca84e561fd",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "9f063706d7222b855bad9925fa66e5967add5d9a46e4798f7acc9b66cfd4010d",
+  "glbSha256": "d9569534b3372f8853992679e315e71dcbbb5ace9040da86c6c6d569f076d1bd",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 41300,
+    "triangles": 2794,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5889462134197583,
+      0.9238563337244636,
+      0.4045228431043428
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/blunderdog-economy.glb",
+    "glbSha256": "614ccb5e2cc6badac1e324e5771a84da6617336f6b59ff6627eddc3027ba0adf",
+    "reductionPct": 48.488200589970496,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

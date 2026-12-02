@@ -2,13 +2,13 @@
   "id": "extra-mile-lazy-bones",
   "node": "toy_extra-mile-lazy-bones",
   "url": "/models/extra-mile/extra-mile-lazy-bones.glb",
-  "bytes": 49068,
+  "bytes": 50076,
   "triangles": 4380,
   "draws": 1,
   "bounds": [
-    0.42884609515671257,
-    0.5993529877485358,
-    0.6000244148075808
+    0.42146061586352124,
+    0.589526033047902,
+    0.5899227881710257
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-lazy-bones.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-lazy-bones.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: full white skeleton reclining in red armchair, holding blue bottle. Chair, ribs, pelvis and bony limbs are three-dimensional; chair must remain rigid during character animations.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "f783c74cbd7d02439410d35eaf6cd3b27e8cf4e52b1942649fa303809f4f6d64",
-  "glbSha256": "a8ae3b7fd60bf717a6453ae7ad012edcb34eb4be234e5bccb6224a97276afe4b",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "fe9204fd45ef890db2fe9a3cc34e17215a396b1a33d6a067bdf0fc0c0d917e72",
+  "glbSha256": "66b0aa97b224cc70eb6b39868ec3e9bd2e3f76738453f25910b6f9ca09198d71",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 36920,
+    "triangles": 2250,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.42011780144657734,
+      0.5895260506663804,
+      0.5894955290383618
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-lazy-bones-economy.glb",
+    "glbSha256": "feddaa9a5e31639008a935cc1f4a78c1e87cf9a2e58ad964c06e8fe2c2302539",
+    "reductionPct": 48.630136986301366,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

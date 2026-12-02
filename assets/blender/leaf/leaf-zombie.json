@@ -2,13 +2,13 @@
   "id": "leaf-zombie",
   "node": "toy_leaf-zombie",
   "url": "/models/leaf/leaf-zombie.glb",
-  "bytes": 54084,
+  "bytes": 53768,
   "triangles": 5496,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9115268555287135,
-    0.3297219763786737
+    0.5899227881710257,
+    0.8962065633151826,
+    0.3241370891445662
   ],
   "pivotY": 0,
   "animations": [
@@ -30,14 +30,37 @@
   "avatar": "/avatars/leaf/leaf-zombie.svg",
   "modelPreview": "/models/leaf/avatars/leaf-zombie.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Repository SVG actually viewed; registered traits: green zombie, exposed pink brain patch, torn blue shirt, brown trousers, uneven teeth and outstretched hands. Original author PNG not obtained during this rebuild; depth, underside/back and tailoring are project design.",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "5b13c93482240fe2466ce228d94475002b6177d9ffc8c595a9938eecb30c47c1",
-  "glbSha256": "78668fd2743825f3d7c980ac3064274380ed101090a558e0d96245b119b4c6e2",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "13bb6b2a8b498421ceb10aadfb08fada04fdb048908a8e1825fbd11ab6d2764b",
+  "glbSha256": "32293749385cdc658b319259c3aec9a3a0e6d7d67a8f32a3b1f63cc29349dfee",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 40048,
+    "triangles": 2834,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5895565660573138,
+      0.8962065633151826,
+      0.3241370891445662
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-zombie-economy.glb",
+    "glbSha256": "d60a65e434f0a44bdb315014092e30ab8d2b8abcda793384b162c7963348c787",
+    "reductionPct": 48.435225618631726,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

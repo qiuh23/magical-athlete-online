@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-knuckles.glb",
   "portrait": "/avatars/wurstii/wurstii-knuckles.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-knuckles.blend",
-  "bytes": 54124,
+  "bytes": 53808,
   "triangles": 4388,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8117618450784498,
-    0.31849116073885453
+    0.5899227881710257,
+    0.798089552425737,
+    0.31311990806212614
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-knuckles.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Knuckles: red echidna, hanging head spines, cream muzzle, white crescent chest, large white spiked gloves and red/yellow shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "9ab1a947e1ba3593922160f80673f477f18a68ad619a7bce5e24597a38961833",
-  "glbSha256": "42446c3d37391bd28ec01227280a9b23393e69826fa57d442c2004d7376c46a0",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "e2b8168c471c4b92205f43b9865b3e23a84456dbf615bf824f29094190d5e144",
+  "glbSha256": "6c73a059ed9f10f20c09c4f94d2055101a163d74662d73e44bf82984874b10a8",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Knuckles: red echidna, hanging head spines, cream muzzle, white crescent chest, large white spiked gloves and red/yellow shoes. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 39884,
+    "triangles": 2264,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5887630848109379,
+      0.798089552425737,
+      0.3130283557779221
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-knuckles-economy.glb",
+    "glbSha256": "908d33cd852d4388df611e7c5ca1c308146413d2391f030152e33a7e11102ca6",
+    "reductionPct": 48.40474020054695,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

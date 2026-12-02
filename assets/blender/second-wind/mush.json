@@ -3,13 +3,13 @@
   "node": "toy_mush",
   "url": "/models/second-wind/mush.glb",
   "avatar": "/avatars/second-wind/mush.svg",
-  "bytes": 71560,
+  "bytes": 71284,
   "triangles": 6608,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.6449171179521291,
-    0.4704123087256457
+    0.5898922696615497,
+    0.6340525674311239,
+    0.4624774973098948
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "float",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card and registered four-expression interpretation: asymmetric blue multi-face blob. Unified connected body, independent front expressions and rear face volume rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "7d0e3ba36c331d571c96a18a46f944e395b54734be0a348bf2ef6654f2ced924",
-  "glbSha256": "a26c7cbd77f9c46163f2c2c60bfc608ddf2b15ff9b64da8f134d0f5373cfae36",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "324c91c497bd320cb45a5074224d6cd708ba28923dbe0b509bf361b8b8232adf",
+  "glbSha256": "7be051ecd85d1830f0d682e3e0e559b290811f10923383d812699c528e0d4018",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 46512,
+    "triangles": 3414,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898617511520737,
+      0.6335337527545701,
+      0.4624774973082141
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/mush-economy.glb",
+    "glbSha256": "0599696cab7472f0260e2b97f517e25b2567261780719c66acb23a4ae14c4c15",
+    "reductionPct": 48.33535108958837,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

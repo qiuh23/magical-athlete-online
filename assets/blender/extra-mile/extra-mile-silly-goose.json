@@ -2,13 +2,13 @@
   "id": "extra-mile-silly-goose",
   "node": "toy_extra-mile-silly-goose",
   "url": "/models/extra-mile/extra-mile-silly-goose.glb",
-  "bytes": 41820,
+  "bytes": 42972,
   "triangles": 3900,
   "draws": 1,
   "bounds": [
     0.39979246817819114,
     0.9800103928338197,
-    0.443494973096601
+    0.4434949797051912
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-silly-goose.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-silly-goose.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: white goose with long curved neck, orange beak, black sunglasses and multicolor propeller cap. Folded wings and feathered tail are complete volumes; no generic humanoid body.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "226c8f57efdaa0fe8a97a3e8eb44a6ba361e96e6ead0856650862e06775e2521",
-  "glbSha256": "7e466e82a5f912fdf688f4a0e0af0bc5a329fd22471afd8fbd2682da2cc5982b",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "f1c84be1c826baba57739ff7c7be34d3e9769ca68202380d10e84a449b9600c5",
+  "glbSha256": "ff16c31a383259172e33e5b0ec603e6f94051c6d7fb1014f75625cf3b6209b9d",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 35448,
+    "triangles": 2014,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.39979246817819114,
+      0.9799798743234341,
+      0.4434339426862392
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-silly-goose-economy.glb",
+    "glbSha256": "f1cbd429e1aa0cda8d4857d3340de0831475fbfcd2a0de77710bcf11735f9b62",
+    "reductionPct": 48.35897435897436,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

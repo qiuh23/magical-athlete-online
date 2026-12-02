@@ -3,13 +3,13 @@
   "node": "toy_icarus",
   "url": "/models/second-wind/icarus.glb",
   "avatar": "/avatars/second-wind/icarus.svg",
-  "bytes": 72904,
+  "bytes": 66328,
   "triangles": 7792,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8587603510721502,
-    0.25049592577898494
+    0.5899227881710257,
+    0.8442945771494138,
+    0.24625385296182134
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "float",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: yellow aviator in pink coat/helmet, large upright green ribbed wings and held wing poles. Complete back harness and volumetric wings reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "c800c7238025842cd82f426663fe583570192b5f74e15e95e1781bd46cd04227",
-  "glbSha256": "10c74b9c47b218330f8491ff577ffd36c7e7137006a11194c5af9a490bf3cf1b",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "442a1ab8a1901eac11ad40d06f91f4b4c096aee5d0b1be49c5388d217fb95233",
+  "glbSha256": "503e623d9da9c145209374b19085875b212a0998bd18552b58c8f6949505c259",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 48296,
+    "triangles": 3962,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.8442945771494138,
+      0.24619281594286935
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/icarus-economy.glb",
+    "glbSha256": "bf81df8cc6cab58788521b5cd165aa152d8d6a44d2ba12f8ffa33f18f58617df",
+    "reductionPct": 49.152977412731005,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

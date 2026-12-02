@@ -2,15 +2,15 @@
   "id": "hog-knight-hog",
   "node": "toy_hog-knight-hog",
   "url": "/models/second-wind/hog-knight-hog.glb",
-  "bytes": 85852,
+  "bytes": 88144,
   "triangles": 7566,
   "draws": 1,
   "bounds": [
-    0.4751121696817699,
-    0.7371745631007005,
-    0.6000244148075808
+    0.46711630603961296,
+    0.7247535525550914,
+    0.5898922696615497
   ],
-  "pivotY": 0,
+  "pivotY": -2.6645352591003757e-15,
   "animations": [
     "idle",
     "move",
@@ -25,16 +25,39 @@
   "editableSource": "assets/blender/second-wind/hog-knight-hog.blend",
   "motionProfile": "quadruped",
   "bones": 9,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Viewed registered Hog Knight art: green broad-nosed boar, large pointed ears, tusks and four legs. Separate mount and saddle/underside inferred for runtime riding.",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "originalAuthorImageChecked": false,
   "sculptStatus": "completed-local-validation",
   "referenceDate": "2026-10-24",
-  "sourceSha256": "442f68ce42e11e6e47d523d76e7d99c21817bcc236bffa574a67ec8e88b0efb7",
-  "glbSha256": "b5aca1fdb6d814028f6db99ce1f086cce9283e5c7de16375431b73d32e9ae1bd",
+  "sourceSha256": "67d653b6b4c9d8b3f367c045f7a8947165f49fc8be194d751cef5a6a5c3e0c01",
+  "glbSha256": "0ba0501e051871d4a06c5951cf15f4cad9e1dcc05ae1b2e3eab3f0c3a1f7072a",
   "modelPreview": "/models/second-wind/avatars/hog-knight-hog.png",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 59476,
+    "triangles": 3904,
+    "draws": 1,
+    "bones": 9,
+    "bounds": [
+      0.46711630603961296,
+      0.7247535525741038,
+      0.5898922696615497
+    ],
+    "pivotY": -2.6645352591003757e-15,
+    "url": "/models/second-wind/hog-knight-hog-economy.glb",
+    "glbSha256": "03ee11e585f550ecf7d1282c004b3d272c6ecf6977412504b3dba1f4b1f93516",
+    "reductionPct": 48.400740153317464,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

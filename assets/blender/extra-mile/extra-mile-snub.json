@@ -2,13 +2,13 @@
   "id": "extra-mile-snub",
   "node": "toy_extra-mile-snub",
   "url": "/models/extra-mile/extra-mile-snub.glb",
-  "bytes": 50540,
+  "bytes": 51796,
   "triangles": 4308,
   "draws": 1,
   "bounds": [
-    0.5999939141793164,
-    0.8877529359383938,
-    0.41169469283120214
+    0.5899227881710257,
+    0.8727988658494891,
+    0.4047669911801508
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-snub.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-snub.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: sad pink elephant, red shorts, forehead bandage and tear. Wide ears and curved trunk are structural, with complete back and feet; no generic humanoid replacement.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "f3587c211bcd86d5d971f4f9ade1183fe31c4e2eb6956a78ae1600fe078db9ab",
-  "glbSha256": "36617a6f6b2f6118d570b0d7530db8446d11e2172c946b530927b0f0c8b59ae9",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "c52c2dfd694691abe17aa7c5a608b2f839a3d9c5126c2c7dab24ac2cb1d1a894",
+  "glbSha256": "6f803127a07065d79a2c128584d37967a9db7bbf23d7e6c6f82680b225a5b471",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 38336,
+    "triangles": 2220,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5899227881710257,
+      0.871913829048309,
+      0.4047669911801508
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-snub-economy.glb",
+    "glbSha256": "9ad0c25e36c1198370d7abdb08c6d0f00f167694d985250f49fcc72f57172039",
+    "reductionPct": 48.467966573816156,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

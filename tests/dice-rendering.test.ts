@@ -1,12 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
-import ts from 'typescript';
 import * as THREE from 'three';
 import {createDicePips,DiceThrowPlayback} from '../src/client/scene/dice-rendering.js';
-import {PresentationClock,wallPresentationClock} from '../src/client/presentation-clock.js';
-import {diceTopRotation} from '../src/client/scene/math.js';
+import { spotlight } from './helpers/dice-spotlight-harness.js';
 import {beatCompletionTime,diceResultReadMs,type PresentationBeat} from '../src/client/presentation.js';
 
 const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
@@ -35,45 +32,6 @@ test('playback starts on a drawable frame and only acknowledges a rendered endpo
   assert.equal(p.sample(6500,1500,false),1);assert.equal(p.acknowledged,false);assert.equal(p.afterRender(),true);assert.equal(p.afterRender(),false);
   assert.equal(new DiceThrowPlayback().sample(9000,1500,true),1);
 });
-
-/** Execute shipping JSX, hooks, useFrame and scene.onAfterRender with deterministic
- * scheduling. This proves CPU lifecycle/mesh counts, not browser layout or FPS. */
-function spotlight(options:{count?:number;paired?:boolean;reduced?:boolean}={}){
-  let now=0,id=0,current='root',cursor=0,dirty=false;
-  const instances=new Map<string,{slots:any[];deps:any[][];cleanup:Map<number,()=>void>}>(),pending:(()=>void)[]=[],frames=new Map<string,{priority:number;fn:()=>void}>();
-  const rafs=new Map<number,()=>void>(),timers=new Map<number,{at:number;fn:()=>void}>(),announced:string[]=[];
-  const listeners=new Map<string,Function>();const gl={domElement:{addEventListener:(name:string,fn:Function)=>listeners.set(name,fn),removeEventListener:(name:string)=>listeners.delete(name)}};
-  const pageListeners=new Map<string,Function>(),windowListeners=new Map<string,Function>();const document={hidden:false,addEventListener:(name:string,fn:Function)=>pageListeners.set(name,fn),removeEventListener:(name:string)=>pageListeners.delete(name)};const window={addEventListener:(name:string,fn:Function)=>windowListeners.set(name,fn),removeEventListener:(name:string)=>windowListeners.delete(name)};
-  const scene=new THREE.Scene();let previousDraws=0;scene.onAfterRender=()=>{previousDraws++;};const original=scene.onAfterRender;
-  const instance=()=>instances.get(current)!;
-  const same=(a:any[]|undefined,b:any[])=>!!a&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
-  const jsx=(type:any,props:any)=>({type,props});
-  const react={
-    useState:(initial:any)=>{const state=instance(),at=cursor++;if(!(at in state.slots))state.slots[at]=typeof initial==='function'?initial():initial;return [state.slots[at],(value:any)=>{const next=typeof value==='function'?value(state.slots[at]):value;if(!Object.is(next,state.slots[at])){state.slots[at]=next;dirty=true;}}];},
-    useRef:(initial:any)=>{const state=instance(),at=cursor++;return state.slots[at]??(state.slots[at]={current:initial});},
-    useMemo:(fn:()=>any,deps:any[])=>{const state=instance(),at=cursor++;if(!same(state.deps[at],deps)){state.slots[at]=fn();state.deps[at]=deps;}return state.slots[at];},
-    useCallback:(fn:any,deps:any[])=>react.useMemo(()=>fn,deps),
-    useEffect:(fn:()=>any,deps:any[])=>{const state=instance(),at=cursor++;if(!same(state.deps[at],deps)){state.deps[at]=deps;pending.push(()=>{state.cleanup.get(at)?.();const done=fn();if(done)state.cleanup.set(at,done);else state.cleanup.delete(at);});}},
-  };
-  const exports:Record<string,any>={};const source=readFileSync('src/client/scene/DiceSpotlight.tsx','utf8')+'\nexport {Die as TestDie,DiceFrameGate as TestGate};';
-  const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-  function Canvas(){}function SceneBoundary(){}function RoundedBox(){}
-  const require=(name:string)=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='three'?THREE:name==='@react-three/fiber'?{Canvas,useThree:()=>({scene,gl,invalidate:()=>{}}),useFrame:(fn:()=>void,priority=0)=>frames.set(current,{fn,priority})}:name==='@react-three/drei'?{RoundedBox}:name.endsWith('presentation-clock.js')?{wallPresentationClock}:name.endsWith('dice-rendering.js')?{createDicePips,DiceThrowPlayback}:name.endsWith('math.js')?{diceTopRotation}:name.endsWith('SceneBoundary.js')?{SceneBoundary}:{};
-  vm.runInNewContext(code,{exports,require,document,window,setTimeout:(fn:()=>void,ms:number)=>{timers.set(++id,{at:now+ms,fn});return id;},clearTimeout:(key:number)=>timers.delete(key),requestAnimationFrame:(fn:()=>void)=>{rafs.set(++id,fn);return id;},cancelAnimationFrame:(key:number)=>rafs.delete(key)});
-  const clock=new PresentationClock(()=>now),count=options.count??1;
-  const props:any={active:true,beatKey:'roll:1',face:5,faces:count>1?Array.from({length:count},(_,i)=>i+1):undefined,contenders:options.paired?[{racerId:'a',characterId:'coach',name:'A',face:2},{racerId:'b',characterId:'banana',name:'B',face:6}]:undefined,startedAt:0,durationMs:options.paired?3000:count>1?3600:2500,resultReadMs:options.paired?1500:count>1?1800:1000,reducedMotion:!!options.reduced,lowQuality:false,source:'A',onDetail:()=>{},onSettled:(key:string)=>announced.push(key),clock};
-  let tree:any,dieTrees:any[]=[];
-  function mount(name:string,fn:(props:any)=>any,p:any){current=name;cursor=0;if(!instances.has(name))instances.set(name,{slots:[],deps:[],cleanup:new Map()});return fn(p);}
-  function walk(node:any,predicate:(node:any)=>boolean,out:any[]=[]){if(!node)return out;if(Array.isArray(node)){node.forEach(n=>walk(n,predicate,out));return out;}if(typeof node!=='object')return out;if(predicate(node))out.push(node);walk(node.props?.children,predicate,out);return out;}
-  function render(){let safety=0;do{dirty=false;tree=mount('root',exports.DiceSpotlight,props);const gate=walk(tree,n=>n.type===exports.TestGate)[0];if(gate)mount('gate',exports.TestGate,gate.props);else if(instances.has('gate')){instances.get('gate')!.cleanup.forEach(fn=>fn());instances.delete('gate');frames.delete('gate');}dieTrees=walk(tree,n=>n.type===exports.TestDie).map((node,index)=>{const result=mount(`die:${index}`,exports.TestDie,node.props);result.props.ref.current??=new THREE.Group();return result;});while(pending.length)pending.shift()!();assert.ok(++safety<15);}while(dirty);return tree;}
-  render();
-  const tick=(ms:number)=>{now+=ms;for(const [key,timer] of [...timers])if(timer.at<=now){timers.delete(key);timer.fn();}if(dirty)render();};
-  return {props,announced,clock,render,tree:()=>tree,dieTrees:()=>dieTrees,canvas:()=>walk(tree,n=>n.type===Canvas)[0],boundary:()=>walk(tree,n=>n.type===SceneBoundary)[0],tick,
-    frame:(ms=0)=>{tick(ms);[...frames.values()].sort((a,b)=>a.priority-b.priority).forEach(f=>f.fn());(scene.onAfterRender as Function).call(scene);if(dirty)render();},
-    raf:()=>{const jobs=[...rafs.values()];rafs.clear();jobs.forEach(fn=>fn());if(dirty)render();},
-    unmount:()=>{instances.forEach(state=>state.cleanup.forEach(fn=>fn()));assert.equal(scene.onAfterRender,original);},
-    visibility:(hidden:boolean)=>{document.hidden=hidden;pageListeners.get('visibilitychange')?.();},pageshow:()=>windowListeners.get('pageshow')?.(),loseContext:()=>listeners.get('webglcontextlost')?.({preventDefault(){}}),now:()=>now,draws:()=>previousDraws};
-}
 
 for(const scenario of [{count:1},{count:2},{count:6},{paired:true}])test(`shipping ${JSON.stringify(scenario)} dice: first visible frame, final paint, demand read window and repeat`,()=>{
   const h=spotlight(scenario),count=scenario.paired?2:scenario.count!;

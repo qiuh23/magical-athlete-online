@@ -3,13 +3,13 @@
   "node": "toy_understudy",
   "url": "/models/second-wind/understudy.glb",
   "avatar": "/avatars/second-wind/understudy.svg",
-  "bytes": 55964,
+  "bytes": 57104,
   "triangles": 5426,
   "draws": 1,
   "bounds": [
-    0.5367595446638386,
+    0.5367595446638387,
     0.9800103928338197,
-    0.3442182747909961
+    0.3443098211532568
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: purple long-nosed actor, yellow Elizabethan tunic, white pleated ruff, green feathered cap and script. Ruff is a closed pleated surface, not loose beads.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "e2c27877e3a42db288d4928e334c112c00abe8464531aa0ab3a9019137abe61d",
-  "glbSha256": "7dd93a43282ce07b9e5473e14e0db8327e7c6d1b32420c99feaa9f7f8e2f903c",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "f5c6163a623af3e5234719e202d2c49bce46c6bbb08015c022e6a55d42335229",
+  "glbSha256": "e23f792881981fb8e44b8058ee748c92c3dab5ab07e9c8014e5ac6d7b745a79b",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 42320,
+    "triangles": 2806,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5356303598132268,
+      0.9794915635617043,
+      0.3443098223310884
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/understudy-economy.glb",
+    "glbSha256": "c9f561746679f0d192c1d324d18feb0cc80f73c915251ca60321808d27cae14e",
+    "reductionPct": 48.286030224843344,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

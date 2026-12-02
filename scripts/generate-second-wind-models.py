@@ -372,14 +372,14 @@ def normalize(root):
     matrix=Matrix.Diagonal((factor,factor,factor,1)) @ Matrix.Translation(-centre)
     for o in root.children: o.data.transform(matrix)
 
-def merge_game(root,id):
+def merge_game(root,id, *, height_limit=.98, footprint=.6):
     game=bpy.data.objects.new('toy_'+id,None); scene.collection.objects.link(game); game['characterId']=id; game['edition']='second-wind'
     deps=bpy.context.evaluated_depsgraph_get()
     for material in MATS.values():
         objects=[]
         for o in root.children:
             if o.data.materials[0] != material: continue
-            mesh=bpy.data.meshes.new_from_object(o.evaluated_get(deps)); copy=bpy.data.objects.new(id+'_'+material.name,mesh); scene.collection.objects.link(copy); objects.append(copy)
+            mesh=bpy.data.meshes.new_from_object(o.evaluated_get(deps), preserve_all_data_layers=True, depsgraph=deps); copy=bpy.data.objects.new(id+'_'+material.name,mesh); scene.collection.objects.link(copy); objects.append(copy)
         if not objects: continue
         select(objects)
         if len(objects)>1: bpy.ops.object.join()
@@ -396,7 +396,7 @@ def merge_game(root,id):
     bpy.context.view_layer.update()
     pts=[Vector(v) for o in game.children for v in o.bound_box]; minz=min(p.z for p in pts)
     dims=[max(p[i] for p in pts)-min(p[i] for p in pts) for i in range(3)]
-    factor=min(.98/dims[2],.6/max(dims[:2]))
+    factor=min(height_limit/dims[2],footprint/max(dims[:2]))
     matrix=Matrix.Diagonal((factor,factor,factor,1)) @ Matrix.Translation((0,0,-minz))
     for o in [*root.children,*game.children]: o.data.transform(matrix)
     bpy.context.view_layer.update()

@@ -89,21 +89,25 @@ def wurst_bucky():
  L('yellow',[(-.11,.27,.04),(0,.26,.095),(.11,.27,.04)],.012,'gold-belt');L('yellow',[(0,.28,.105),(0,.45,.085)],.006,'uniform-piping')
  return wurst_ref('Bucky O Hare: green rabbit with long ears, purple-magenta space uniform, gold trim and orange gloves/boots')
 def chipmunk(cx,z,s,chip):
- for d in [-1,1]:O('brown',(cx+d*.045*s,.025*s,z+.02*s),(.035*s,.025*s,.06*s),'chipmunk-foot')
- body=loft('brown',[(cx,.04*s,z,.065*s,.055*s),(cx,.18*s,z,.10*s,.075*s),(cx,.30*s,z,.07*s,.055*s)],'chipmunk-body',18)
+ skin='brown' if chip else 'orange'
+ for d in [-1,1]:O('ink',(cx+d*.045*s,.025*s,z+.02*s),(.035*s,.025*s,.06*s),'chipmunk-shoe')
+ body=loft(skin,[(cx,.04*s,z,.065*s,.055*s),(cx,.18*s,z,.10*s,.075*s),(cx,.30*s,z,.07*s,.055*s)],'chipmunk-body',18)
  O('cream',(cx,.18*s,z+.065*s),(.065*s,.09*s,.02*s),'cream-chipmunk-belly')
- h=O('brown',(cx,.37*s,z),(.10*s,.105*s,.075*s),'chipmunk-head');O('cream',(cx,.33*s,z+.065*s),(.08*s,.032*s,.03*s),'chipmunk-muzzle')
+ h=O(skin,(cx,.37*s,z),(.10*s,.105*s,.075*s),'chipmunk-head');O('cream',(cx,.33*s,z+.065*s),(.08*s,.032*s,.03*s),'chipmunk-muzzle')
  for d in [-1,1]:
-  O('brown',(cx+d*.075*s,.44*s,z),(.035*s,.04*s,.025*s),'round-chipmunk-ear');eye(cx+d*.033*s,.39*s,z+.07*s,.021*s);L('brown',[(cx+d*.07*s,.26*s,z),(cx+d*.13*s,.19*s,z+.035*s)],.018*s,'chipmunk-arm')
+  O(skin,(cx+d*.075*s,.44*s,z),(.035*s,.04*s,.025*s),'round-chipmunk-ear');eye(cx+d*.033*s,.39*s,z+.07*s,.021*s);L(skin,[(cx+d*.07*s,.26*s,z),(cx+d*.13*s,.19*s,z+.035*s)],.018*s,'chipmunk-arm')
  O('ink'if chip else'red',(cx,.35*s,z+.095*s),(.022*s,.016*s,.015*s),'distinct-chipmunk-nose')
  for dx in ([-.012,.012] if not chip else[0]):B('paper',(cx+dx*s,.30*s,z+.085*s),(.014*s,.027*s,.008*s),'chipmunk-tooth')
  L('brown',[(cx,.10*s,z-.05*s),(cx+.06*s,.21*s,z-.13*s),(cx+.04*s,.29*s,z-.12*s)],.027*s,'chipmunk-tail',taper=[1,1.1,.1])
+ tag_part(h,material_tier=MAT_TIER_SATIN,preserve_detail=True)
+ tag_part(O('cream',(cx,.285*s,z),(.079*s,.016*s,.062*s),'collar'),material_tier=MAT_TIER_MATTE)
  if chip:
   loft('brown',[(cx,.43*s,z,.13*s,.10*s),(cx,.46*s,z,.13*s,.10*s),(cx,.54*s,z,.085*s,.065*s)],'chip-fedora',18);L('ink',[(cx-.08*s,.48*s,z+.02*s),(cx,.48*s,z+.066*s),(cx+.08*s,.48*s,z+.02*s)],.009*s,'fedora-band')
  else:
-  for dx in [-.03,0,.03]:L('brown',[(cx+dx*s,.45*s,z),(cx+(dx-.02)*s,.51*s,z)],.014*s,'dale-hair',taper=[1,.05])
+  for dx in [-.03,0,.03]:L(skin,[(cx+dx*s,.45*s,z),(cx+(dx-.02)*s,.51*s,z)],.014*s,'dale-hair',taper=[1,.05])
+  tag_part(O('brown',(cx+.080*s,.187*s,z+.05*s),(.031*s,.04*s,.027*s),'acorn'),material_tier=MAT_TIER_MATTE)
 def wurst_chipdale():
- chipmunk(-.14,-.015,1.05,True);chipmunk(.14,.035,.95,False)
+ chipmunk(-.154,-.015,1.075,True);chipmunk(.154,.035,.95,False)
  return wurst_ref('Chip and Dale both present: two brown/cream chipmunks, Chip wearing fedora and black nose, Dale with red nose and separated teeth. Both have complete limbs and tails')
 def monkey(dixie):
  col='pink'if dixie else'red'
@@ -160,15 +164,47 @@ def wurst_falco():
  for x in [-.06,0,.06]:L('blue',[(x,.67,0),(x-.035,.80,-.03)],.024,'blue-crest-feather',taper=[1,.05])
  return wurst_ref('Falco Lombardi: blue bird with swept crest, orange brows, yellow beak, white flight jacket, red shirt and dark trousers')
 def wurst_frog():
- body=O('green',(0,.13,0),(.16,.10,.17),'frog-low-body');O('yellow',(0,.19,.02),(.10,.035,.12),'yellow-dorsal-stripe')
- for d in [-1,1]:
-  O('green',(d*.10,.23,.10),(.055,.065,.055),'raised-eye-turret');eye(d*.10,.245,.15,.025)
-  L('green',[(d*.12,.12,.10),(d*.23,.07,.17),(d*.23,.025,.23)],.022,'frog-front-leg')
-  L('green',[(d*.12,.12,-.10),(d*.24,.08,-.15),(d*.17,.025,-.22)],.032,'folded-frog-haunch')
-  for z,xx in [(.23,d*.23),(-.22,d*.17)]:
-   for dx in [-.025,0,.025]:L('green',[(xx,.025,z),(xx+dx,.01,z+.035)],.009,'frog-webbed-toe')
- L('ink',[(-.07,.12,.155),(0,.105,.17),(.07,.12,.155)],.003,'frog-mouth')
- return wurst_ref('Frogger: low green four-legged frog, yellow dorsal stripe, raised eyes and splayed toes; not upright humanoid')
+    perimeter=52
+    notch=[0,.063,.174,.071,0]
+    vertices=[]
+    for y, scale in [(0,.9),(.018,1),(.071,.984),(.088,.908)]:
+        for i in range(perimeter):
+            a=math.tau*i/perimeter
+            cut=notch[i] if i<len(notch) else 0
+            vertices.append(((.276-cut)*scale*math.cos(a),y,(.278-cut)*scale*math.sin(a)))
+    faces=[tuple(reversed(range(perimeter))),
+           tuple(range(perimeter*3,perimeter*4))]
+    for ring in range(3):
+        for i in range(perimeter):
+            j=(i+1)%perimeter
+            faces.append((ring*perimeter+i,ring*perimeter+j,(ring+1)*perimeter+j,(ring+1)*perimeter+i))
+    matte(sculpt_mesh('green','beveled-notched-lily-pad',vertices,faces),detail=True)
+    for a in [-2.7,-1.65,-.76,.96,1.98,2.88]:
+        matte(L('olive',[(.033,.09,.013),(.104*math.cos(a),.092,.105*math.sin(a)),
+                         (.238*math.cos(a),.089,.238*math.sin(a))],.004,'sculpted-lily-pad-vein'))
+    satin(O('green',(0,.220,-.025),(.183,.132,.181),'crouching-frogger-body'))
+    h=satin(O('green',(0,.293,.067),(.17,.111,.137),'wide-frogger-cheeks'),bone='head')
+    satin(O('cream',(0,.208,.131),(.119,.088,.067),'pale-frogger-throat'),bone='head')
+    satin(L('yellow',[(0,.263,-.175),(0,.34,-.09),(0,.388,.035)],.023,'yellow-dorsal-stripe',
+            taper=[.72,1,.38]))
+    for d in [-1,1]:
+        satin(O('green',(d*.114,.359,.097),(.068,.071,.067),'raised-eye-turret'),bone='head')
+        gloss(O('paper',(d*.115,.397,.142),(.051,.056,.034),'domed-eyeball'),bone='head')
+        gloss(O('ink',(d*.11,.397,.172),(.022,.032,.010),'frog-pupil'),bone='head')
+        satin(O('green',(d*.174,.190,-.102),(.085,.092,.114),'splayed-frog-haunch'))
+        satin(L('green',[(d*.169,.19,-.117),(d*.231,.134,-.153),(d*.206,.106,-.204)],
+                .038,'folded-hind-leg',taper=[1.1,1,.68]))
+        satin(L('green',[(d*.114,.241,.085),(d*.193,.158,.137),(d*.179,.106,.198)],
+                .033,'planted-front-leg',taper=[1.1,1,.75]))
+        for x,z in [(d*.203,-.207),(d*.179,.195)]:
+            satin(O('green',(x,.104,z),(.048,.023,.038),'frog-webbed-foot'))
+            for dx in [-.025,0,.025]:
+                satin(L('green',[(x,.105,z),(x+dx,.095,z+.033)],.010,'webbed-frog-toe',
+                        taper=[1,.70]),detail=True)
+    face_grin(h,0,.276,.124,.023,corners=.026,skew=.015,bone='head')
+    satin(O('pink',(.021,.264,.202),(.042,.012,.010),'frog-smile-tongue'),detail=True,bone='head')
+    return wurst_ref('a low crouch with domed glossy eyes, a sculpted cheeky smile and splayed haunches on a beveled lily pad')
+
 def wurst_hoagie():
  for d in [-1,1]:sole(d*.10,color='paper',w=.065,length=.085);loft('blue',[(d*.10,.05,0,.065,.07),(d*.10,.26,0,.08,.085)],'baggy-jeans',18)
  body=loft('ink',[(0,.20,0,.17,.12),(0,.37,0,.22,.15),(0,.52,0,.18,.12),(0,.57,0,.11,.075)],'round-black-shirt',28)

@@ -13,14 +13,38 @@ def em_clock():
  loft('ink',[(-.08,.64,0,.13,.095),(-.08,.67,0,.14,.10),(-.08,.74,-.005,.09,.065),(-.08,.76,-.005,.055,.04)],'black-bowler',20)
  return 'ExtraMile.pdf viewed: cracked gold clock, black bowler, moustache, dial and brown feet. Not a person with a clock texture; the notched clock is the thick 3D body.'
 def em_cletus():
- for x in [-.09,.09]:sole(x,color='brown');loft('blue',[(x,.04,0,.05,.055),(x,.23,0,.055,.06)],'hunter-trouser',16)
- loft('red',[(0,.19,0,.15,.10),(0,.34,0,.17,.12),(0,.49,0,.13,.09),(0,.53,0,.09,.06)],'hunter-shirt',24)
- h=loft('pink',[(0,.49,0,.065,.05),(0,.56,0,.12,.09),(0,.67,0,.13,.10),(0,.73,-.01,.08,.065)],'pink-hunter-head',24);O('pink',(0,.60,.11),(.045,.035,.05),'hunter-nose');eyes_on(h,.665,.048,.021)
- for d in [-1,1]:L('ink',[(d*.01,.56,.113),(d*.05,.575,.125),(d*.08,.55,.11)],.012,'hunter-moustache',taper=[1,1,.2]);L('red',[(d*.11,.45,0),(d*.19,.37,.025),(d*.14,.44 if d>0 else .36,.14)],.032,'hunter-sleeve');O('pink',(d*.14,.44 if d>0 else .36,.15),(.033,.034,.027),'rifle-grip')
- loft('brown',[(0,.70,0,.17,.13),(0,.74,0,.18,.14),(-.025,.92,-.01,.11,.09),(-.035,1.0,-.015,.07,.065)],'tall-hunter-hat',22)
- B('brown',(-.13,.30,.15),(.17,.075,.045),'held-toy-rifle-stock',rot=(0,0,.25))
- for z in [.14,.18]:L('grey',[(-.06,.34,z),(.25,.50,z)],.009,'held-toy-double-barrel')
- return 'ExtraMile.pdf viewed: pink cartoon hunter, tall brown hat, red shirt, blue trousers and stylized double-barrel toy rifle. Prop is nonfunctional, simplified and held in both hands.'
+    for x,z,knee in [(-.117,.051,.15),(.098,-.042,.169)]:
+        sole(x,z=z,color='brown',w=.057,length=.087)
+        matte(L('blue',[(x,.058,z),(x*1.2,knee,z),(x*.68,.259,0)],.054,'denim-overall-leg'))
+    matte(loft('red',[(0,.23,0,.124,.091),(0,.36,0,.164,.12),
+                      (-.023,.465,.014,.141,.102),(-.04,.511,.014,.092,.066)],'work-shirt',22))
+    matte(loft('blue',[(0,.225,.026,.143,.091),(0,.316,.043,.152,.108),
+                       (-.012,.422,.103,.105,.043),(-.032,.475,.093,.086,.035)],'denim-overall-bib',20))
+    matte(round_box('blue',(-.026,.382,.143),(.107,.071,.018),'stitched-bib-pocket',.012))
+    for d in [-1,1]:
+        matte(L('blue',[(-.02+d*.083,.433,.125),(-.027+d*.11,.49,.049),(-.02+d*.087,.429,-.089)],
+                .016,'denim-shoulder-strap'))
+        gloss(O('yellow',(-.02+d*.081,.436,.145),(.021,.021,.01),'brass-bib-button'))
+    h=satin(O('pink',(-.046,.628,.023),(.133,.128,.107),'angler-head'))
+    eyes_on(h,.654,.05,.025,cx=-.046)
+    satin(O('orange',(-.034,.613,.129),(.041,.034,.036),'button-nose'))
+    face_grin(h,-.043,.557,.087,.034,corners=.021,skew=.012,teeth=True)
+    for d in [-1,1]:
+        matte(L('brown',[(-.046+d*.024,.581,.142),(-.046+d*.066,.59,.123),
+                         (-.046+d*.099,.573,.103)],.017,'split-moustache',taper=[.8,1,.10]))
+    matte(loft('cream',[(-.048,.71,.012,.175,.139),(-.059,.735,.004,.197,.145),
+                        (-.063,.748,.001,.132,.101),(-.069,.824,-.008,.112,.082),
+                        (-.069,.846,-.009,.065,.05)],'woven-straw-sun-hat',30))
+    for y,rx,rz in [(.730,.174,.135),(.762,.126,.097),(.797,.119,.087)]:
+        matte(band('brown','woven-straw-course',(-.065,y,-.004),rx,rz,.006,phase=-.008),detail=True)
+    arm_pose('red','pink',[(-.145,.433,0),(-.229,.34,.045),(-.18,.276,.111)],.04,'low-relaxed-arm')
+    arm_pose('red','pink',[(.097,.447,.011),(.187,.391,.038),(.254,.459,.113)],.037,'rod-holding-arm',grip=True)
+    matte(L('brown',[(.133,.111,.113),(.254,.459,.113),(.362,.778,.104),(.395,.914,.077)],
+            .015,'held-wood-fishing-rod',taper=[1.1,1,.57,.19]),bone='body')
+    matte(L('cream',[(.395,.911,.077),(.4,.702,.081),(.39,.563,.088)],.003,'held-fishing-line'),bone='body')
+    gloss(O('red',(.39,.563,.089),(.015,.026,.016),'held-bobber'),bone='body')
+    return 'Original angler sculpt with woven sun hat, denim bib, brass hardware, a deep grin and raised fishing rod.'
+
 def em_paradox():
  for x in [-.07,.07]:sole(x,color='brown')
  loft('paper',[(0,.08,.025,.13,.09),(0,.22,.025,.15,.10),(0,.41,.025,.12,.09),(0,.49,.02,.08,.06)],'scientist-coat',22)
@@ -33,15 +57,52 @@ def em_paradox():
  B('brown',(.16,.42,.18),(.10,.17,.035),'held-time-notebook')
  return 'ExtraMile.pdf viewed: blue scientist with swept white hair/glasses emerging through an upright green portal. Portal has a real open hole and thick 3D rim, not a billboard.'
 def em_doctordice():
- for d in [-1,1]:sole(d*.10,color='blue',w=.055,length=.08);L('blue',[(d*.1,.06,0),(d*.09,.22,0)],.027,'doctor-leg')
- B('paper',(0,.42,0),(.36,.39,.27),'die-doctor-body')
- for x,y in [(-.13,.56),(.13,.56),(-.13,.29),(.13,.29)]:O('ink',(x,y,.142),(.025,.025,.006),'die-pip')
- for x in [-.06,.06]:eye(x,.44,.145,.027)
- L('ink',[(-.06,.36,.143),(0,.345,.145),(.06,.36,.143)],.004,'doctor-smile')
- for d in [-1,1]:L('blue',[(d*.17,.46,0),(d*.24,.36,.025),(d*.25,.44,.11)],.025,'doctor-arm');O('paper',(d*.25,.45,.12),(.031,.035,.025),'doctor-glove')
- L('grey',[(-.12,.55,.14),(-.15,.40,.16),(-.09,.27,.16),(0,.29,.16)],.008,'stethoscope-tube');O('grey',(0,.29,.164),(.028,.028,.008),'stethoscope-bell')
- L('grey',[(-.14,.62,0),(.14,.62,0)],.012,'head-mirror-band');O('grey',(.07,.70,.045),(.065,.075,.012),'doctor-head-mirror')
- return 'ExtraMile.pdf viewed: white die doctor, black pips, blue limbs, silver head mirror and stethoscope. Distinct hard body and softly bevelled corners; pips are not extra eyes.'
+    for x,z in [(-.09,.029),(.09,-.036)]:
+        sole(x,z=z,color='blue',w=.055,length=.087)
+        matte(L('blue',[(x,.058,z),(x*.96,.165,z*.8),(x*.9,.271,0)],.031,'scrub-trouser'))
+    die=satin(round_box('cream',(0,.456,0),(.372,.402,.279),'rounded-ivory-die',.054),bone='head')
+    baked_modifier(die,die.modifiers[0])
+    for p in [(-.12,.548,.148),(.116,.55,.148),(-.11,.349,.148),(.111,.349,.148)]:
+        cutter=O('cream',p,(.027,.027,.027),'pip-cutter')
+        mod=die.modifiers.new('Recessed pip socket','BOOLEAN')
+        mod.operation='DIFFERENCE'
+        mod.object=cutter
+        baked_modifier(die,mod)
+        bpy.data.objects.remove(cutter,do_unlink=True)
+        x,y,z=p
+        gloss(O('dark',(x,y,z-.023),(.021,.021,.010),'inlaid-recessed-pip'),bone='head')
+    eye_start=set(current['root'].children)
+    for x in [-.051,.052]:
+        eye(x,.484,.144,.028,pupilx=.003)
+    for part in set(current['root'].children)-eye_start:
+        tag_part(part,rigid_bone='head')
+    mouth_volume(0,.412,.139,.057,.023,corners=.014,name='doctor-grin',bone='head')
+    jacket_tails('paper',0,.371,.069,.18,.213)
+    matte(loft('paper',[(0,.174,-.087,.147,.054),(0,.258,-.079,.162,.071),
+                         (0,.451,-.073,.179,.073),(0,.526,-.057,.158,.068)],'white-lab-coat-back',22))
+    for d in [-1,1]:
+        matte(fin('paper',[(d*.162,.485,.087),(d*.142,.425,.147),
+                           (d*.095,.38,.146),(d*.158,.321,.104)],'open-coat-lapel',.026))
+    matte(L('ink',[(-.16,.511,.096),(-.117,.312,.153),(-.029,.273,.145),
+                    (.032,.319,.156),(.093,.478,.144)],.009,'draped-stethoscope'))
+    gloss(O('grey',(.033,.319,.161),(.027,.025,.009),'stethoscope-bell'))
+    gloss(band('grey','metal-headband',(0,.61,-.003),.179,.149,.017),bone='head')
+    gloss(B('grey',(.071,.623,.146),(.056,.061,.043),'mirror-bracket'),bone='head')
+    gloss(L('grey',[(.07,.608,.147),(.074,.636,.170),(.081,.655,.174)],.018,'attached-mirror-hinge'),bone='head')
+    gloss(K('grey',(.083,.662,.175),.072,.067,.022,'doctor-head-mirror',rot=(1.36,.16,-.15)),bone='head')
+    gloss(O('paper',(.084,.662,.19),(.047,.049,.006),'mirror-reflecting-face'),bone='head')
+    gloss(O('dark',(.084,.662,.197),(.012,.012,.003),'mirror-central-aperture'),bone='head')
+    arm_pose('paper','cream',[(-.165,.441,0),(-.222,.35,.025),(-.177,.289,.146)],.034,'relaxed-coat-sleeve')
+    arm_pose('paper','cream',[(.167,.427,0),(.228,.374,.037),(.286,.426,.083)],.034,'satchel-carry-sleeve',grip=True)
+    matte(L('brown',[(.258,.289,.084),(.271,.394,.086),(.311,.41,.09),(.343,.289,.085)],.012,
+            'held-satchel-handle'),bone='body')
+    matte(round_box('brown',(.303,.253,.084),(.157,.123,.087),'held-doctors-satchel',.022),bone='body')
+    matte(round_box('red',(.303,.276,.125),(.152,.058,.021),'held-satchel-flap',.012),bone='body')
+    for p,s in [((.301,.25,.138),(.056,.016,.01)),((.301,.25,.139),(.016,.052,.01))]:
+        matte(B('paper',p,s,'satchel-cross-relief'),bone='body')
+    gloss(O('yellow',(.352,.278,.144),(.015,.016,.009),'satchel-brass-clasp'),bone='body')
+    return 'Ivory dice doctor sculpt with true recessed pips, an open lab coat, hinged mirror and a red-cross satchel.'
+
 def em_domgary():
  for x in [-.15,-.05]:sole(x,color='orange',w=.044,length=.07)
  loft('orange',[(-.1,.07,0,.09,.07),(-.1,.23,0,.13,.09),(-.1,.40,0,.11,.08),(-.1,.46,0,.075,.06)],'dom-cat-body',22)
@@ -95,16 +156,39 @@ def em_gluebert():
  return 'ExtraMile.pdf viewed: white glue bottle, orange nozzle and orange/blue face label, flowing white glue limbs. Entire bottle/limbs have volume and the puddle forms the character, not a game base.'
 BUILDERS.update({'extra-mile-broken-clock':em_clock,'extra-mile-cletus':em_cletus,'extra-mile-doc-paradox':em_paradox,'extra-mile-doctor-dice':em_doctordice,'extra-mile-dom-and-gary':em_domgary,'extra-mile-echo':em_echo,'extra-mile-gingy':em_gingy,'extra-mile-gluebert':em_gluebert})
 def em_heads():
- # Coin lies horizontally, while the eyes rise from its rim, as on the card.
- K('orange',(0,.37,0),.23,.23,.05,'coin-body')
- L('yellow',[(math.cos(i*math.pi/24)*.22,.399,math.sin(i*math.pi/24)*.22)for i in range(49)],.009,'coin-rim')
- for d in [-1,1]:
-  L('paper',[(d*.12,.35,0),(d*.13,.08,.015)],.017,'coin-leg');sole(d*.13,color='paper',w=.045,length=.075)
-  O('paper',(d*.075,.49,-.01),(.055,.12,.025),'raised-coin-eye');O('ink',(d*.075,.50,.016),(.018,.045,.008),'coin-pupil')
-  L('paper',[(d*.20,.37,0),(d*.27,.40,.02),(d*.26,.53,.025)],.013,'coin-arm');O('paper',(d*.26,.54,.025),(.03,.035,.02),'coin-glove')
- # Engraved-looking relief portrait is attached to the top, not a texture billboard.
- O('brown',(0,.403,.015),(.07,.007,.085),'coin-relief-head');L('brown',[(-.10,.405,.10),(0,.405,.13),(.10,.405,.1)],.008,'coin-relief-shoulder')
- return 'ExtraMile.pdf viewed: horizontal copper coin with tall eyes, white limbs and embossed face. Coin rim and relief remain thick editable geometry; no floating tossed coin included.'
+    for x,z,knee in [(-.108,.059,.155),(.112,-.055,.215)]:
+        sole(x,z=z,color='brown',w=.065,length=.095)
+        satin(L('orange',[(x,.061,z),(x*1.19,knee,z),(x*.74,.323,0)],.038,'striding-coin-leg'))
+    coin_start=set(current['root'].children)
+    satin(K('orange',(0,.507,0),.258,.258,.138,'upright-coin-core',rot=(math.pi/2,0,0)))
+    satin(O('yellow',(0,.507,.069),(.224,.224,.021),'satin-gold-coin-face'))
+    for z in [-.067,.073]:
+        pts=[(.236*math.cos(i*math.tau/32),.507+.236*math.sin(i*math.tau/32),z) for i in range(33)]
+        gloss(L('yellow',pts,.014,'rolled-glossy-coin-rim'),detail=False)
+    for i in range(24):
+        a=i*math.tau/24;x=.253*math.cos(a);y=.507+.253*math.sin(a)
+        gloss(B('brown',(x,y,0),(.022,.013,.107),'raised-coin-milling',rot=(0,0,a)),detail=False)
+    for x in [-.080,.080]:
+        eye(x,.562,.085,.041,pupilx=.004)
+    gloss(O('yellow',(.012,.506,.091),(.035,.033,.026),'coin-relief-nose'))
+    mouth_volume(.016,.421,.084,.089,.041,corners=.026,skew=.009,name='coin-relief-smile')
+    gloss(O('cream',(.017,.443,.099),(.059,.014,.01),'coin-relief-teeth'))
+    for d in [-1,1]:
+        gloss(L('brown',[(d*.122,.607,.083),(d*.072,.628,.089),(d*.03,.608,.089)],.013,'raised-coin-brow'))
+    for part in set(current['root'].children)-coin_start:
+        tag_part(part,rigid_bone='head')
+    arm_pose('orange','orange',[(-.232,.437,0),(-.293,.393,.026),(-.284,.355,.099)],.025,'low-counterbalance-arm',cloth=False)
+    arm_pose('orange','orange',[(.232,.456,0),(.288,.498,.006),(.296,.594,.028)],.024,'ribbon-carrying-arm',grip=True,cloth=False)
+    matte(L('green',[(.291,.561,.024),(.317,.623,.026),(.342,.697,.045)],.010,'held-laurel-stem'),bone='body')
+    for i in range(4):
+        x=.310+i*.011;y=.615+i*.022
+        for d in [-1,1]:
+            matte(fin('green',[(x,y,.038),(x+d*.038,y+.027,.045),
+                               (x+d*.014,y+.048,.046)],'held-laurel-leaf',.012),bone='body')
+    matte(fin('red',[(.308,.592,.036),(.348,.574,.06),(.38,.579,.081),
+                     (.365,.544,.074),(.322,.559,.049)],'held-fluttering-ribbon',.014),bone='body')
+    return 'Upright oversized coin, milled between rolled rims, with raised facial relief and a carried laurel ribbon.'
+
 def em_honey():
  pot=loft('blue',[(0,.02,0,.12,.1),(0,.08,0,.20,.14),(0,.24,0,.20,.14),(0,.29,0,.17,.12)],'blue-honey-pot',28)
  L('yellow',[(math.cos(i*math.pi/20)*.18,.29,math.sin(i*math.pi/20)*.13)for i in range(41)],.024,'honey-rim')
@@ -119,17 +203,44 @@ def em_honey():
  for y in [.27,.30,.33]:K('yellow',(.12,y,.16),.036,.036,.018,'held-dipper-ridge')
  return 'ExtraMile.pdf viewed: yellow/black bee emerging from blue honey pot, white wings, antennae and held honey dipper. Honey drips are modeled onto the pot; pot belongs to the character, not a player base.'
 def em_kingpete():
- for x in [-.07,.07]:sole(x,color='ink');loft('violet',[(x,.035,0,.045,.05),(x,.23,0,.05,.055)],'royal-trouser',16)
- loft('red',[(0,.20,0,.13,.08),(0,.39,0,.13,.09),(0,.47,0,.09,.06)],'red-sports-jersey',22)
- h=loft('aqua',[(0,.43,0,.055,.05),(0,.50,0,.09,.07),(0,.62,0,.095,.075),(0,.68,-.01,.06,.05)],'king-pete-face',24);eyes_on(h,.60,.033,.02);O('aqua',(.025,.55,.085),(.035,.03,.04),'royal-nose')
- for x in [-.07,-.025,.025,.07]:L('brown',[(x,.67,0),(x-.025,.70,.03),(x-.06,.64,.055)],.018,'messy-brown-hair',taper=[1,1,.1])
- K('yellow',(0,.72,0),.105,.11,.07,'crown-band')
- for i in range(7):a=i*2*math.pi/7;loft('yellow',[(math.cos(a)*.09,.74,math.sin(a)*.075,.025,.022),(math.cos(a)*.13,.92,math.sin(a)*.10,.003,.003)],'tall-crown-point',10);O('yellow',(math.cos(a)*.13,.92,math.sin(a)*.10),(.014,.014,.014),'crown-tip')
- for d in [-1,1]:L('aqua',[(d*.10,.40,0),(d*.17,.31,.03),(d*.15,.45,.075)],.024,'blue-arm')
- L('cream',[(-.22,.71,-.03),(.20,.40,.07)],.024,'held-baseball-bat',taper=[1.7,.55]);O('aqua',(.14,.45,.06),(.032,.035,.027),'bat-grip')
- # Shirt numerals are relief, not a separate floating label.
- L('paper',[(-.04,.37,.09),(-.04,.26,.087)],.009,'jersey-one');L('paper',[(.015,.37,.091),(.065,.37,.082),(.025,.26,.093)],.009,'jersey-seven')
- return 'ExtraMile.pdf viewed: blue young king, red 17 jersey, purple trousers, very tall gold crown and baseball bat. Crown/back clothing completed in project design.'
+    for x,z in [(-.093,.037),(.085,-.019)]:
+        sole(x,z=z,color='ink',w=.063,length=.09)
+        matte(L('violet',[(x,.054,z),(x,.18,z),(x*.87,.278,0)],.047,'royal-trouser'))
+    matte(loft('red',[(.005,.079,-.115,.172,.057),(.008,.17,-.112,.21,.081),
+                       (-.019,.35,-.067,.18,.106),(-.044,.495,-.013,.131,.079)],'heavy-crimson-cape',28))
+    for x in [-.147,-.065,.043,.134]:
+        matte(L('red',[(x*.55,.483,-.079),(x,.30,-.166),(x*1.18+.015,.110,-.167)],
+                .027,'cape-fold',taper=[.62,1,.65]))
+    satin(loft('violet',[(0,.21,.019,.127,.086),(0,.298,.017,.170,.119),
+                         (-.019,.423,.02,.155,.104),(-.041,.501,.02,.077,.061)],'royal-broad-body',24))
+    matte(L('red',[(-.121,.493,.041),(-.067,.458,.121),(.026,.455,.129),(.091,.47,.045)],
+            .026,'cape-draped-at-neck'))
+    gloss(O('yellow',(.028,.456,.146),(.027,.024,.014),'cape-brooch'))
+    h=satin(O('aqua',(-.048,.62,.016),(.126,.132,.109),'king-pete-jovial-head'))
+    eyes_on(h,.65,.048,.024,cx=-.048)
+    satin(O('aqua',(-.026,.598,.126),(.039,.036,.037),'noble-nose'))
+    face_grin(h,-.048,.550,.067,.025,corners=.017,skew=.008,teeth=True)
+    crown_start=set(current['root'].children)
+    gloss(K('yellow',(-.048,.755,0),.122,.131,.06,'crown-circlet'))
+    for i in range(7):
+        a=i*math.tau/7;x=-.048+.111*math.cos(a);z=.102*math.sin(a)
+        gloss(loft('yellow',[(x,.765,z,.026,.023),(x,.811,z,.024,.021),
+                              (x+.019*math.cos(a),.885,z+.012*math.sin(a),.008,.008)],'tall-crown-fleuron',12))
+        gloss(O('yellow',(x+.02*math.cos(a),.886,z+.012*math.sin(a)),(.018,.020,.018),'crown-finial'))
+        gloss(O(['red','aqua','violet'][i%3],(x+.013*math.cos(a),.765,z+.025*math.sin(a)),
+                (.024,.024,.022),'crown-jewel'))
+    pivot=Vector((-.048,0,.754))
+    tilt=Matrix.Translation(pivot)@Matrix.Rotation(.16,4,'Y')@Matrix.Translation(-pivot)
+    for part in set(current['root'].children)-crown_start:
+        part.data.transform(tilt)
+    arm_pose('violet','aqua',[(-.149,.433,.006),(-.205,.343,.019),(-.15,.295,.107)],.043,'royal-arm-akimbo')
+    arm_pose('violet','aqua',[(.113,.44,.009),(.193,.374,.052),(.288,.473,.095)],.043,'scepter-presentation-arm',grip=True)
+    gloss(L('yellow',[(.233,.206,.112),(.288,.473,.095),(.357,.785,.059)],.015,'held-gold-scepter'),bone='body')
+    gloss(O('yellow',(.358,.801,.059),(.046,.048,.047),'held-scepter-orb'),bone='body')
+    gloss(band('yellow','orb-equator',(.358,.801,.059),.043,.043,.009),bone='body')
+    gloss(O('red',(.358,.801,.102),(.019,.019,.009),'orb-jewel'),bone='body')
+    return 'Regal aqua king with draped crimson cape, seven tilted jeweled fleurons and an extended orb scepter.'
+
 def em_lazy():
  # Recliner is character equipment shown in reference, not a game pedestal.
  B('red',(0,.12,-.025),(.36,.12,.27),'recliner-seat');B('red',(0,.42,-.14),(.34,.43,.12),'recliner-back',rot=(.22,0,0))
@@ -154,13 +265,19 @@ def em_marksman():
   L('yellow',[(d*.07,.25,0),(d*.07,.022,.02)],.014,'bird-leg')
   for dx in [-.035,0,.035]:L('yellow',[(d*.07,.025,.02),(d*.07+dx,.01,.10)],.009,'bird-toe')
  h=loft('paper',[(0,.21,0,.10,.08),(0,.38,0,.14,.10),(0,.50,0,.08,.07),(0,.62,0,.065,.06),(0,.72,0,.09,.07),(0,.78,0,.05,.04)],'long-neck-archer-bird',24)
- for d in [-1,1]:eye(d*.042,.72,front_at(h,d*.042,.72)+.002,.022)
+ for d in [-1,1]:
+  x=d*.040;y=.712
+  tag_part(O('ink',(x,y,front_at(h,x,y)+.006),(.018,.025,.013),'archer-eye'),material_tier=MAT_TIER_GLOSSY,preserve_detail=True)
  loft('yellow',[(.02,.68,.07,.07,.02),(.07,.65,.16,.06,.02),(.15,.63,.27,.003,.003)],'long-pointed-beak',18)
- for i in range(3):L('paper',[(-.01,.77,0),(-.07+i*.025,.88,-.01),(-.10+i*.035,.9,-.01)],.013,'crest-feather',taper=[1,.6,.02])
- for d in [-1,1]:L('paper',[(d*.10,.45,0),(d*.18,.37,.04),(.26 if d>0 else -.12,.42,.15)],.027,'bow-holding-wing')
- for i in range(4):L('paper',[(-.07+i*.045,.25,-.04),(-.14+i*.07,.17,-.17)],.024,'splayed-tail-feather',taper=[1,.15])
- L('brown',[(.20,.20,.15),(.27,.42,.15),(.20,.67,.15)],.012,'held-bow');L('grey',[(.20,.20,.15),(.12,.42,.18),(.20,.67,.15)],.0025,'held-bowstring');L('grey',[(-.14,.42,.18),(.30,.42,.18)],.005,'held-arrow')
- fin('grey',[(.30,.42,.18),(.26,.44,.18),(.26,.40,.18)],'arrow-head',.014)
+ tag_part(h,material_tier=MAT_TIER_SATIN)
+ loft('green',[(0,.746,0,.117,.091),(0,.775,0,.113,.086),(-.024,.82,0,.074,.054),(-.092,.839,-.01,.016,.014)],'archer-cap',20)
+ L('red',[(-.052,.787,-.02),(-.092,.857,-.026),(-.117,.887,-.03)],.021,'cap-feather',taper=[.6,1,.06])
+ for d in [-1,1]:L('paper',[(d*.10,.45,0),(d*.18,.37,.04),(.274 if d>0 else -.12,.42,.15)],.027,'bow-holding-wing')
+ for i in range(4):tag_part(L('cream',[(-.07+i*.045,.25,-.04),(-.14+i*.07,.17,-.17)],.024,'splayed-tail-feather',taper=[1,.15]),material_tier=MAT_TIER_SATIN)
+ tag_part(L('brown',[(.173,.12,.15),(.248,.22,.15),(.29,.42,.15),(.25,.63,.15),(.17,.75,.15)],.019,'held-bow-wood',taper=[.35,.85,1,.85,.35]),material_tier=MAT_TIER_MATTE)
+ L('cream',[(.173,.12,.15),(-.10,.42,.15),(.17,.75,.15)],.004,'held-bowstring')
+ L('brown',[(-.105,.42,.15),(.42,.42,.15)],.008,'held-arrow-wood')
+ tag_part(fin('grey',[(.47,.42,.15),(.392,.45,.15),(.403,.42,.15),(.392,.39,.15)],'held-metal-broadhead',.018),material_tier=MAT_TIER_GLOSSY)
  return 'ExtraMile.pdf viewed: white long-beaked bird archer, yellow legs and beak, white crest and tail, wooden bow and arrow. Nonfunctional miniature prop is held across two folded wings.'
 def em_moneybags():
  for x in [-.07,.07]:sole(x,color='green');loft('green',[(x,.04,0,.05,.055),(x,.24,0,.06,.065)],'money-trouser',16)
@@ -214,18 +331,43 @@ def em_pooh():
   O('red',(x,y,z),(.065,.09,.05),'red-balloon');L('brown',[(x,y-.09,z),(-.20,.72,.02)],.002,'held-balloon-string')
  return 'ExtraMile.pdf viewed: pale yellow bear hugging brown honey jar and holding red balloons, no red shirt in this specific artwork. Balloon strings physically connect to the hand; no background effects.'
 def em_robin():
- for x in [-.07,.07]:sole(x,color='brown');loft('green',[(x,.04,0,.045,.05),(x,.23,0,.05,.055)],'archer-trouser',16)
- loft('green',[(0,.19,0,.15,.09),(0,.28,0,.13,.085),(0,.45,0,.13,.08),(0,.49,0,.08,.055)],'robin-tunic',22)
- L('brown',[(-.13,.26,.025),(0,.25,.09),(.13,.26,.025)],.017,'tunic-belt')
- h=loft('grey',[(0,.46,0,.055,.045),(0,.54,0,.09,.075),(0,.65,0,.10,.08),(0,.70,0,.065,.05)],'robin-face',22);eyes_on(h,.63,.034,.019);O('grey',(.025,.57,.09),(.035,.03,.05),'robin-nose')
- for d in [-1,1]:L('ink',[(d*.01,.54,.10),(d*.06,.535,.10),(d*.08,.57,.08)],.012,'robin-moustache',taper=[1,1,.1])
- loft('green',[(0,.68,0,.16,.12),(0,.71,0,.17,.12),(-.06,.79,-.02,.08,.05),(-.13,.83,-.03,.003,.003)],'folded-archer-hat',20)
- L('paper',[(-.06,.74,-.04),(-.20,.86,-.04),(-.22,.95,-.035)],.021,'white-hat-feather',taper=[.8,1,.05])
- for d in [-1,1]:L('green',[(d*.10,.44,0),(d*.17,.37,.03),(.29 if d>0 else -.16,.44,.13)],.027,'archer-sleeve');O('grey',(.29 if d>0 else -.16,.44,.13),(.025,.028,.025),'archer-hand')
- L('brown',[(.23,.13,.12),(.31,.44,.12),(.23,.76,.12)],.013,'held-longbow');L('grey',[(.23,.13,.12),(-.16,.44,.14),(.23,.76,.12)],.0025,'held-drawn-string');L('grey',[(-.20,.44,.15),(.33,.44,.15)],.005,'held-arrow');fin('grey',[(.33,.44,.15),(.28,.465,.15),(.28,.415,.15)],'held-arrowhead',.014)
- loft('brown',[(-.12,.22,-.09,.04,.03),(-.12,.49,-.11,.045,.035)],'back-quiver',16)
- for x in [-.15,-.12,-.09]:L('brown',[(x,.35,-.11),(x,.61,-.11)],.004,'quiver-arrow');O('red',(x,.59,-.11),(.009,.03,.009),'arrow-fletching')
- return 'ExtraMile.pdf viewed: grey-faced Robin Hood, green tunic/hat, white feather, black moustache, drawn bow and rear quiver. Accessories are nonfunctional sculpted props.'
+    for x,z,knee in [(-.139,-.053,.16),(.106,.083,.215)]:
+        sole(x,z=z,color='brown',w=.058,length=.089)
+        matte(L('green',[(x,.054,z),(x*.93,knee,z),(x*.56,.295,0)],.046,'archer-lunging-leg'))
+    matte(loft('green',[(.018,.217,0,.112,.082),(.01,.312,.011,.134,.092),
+                        (-.037,.459,.016,.124,.088),(-.053,.509,.024,.078,.058)],'forest-green-tunic',24))
+    matte(band('brown','tunic-leather-belt',(.005,.304,.014),.134,.099,.014,phase=.013))
+    gloss(round_box('yellow',(.035,.315,.11),(.045,.042,.019),'tunic-brass-buckle',.008))
+    h=satin(O('grey',(-.064,.621,.025),(.115,.133,.099),'robin-hood-face'))
+    eyes_on(h,.651,.043,.026,cx=-.064)
+    satin(O('grey',(-.042,.604,.12),(.035,.031,.029),'archer-nose'))
+    face_grin(h,-.06,.557,.067,.021,skew=.013,teeth=True)
+    matte(loft('green',[(-.055,.717,.006,.145,.113),(-.064,.744,-.004,.161,.112),
+                         (-.1,.797,-.031,.114,.074),(-.176,.830,-.06,.047,.031),
+                         (-.214,.834,-.066,.005,.005)],'bycocket-cap',22))
+    matte(fin('olive',[(-.181,.747,.057),(-.012,.729,.124),(.074,.753,.072),
+                       (-.038,.771,.076)],'folded-bycocket-brim',.022))
+    matte(L('cream',[(-.111,.775,-.025),(-.182,.87,-.034),(-.212,.925,-.015)],
+            .025,'bycocket-feather',taper=[.56,1,.07]))
+    matte(L('brown',[(-.18,.252,-.105),(-.139,.39,-.115),(-.071,.581,-.11)],.05,
+            'diagonal-back-quiver',taper=[.76,1,.96]))
+    matte(L('brown',[(-.098,.47,-.085),(-.119,.49,.072),(.03,.328,.109)],.018,'quiver-shoulder-strap'))
+    for i in range(3):
+        x=-.101+i*.026;y=.597+(i%2)*.054
+        matte(L('brown',[(x-.071,.431,-.118),(x,y,-.118)],.007,'quiver-arrow'))
+        matte(fin('red',[(x-.02,y-.049,-.116),(x-.025,y-.013,-.11),
+                         (x+.005,y+.023,-.119),(x+.009,y-.021,-.12)],'quiver-arrow-fletching',.01))
+    arm_pose('green','grey',[(.065,.449,.012),(.196,.406,.056),(.337,.448,.109)],.033,'extended-bow-arm',grip=True)
+    arm_pose('green','grey',[(-.153,.447,0),(-.211,.423,.062),(-.095,.468,.149)],.032,'drawing-elbow',grip=True)
+    lower=(.267,.139,.117);upper=(.246,.814,.10)
+    matte(L('brown',[lower,(.244,.196,.114),(.293,.239,.118),(.353,.446,.109),
+                     (.305,.674,.109),(.246,.765,.101),upper],.018,
+            'held-recurve-bow',taper=[.38,.56,.80,1,.8,.56,.36]),bone='body')
+    matte(L('cream',[lower,(-.095,.468,.149),upper],.004,'held-drawn-bowstring'),bone='body')
+    matte(L('brown',[(-.123,.468,.15),(.402,.447,.113)],.007,'held-nocked-shaft'),bone='body')
+    gloss(fin('grey',[(.447,.444,.112),(.388,.465,.114),(.389,.433,.114)],'held-glossy-arrowhead',.016),bone='body')
+    return 'Lunging green archer with feathered bycocket, fletched back quiver and a wide drawn recurve bow.'
+
 def em_nick():
  for x in [-.07,.07]:sole(x,color='ink');loft('red',[(x,.04,0,.05,.055),(x,.20,0,.06,.06)],'saint-trouser',16)
  loft('red',[(0,.16,0,.16,.11),(0,.31,0,.18,.12),(0,.48,0,.14,.09),(0,.52,0,.09,.06)],'saint-red-coat',24)
@@ -239,26 +381,68 @@ def em_nick():
  O('cream',(-.16,.41,-.10),(.14,.22,.12),'gift-sack');L('brown',[(-.19,.55,.02),(-.20,.46,.09)],.009,'sack-tie')
  return 'ExtraMile.pdf viewed: Saint Nick in red bishop mitre/coat, gold cross/crozier, white beard, green gloves and tan sack. This follows the supplied card rather than substituting a generic Santa cap.'
 def em_bully():
- for d in [-1,1]:sole(d*.10,color='violet');L('grey',[(d*.10,.06,0),(d*.10,.22,0)],.026,'bully-shin');loft('violet',[(d*.08,.17,0,.065,.06),(d*.08,.32,0,.075,.065)],'bully-short',16)
- loft('grey',[(0,.28,0,.15,.10),(0,.43,0,.18,.12),(0,.55,0,.14,.09),(0,.60,0,.09,.06)],'bully-shirt',24)
- h=loft('grey',[(0,.53,0,.07,.05),(0,.59,0,.12,.085),(0,.71,0,.13,.09),(0,.77,-.01,.08,.06)],'bully-angular-head',24);eyes_on(h,.68,.05,.022)
- for d in [-1,1]:brow_on(h,d*.05,.72,.03,'ink',-d*.012);L('grey',[(d*.13,.50,0),(d*.20,.40,.04),(d*.08,.43,.15)],.035,'knuckle-cracking-arm')
- O('ink',(0,.60,front_at(h,0,.60)+.003),(.065,.034,.009),'bully-grimace')
- for x in [-.035,0,.035]:B('paper',(x,.61,.10),(.025,.026,.011),'gritted-tooth')
- loft('violet',[(0,.73,0,.14,.10),(0,.79,0,.13,.10),(0,.88,0,.075,.06),(0,.90,0,.02,.02)],'backward-baseball-cap',22);O('violet',(-.12,.76,-.055),(.11,.018,.075),'backward-cap-visor')
- L('brown',[(-.15,.26,-.06),(-.19,.43,-.08),(-.24,.49,-.08)],.009,'slingshot-fork');L('brown',[(-.19,.43,-.08),(-.14,.50,-.08)],.009,'slingshot-fork');L('cream',[(-.24,.49,-.08),(-.17,.38,-.10),(-.14,.50,-.08)],.003,'slingshot-band')
- return 'ExtraMile.pdf viewed: stocky grey school bully, dark shorts, backward violet cap and tucked slingshot. Clenched hands and toothy scowl are modeled; prop does not introduce gameplay.'
+    for x,z,knee in [(-.104,.083,.175),(.081,-.093,.215)]:
+        sole(x,z=z,color='violet',w=.069,length=.102)
+        satin(L('grey',[(x,.064,z),(x*1.18,knee,z),(x*.84,.277,0)],.046,'planted-bully-leg'))
+    matte(loft('violet',[(.022,.219,0,.135,.099),(.014,.336,0,.166,.121),
+                         (-.039,.469,.036,.191,.117),(-.065,.538,.048,.154,.105),
+                         (-.077,.554,.053,.105,.078)],'hunched-varsity-jacket',24))
+    for d in [-1,1]:
+        matte(fin('cream',[(-.075+d*.096,.55,.107),(-.071+d*.032,.491,.172),
+                           (-.077+d*.12,.487,.134),(-.078+d*.139,.558,.079)],'popped-varsity-collar',.024))
+    for y in [.296,.355,.413]:
+        gloss(O('grey',(.002,y,.133),(.017,.017,.010),'varsity-snap'))
+    h=satin(O('grey',(-.073,.632,.069),(.145,.136,.111),'hunched-bully-head'))
+    eyes_on(h,.652,.048,.025,cx=-.073)
+    satin(L('ink',[(-.191,.693,.121),(-.13,.685,.172),(-.096,.67,.172)],.016,'crooked-smug-brow'))
+    satin(O('grey',(-.067,.62,.165),(.045,.032,.038),'bully-nose'))
+    face_grin(h,-.055,.561,.083,.022,corners=.009,skew=.021,teeth=True)
+    matte(loft('violet',[(-.074,.718,.048,.146,.106),(-.075,.748,.048,.147,.107),
+                         (-.088,.805,.025,.106,.08),(-.103,.821,.014,.054,.042)],'backwards-cap-crown',24))
+    matte(O('violet',(-.123,.741,-.055),(.124,.021,.124),'rearward-baseball-visor'))
+    matte(B('ink',(-.074,.734,.151),(.077,.026,.015),'backwards-cap-strap'))
+    arm_pose('violet','grey',[(-.204,.482,.024),(-.251,.583,.032),(-.218,.634,.078)],.058,'over-shoulder-bat-arm',grip=True)
+    arm_pose('violet','grey',[(.129,.474,.017),(.216,.347,.05),(.229,.242,.131)],.052,'low-clenched-bully-fist')
+    matte(L('brown',[(-.318,.575,.103),(-.218,.634,.078),(-.07,.732,-.123),(.192,.862,-.155)],
+            .031,'held-wooden-bat',taper=[.54,.66,.88,1.38]),bone='body')
+    matte(band('brown','bat-knob',(-.312,.576,.103),.027,.019,.009),bone='body')
+    return 'Hunched varsity tough with a backward cap, one low fist, crooked smirk and a wooden bat over one shoulder.'
+
 def em_scout():
- for d in [-1,1]:sole(d*.07,color='ink');L('red',[(d*.07,.05,0),(d*.07,.22,0)],.022,'red-scout-shin');loft('yellow',[(d*.07,.15,0,.05,.055),(d*.07,.29,0,.06,.06)],'scout-short',16)
- body=loft('cream',[(0,.25,0,.12,.08),(0,.43,0,.13,.09),(0,.50,0,.08,.06)],'scout-shirt',22)
- h=loft('red',[(0,.46,0,.055,.045),(0,.54,0,.10,.075),(0,.65,0,.105,.08),(0,.71,0,.06,.05)],'scout-face',22);eyes_on(h,.63,.038,.02);O('red',(.035,.575,.09),(.035,.027,.04),'scout-nose')
- loft('yellow',[(0,.69,0,.19,.13),(0,.72,0,.19,.13),(0,.76,0,.11,.08),(0,.86,0,.065,.05),(0,.88,0,.02,.02)],'wide-scout-hat',24);L('green',[(-.10,.76,.035),(0,.76,.087),(.1,.76,.035)],.012,'green-hat-band')
- L('green',[(-.095,.46,.065),(0,.37,.10),(.09,.28,.065)],.027,'merit-badge-sash')
- for i in range(5):O(['violet','blue','yellow'][i%3],(-.08+i*.035,.445-i*.035,.092),(.012,.013,.005),'merit-badge')
- for d in [-1,1]:L('violet',[(d*.07,.49,.04),(0,.44,.10),(d*.03,.34,.11)],.012,'scout-neckerchief')
- L('red',[(-.10,.45,0),(-.19,.56,.03),(-.08,.69,.07)],.023,'saluting-arm');L('red',[(.10,.44,0),(.18,.36,.03),(.23,.45,.07)],.023,'flag-holding-arm')
- L('brown',[(.23,.01,.07),(.23,.85,.07)],.009,'held-scout-flagpole');fin('green',[(.24,.83,.07),(.40,.72,.07),(.24,.66,.07)],'held-scout-flag',.014)
- return 'ExtraMile.pdf viewed: red scout, tan uniform/wide hat, green sash with badges, violet scarf and green pennant. Pennant is the reference scouting prop, not an invented political flag.'
+    for x,z,knee in [(-.075,-.036,.143),(.088,.063,.162)]:
+        sole(x,z=z,color='brown',w=.058,length=.089)
+        satin(L('red',[(x,.054,z),(x,knee,z),(x*.92,.244,0)],.041,'scout-leg'))
+        matte(O('cream',(x*.91,.229,z*.25),(.055,.063,.054),'campaign-shorts'))
+    matte(loft('cream',[(0,.242,0,.113,.081),(-.009,.37,0,.129,.091),
+                         (-.024,.474,.014,.133,.087),(-.032,.516,.014,.077,.057)],'campaign-uniform',22))
+    matte(round_box('olive',(-.021,.377,-.101),(.235,.228,.134),'compact-trail-pack',.039))
+    matte(round_box('green',(-.024,.432,-.169),(.229,.09,.032),'trail-pack-roll-flap',.02))
+    for d in [-1,1]:
+        matte(L('brown',[(-.023+d*.089,.282,.083),(-.024+d*.102,.456,.065),
+                         (-.026+d*.087,.474,-.103)],.018,'pack-strap'))
+    matte(L('green',[(-.123,.465,.073),(-.032,.381,.116),(.077,.287,.087)],.032,'diagonal-merit-sash'))
+    for i in range(4):
+        x=-.106+i*.046;y=.455-i*.047
+        gloss(O(['red','yellow','blue','violet'][i],(x,y,.127-.010*abs(i-1.5)),
+                (.020,.020,.013),'raised-merit-badge'))
+    h=satin(O('red',(-.037,.632,.02),(.121,.127,.099),'scout-head'))
+    eyes_on(h,.647,.048,.025,cx=-.037)
+    satin(O('red',(-.019,.613,.116),(.037,.031,.032),'scout-nose'))
+    face_grin(h,-.03,.560,.062,.024,skew=.008,teeth=True)
+    matte(loft('cream',[(-.04,.717,0,.167,.130),(-.043,.734,0,.181,.137),
+                         (-.041,.746,0,.128,.103),(-.045,.823,-.009,.105,.078),
+                         (-.041,.851,-.014,.069,.051)],'campaign-pith-hat',28))
+    matte(band('green','campaign-hatband',(-.044,.758,0),.128,.103,.013))
+    matte(loft('violet',[(-.031,.480,.024,.082,.054),(-.036,.501,.021,.090,.067),
+                         (-.037,.521,.014,.076,.059)],'violet-neckerchief',18))
+    arm_pose('cream','red',[(-.145,.468,0),(-.233,.554,.026),(-.175,.715,.119)],.037,'scout-salute')
+    arm_pose('cream','red',[(.103,.45,.01),(.194,.383,.037),(.25,.456,.103)],.036,'pennant-holding-arm',grip=True)
+    matte(L('brown',[(.219,.095,.13),(.25,.456,.103),(.283,.891,.074)],.013,'held-pennant-wood-pole'),bone='body')
+    matte(fin('green',[(.278,.863,.075),(.372,.832,.100),(.46,.789,.107),
+                       (.373,.748,.083),(.267,.728,.085)],'held-scout-pennant',.025),bone='body')
+    matte(fin('cream',[(.299,.830,.088),(.372,.793,.106),(.29,.757,.102)],'pennant-chevon',.009),bone='body')
+    return 'Saluting explorer with pith hat, trail pack, glazed sash badges and a broad raised pennant.'
+
 def em_shuffler():
  # A curved, solid playing card, with a complete back and bevelled perimeter.
  vs=[];nx=8
@@ -326,16 +510,48 @@ def em_toddler():
  L('pink',[(0,.70,0),(.025,.76,0),(.005,.80,.01)],.013,'single-baby-curl',taper=[1,.8,.05])
  return 'ExtraMile.pdf viewed: pink crying infant in white diaper, huge open mouth, two teeth and outstretched arms. Mouth is a true recess with internal tongue; floating tears omitted from static pawn.'
 def em_thief():
- for d in [-1,1]:sole(d*.08,color='ink');loft('grey',[(d*.08,.04,0,.05,.055),(d*.08,.25,0,.06,.06)],'thief-trouser',16)
- body=loft('grey',[(0,.22,0,.13,.09),(0,.40,0,.15,.10),(0,.51,0,.10,.07)],'striped-thief-shirt',24)
- for y in [.27,.34,.41,.48]:L('ink',[(-.12,y,.03),(0,y,front_at(body,0,y)+.004),(.12,y,.03)],.012,'prison-shirt-stripe')
- h=loft('green',[(0,.48,0,.06,.05),(0,.55,0,.10,.08),(0,.67,0,.115,.085),(0,.73,0,.075,.055)],'green-thief-head',22)
- for d in [-1,1]:O('green',(d*.11,.63,0),(.035,.045,.022),'thief-ear');O('ink',(d*.043,.65,front_at(h,d*.043,.65)+.007),(.045,.026,.009),'black-eye-mask');eye(d*.043,.65,front_at(h,d*.043,.65)+.018,.017)
- O('green',(0,.60,.10),(.025,.03,.035),'thief-nose');B('paper',(.03,.535,.085),(.022,.025,.01),'thief-tooth')
- loft('ink',[(0,.70,0,.12,.09),(0,.76,0,.11,.08),(0,.82,0,.06,.05)],'thief-beanie',22)
- O('cream',(-.13,.48,-.11),(.14,.19,.12),'loot-sack');L('cream',[(-.13,.60,-.02),(-.10,.48,.11)],.018,'held-sack-neck')
- for d in [-1,1]:L('grey',[(d*.12,.45,0),(d*.18,.36,.04),(d*.05,.43,.13)],.027,'thief-sleeve');O('green',(d*.05,.43,.13),(.032,.025,.024),'gripping-hand')
- return 'ExtraMile.pdf viewed: green goblin thief, black cap/mask, grey striped clothes and tan loot sack. Sack neck is physically held, ears and full back reconstructed from the card.'
+    for x,z,y in [(-.097,-.085,.125),(.094,.072,.064)]:
+        satin(O('ink',(x,y,z+.037),(.05,.04,.088),'tiptoe-shoe'))
+        satin(O('ink',(x,y-.023,z+.092),(.05,.018,.038),'tiptoe-landing-sole'))
+        matte(L('grey',[(x,y+.009,z),(x*1.12,.207,z-.024),(x*.63,.294,-.039)],.045,'bent-sneaking-leg'))
+    matte(loft('grey',[(0,.252,-.056,.128,.091),(.018,.35,-.025,.148,.099),
+                           (.035,.458,.041,.132,.089),(.049,.506,.065,.082,.058)],'leaning-striped-sweater',24))
+    for y,z,rx,rz in [(.298,-.044,.131,.091),(.354,-.02,.148,.096),(.411,.01,.144,.095),(.467,.049,.125,.087)]:
+        matte(band('ink','continuous-knit-stripe',(.017+(y-.29)*.15,y,z),rx,rz,.013,phase=.011))
+    h=satin(O('green',(.066,.613,.089),(.119,.119,.102),'forward-leaning-thief-head'))
+    for d in [-1,1]:
+        satin(fin('green',[(.066+d*.091,.626,.060),(.066+d*.168,.686,.025),
+                           (.066+d*.128,.578,.084)],'pointed-goblin-ear',.028))
+    for d in [-1,1]:
+        x=.066+d*.046
+        z=front_at(h,x,.635)
+        # A bevelled ring gives each eye a real opening through the black domino frame.
+        pts=[(x+.050*math.cos(i*math.tau/20),.636+.032*math.sin(i*math.tau/20)+d*.006*math.cos(i*math.tau/20),
+              z+.014-.035*abs(math.cos(i*math.tau/20))) for i in range(21)]
+        gloss(L('dark',pts,.012,'domino-mask-eye-opening'))
+        eye(x,.637,z+.007,.025,pupilx=.004)
+    gloss(L('dark',[(.027,.644,.187),(.067,.657,.191),(.105,.644,.185)],.014,'domino-bridge'))
+    satin(O('green',(.075,.593,.188),(.033,.03,.031),'thief-nose'))
+    face_grin(h,.075,.549,.062,.018,corners=.010,skew=.019,teeth=True)
+    matte(loft('ink',[(.066,.677,.081,.118,.099),(.068,.71,.068,.12,.101),
+                       (.061,.771,.046,.092,.078),(.052,.801,.037,.04,.036)],'ribbed-knit-beanie',24))
+    matte(band('ink','rolled-beanie-cuff',(.064,.698,.073),.118,.098,.016,phase=.011))
+    for i in range(9):
+        a=i*math.tau/9
+        matte(L('grey',[(.066+.117*math.cos(a),.713,.070+.099*math.sin(a)),
+                        (.061+.093*math.cos(a),.763,.052+.08*math.sin(a)),
+                        (.052+.052*math.cos(a),.791,.037+.044*math.sin(a))],.004,'beanie-knit-rib'))
+    matte(loft('cream',[(-.246,.276,-.086,.061,.072),(-.266,.354,-.105,.126,.117),
+                         (-.261,.457,-.093,.121,.109),(-.211,.555,-.025,.067,.062),
+                         (-.171,.583,.02,.046,.038)],'bulky-canvas-loot-sack',24),bone='body')
+    matte(L('cream',[(-.211,.542,-.023),(-.17,.574,.037),(-.139,.536,.119)],.035,
+            'held-gathered-sack-neck'),bone='body')
+    gloss(band('yellow','loot-sack-gold-tie',(-.176,.567,.051),.047,.037,.011),bone='body')
+    gloss(K('yellow',(-.207,.589,.067),.035,.035,.016,'coin-peeking-out-of-sack',rot=(1.22,0,.37)),bone='body')
+    arm_pose('grey','green',[(-.116,.448,.037),(-.198,.456,.045),(-.142,.534,.111)],.040,'carrying-loot-elbow',grip=True)
+    arm_pose('grey','green',[(.148,.452,.055),(.208,.333,.094),(.243,.361,.206)],.037,'forward-sneaking-hand')
+    return 'Forward-leaning green sneak with open domino eye frames, knit stripes and an outward gold-tied canvas sack.'
+
 def em_troll():
  for d in [-1,1]:sole(d*.075,color='green');L('green',[(d*.075,.05,0),(d*.075,.22,0)],.025,'troll-leg')
  body=loft('cream',[(0,.18,0,.13,.085),(0,.36,0,.13,.09),(0,.45,0,.09,.055)],'ragged-tan-vest',22)

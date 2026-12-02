@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "generator": "Blender 4.3.2 authored sculpt; Blender 5.2.2 economy/export assembly",
+  "generator": "Blender 5.3.0",
   "reference": "Publisher original card, how-to-play PDF p22, actually viewed 2026-10-24",
   "high": {
     "id": "banana",
     "url": "/models/banana/banana.glb",
-    "bytes": 44512,
-    "triangles": 3400,
+    "bytes": 41952,
+    "triangles": 3744,
     "draws": 1,
     "bones": 5,
     "animations": [
@@ -17,13 +17,13 @@
       "recover"
     ],
     "source": "assets/blender/banana.blend",
-    "glbSha256": "25bad0ab653cceb00f9d93b0013e7bc0ffee913c764d2b9f99803adce4e5372d"
+    "glbSha256": "913537006e153444e84e4d79932ede7f11cc2d61ee8237196d269d7928ffbe74"
   },
   "economy": {
     "id": "banana",
     "url": "/models/banana/banana-economy.glb",
-    "bytes": 38272,
-    "triangles": 2120,
+    "bytes": 32116,
+    "triangles": 1930,
     "draws": 1,
     "bones": 5,
     "animations": [
@@ -34,8 +34,8 @@
       "recover"
     ],
     "source": "assets/blender/banana.blend",
-    "glbSha256": "eb5c77d8709fb3f55fa716f9bda68944b88169cccdbcc1d3aad2a0b396f6113b"
+    "glbSha256": "b432852742915891033fee67b1bdb2a51595829bd633fa1a00f2c85b415f51ec"
   },
-  "sculptVersion": "authored-20261024",
-  "sourceSha256": "ab5e0b7dfb94a917e124942c294189a596b4cfa67a7200cede484ad5f0db9b3d"
+  "sculptVersion": "phase6-20261202",
+  "sourceSha256": "9652c8a51fcd161b60f1e2eaf1a57967573d0075467d73238b34dc297ced119f"
 }

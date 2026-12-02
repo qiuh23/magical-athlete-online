@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-yoshi.glb",
   "portrait": "/avatars/wurstii/wurstii-yoshi.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-yoshi.blend",
-  "bytes": 54488,
+  "bytes": 51296,
   "triangles": 4462,
   "draws": 1,
   "bounds": [
-    0.5029450361644338,
-    0.9329203313089629,
-    0.6000244148075808
+    0.4945219275490585,
+    0.9172338169708057,
+    0.5899227881710257
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-yoshi.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Yoshi: green dinosaur with large snout/tall eyes, white jaw/belly, orange shoes/spines, red saddle and tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "f95707ee6eee8467254b6aca89767f561e756fa61288a6a01f09e30c785e6808",
-  "glbSha256": "720fca7a55b4556049b818aa4cc5901a4fe0ae65299a60ea9852044a786a28b1",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "9ae9320d6da7ed0593b1b20efd67f1a480ad0ad5214116285fed40923ddfecd3",
+  "glbSha256": "bd8f1649eefd71e22fea448fb26655b145e9eacd6bb004e225953e248ac27ee0",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Yoshi: green dinosaur with large snout/tall eyes, white jaw/belly, orange shoes/spines, red saddle and tail. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 38060,
+    "triangles": 2300,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.4945219275490585,
+      0.9164708542111678,
+      0.5894955202560128
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-yoshi-economy.glb",
+    "glbSha256": "0db249281ca3246a0f6492f2e51b879b47bef2693b4f22049367f2933ef44547",
+    "reductionPct": 48.453608247422686,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

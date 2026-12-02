@@ -2,13 +2,13 @@
   "id": "extra-mile-school-bully",
   "node": "toy_extra-mile-school-bully",
   "url": "/models/extra-mile/extra-mile-school-bully.glb",
-  "bytes": 52460,
-  "triangles": 5580,
+  "bytes": 66064,
+  "triangles": 6828,
   "draws": 1,
   "bounds": [
-    0.5218054750206,
-    0.9800103928338197,
-    0.3320413880466516
+    0.5898922616341045,
+    0.8291573839533677,
+    0.3689077435907248
   ],
   "pivotY": 0,
   "animations": [
@@ -24,19 +24,42 @@
   "referenceChecked": true,
   "reference": "https://johnnlds.github.io/Magical-Athlete-Racers/ExtraMile.pdf",
   "referenceDate": "2026-10-24",
-  "recognition": "ExtraMile.pdf viewed: stocky grey school bully, dark shorts, backward violet cap and tucked slingshot. Clenched hands and toothy scowl are modeled; prop does not introduce gameplay.",
+  "recognition": "Hunched varsity tough with a backward cap, one low fist, crooked smirk and a wooden bat over one shoulder.",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "avatar": "/avatars/extra-mile/extra-mile-school-bully.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-school-bully.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
-  "referenceBasis": "ExtraMile.pdf viewed: stocky grey school bully, dark shorts, backward violet cap and tucked slingshot. Clenched hands and toothy scowl are modeled; prop does not introduce gameplay.",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
+  "referenceBasis": "Hunched varsity tough with a backward cap, one low fist, crooked smirk and a wooden bat over one shoulder.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "87ad97518f8981855999ed58bcd7d9bf9b6972c108963057a48759b5fccd2c54",
-  "glbSha256": "40b1df04656b7e64a7741d45bffd58f9723a8f865ac4a69019f7c77f960ba840",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "9632f057faebb70a85a852ebb8357204db8aa7cc69c04e8f07335ae7008b57b4",
+  "glbSha256": "94f935040b8d53425f9e2d2f03680b7bef34bf59a47a0488a973e27a8b9d3408",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 45948,
+    "triangles": 3520,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5893734469884744,
+      0.8291573839533677,
+      0.3675038878882733
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-school-bully-economy.glb",
+    "glbSha256": "8563bf02772b3e52fc19f68b4691e669d49782dc407af435f56c628e521e91e7",
+    "reductionPct": 48.44756883421206,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

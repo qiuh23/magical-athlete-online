@@ -3,13 +3,13 @@
   "node": "toy_stunner",
   "url": "/models/second-wind/stunner.glb",
   "avatar": "/avatars/second-wind/stunner.svg",
-  "bytes": 70732,
+  "bytes": 72548,
   "triangles": 6510,
   "draws": 1,
   "bounds": [
     0.5295571764275033,
     0.9800103928338197,
-    0.4510025330362865
+    0.4510330515457625
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: five-lobed orange bell pepper, bent brown stalk, eyelashes, red lips and pink feet. Lobes are fused into one organic sculpture, not stacked spheres.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "f7920f368a32d0b12ddce25f148ca8b725ccfd4ece7f4735c3fcd7678bfc63bf",
-  "glbSha256": "9d298dde1be3aa2f619247c72b5b5ed59379a4055dfc6a826ae8647dadeeaf12",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "4b1146d738cd50143bd401567313fe482dad1a08136c0915bba3fbfc5acd5b17",
+  "glbSha256": "8fc19d71dfaea50b83159d8e0c51a672cb742465e55373e089e18944127f7eae",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 46656,
+    "triangles": 3364,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5295571764275033,
+      0.9800103928338197,
+      0.4510330515457625
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/stunner-economy.glb",
+    "glbSha256": "3801da124093566b899c259d63313ea7ad5387c8ac0c161056a3f942e2efa223",
+    "reductionPct": 48.325652841781874,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

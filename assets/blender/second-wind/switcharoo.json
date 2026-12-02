@@ -3,13 +3,13 @@
   "node": "toy_switcharoo",
   "url": "/models/second-wind/switcharoo.glb",
   "avatar": "/avatars/second-wind/switcharoo.svg",
-  "bytes": 58644,
+  "bytes": 59180,
   "triangles": 5132,
   "draws": 1,
   "bounds": [
-    0.4692526017029328,
+    0.4692831202124088,
     0.9800103928338197,
-    0.4392223883785516
+    0.4392529068880276
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: yellow kangaroo with very long ears, feet and tail, pink round glasses, cream pouch and tucked forearms. Symmetric muzzle and surface-seated eyes rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "d8fd98e4499f5aacbe58047cd71667c252e5eab877a5030958682fbfd15256bd",
-  "glbSha256": "9037c56508bfd1833123c22e775ae7b23c564a0719070956e9ad2c39f1a41ded",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "bca322a664d623a937080064280b88c1c17596c7c8be412d31986b1764e61c6a",
+  "glbSha256": "426ca84241e05e0c95e4966b9005f91380128207df7685935743649aa4e9fb67",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 41268,
+    "triangles": 2650,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.46665852839747307,
+      0.9800103928338197,
+      0.43876461073641165
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/switcharoo-economy.glb",
+    "glbSha256": "693f284a27f361ca17e117ee8fd052f11e89c4887c31a7e21e4f7409af3a9b0b",
+    "reductionPct": 48.36321122369447,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

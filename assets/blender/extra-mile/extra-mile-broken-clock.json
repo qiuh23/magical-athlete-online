@@ -2,13 +2,13 @@
   "id": "extra-mile-broken-clock",
   "node": "toy_extra-mile-broken-clock",
   "url": "/models/extra-mile/extra-mile-broken-clock.glb",
-  "bytes": 48180,
+  "bytes": 49604,
   "triangles": 4408,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.9702139510000678,
-    0.2932218434147269
+    0.5899227881710257,
+    0.9538865479438148,
+    0.288247325768945
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-broken-clock.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-broken-clock.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: cracked gold clock, black bowler, moustache, dial and brown feet. Not a person with a clock texture; the notched clock is the thick 3D body.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "2f8862acf39aa242ed29a9c867db39779b3926c516068e87298a66e384082f01",
-  "glbSha256": "ba1db9fe479ae2cc2283a0b381d940c826a362f1cc637cb8e50ef1239112baa8",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "b828bfcd1c6637a753e39be4d7facdb36fc335317f2908e5c09260c95d846522",
+  "glbSha256": "6963c3bbd4b09eb24f2cef008efc2e12dd066d4e4535cc020e5dfa3ee91247c7",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 36904,
+    "triangles": 2260,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5889156773583178,
+      0.9538865479438148,
+      0.288247325768945
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-broken-clock-economy.glb",
+    "glbSha256": "eee1e6a4f5c3b934fac33e0b7ecccd5bfdcfd27553b2078779edac3283773a36",
+    "reductionPct": 48.72958257713249,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

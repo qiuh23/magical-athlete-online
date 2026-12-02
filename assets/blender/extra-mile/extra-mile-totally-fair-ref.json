@@ -2,13 +2,13 @@
   "id": "extra-mile-totally-fair-ref",
   "node": "toy_extra-mile-totally-fair-ref",
   "url": "/models/extra-mile/extra-mile-totally-fair-ref.glb",
-  "bytes": 56128,
+  "bytes": 57016,
   "triangles": 5068,
   "draws": 1,
   "bounds": [
-    0.6000244148075808,
-    0.7642750429185813,
-    0.261268959624012
+    0.5898922696615497,
+    0.7513046651948022,
+    0.2568437757499924
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-totally-fair-ref.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-totally-fair-ref.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: grey bulldog referee, black cap, white vertically striped shirt, black shorts and yellow penalty cloth. No floating football or field stripes incorporated into the character.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "308e670fd82749f1c523eea9be77ae8235e48c62131bf2ab1951030b3c44ca22",
-  "glbSha256": "38418bf916ac490489b41d349a4f9ec7ed4300ebc88819495b8dd09f5cd4ce60",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "aa8059327179664758782bd9e63a0a6692ffb4ecc9adb3b8d21b8e3acd47c13e",
+  "glbSha256": "462231ac5d71fbc04951f94075706ae49744ae0c1c392c64488740876c2b915c",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 39808,
+    "triangles": 2602,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5897396771141697,
+      0.7513046763901089,
+      0.2568437757499924
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-totally-fair-ref-economy.glb",
+    "glbSha256": "e02e2ba86e4ddf3880ac59788c9888ae75d92568474fca50960b4fa01b889816",
+    "reductionPct": 48.65824782951855,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

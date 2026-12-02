@@ -3,13 +3,13 @@
   "node": "toy_stepdad",
   "url": "/models/second-wind/stepdad.glb",
   "avatar": "/avatars/second-wind/stepdad.svg",
-  "bytes": 52352,
+  "bytes": 52740,
   "triangles": 5252,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8657185583056124,
-    0.34113589892269663
+    0.5898922696615497,
+    0.8511307107760857,
+    0.33542893765068515
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: violet walrus, brown moustache, white tusks, red suspenders, bow tie and orange foam finger. Foam prop has genuine thickness and a connected grip.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "8ff3b9fc0f4513994aa7a64426cf0b50e2b1b334d6948940eb96f8c002466ae6",
-  "glbSha256": "ef912588135c61eb023aa5032be87aec454f43c339642791da20e8c3ff165676",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "269d247c506bdc5a8ea7017bb62ae50bc9a9436a04b0f696020ed3e3629d3694",
+  "glbSha256": "414800477cb01c92b1a6a614a5460453f4804ff0918f0fe333ce80006e5c7940",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 40064,
+    "triangles": 2710,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898922696615497,
+      0.8511307107760857,
+      0.33542893765068515
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/stepdad-economy.glb",
+    "glbSha256": "f355154d654e16c63b55666047632dfb26c9b96a41720a5cdab3d0e49937224b",
+    "reductionPct": 48.4006092916984,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

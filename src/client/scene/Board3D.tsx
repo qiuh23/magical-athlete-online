@@ -1,5 +1,5 @@
 import './asset-loading.js';
-import { Suspense, useEffect, useMemo, useCallback, useRef, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useMemo, useCallback, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import {MechanismActorBounds} from './mechanisms/actor-bounds.js';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -26,9 +26,13 @@ import { boardPoint, boardBounds, TILE, trackConnections, trackNodeIds, trackSvg
 import { RouteChoices, RouteButtons } from './RouteChoices.js';
 import { CellPickerHeader, CellPickerProjector, ChoicePreviewArc, ChoiceTileTargets } from './BoardChoiceTargets.js';
 import { TwistPieces } from './TwistPieces.js';
+import { isQaTelemetryEnabled } from './qa-telemetry.js';
 import { DiceSpotlight } from './DiceSpotlight.js';
+import { BoardDiceLayer } from './BoardDiceLayer.js';
+import { DiceStageBridge } from './dice-stage-bridge.js';
 import { SceneBoundary } from './SceneBoundary.js';
-import { pawnRoute, strideLift, strideProgress } from './pawn-motion.js';
+import { resolvePawnAnimationIntent, isSemanticIntent } from './pawn-motion-semantics.js';
+import { overtakeWaypoints, pawnRoute, strideLift, strideProgress } from './pawn-motion.js';
 import { displayTripFallProgress, pawnFallPose } from './pawn-fall.js';
 import {warpResidentLayout,warpTransitionMode,warpTransitionOpacity,warpNeedsOpacity} from './mechanisms/warp-layout.js';
 import { MechanismLayer, clearMechanismCache } from './mechanisms/MechanismLayer.js';
@@ -39,6 +43,7 @@ import {captureActorGeometry,actorGeometryFingerprint} from './mechanisms/actor-
 import { ApprovedEnvironment, clearEnvironmentCache } from './environment/ApprovedEnvironment.js';
 import { rebuiltContactSceneReady, sceneAssetState, type SceneAssetState } from './environment/scene-readiness.js';
 import { environmentEnabled, environmentAllowsPhysicalContact } from './environment/layout.js';
+import { validateSceneAssemblyContract } from './environment/map-assembly.js';
 import { VenueLighting, clearFloodlightCache } from './environment/VenueLighting.js';
 import {punchWindRoute} from './environment/force-presentation.js';
 import { FullCoverageMechanismLayer, clearFullCoverageCache } from './environment/FullCoverageMechanismLayer.js';
@@ -107,8 +112,11 @@ const occupancy = pawnOccupancy;
 export function Board3D({ clock = wallPresentationClock, paused = false, room, racers, beat, queue, startedAt, durationMs, lowQuality:requestedLowQuality, onQualitySuggestion, reducedMotion, muted, onDetail, onSkipIntro, onIntroReady, onDiceSettled, introReady = true, appearanceMode = 'auto', lightingClock, lightingRunning, selectedOptionId, onSelectOption, cellPickerNode, onCellPickerChange, cameraCommand, choiceBusy = false, hudSafeArea }: Props) {
   const [resetKey, setResetKey] = useState(0);
   const [sceneFailed, setSceneFailed] = useState(false);
-  const retryScene = () => { setSceneFailed(false); setResetKey(n => n + 1); };
+  const [lost, setLost] = useState(false);
+  const retryScene = () => { setLost(false); setSceneFailed(false); setResetKey(n => n + 1); };
+  const assembly = useMemo(() => validateSceneAssemblyContract(room.track, 'race'), [room.track]);
   const environmentCandidate = environmentEnabled();
+  const qaTelemetry = isQaTelemetryEnabled();
   const [environmentRetry, setEnvironmentRetry] = useState(0);
   const environmentKey = `${room.track}:${environmentRetry}:${resetKey}`;
   const [lightRetry,setLightRetry]=useState(0);
@@ -172,7 +180,6 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
   const [autoWatch, setAutoWatch] = useState(() => { try { return localStorage.getItem('magical-athlete:auto-watch') !== 'false'; } catch { return true; } });
   const [heldFocus, setHeldFocus] = useState<CameraFocus | null>(null);
   const [dismissedChain, setDismissedChain] = useState<string>();
-  const [lost, setLost] = useState(false);
   const skippedFailedIntro = useRef<string>(undefined);
   useEffect(() => {
     if (!beat || skippedFailedIntro.current === beat.key
@@ -206,6 +213,11 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
   const active = beat ? beat.source : room.currentRacerId;
   const selected = presentationActor(beat,racers);
   const dice = beat?.kind === 'dice' || beat?.kind === 'duel-dice';
+  const [diceStage] = useState(() => new DiceStageBridge());
+  const diceRolling = useSyncExternalStore(diceStage.subscribe, diceStage.isRolling, diceStage.isRolling);
+  const animated = !paused && !reducedMotion && !sceneFailed && !lost
+    && (dice ? diceRolling : beat && beat.kind !== 'intro');
+  const frameloop = animated ? 'always' : 'demand';
   const duelContenders = beat?.kind === 'duel-dice' && beat.faces?.length === 2 ? beat.targets.slice(0, 2).flatMap((id, index) => { const racer = racers.find(value => value.id === id); return racer ? [{ racerId: id, characterId: racer.characterId, name: characterName(racer.characterId), face: beat.faces![index]! }] : []; }) : undefined;
   const currentAction = beat && beat.kind !== 'intro' ? actionFocus(beat, racers, room) : null;
   const action = currentAction?.positions.length ? currentAction : null;
@@ -271,7 +283,10 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
     appliedCameraCommand.current = cameraCommand.id;
     if (cameraCommand.kind === 'self') returnSelf(); else toggleOverview();
   }, [cameraCommand]);
-  return <section ref={root} className={`board-scene ${compact ? 'compact-scene' : ''}`} data-testid="board-3d" data-board-choice-active={boardChoiceActive ? 'true' : undefined} data-scene-failed={String(sceneFailed || lost)} data-track={room.track} data-environment-candidate={String(environmentCandidate)} data-environment-load={environmentCandidate?environmentLoad:undefined} data-contact-mode={environmentCandidate?'trip-geometry-sweep-other-outboard':undefined} data-pad-load={environmentCandidate&&mechanismCandidate?padLoad:undefined} data-mechanism-candidate={String(mechanismCandidate)} data-mechanism-load={mechanismCandidate?mechanismLoad:undefined} data-scene-contact-assets-ready={String(sceneMechanisms)} data-appearance-mode={appearanceMode} data-lighting-cycle-ms={SCENE_LIGHT_CYCLE_MS} data-lighting-running={String(lightingRunning)} data-tall-decor={String(showTallDecor)} data-node-count={trackNodeIds(room.track).length} data-twist-boundary={TRACKS[room.track].twistBoundary?`${TRACKS[room.track].twistBoundary!.before}-${TRACKS[room.track].twistBoundary!.after}`:undefined} data-neutral-monster={room.trackState?.twist?.monster&&!room.trackState.twist.monster.racerId&&!room.trackState.twist.monster.finished?room.trackState.twist.monster.position:undefined} data-twist-chips={room.trackState?.twist?.chips?.join(',')} data-special-event={room.trackState?.event?.id} data-event-marker={room.trackState?.event?.npc?.position} data-trampolines={room.trackState?.event?.trampolines?.join(',')} data-phase={beat?.kind ?? 'idle'} data-intro-ready={String(introReady)} data-event-ids={beat?.events.map(e => e.id).join(',') ?? ''} data-motion-count={beat?.motions.length ?? 0} data-renderer="react-three-fiber" data-playback-paused={String(paused)} data-frameloop={paused ? 'demand' : beat && beat.kind!=='intro' && !dice && !reducedMotion ? 'always' : 'demand'} data-camera-mode={cameraMode} data-camera-state={focus.state} data-camera-target-ids={focus.ids.join(',')} data-camera-chain-id={focus.chainId ?? ''} data-camera-positions={focus.positions.join(',')} data-camera-piece={focus.piece} data-camera-shot={shot?.keys.join(',')} aria-label={`${TRACKS[room.track].name}立体棋盘`}>
+  const fallbackStadium = assembly.fallbackStadium === 'diorama'
+    ? <DioramaStadium environmentReady={environmentReady} compact={compact} track={room.track} reversed={assembly.stadiumBuilder === 'whirly' && !environmentReady ? false : room.trackState?.reversed} lowQuality={lowQuality} beat={beat} racers={racers} showTallDecor={showTallDecor} />
+    : null;
+  return <section ref={root} className={`board-scene ${compact ? 'compact-scene' : ''}`} data-testid="board-3d" data-board-choice-active={boardChoiceActive ? 'true' : undefined} data-scene-failed={String(sceneFailed || lost)} data-track={room.track} data-environment-candidate={String(environmentCandidate)} data-environment-load={environmentCandidate?environmentLoad:undefined} data-contact-mode={environmentCandidate?'trip-geometry-sweep-other-outboard':undefined} data-pad-load={environmentCandidate&&mechanismCandidate?padLoad:undefined} data-mechanism-candidate={String(mechanismCandidate)} data-mechanism-load={mechanismCandidate?mechanismLoad:undefined} data-scene-contact-assets-ready={String(sceneMechanisms)} data-appearance-mode={appearanceMode} data-lighting-cycle-ms={SCENE_LIGHT_CYCLE_MS} data-lighting-running={String(lightingRunning)} data-tall-decor={String(showTallDecor)} data-node-count={trackNodeIds(room.track).length} data-twist-boundary={TRACKS[room.track].twistBoundary?`${TRACKS[room.track].twistBoundary!.before}-${TRACKS[room.track].twistBoundary!.after}`:undefined} data-neutral-monster={room.trackState?.twist?.monster&&!room.trackState.twist.monster.racerId&&!room.trackState.twist.monster.finished?room.trackState.twist.monster.position:undefined} data-twist-chips={room.trackState?.twist?.chips?.join(',')} data-special-event={room.trackState?.event?.id} data-event-marker={room.trackState?.event?.npc?.position} data-trampolines={room.trackState?.event?.trampolines?.join(',')} data-phase={beat?.kind ?? 'idle'} data-intro-ready={String(introReady)} data-event-ids={beat?.events.map(e => e.id).join(',') ?? ''} data-motion-count={beat?.motions.length ?? 0} data-renderer="react-three-fiber" data-playback-paused={String(paused)} data-frameloop={frameloop} data-camera-mode={cameraMode} data-camera-state={focus.state} data-camera-target-ids={focus.ids.join(',')} data-camera-chain-id={focus.chainId ?? ''} data-camera-positions={focus.positions.join(',')} data-camera-piece={focus.piece} data-camera-shot={shot?.keys.join(',')} aria-label={`${TRACKS[room.track].name}立体棋盘`}>
     {mechanismCandidate && (mechanismLoad==='failed'||padFailed||certifiedFailed) && <p className="mechanism-load-error" role="status">部分机关或跑垫素材载入失败，使用临时跑面，规则仍可继续。<button onClick={()=>{clearMechanismCache(room.track);clearFullCoverageCache(room.track);setPadStatus({key:padKey,state:'loading'});setCertifiedFailure('');setMechanismLoad('loading');setMechanismRetry(n=>n+1);}}>重新载入机关</button></p>}
     {tripFallback?.key===beat?.key&&tripFallback&&<p className="mechanism-load-error" role="status">{tripFallback.reason==='loading'?'角色素材尚未就绪，本次省略绊倒演出。':'格上空间不足，本次省略绊倒演出。'}游戏结果照常结算。</p>}
     {environmentCandidate&&environmentLoad==='failed'&&<p className="mechanism-load-error" role="status">环境素材载入失败，已保留原场景与规则。<button onClick={()=>{clearEnvironmentCache(room.track);setEnvironmentRetry(n=>n+1);}}>重新载入环境</button></p>}
@@ -302,14 +317,14 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
     <PredictionHud room={room} racers={racers} choosing={!!choosing} onDetail={onDetail} />
     {!beat && !queue?.length && <PublicDiceSummary room={room} racers={racers} onDetail={onDetail} />}
     <SceneBoundary resetKey={resetKey} retry={retryScene} onFailure={() => setSceneFailed(true)}>
-      <Canvas className="board-webgl" key={resetKey} frameloop={paused ? 'demand' : beat && beat.kind!=='intro' && !dice && !reducedMotion ? 'always' : 'demand'} orthographic shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]} camera={{ position: [3, 16, 16], near: .1, far: 100, zoom: 35 }} gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.setClearColor('#c4e4d7'); gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.ACESFilmicToneMapping; gl.shadowMap.type = THREE.PCFShadowMap; gl.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); setLost(true); }); gl.domElement.addEventListener('webglcontextrestored', () => setLost(false)); }}>
-        <VenueLighting key={`${room.track}:${lightRetry}`} track={room.track} compact={compact} lowQuality={lowQuality} mode={appearanceMode} lightingClock={lightingClock} lightingRunning={lightingRunning} fixturesEnabled={environmentReady} paused={paused} onFailure={lightFailure} boardExtent={boardBounds(room.track,compact)}/>
+      <Canvas className="board-webgl" key={resetKey} frameloop={frameloop} orthographic shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]} camera={{ position: [3, 16, 16], near: .1, far: 100, zoom: 35 }} gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.setClearColor('#c4e4d7'); gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.ACESFilmicToneMapping; gl.shadowMap.type = THREE.PCFShadowMap; gl.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); setLost(true); }); gl.domElement.addEventListener('webglcontextrestored', () => setLost(false)); }}>
+        {assembly.lightingRig === 'venue-lighting' && <VenueLighting key={`${room.track}:${lightRetry}`} track={room.track} compact={compact} lowQuality={lowQuality} mode={appearanceMode} lightingClock={lightingClock} lightingRunning={lightingRunning} fixturesEnabled={environmentReady} paused={paused} onFailure={lightFailure} boardExtent={boardBounds(room.track,compact)}/>}
         <AdaptiveQuality lowQuality={lowQuality} root={root} />
         <QualitySuggestionMonitor scope={`${room.code}:${room.round}:${room.track}`} enabled={!lowQuality && !reducedMotion && !paused && !sceneFailed && !lost && introReady && (!environmentCandidate || environmentLoad !== 'loading')} onSuggestion={onQualitySuggestion} />
         <CameraRig paused={paused} track={room.track} racers={racers} compact={compact} reset={cameraReset} choiceFramingKey={framedChoiceId} focus={focus} reducedMotion={reducedMotion} onManual={() => { intro.skip(); setChoiceOverridden(true); setManualCamera(true); }} root={root} safeArea={hudSafeArea} />
-        {mechanismCandidate ? (environmentCandidate ? <RebuiltMechanismCourse environmentReady={environmentReady} key={padKey} onPadReady={padOnReady} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/> : <MechanismCourse key={mechanismRetry} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/>) : room.track === 'whirly-world'&&!environmentReady
-          ? <WhirlyStadium compact={compact} lowQuality={lowQuality} fallback={<DioramaStadium environmentReady={environmentReady} compact={compact} track={room.track} lowQuality={lowQuality} beat={beat} racers={racers} showTallDecor={showTallDecor} />} />
-          : <DioramaStadium environmentReady={environmentReady} compact={compact} track={room.track} reversed={room.trackState?.reversed} lowQuality={lowQuality} beat={beat} racers={racers} showTallDecor={showTallDecor} />}
+        {mechanismCandidate ? (environmentCandidate ? <RebuiltMechanismCourse environmentReady={environmentReady} key={padKey} onPadReady={padOnReady} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/> : <MechanismCourse key={mechanismRetry} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/>) : assembly.stadiumBuilder === 'whirly' && !environmentReady
+          ? <WhirlyStadium compact={compact} lowQuality={lowQuality} fallback={fallbackStadium} />
+          : fallbackStadium}
         {environmentCandidate&&<ApprovedEnvironment key={environmentKey} reversed={room.trackState?.reversed} track={room.track} compact={compact} lowQuality={lowQuality} onReady={environmentOnReady} onFailure={environmentOnFailure}/>}
         {mechanismCandidate&&environmentCandidate&&<EnvironmentEventCues actorBounds={actorBounds} outlets={mechanismOutlets} {...{track:room.track,beat,racers,compact,lowQuality,paused,reducedMotion,clock,startedAt,durationMs}}/>}
         {mechanismCandidate&&environmentCandidate&&<FullCoverageMechanismLayer onTripUnavailable={tripUnavailable} actorBounds={actorBounds} outlets={mechanismOutlets} key={`coverage:${room.track}:${mechanismRetry}`} onReady={mechanismOnReady} onFailure={()=>setMechanismLoad('failed')} physicalVisible={()=>false} {...{track:room.track,compact,lowQuality,racers,beat,clock,startedAt,durationMs,paused,reducedMotion}}/>}
@@ -321,13 +336,16 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
         {pickerNode !== undefined && <CellPickerProjector track={room.track} compact={compact} node={pickerNode} picker={cellPicker} />}
         <Suspense fallback={null}><TwistPieces {...{ room, compact, lowQuality, reducedMotion }} />{racers.filter(r => !r.eliminated || beat?.kind === 'eliminate' && beat.targets.includes(r.id)).map(racer => {
           const option = targets.racerOptions.get(racer.id);
-          return <Pawn actorBounds={actorBounds} physicalContacts={physicalContacts} certified={certified} trip={trip} sculptureReaders={sculptureReaders} punch={punch} paused={paused} clock={clock} key={racer.id} racer={racer} racers={racers} room={room} compact={compact} beat={beat} startedAt={startedAt} durationMs={durationMs} lowQuality={lowQuality} reducedMotion={reducedMotion} active={active === racer.id} onDetail={onDetail} labels={labels} onPick={option ? () => selectPawn(racer, option.id) : undefined} choiceSelected={!!option && option.id === selectedOptionId} />;
+          return <Pawn qaTelemetry={qaTelemetry} actorBounds={actorBounds} physicalContacts={physicalContacts} certified={certified} trip={trip} sculptureReaders={sculptureReaders} punch={punch} paused={paused} clock={clock} key={racer.id} racer={racer} racers={racers} room={room} compact={compact} beat={beat} startedAt={startedAt} durationMs={durationMs} lowQuality={lowQuality} reducedMotion={reducedMotion} active={active === racer.id} onDetail={onDetail} labels={labels} onPick={option ? () => selectPawn(racer, option.id) : undefined} choiceSelected={!!option && option.id === selectedOptionId} />;
         })}</Suspense>
         <RaceEffects tripContact={environmentCandidate&&mechanismCandidate?{targets:new Set(mechanismActions(room.track,beat,racers).filter(a=>a.anchor.kind==='trip').flatMap(a=>a.targets)),hit:(id:string)=>actorBounds.tripHit(beat?.key??'',id)}:undefined} clock={clock} track={room.track} reversed={room.trackState?.reversed} {...{ beat, racers, compact, startedAt, durationMs, reducedMotion, lowQuality }} />
         <FocusNodeProjector track={room.track} compact={compact} nodes={focusNodes} labels={nodeLabels} root={root}/>
         <PortalLabelProjector track={room.track} compact={compact} labels={portalLabels} root={root}/>
         <ScoreProjector track={room.track} beat={beat} racers={racers} compact={compact} label={scoreLabel} />
-        <PerformanceProbe root={root} />
+        {qaTelemetry && <PerformanceProbe root={root} />}
+        {dice && !sceneFailed && !lost && <SceneBoundary resetKey={resetKey} retry={retryScene} fallback={null} onFailure={() => diceStage.read()?.onFailure()}>
+          <BoardDiceLayer bridge={diceStage} />
+        </SceneBoundary>}
         <IntroReadiness beat={beat} count={racers.filter(racer=>!racer.eliminated).length} onReady={onIntroReady} root={root} />
       </Canvas>
     </SceneBoundary>
@@ -341,8 +359,8 @@ export function Board3D({ clock = wallPresentationClock, paused = false, room, r
     </div>}
     {!lost && !sceneFailed && <PortalLabels track={room.track} labels={portalLabels}/>}
     <div className="scene-labels" aria-hidden="true">{focusNodes.map(node=><span key={`node:${node}`} className="mechanism-focus-node" ref={element=>{if(element)nodeLabels.current.set(node,element);else nodeLabels.current.delete(node);}}>{node}</span>)}{racers.filter(r => !r.eliminated).map(racer => { const owner = room.players.find(p => p.id === racer.playerId), scale = occupancy(racer, racers, racer.position, compact, room.track).scale; return <span key={racer.id} data-racer-id={racer.id} ref={element => { if (element) labels.current.set(racer.id, element); else labels.current.delete(racer.id); }} className={`pawn-seat ${active === racer.id ? 'is-active' : ''} ${scale < .5 ? 'is-crowded' : scale < .9 ? 'is-shared' : ''}`} style={{ borderColor: owner?.color }}>{(owner?.seat ?? 0) + 1}</span>; })}<span ref={scoreLabel} className="score-float" style={{ display: beat?.kind === 'score' || beat?.kind === 'finish' ? undefined : 'none' }}>{scoreCaption(beat) ?? (beat?.kind === 'finish' ? '冲线！' : '得分！')}</span></div>
-    {lost && !sceneFailed && <div className="scene-fallback" role="status"><strong>正在恢复图形画面…</strong><button onClick={() => { setLost(false); retryScene(); }}>重新载入 3D</button></div>}
-    <SceneBoundary resetKey={resetKey} retry={retryScene} fallback={dice && !sceneFailed ? <div className="dice-spotlight dice-fallback" role="status"><strong>骰子动画暂时无法显示</strong><p>点数仍按本次掷骰结果结算，可跳过动画继续。</p><button onClick={retryScene}>重新载入骰子动画</button></div> : null}><DiceSpotlight rendererResetKey={resetKey} onRetryRenderer={retryScene} clock={clock} paused={paused} resultReadMs={diceResultReadMs(beat)} onSettled={onDiceSettled} active={dice} beatKey={dice ? beat?.key : undefined} contenders={duelContenders} face={beat?.face ?? room.lastRoll?.face ?? 1} faces={beat?.faces} cause={beat?.cause} triggered={beat?.events[0]?.type==='die-trigger'} reason={beat?.events.find(event=>event.rollReason)?.rollReason} detail={beat?.events.map(event=>event.text).join(" · ")} sourceRacerId={selected.racerId} sourceCharacterId={selected.characterId} stageActor={!!beat?.actor} onDetail={onDetail} startedAt={startedAt} durationMs={durationMs} reducedMotion={reducedMotion} lowQuality={lowQuality} source={selected.name} /></SceneBoundary>
+    {lost && !sceneFailed && <div className="scene-fallback" role="status"><strong>正在恢复图形画面…</strong><button onClick={retryScene}>重新载入 3D</button></div>}
+    <SceneBoundary resetKey={resetKey} retry={retryScene} fallback={dice && !sceneFailed ? <div className="dice-spotlight dice-fallback" role="status"><strong>骰子动画暂时无法显示</strong><p>点数仍按本次掷骰结果结算，可跳过动画继续。</p><button onClick={retryScene}>重新载入骰子动画</button></div> : null}><DiceSpotlight sharedStage={diceStage} sharedUnavailable={sceneFailed || lost} rendererResetKey={resetKey} onRetryRenderer={retryScene} clock={clock} paused={paused} resultReadMs={diceResultReadMs(beat)} onSettled={onDiceSettled} active={dice} beatKey={dice ? beat?.key : undefined} contenders={duelContenders} face={beat?.face ?? room.lastRoll?.face ?? 1} faces={beat?.faces} cause={beat?.cause} triggered={beat?.events[0]?.type==='die-trigger'} reason={beat?.events.find(event=>event.rollReason)?.rollReason} detail={beat?.events.map(event=>event.text).join(" · ")} sourceRacerId={selected.racerId} sourceCharacterId={selected.characterId} stageActor={!!beat?.actor} onDetail={onDetail} startedAt={startedAt} durationMs={durationMs} reducedMotion={reducedMotion} lowQuality={lowQuality} source={selected.name} /></SceneBoundary>
     <RaceMoment room={room} beat={beat} racers={racers} onDetail={onDetail} />
     <ul className="sr-only" aria-label="立体棋盘选手位置">{racers.map(r => <li key={r.id} data-testid="scene-racer" data-racer-id={r.id} data-position={r.position} data-target-position={beat?.motions.find(m => m.racerId === r.id)?.to ?? r.position}>{characterName(r.characterId)} · {r.position} 格{r.tripped ? ' · 绊倒' : ''}</li>)}</ul>
   </section>;
@@ -573,7 +591,7 @@ function MinimapTargetRing({ selected, node = false }: { selected: boolean; node
   </>;
 }
 
-function Pawn({ actorBounds,physicalContacts,certified,trip,sculptureReaders,punch,paused, clock, racer, racers, room, compact, beat, startedAt, durationMs, lowQuality, reducedMotion, active, onDetail, labels, onPick, choiceSelected }: { actorBounds:MechanismActorBounds;physicalContacts:boolean;certified:CertifiedTripController;trip:TripController;sculptureReaders:React.RefObject<Map<string,()=>boolean>>;punch:PunchController;paused: boolean; clock: PresentationClock; racer: Racer; racers: Racer[]; room: RoomView; compact: boolean; beat?: PresentationBeat; startedAt: number; durationMs: number; lowQuality: boolean; reducedMotion: boolean; active: boolean; onDetail: (id: string, racerId?: string) => void; labels: React.RefObject<Map<string, HTMLSpanElement>>; onPick?: () => void; choiceSelected: boolean }) {
+function Pawn({ qaTelemetry,actorBounds,physicalContacts,certified,trip,sculptureReaders,punch,paused, clock, racer, racers, room, compact, beat, startedAt, durationMs, lowQuality, reducedMotion, active, onDetail, labels, onPick, choiceSelected }: { qaTelemetry: boolean; actorBounds:MechanismActorBounds;physicalContacts:boolean;certified:CertifiedTripController;trip:TripController;sculptureReaders:React.RefObject<Map<string,()=>boolean>>;punch:PunchController;paused: boolean; clock: PresentationClock; racer: Racer; racers: Racer[]; room: RoomView; compact: boolean; beat?: PresentationBeat; startedAt: number; durationMs: number; lowQuality: boolean; reducedMotion: boolean; active: boolean; onDetail: (id: string, racerId?: string) => void; labels: React.RefObject<Map<string, HTMLSpanElement>>; onPick?: () => void; choiceSelected: boolean }) {
   const root = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null);
   const protectedGeometry=certified.geometry(racer.id);
   // Keep the audited sculpture geometry through its supported down/recover pose.
@@ -597,16 +615,22 @@ function Pawn({ actorBounds,physicalContacts,certified,trip,sculptureReaders,pun
   const offset = occupancy(racer, racers, motion?.from ?? racer.position, compact, room.track);
   const destinations = motion ? racers.map(r => ({ ...r, position: beat?.motions.find(m => m.racerId === r.id)?.to ?? r.position })) : racers;
   const endOffset = occupancy(racer, destinations, motion?.to ?? racer.position, compact, room.track);
-  const route = useMemo(() => motion ? pawnRoute(motion.path.map((position, index) => {
-    const point = boardPoint(position, compact, room.track);
-    return [point[0] + (index === 0 ? offset.x : index === motion.path.length - 1 ? endOffset.x : 0), point[1], point[2] + (index === 0 ? offset.z : index === motion.path.length - 1 ? endOffset.z : 0)];
-  }), room.track === 'bridges' || beat?.cause === 'track-arrow') : undefined, [motion, compact, room.track, beat?.cause, offset.x, offset.z, endOffset.x, endOffset.z]);
   const walkPoint = useMemo(() => new THREE.Vector3(), []);
   const affected = beat?.targets.includes(racer.id) || beat?.source === racer.id;
+  const fallPhase = pawnFallPhase(beat, racer);
+  const animation = resolvePawnAnimationIntent({ beat, racer, fallPhase, affected });
   const mechanismTarget=mechanismsEnabled()&&mechanismActions(room.track,beat,racers).some(a=>a.targets.includes(racer.id));
   const displayTrip=environmentEnabled()&&mechanismsEnabled()&&mechanismActions(room.track,beat,racers).some(a=>a.anchor.kind==='trip'&&a.targets.includes(racer.id));
   const punchWind=environmentEnabled()&&mechanismsEnabled()&&mechanismActions(room.track,beat,racers).some(a=>a.anchor.kind==='punch'&&a.targets.includes(racer.id));
-  const toyPresentation=!physicalContacts&&mechanismTarget&&!reducedMotion&&beat?{key:beat.key,clock,startedAt,durationMs,movementProgress:(t:number)=>punch.route(t,racer.id)??(punchWind?punchWindRoute(t):strideProgress(t)),movementCycles:Math.max(1,motion?motion.path.length-1:1)}:undefined;
+  const linearRoute = room.track === 'bridges' || beat?.cause === 'track-arrow';
+  const preserveContactRoute = mechanismTarget || certifiedBind || trip.protects(racer.id) || punch.protects(racer.id);
+  const route = useMemo(() => motion ? pawnRoute(overtakeWaypoints({
+    path: motion.path, movingRacer: racer, racers: preserveContactRoute ? [] : racers, compact,
+    track: room.track, startOffset: { x: offset.x, z: offset.z }, endOffset: { x: endOffset.x, z: endOffset.z }, linear: linearRoute,
+  }), linearRoute) : undefined, [motion, racer, racers, preserveContactRoute, compact, room.track, offset.x, offset.z, endOffset.x, endOffset.z, linearRoute]);
+  const toyPresentation = !physicalContacts && mechanismTarget && !reducedMotion && beat
+    ? {key:beat.key,clock,startedAt,durationMs,movementProgress:(t:number)=>punch.route(t,racer.id)??(punchWind?punchWindRoute(t):strideProgress(t)),movementCycles:Math.max(1,motion?motion.path.length-1:1)}
+    : beat && isSemanticIntent(animation) ? { key: beat.key, clock, startedAt, durationMs: Math.min(850, durationMs) } : undefined;
   useFrame(() => {
     if (!root.current || !body.current) return;
     // Demand rendering in reduced-motion mode must show the confirmed endpoint
@@ -631,11 +655,9 @@ function Pawn({ actorBounds,physicalContacts,certified,trip,sculptureReaders,pun
       }
     }
     if(warpMode==='single-resident-reflow'){const reflow=warpResidentLayout(room.track,compact,beat,racer,racers,t);if(reflow){x=from[0]+reflow.x;z=from[2]+reflow.z;scale=reflow.scale;}}
-    const fallPhase = pawnFallPhase(beat, racer);
     if(trip.plan?.kind==='entry'&&trip.plan.oldId===racer.id){const reflow=residentReflow(trip.progress);x=from[0]+reflow.x;scale=reflow.scale;}
     const fall = fallPhase ? pawnFallPose(trip.plan?.kind==='trip'&&trip.involves(racer.id)?trip.progress:displayTrip?displayTripFallProgress(t,actorBounds.tripHit(beat?.key??'',racer.id)):t, fallPhase, reducedMotion) : undefined;
     if (fall) { tilt = fall.tilt; swing = 0; }
-    if (affected && beat?.kind === 'skill' && !reducedMotion && !punch.protects(racer.id) && !trip.protects(racer.id) && !certified.protects(racer.id)) { y += Math.sin(t * Math.PI) * .3; swing += Math.sin(t * Math.PI * 2) * .18; }
     if (beat?.targets.includes(racer.id) && beat.kind === 'eliminate') scale *= 1 - ease(t);
     root.current.position.set(x, y, z); root.current.scale.setScalar(Math.max(.01, scale)); body.current.rotation.set(tilt, swing+(compact&&punch.protects(racer.id)?-Math.PI/2:0), 0); body.current.position.y = fall?.lift ?? 0;
     const certifiedFall=certified.fall(racer.id,beat,t);if(certifiedFall){body.current.quaternion.copy(certifiedFall.quaternion);body.current.position.y=certifiedFall.lift;}
@@ -643,7 +665,7 @@ function Pawn({ actorBounds,physicalContacts,certified,trip,sculptureReaders,pun
     if(fading)opacity.apply(root.current,warpTransitionOpacity(warpMode,t));else opacity.restore();
     const label = labels.current.get(racer.id);
     if(label)label.style.opacity=fading?String(warpTransitionOpacity(warpMode,t)):'';
-    if (label) { label.dataset.warpMode=warpMode;label.dataset.modelReady=String(sculptureReaders.current.get(`${racer.id}:${lowQuality}`)?.()===true);label.dataset.worldX = x.toFixed(4); label.dataset.worldY = y.toFixed(4); label.dataset.worldZ = z.toFixed(4); }
+    if (label && qaTelemetry) { label.dataset.warpMode=warpMode;label.dataset.modelReady=String(sculptureReaders.current.get(`${racer.id}:${lowQuality}`)?.()===true);label.dataset.worldX = x.toFixed(4); label.dataset.worldY = y.toFixed(4); label.dataset.worldZ = z.toFixed(4); }
     if (label) { root.current.updateWorldMatrix(true, false); projection.set(0, .19, .34).applyMatrix4(root.current.matrixWorld).project(camera); label.style.transform = `translate(${(projection.x + 1) * size.width / 2}px,${(1 - projection.y) * size.height / 2}px) translate(-50%,-50%)`; label.style.visibility = projection.z < -1 || projection.z > 1 ? 'hidden' : 'visible'; }
   });
   return <group ref={root} position={[from[0] + offset.x, from[1] + .005, from[2] + offset.z]} scale={offset.scale} onClick={event => {
@@ -654,7 +676,7 @@ function Pawn({ actorBounds,physicalContacts,certified,trip,sculptureReaders,pun
   }}>
     <PawnContact />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .018, 0]}><ringGeometry args={[.31, active ? .43 : .38, 24]} /><meshBasicMaterial color={active ? '#ffda27' : color} side={THREE.DoubleSide} /></mesh>
-    <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || pawnFallPhase(beat, racer) === 'recover')} animation={affected ? pawnFallPhase(beat, racer) === 'trip' ? 'fall' : pawnFallPhase(beat, racer) === 'recover' ? 'recover' : beat?.kind === 'move' ? 'move' : ['skill','dice','duel-dice','score','finish'].includes(beat?.kind ?? '') ? 'skill' : 'idle' : 'idle'} /></group>
+    <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || fallPhase === 'recover')} animation={animation} /></group>
     {active && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .023, 0]}><ringGeometry args={[.46, .49, 32]} /><meshBasicMaterial color="#fff8da" side={THREE.DoubleSide} /></mesh>}
     {onPick && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .03, 0]} renderOrder={11}><ringGeometry args={[0.45, 0.56, 32]} /><meshBasicMaterial color="#254de4" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}
     {onPick && choiceSelected && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .032, 0]} renderOrder={11}><ringGeometry args={[0.58, 0.68, 32]} /><meshBasicMaterial color="#ffda27" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}

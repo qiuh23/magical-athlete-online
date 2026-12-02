@@ -5,7 +5,7 @@
   "model": "/models/wurstii/wurstii-mario.glb",
   "portrait": "/avatars/wurstii/wurstii-mario.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-mario.blend",
-  "bytes": 76784,
+  "bytes": 75792,
   "triangles": 7560,
   "draws": 1,
   "bounds": [
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-mario.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Mario: red cap/shirt, blue overalls, yellow fasteners, brown moustache/shoes, white gloves. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "503d59ece6e97d4cb52bab903eb06581baedf807070155536b09b7bd2c6317e7",
-  "glbSha256": "e9669253ddb76c7875af88682a2ea4f1f67e1eb8cfbf94baf3b09433e9e2f7b7",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "041ad023cda4238770cb43ae0a78942c7ac2fec7263bd5f78c62041e9c5e4fc7",
+  "glbSha256": "25862dfb43c11c0e36d9d938f058815eacce9ce0f6f2cbf256b3cd5e93a4ff21",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Mario: red cap/shirt, blue overalls, yellow fasteners, brown moustache/shoes, white gloves. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 54860,
+    "triangles": 3894,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5617236854152043,
+      0.9800103928338197,
+      0.36317027358768383
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-mario-economy.glb",
+    "glbSha256": "bdc89e6a8e8a076dfa029fdec665d1ce2ff5725d28176ca9ce9a87fad880a773",
+    "reductionPct": 48.492063492063494,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

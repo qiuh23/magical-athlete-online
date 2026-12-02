@@ -2,13 +2,13 @@
   "id": "leaf-revolutionary",
   "node": "toy_leaf-revolutionary",
   "url": "/models/leaf/leaf-revolutionary.glb",
-  "bytes": 69072,
+  "bytes": 69664,
   "triangles": 6898,
   "draws": 1,
   "bounds": [
-    0.5725882747886594,
+    0.5725577562791833,
     0.9800103928338197,
-    0.30060732281888
+    0.30060732323271266
   ],
   "pivotY": 0,
   "animations": [
@@ -31,14 +31,37 @@
   "modelPreview": "/models/leaf/avatars/leaf-revolutionary.png",
   "avatarStyle": "flat-cartoon-svg",
   "referenceBasis": "Repository SVG and registered pink character / purple coat / soft drooping cap / black boots / staff; original Leaf author image not obtained. Refined face, tailoring and back are project interpretations.",
-  "sculptVersion": "authored-20261024",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
+  "sculptVersion": "phase6-20261202",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
   "originalAuthorImageChecked": false,
-  "generator": "Blender 4.3.2",
+  "generator": "Blender 5.3.0",
   "compressionTool": "glTF Transform 4.5.1; lossless-position Meshopt",
   "sculptStatus": "completed-local-validation",
-  "sourceSha256": "8a7c0075b93684b2111512b276d1f9ec7f1a5a2c5077fc191eb5eece219aee46",
-  "glbSha256": "8f3a61c2bf226fcde1d777670ef2f9245dd6bbe6ad9fed5e4d5e8a3b548cf6e6",
+  "sourceSha256": "816ffe3468aeb65ee6e6b22337876f033376bdf1b1a5329b214bcd81361a42f9",
+  "glbSha256": "71d035faa0c2a67327d5e96a4557e0956d65dcd0ef9ca58cff58f7ad9c7707df",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 45996,
+    "triangles": 3564,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5722830896938993,
+      0.9800103928338197,
+      0.300607313444432
+    ],
+    "pivotY": 0,
+    "url": "/models/leaf/leaf-revolutionary-economy.glb",
+    "glbSha256": "ee0dcf60d2ab7162e378fd3ee1b927a587747dedee4c478412f1fa3173104032",
+    "reductionPct": 48.332850101478684,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

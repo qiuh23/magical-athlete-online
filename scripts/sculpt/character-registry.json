@@ -1,0 +1,2469 @@
+[
+  {
+    "id": "alchemist",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "baba-yaga",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "banana",
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "blimp",
+    "fallSquash": true,
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.42,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "centaur",
+    "edition": "original",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.82012,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "cheerleader",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.75851,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "coach",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "arms",
+    "heightTarget": 0.88891,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "arm_R",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "copycat",
+    "edition": "original",
+    "archetype": "multi",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.83,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "dicemonger",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.90506,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "duelist",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "egg",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.93658,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "flip-flop",
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.74837,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "genius",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "gunk",
+    "fallSquash": true,
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.62569,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "hare",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "arms",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "heckler",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.91882,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "huge-baby",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "hypnotist",
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.78686,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "inchworm",
+    "fallSquash": true,
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.65017,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "lackey",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.94314,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaptoad",
+    "edition": "original",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.72704,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "legs",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "lovable-loser",
+    "fallSquash": true,
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.59999,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "magician",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.81475,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "mastermind",
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "mouth",
+    "fallSquash": true,
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.61965,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "party-animal",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "rocket-scientist",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.8901,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "romantic",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "scoocher",
+    "fallSquash": true,
+    "edition": "original",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.63167,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "sisyphus",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.85006,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "skipper",
+    "edition": "original",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "stickler",
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.88205,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "suckerfish",
+    "fallSquash": true,
+    "edition": "original",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.43925,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "third-wheel",
+    "edition": "original",
+    "archetype": "wheeled",
+    "motionProfile": "WHEEL",
+    "articulation": "wheels",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "twin",
+    "edition": "original",
+    "archetype": "multi",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.73022,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "bite-mark",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "arms",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "blunderdog",
+    "edition": "second-wind",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.9397,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "cheatah",
+    "edition": "second-wind",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.95657,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "critic",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.90024,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "diva",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.71392,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "doppelgangster",
+    "edition": "second-wind",
+    "archetype": "multi",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.82,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "gloth",
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "hog-knight",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "arms",
+    "heightTarget": 0.83947,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "hopfrog",
+    "fallSquash": true,
+    "edition": "second-wind",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.6444,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "hotel",
+    "edition": "second-wind",
+    "archetype": "wheeled",
+    "motionProfile": "WHEEL",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "icarus",
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.85876,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "kingtripper",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "kraken",
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "tentacles",
+    "heightTarget": 0.67769,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "le-saboteur",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.91049,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "magical-athlete",
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "mole",
+    "fallSquash": true,
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.70687,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "mr-dice-guy",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "mush",
+    "fallSquash": true,
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.64492,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "nemesis",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "nepo-baby",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "null",
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.88,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "overtaker",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.8948,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "party-pooper",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "penguin",
+    "edition": "second-wind",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.74462,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "re-runner",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "show-off",
+    "edition": "second-wind",
+    "archetype": "wheeled",
+    "motionProfile": "WHEEL",
+    "articulation": "wheels",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "soulmate",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "speed-demon",
+    "edition": "second-wind",
+    "archetype": "wheeled",
+    "motionProfile": "WHEEL",
+    "articulation": "wheels",
+    "heightTarget": 0.91809,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "spoilsport",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "stepdad",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.86572,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "streaker",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "stunner",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "switcharoo",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "tail",
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.86258,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "the-hose",
+    "edition": "second-wind",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.77908,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "understudy",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-broken-clock",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.97021,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-cletus",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.83,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-doc-paradox",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-doctor-dice",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.77,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-dom-and-gary",
+    "edition": "extra-mile",
+    "archetype": "multi",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.83077,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-echo",
+    "edition": "extra-mile",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-gingy",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.91375,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-gluebert",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.97101,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-heads",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.73,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ],
+    "headJointHeight": 0.36
+  },
+  {
+    "id": "extra-mile-honey-pot",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-king-pete",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.88,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-lazy-bones",
+    "fallSquash": true,
+    "edition": "extra-mile",
+    "archetype": "wheeled",
+    "motionProfile": "WHEEL",
+    "articulation": "none",
+    "heightTarget": 0.59935,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-marksman",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-moneybags",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-mr-fox",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.80001,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-oddball",
+    "fallSquash": true,
+    "edition": "extra-mile",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.62401,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-pooh",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-robin-hood",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.87,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-saint-nick",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.91607,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-school-bully",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.83,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-scout",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.83,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-shuffler",
+    "edition": "extra-mile",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.71126,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-silly-goose",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-snake-eyes",
+    "edition": "extra-mile",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-snub",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.88775,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-terrible-toddler",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-thief",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.72,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-toll-troll",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.9404,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-totally-fair-ref",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.76428,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-whisper",
+    "edition": "extra-mile",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "extra-mile-witch-hazel",
+    "edition": "extra-mile",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.84451,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-catfish",
+    "edition": "leaf",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.7864,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-crash-dummy",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.87,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-dark-horse",
+    "edition": "leaf",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.82501,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-kangaroo",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-loan-shark",
+    "edition": "leaf",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.87,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-lonely-wolf",
+    "edition": "leaf",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.70708,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-nepo-baby",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-philanthropist",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-race-car",
+    "fallSquash": true,
+    "edition": "leaf",
+    "archetype": "wheeled",
+    "motionProfile": "WHEEL",
+    "articulation": "wheels",
+    "heightTarget": 0.5,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-revolutionary",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-sole-survivor",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.86,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-sore-loser",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.76,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-spiteful-spirit",
+    "edition": "leaf",
+    "archetype": "soft",
+    "motionProfile": "FLOAT",
+    "articulation": "none",
+    "heightTarget": 0.84,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-toucan",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.70577,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-triangle-man",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.76,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-zombie",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.91153,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-thespian",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.84,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "leaf-filmmaker",
+    "edition": "leaf",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-bart-simpson",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-bucky-ohare",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-bullet-bill",
+    "fallSquash": true,
+    "edition": "wurstii",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.35264,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-chip-n-dale",
+    "fallSquash": true,
+    "edition": "wurstii",
+    "archetype": "multi",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.59966,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-diddy-kong",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-dixie-kong",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-dr-wily",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-dry-bones",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.96527,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-eric",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-falco-lombardi",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-frogger",
+    "edition": "wurstii",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "none",
+    "heightTarget": 0.48,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ],
+    "headJointHeight": 0.302
+  },
+  {
+    "id": "wurstii-hoagie",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.8796,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-jason-vorhees",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-knuckles",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.81176,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-lakitu",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.68978,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-lizzie",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-magikarp",
+    "fallSquash": true,
+    "edition": "wurstii",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.44603,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-mario",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-mr-game-and-watch",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.82397,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-olaf",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-pitfall-harry",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-simon-belmont",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.93368,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-tails",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.91864,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-yoshi",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.93292,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-rollercoaster-tycoon-guest",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-spot",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.68355,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-rockford",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-burt",
+    "edition": "wurstii",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-piranha-plant",
+    "edition": "wurstii",
+    "archetype": "soft",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.98,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "wurstii-fluffin-puffins",
+    "fallSquash": true,
+    "edition": "wurstii",
+    "archetype": "multi",
+    "motionProfile": "LONG",
+    "articulation": "none",
+    "heightTarget": 0.51256,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "bite-mark-were",
+    "edition": "second-wind",
+    "archetype": "biped",
+    "motionProfile": "BIPED",
+    "articulation": "arms",
+    "heightTarget": 0.83944,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "hog-knight-hog",
+    "edition": "second-wind",
+    "archetype": "quadruped",
+    "motionProfile": "QUAD",
+    "articulation": "quadruped",
+    "heightTarget": 0.73717,
+    "distantBoost": 1,
+    "economyTargetReduction": 0.48,
+    "gripBone": "body",
+    "saddleOffset": [
+      0,
+      0.34,
+      -0.07
+    ]
+  }
+]

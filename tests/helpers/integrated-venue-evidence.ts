@@ -94,8 +94,23 @@ const retiredMotionInputs=new Set([
  'src/client/scene/Board3D.tsx',
  'tests/helpers/integrated-venue-evidence.ts',
 ]);
-/** Archived source bytes identified by the immutable venue report. */
+// Keep the pre-Phase 6 actor GLBs that the venue and contact proofs measured.
+export const historicalRacerAssets: Record<string, string> = {
+ 'public/models/banana/banana.glb':'tests/fixtures/integrated-venue-pre-phase6/banana.glb',
+ 'public/models/banana/banana-economy.glb':'tests/fixtures/integrated-venue-pre-phase6/banana-economy.glb',
+ 'public/models/leaf/leaf-race-car.glb':'tests/fixtures/integrated-venue-pre-phase6/leaf-race-car.glb',
+ 'public/models/second-wind/bite-mark-were.glb':'tests/fixtures/integrated-venue-pre-phase6/bite-mark-were.glb',
+ 'public/models/second-wind/hog-knight-hog.glb':'tests/fixtures/integrated-venue-pre-phase6/hog-knight-hog.glb',
+ 'public/models/toy-racers.glb':'tests/fixtures/integrated-venue-pre-phase6/toy-racers.glb',
+ 'public/models/wurstii/wurstii-frogger.glb':'tests/fixtures/integrated-venue-pre-phase6/wurstii-frogger.glb',
+};
+
+/** Archived inputs identified by the immutable venue report. */
 const archivedSourceInputs:Record<string,string>={
+ ...historicalRacerAssets,
+ 'src/client/scene/pawn-materials.ts':'tests/fixtures/integrated-venue-pre-phase6/pawn-materials.ts.txt',
+ // Historical R1 contact proofs measured the centered route before overtaking arcs.
+ 'src/client/scene/pawn-motion.ts':'tests/fixtures/integrated-venue-pre-phase6/pawn-motion.ts.txt',
  // Pre-turf presentation from d0df757a68519b8499f21ee4e8707b559b2ea9ca.
  'src/client/scene/environment/stadium-turf.ts':'tests/fixtures/integrated-venue-pre-turf/stadium-turf.ts.txt',
  'src/client/scene/DioramaStadium.tsx':'tests/fixtures/integrated-venue-pre-turf/DioramaStadium.tsx.txt',

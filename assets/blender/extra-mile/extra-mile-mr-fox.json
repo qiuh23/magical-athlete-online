@@ -2,13 +2,13 @@
   "id": "extra-mile-mr-fox",
   "node": "toy_extra-mile-mr-fox",
   "url": "/models/extra-mile/extra-mile-mr-fox.glb",
-  "bytes": 57476,
+  "bytes": 56340,
   "triangles": 6194,
   "draws": 1,
   "bounds": [
-    0.5999938962981048,
-    0.8000122185800248,
-    0.249946592608417
+    0.5898922696615497,
+    0.786523036989625,
+    0.2457350383007294
   ],
   "pivotY": 0,
   "animations": [
@@ -29,14 +29,37 @@
   "avatar": "/avatars/extra-mile/extra-mile-mr-fox.svg",
   "modelPreview": "/models/extra-mile/avatars/extra-mile-mr-fox.png",
   "avatarStyle": "flat-cartoon-svg",
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "ExtraMile.pdf viewed: orange fox lawyer, violet suit, white shirt, black tie, brown briefcase and miniature balance scales. Both carried props have complete side/back volume and joined handles.",
   "originalAuthorImageChecked": true,
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "a34a70ea346f14c7e373992cf78abd3275c059e204a00ddfde6e04d42aff97a3",
-  "glbSha256": "922c8f9726db685978fdf8f081f4eeada41cb5662a41897940e1e260f390246e",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "ac30894d3942e762c4301a8de44a9ba4ad85cdbf664d2dfbfe80699c1f819578",
+  "glbSha256": "a8fd84bd3731256034a3a2b81d530ac2ca90c3692ea1792aa7fd06db44e0f915",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 41892,
+    "triangles": 3196,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5898922696615497,
+      0.7865230369899074,
+      0.2457350383007294
+    ],
+    "pivotY": 0,
+    "url": "/models/extra-mile/extra-mile-mr-fox-economy.glb",
+    "glbSha256": "e95372d92094a8da9356d098d5ec116da3d596b83b5f88eafc7ea42ce007423e",
+    "reductionPct": 48.40167904423636,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

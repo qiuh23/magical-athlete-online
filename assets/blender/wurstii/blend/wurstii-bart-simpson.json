@@ -5,13 +5,13 @@
   "model": "/models/wurstii/wurstii-bart-simpson.glb",
   "portrait": "/avatars/wurstii/wurstii-bart-simpson.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-bart-simpson.blend",
-  "bytes": 53664,
+  "bytes": 53880,
   "triangles": 4140,
   "draws": 1,
   "bounds": [
     0.46143986327707753,
     0.9800103928338197,
-    0.27643665471435536
+    0.2764366588335826
   ],
   "animations": [
     "idle",
@@ -24,8 +24,8 @@
   "avatar": "/avatars/wurstii/wurstii-bart-simpson.svg",
   "avatarStyle": "flat-cartoon-svg",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "pivotY": 0,
   "referenceBasis": "User-provided Wurstii reference card crop actually viewed: Bart Simpson: yellow spiked head, orange T-shirt, blue shorts/shoes and narrow limbs. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
   "referenceChecked": true,
@@ -33,10 +33,33 @@
   "referenceDate": "2026-10-24",
   "inferred": "Unseen back/underside, complete depth, joints and costume construction are project interpretations, not original-author-approved sculpts.",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "572a863981ecabd8fc9f42eb45f78fb6b31a8565cde89d83319ca096ae23264a",
-  "glbSha256": "3d6775702f98bb032c668c5cc520569a8a58c0c40737b2f30ce7d0cd1d2dbba2",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "aa266a7442a764332432fcd42b851d88d76fd0f3ab8f46866d4eef4f4c5bf700",
+  "glbSha256": "9e3096a9aaed9286c138a1c8fabfabb1f3524b777be5c740bec0742f324b3f0e",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
   "recognition": "User-provided Wurstii reference card crop actually viewed: Bart Simpson: yellow spiked head, orange T-shirt, blue shorts/shoes and narrow limbs. Pixel-art silhouette/colours guide the design; rounded volumes, unseen back and small sculpt details are project interpretations.",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 41448,
+    "triangles": 2128,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.46143986327707753,
+      0.9800103928338197,
+      0.2764366629528098
+    ],
+    "pivotY": 0,
+    "url": "/models/wurstii/wurstii-bart-simpson-economy.glb",
+    "glbSha256": "4587ded29004d304da6bc69db9b1df2e16de056a10b75e2b418ecdc1782ebb38",
+    "reductionPct": 48.59903381642512,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

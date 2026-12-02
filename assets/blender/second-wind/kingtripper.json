@@ -3,13 +3,13 @@
   "node": "toy_kingtripper",
   "url": "/models/second-wind/kingtripper.glb",
   "avatar": "/avatars/second-wind/kingtripper.svg",
-  "bytes": 68112,
+  "bytes": 69060,
   "triangles": 7016,
   "draws": 1,
   "bounds": [
-    0.5520798364207892,
+    0.5520798364207893,
     0.9800103928338197,
-    0.3663136665022769
+    0.36594744712668237
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "biped",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: green grinning lizard king, red/yellow jester crown, purple coat and golden sceptre. Side/back coat and grasp reconstructed.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "440f052b97ec30ec862f47a9451969801c764d58c076af3b07d56dd1a61d33dc",
-  "glbSha256": "552544444bad4d614873800abef7adf3ffeae542ce613899020f7c66c56d1c90",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "09963491befd52d95467f760f35353c1fa7725cbc4eeb3391bc0308f69b8b592",
+  "glbSha256": "ce1c9c75cf4594d707bf06ced0d5345ce19b8dc91767f28d4fc63e8455905aaf",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 46348,
+    "triangles": 3626,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5517746513260293,
+      0.9799493558130487,
+      0.36594744008879754
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/kingtripper-economy.glb",
+    "glbSha256": "221c41131dbffd5499d8f7c31e9f2077c387aefb9a6078965c25d2a6c7a3b3df",
+    "reductionPct": 48.31812998859749,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }

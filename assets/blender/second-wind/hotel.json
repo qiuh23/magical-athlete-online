@@ -3,13 +3,13 @@
   "node": "toy_hotel",
   "url": "/models/second-wind/hotel.glb",
   "avatar": "/avatars/second-wind/hotel.svg",
-  "bytes": 39480,
+  "bytes": 40528,
   "triangles": 3648,
   "draws": 1,
   "bounds": [
     0.5664845897760158,
     0.9800103928338197,
-    0.4271370649908949
+    0.4271065461940098
   ],
   "pivotY": 0,
   "animations": [
@@ -28,15 +28,38 @@
   "avatarStyle": "flat-cartoon-svg",
   "motionProfile": "wheel",
   "bones": 5,
-  "generator": "Blender 4.3.2",
-  "sculptVersion": "authored-20261024",
+  "generator": "Blender 5.3.0",
+  "sculptVersion": "phase6-20261202",
   "referenceBasis": "Registered card viewed: red gable-roofed walking hotel, round nose, white grin and chimney. Real roof/wall volume, side/back windows and support feet rebuilt.",
   "originalAuthorImageChecked": true,
   "referenceDate": "2026-10-24",
   "sculptStatus": "completed-local-validation",
-  "compression": "EXT_meshopt_compression; fixed world-unit SNORM16 positions without transform changes",
-  "sourceSha256": "94175a0d949216daa004478406aebcbeb20cc5cf50dd827498f7d7053d0e53de",
-  "glbSha256": "bdfa6f6c9c1a7eac7f68c644f0bff2e6de9f62570b6a6ea13dc76953365667b5",
+  "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+  "sourceSha256": "d666dd1534cf50eb272a48680eeb4d9a38e080b0775164c8e1cc4f6fb13f4a58",
+  "glbSha256": "c245e6acde155cd6eeb31e6da9eaeceed07ad34678251fb9f4d690a6692a3314",
   "previewMethod": "Actual exported GLB decoded and re-imported into Blender; selection SVG unchanged",
-  "assetVersion": "authored-sculpt-final-20261024"
+  "assetVersion": "phase6-20261202",
+  "modelPreviewVersion": "authored-sculpt-final-20261024",
+  "economy": {
+    "bytes": 31648,
+    "triangles": 1873,
+    "draws": 1,
+    "bones": 5,
+    "bounds": [
+      0.5471358541915963,
+      0.9783623932730015,
+      0.4271065461940098
+    ],
+    "pivotY": 0,
+    "url": "/models/second-wind/hotel-economy.glb",
+    "glbSha256": "c9891a311c71bc5570bbcde03c25117b198638de3f8d4f4b25a06de3e7a40132",
+    "reductionPct": 48.65679824561403,
+    "animations": [
+      "idle",
+      "move",
+      "skill",
+      "fall",
+      "recover"
+    ]
+  }
 }
