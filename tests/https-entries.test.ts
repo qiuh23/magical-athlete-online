@@ -17,6 +17,7 @@ test('release registries and worker policy stay within the trusted site and prev
   const vars=workerVariables(settings,{OTHER:'preserved'});assert.equal(vars.SITE_EDITION,'global');assert.equal(vars.PUBLIC_ORIGINS,settings.cloudflareOrigin);assert.equal(vars.OTHER,'preserved');
  }
  const source=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+ assert.deepEqual(source.observability,{enabled:true,head_sampling_rate:1,logs:{enabled:true,invocation_logs:false}});
  assert.deepEqual(source.vars,workerVariables(deploymentSettings('production',entries),source.vars));
  assert.deepEqual(JSON.parse(readFileSync(new URL('../public/backends.json',import.meta.url),'utf8')),deploymentRegistry(deploymentSettings('production',entries),'global'));
  const unsafe=structuredClone(entries);unsafe.production.aliyunOrigin='http://115.29.188.62';assert.throws(()=>deploymentSettings('production',unsafe));
@@ -24,6 +25,8 @@ test('release registries and worker policy stay within the trusted site and prev
 
 test('HTTPS vhost keeps ACME renewal, exact host/origin and realtime upgrades separate from IP and preview',()=>{
   const domain='athlete.magical-athlete-online.cn',config=renderHttpsSite(domain);
+  assert.equal(config.match(/server_tokens off;/g)?.length,2);
+  assert.equal(renderHttpsSite(domain,false).match(/server_tokens off;/g)?.length,1);
   assert.match(config,/server_name athlete\.magical-athlete-online\.cn;/);
   assert.match(config,/listen 443 ssl/);
   assert.match(config,/proxy_pass http:\/\/127\.0\.0\.1:3000/);
@@ -38,8 +41,11 @@ test('HTTPS vhost keeps ACME renewal, exact host/origin and realtime upgrades se
 
 
 test('mainland templates and host migration stop new access audits while retaining fault and game recovery data',()=>{
+ const service=readFileSync(new URL('../deploy/magical-athlete.service',import.meta.url),'utf8');
+ assert.match(service,/^MemoryHigh=384M$/m);assert.match(service,/^MemoryMax=512M$/m);
  for(const name of ['nginx-http.conf.template','nginx-preview.conf.template','nginx.conf.template','nginx-lobby.conf.template']){
   const nginx=readFileSync(new URL('../deploy/'+name,import.meta.url),'utf8');assert.match(nginx,/access_log off;/);assert.doesNotMatch(nginx,/access_log \/var\/log\/game-network/);assert.match(nginx,/error_log \/var\/log\/nginx\/error\.log warn;/);
+  assert.equal(nginx.match(/server_tokens off;/g)?.length,nginx.match(/^server \{/gm)?.length);
  }
  const migrate=readFileSync(new URL('../scripts/deploy/disable-cn-audit.sh',import.meta.url),'utf8');assert.match(migrate,/\/etc\/cron\.d\/game-network-rotation/);assert.doesNotMatch(migrate,/rm[^\n]*(?:security\.sqlite|rooms\.sqlite|game-network\/.*\.log)/);
  for(const name of ['security-preflight.sh','security-maintenance.sh'])assert.match(readFileSync(new URL('../scripts/deploy/'+name,import.meta.url),'utf8'),/SITE_EDITION=cn/);

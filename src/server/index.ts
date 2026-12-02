@@ -154,7 +154,10 @@ export function createApplication(dbPath=resolve(process.env.DATA_DIR??'data','r
     socket.on('disconnect',()=>{try{store.security.append({kind:'network',operation:'socket-close',outcome:'disconnected',transport:'socketio',ip:socket.data.securityIp,roomCode:i.roomCode,playerId:i.playerId});}catch{}const list=connections.get(key);list?.delete(socket.id);if(!list?.size){connections.delete(key);try{rooms.presence(i.roomCode,i.playerId,false);broadcast(i.roomCode);}catch{storageAlert();}}});
   });
   const timer=setInterval(()=>{try{for(const code of rooms.tick()){broadcast(code);scheduleContinuation(code);}}catch{storageAlert();}},250);timer.unref();
-  const cleanup=setInterval(()=>{try{store.security.cleanup(500,new Set(rooms.rooms.keys()));}catch{console.error('SECURITY_CLEANUP_FAILED: retained records left intact.');}},15*60_000);cleanup.unref();
+  const cleanup=setInterval(()=>{
+    try{store.cleanupCreationReceipts();}catch{storageAlert();}
+    try{store.security.cleanup(500,new Set(rooms.rooms.keys()));}catch{console.error('SECURITY_CLEANUP_FAILED: retained records left intact.');}
+  },15*60_000);cleanup.unref();
   for(const code of rooms.rooms.keys())scheduleContinuation(code);
   const clientDir=resolve(fileURLToPath(new URL('../../../dist/client/',import.meta.url)));
   // Compiled entry is dist/server/server/index.js; dev entry is src/server/index.ts.

@@ -1,14 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readdirSync,readFileSync,realpathSync,rmSync,symlinkSync,utimesSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-const {validateRequest,releaseName,rollbackDestinationCommit}=await import(new URL('../scripts/deploy/ci-install.mjs',import.meta.url).href);
+const {validateRequest,releaseName,rollbackDestinationCommit,pruneReleases}=await import(new URL('../scripts/deploy/ci-install.mjs',import.meta.url).href);
 const request={target:'preview',commit:'a'.repeat(40),runId:123,artifactUrl:'https://productionresultssa0.blob.core.windows.net/actions-results/artifact.zip?sig=temporary',artifactSha256:'b'.repeat(64),prNumber:23};
 const encode=(value:unknown)=>Buffer.from(JSON.stringify(value)).toString('base64');
 const python=process.platform==='win32'?'python':'python3';
+
+test('release cleanup keeps current, previous and the newest extra directory by mtime',async t=>{
+  const base=realpathSync(mkdtempSync(join(tmpdir(),'athlete-release-prune-')));
+  t.after(()=>rmSync(base,{recursive:true,force:true}));
+  const releases=join(base,'releases');mkdirSync(releases);
+  const current='a'.repeat(40),previous='b'.repeat(40),extra=releaseName('c'.repeat(40),1),obsolete='f'.repeat(40);
+  const unknown='d'.repeat(40)+'-01',linked='e'.repeat(40),file='0'.repeat(40);
+  for(const [index,name] of [current,previous,obsolete,extra,unknown].entries()){
+    const path=join(releases,name);mkdirSync(path);utimesSync(path,index+1,index+1);
+  }
+  const data=join(base,'private-data');mkdirSync(data);writeFileSync(join(data,'rooms.sqlite'),'keep');
+  symlinkSync(data,join(releases,linked),'junction');
+  symlinkSync(data,join(releases,obsolete,'linked-data'),'junction');
+  utimesSync(join(releases,obsolete),3,3);
+  symlinkSync(join(releases,current),join(base,'current'),'junction');
+  symlinkSync(join(releases,previous),join(base,'previous'),'junction');
+  writeFileSync(join(releases,file),'keep');
+  await pruneReleases(base);
+  await pruneReleases(base);
+  assert.deepEqual(readdirSync(releases).sort(),[current,previous,extra,unknown,linked,file].sort());
+  assert.equal(readFileSync(join(data,'rooms.sqlite'),'utf8'),'keep');
+});
+
+test('release cleanup accepts an absent previous pointer and stops on an unsafe one',async t=>{
+  const base=realpathSync(mkdtempSync(join(tmpdir(),'athlete-release-prune-')));
+  t.after(()=>rmSync(base,{recursive:true,force:true}));
+  const releases=join(base,'releases');mkdirSync(releases);
+  const current='a'.repeat(40),older='b'.repeat(40),newer='c'.repeat(40);
+  for(const [index,name] of [current,older,newer].entries()){
+    const path=join(releases,name);mkdirSync(path);utimesSync(path,index+1,index+1);
+  }
+  symlinkSync(join(releases,current),join(base,'current'),'junction');
+  symlinkSync(base,join(base,'previous'),'junction');
+  await assert.rejects(pruneReleases(base),/Unexpected rollback destination/);
+  assert.deepEqual(readdirSync(releases).sort(),[current,older,newer]);
+  rmSync(join(base,'previous'));
+  await pruneReleases(base);
+  assert.deepEqual(readdirSync(releases).sort(),[current,newer]);
+});
 
 test('preview deploy identity cannot promote an artifact to production or invoke unexpected fields',()=>{
   assert.equal(validateRequest(encode(request),'athlete-preview-deploy').target,'preview');

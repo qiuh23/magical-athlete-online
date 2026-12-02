@@ -68,6 +68,15 @@ for attempt in {1..20}; do
     if curl --fail --silent "http://127.0.0.1:$DEPLOY_PORT/api/health" >/dev/null && curl --fail --silent "http://127.0.0.1:$DEPLOY_PORT/api/security/health" | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("ok") is True else 1)'; then
         if bash "$SCRIPT_DIR/security-maintenance.sh"; then
             touch "$RELEASE/.security-aware"
+            if ! node --input-type=module - "$SCRIPT_DIR/ci-install.mjs" "$BASE" <<'NODE'
+import {pathToFileURL} from 'node:url';
+const {pruneReleases}=await import(pathToFileURL(process.argv[2]).href);
+try { await pruneReleases(process.argv[3]); }
+catch (error) { console.error(error.message); process.exitCode=1; }
+NODE
+            then
+                echo 'Warning: release cleanup failed; the new release is active.' >&2
+            fi
             echo "Active $DEPLOY_TARGET commit: $COMMIT"; exit 0
         fi
         break

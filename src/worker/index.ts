@@ -5,7 +5,7 @@ import { immediateRoomAction } from '../shared/automation.js';
 import { timeoutRoomAction } from '../engine/runtime.js';
 import { secureRandomSeed } from '../shared/random.js';
 import { DurableObject } from 'cloudflare:workers';
-import { MAX_SPECTATORS, PLAYER_COLORS, ROOM_TTL_MS, RULES_STATUS } from '../shared/constants.js';
+import { CREATION_RECEIPT_TTL_MS, MAX_SPECTATORS, PLAYER_COLORS, ROOM_TTL_MS, RULES_STATUS } from '../shared/constants.js';
 import type { ActionEnvelope, ActionReply, CharacterPool, ChatReply, ChatState, GameMode, Identity, Phase, RenameReply, RoomSummary, RoomView } from '../shared/types.js';
 import { appendChat, appendPlayerChat, chatBatch, deduplicateStoredNicknames, uniqueNickname, validateChatSend, validateNickname } from '../shared/chat.js';
 import type { RelayJoinReply, RelayMetadata, RelayServerMessage } from '../shared/relay.js';
@@ -51,10 +51,12 @@ const PHASES = new Set<Phase>(['lobby','draft','selection','race','results','fin
 const AUTH_TIMEOUT_MS = 10_000;
 const AUTHORITY_LEASE_MS = 35_000;
 const DIRECTORY_ID = '__room_directory__';
-interface RoomReservation { requestId:string; request:string; code:string; mode:GameMode; reservedAt:number; reply?:RelayJoinReply }
+interface RoomReservation { requestId:string; request:string; code:string; mode:GameMode; reservedAt:number; createdAt?:number; reply?:RelayJoinReply }
+const receiptCreatedAt=(receipt:RoomReservation,now:number)=>receipt.createdAt??receipt.reservedAt??now;
 interface CapacitySlot { code:string; requestId?:string; reservedAt:number; expiresAt?:number; confirmedAt?:number; revision?:number }
 const RESERVATION_TTL_MS = 60_000;
 const CAPACITY_RECHECK_MS = 60_000;
+const CREATION_CLEANUP_INTERVAL_MS = 15 * 60_000;
 const ROOM_CLOSED_MESSAGE = '房间已解散，请创建或加入其他房间。';
 const CLIENT_BYTES = 8_192;
 const HOST_BYTES = 262_144;
@@ -319,32 +321,42 @@ export class RoomRelay extends DurableObject<Env> {
       if(!/^[a-zA-Z0-9_-]{16,100}$/.test(input.requestId)||typeof input.request!=='string'||!['multiplayer','practice','ai'].includes(input.mode))throw new HttpError(400,'建房请求格式无效。');
       let reservation:RoomReservation|undefined;
       await this.ctx.storage.transaction(async txn=>{
-        await this.importDirectoryCapacity(txn,Date.now());
+        const now=Date.now();
+        await this.importDirectoryCapacity(txn,now);
         const key='creation:'+input.requestId,prior=await txn.get<RoomReservation>(key);
-        if(prior){if(prior.request!==input.request)throw new HttpError(409,'同一建房请求编号不能用于不同设置。');reservation=prior;return;}
+        if(prior&&receiptCreatedAt(prior,now)+CREATION_RECEIPT_TTL_MS>now){if(prior.request!==input.request)throw new HttpError(409,'同一建房请求编号不能用于不同设置。');reservation=prior;return;}
         const slots=await txn.list<CapacitySlot>({prefix:'capacity:'});
         if(input.mode==='multiplayer'&&slots.size>=multiplayerQuota(this.env.DUAL_BACKEND_ENABLED==='true',this.env.MULTIPLAYER_ROOM_LIMIT))throw new HttpError(409,ROOM_CAPACITY_MESSAGE);
         let code:string;do{code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>codeAlphabet[b%codeAlphabet.length]).join('');}while(await txn.get('capacity:'+code)||await txn.get('directory:'+code));
-        reservation={...input,code,reservedAt:Date.now()};await txn.put(key,reservation);
+        reservation={...input,code,reservedAt:now,createdAt:now};await txn.put(key,reservation);
         if(input.mode==='multiplayer')await txn.put('capacity:'+code,{code,requestId:input.requestId,reservedAt:reservation.reservedAt,revision:1} satisfies CapacitySlot);
       });
       return json(reservation);
     }
     if((operation==='complete'||operation==='cancel')&&request.method==='POST'){
       const input=await request.json() as {requestId:string;code:string;reply?:RelayJoinReply};
-      const key='creation:'+input.requestId,prior=await this.ctx.storage.get<RoomReservation>(key);
-      if(!prior||prior.code!==input.code)return json({ok:true});
-      if(operation==='complete'){
-        if(!input.reply||input.reply.identity.roomCode!==prior.code)throw new HttpError(400,'建房确认格式无效。');
-        await this.ctx.storage.put(key,{...prior,reply:input.reply});
-      }else await this.ctx.storage.transaction(async txn=>{await txn.delete(key);const slot=await txn.get<CapacitySlot>('capacity:'+prior.code);if(slot?.requestId===input.requestId)await txn.delete('capacity:'+prior.code);});
+      await this.ctx.storage.transaction(async txn=>{
+        const key='creation:'+input.requestId,prior=await txn.get<RoomReservation>(key);
+        if(!prior||prior.code!==input.code)return;
+        if(operation==='complete'){
+          if(!input.reply||input.reply.identity.roomCode!==prior.code)throw new HttpError(400,'建房确认格式无效。');
+          const now=Date.now(),createdAt=receiptCreatedAt(prior,now);
+          if(createdAt+CREATION_RECEIPT_TTL_MS<=now)await txn.delete(key);
+          else await txn.put(key,{...prior,createdAt,reply:input.reply});
+        }else{
+          await txn.delete(key);
+          const slot=await txn.get<CapacitySlot>('capacity:'+prior.code);
+          if(slot?.requestId===input.requestId)await txn.delete('capacity:'+prior.code);
+        }
+      });
       return json({ok:true});
     }
     if(operation==='validate-reservation'&&request.method==='POST'){
       const input=await request.json() as {requestId:string;code:string};
       const prior=await this.ctx.storage.get<RoomReservation>('creation:'+input.requestId);
       const slot=prior?.mode==='multiplayer'?await this.ctx.storage.get<CapacitySlot>('capacity:'+input.code):undefined;
-      if(!prior||prior.code!==input.code||(prior.mode==='multiplayer'&&slot?.requestId!==input.requestId))throw new HttpError(409,'建房预留已过期，请重试。');
+      const now=Date.now();
+      if(!prior||prior.code!==input.code||receiptCreatedAt(prior,now)+CREATION_RECEIPT_TTL_MS<=now||(prior.mode==='multiplayer'&&slot?.requestId!==input.requestId))throw new HttpError(409,'建房预留已过期，请重试。');
       return json({ok:true});
     }
     if(operation==='upsert'&&request.method==='POST'){
@@ -407,6 +419,33 @@ export class RoomRelay extends DurableObject<Env> {
     let used=0;
     await this.ctx.storage.transaction(async txn=>{await this.importDirectoryCapacity(txn,Date.now());used=(await txn.list({prefix:'capacity:'})).size;});
     return {used,limit:multiplayerQuota(this.env.DUAL_BACKEND_ENABLED==='true',this.env.MULTIPLAYER_ROOM_LIMIT)};
+  }
+  private async scheduleCreationCleanup():Promise<void>{
+    // Also bootstraps legacy directories on their first request after upgrade.
+    if(await this.ctx.storage.getAlarm()===null)await this.ctx.storage.setAlarm(Date.now()+CREATION_CLEANUP_INTERVAL_MS);
+  }
+  private async cleanupCreations():Promise<void>{
+    const now=Date.now();
+    let next=Infinity,startAfter:string|undefined;
+    for(;;){
+      const page=await this.ctx.storage.transaction(async txn=>{
+        const entries=await txn.list<RoomReservation>({prefix:'creation:',limit:100,...(startAfter?{startAfter}:{})});
+        let earliest=Infinity;
+        for(const [key,receipt] of entries){
+          const createdAt=receiptCreatedAt(receipt,now),expiresAt=createdAt+CREATION_RECEIPT_TTL_MS;
+          if(expiresAt<=now)await txn.delete(key);
+          else{
+            earliest=Math.min(earliest,expiresAt);
+            if(receipt.createdAt===undefined)await txn.put(key,{...receipt,createdAt});
+          }
+        }
+        return {earliest,cursor:entries.size===100?[...entries.keys()].at(-1):undefined};
+      });
+      next=Math.min(next,page.earliest);
+      if(!page.cursor)break;
+      startAfter=page.cursor;
+    }
+    if(Number.isFinite(next))await this.ctx.storage.setAlarm(Math.max(next,now+CREATION_CLEANUP_INTERVAL_MS));
   }
   /** Run remote checks outside this object's mutation queue: a queried room may
    * itself be waiting for a directory upsert. Compare the observed durable slot
@@ -687,7 +726,7 @@ export class RoomRelay extends DurableObject<Env> {
     // Listing waits on room summaries; keep it outside the mutation queue so
     // a room that is currently publishing presence can always complete.
     if(new URL(request.url).pathname==='/directory/list'&&request.method==='GET'){
-      try{return await this.directory(request,'list');}catch{return json({error:'房间列表暂时不可用，请稍后重试。'},503);}
+      try{await this.run(()=>this.scheduleCreationCleanup());return await this.directory(request,'list');}catch{return json({error:'房间列表暂时不可用，请稍后重试。'},503);}
     }
     if(new URL(request.url).pathname==='/directory/reserve'&&request.method==='POST'){
       try{await this.reapCapacity();}catch{return json({error:'房间容量暂时不可用，请稍后重试。'},503);}
@@ -695,7 +734,7 @@ export class RoomRelay extends DurableObject<Env> {
     return this.run(async()=>{
       try {
         const parts=new URL(request.url).pathname.split('/'),operation=parts[1],code=parts[2];
-        if(operation==='directory')return await this.directory(request,code??'');
+        if(operation==='directory'){await this.scheduleCreationCleanup();return await this.directory(request,code??'');}
         if(!code||!CODE.test(code))throw new HttpError(400,'房间码格式不正确。');
         if(operation==='moderate'&&request.method==='POST')return await this.moderate(moderationAction(await body(request)));
         if(operation==='creation-result'){
@@ -1096,7 +1135,7 @@ export class RoomRelay extends DurableObject<Env> {
   async alarm():Promise<void>{
     await this.run(async()=>{
       if(await this.ctx.storage.get('security-meta')){if(this.cn){await this.ctx.storage.deleteAlarm();return;}await securityLedgerCleanup(this.ctx.storage);return;}
-      if(!this.record)return;
+      if(!this.record){if(!this.closed)await this.cleanupCreations();return;}
       const now=Date.now();if(this.expiry()<=now){await this.expire();return;}
       if(this.record.closedAt!==undefined){this.stopClosedConnections();await this.ctx.storage.setAlarm(this.expiry());return;}
       let next=this.expiry(),lastHostDeadline=0,ownerRetired=false;

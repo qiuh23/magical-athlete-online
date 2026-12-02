@@ -10,6 +10,11 @@ install -d -m 0700 "$BACKUP_DIR"
 BACKUP=$BACKUP_DIR/rooms-$(date -u +%Y%m%dT%H%M%S)-$$.sqlite
 # SQLite online backup includes committed WAL state while the service runs.
 sqlite3 "$DATABASE" ".backup '$BACKUP'"
+# Apply the same cutoff to the snapshot, including copies taken before restart.
+HAS_CREATE_RECEIPTS=$(sqlite3 "$BACKUP" "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='create_receipts';")
+if [[ $HAS_CREATE_RECEIPTS == 1 ]]; then
+    sqlite3 "$BACKUP" "PRAGMA secure_delete=ON; DELETE FROM create_receipts WHERE COALESCE(json_extract(result,'$.room.createdAt'),0)<=CAST(strftime('%s','now') AS INTEGER)*1000-86400000;" >/dev/null
+fi
 [[ $(sqlite3 "$BACKUP" 'PRAGMA integrity_check;') == ok ]] || { echo 'Backup integrity failed.' >&2; exit 1; }
 chmod 0600 "$BACKUP"
 # Retention affects only this dedicated backup directory; off-instance copies

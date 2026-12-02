@@ -1,6 +1,9 @@
 allowBuilds:
   esbuild: true
   workerd: true
+overrides:
+  ws: ">=8.23.1"
+  engine.io: ">=6.6.13"
 minimumReleaseAgeExclude:
   - miniflare@5.20261019.1-beta
   - wrangler@4.151.3
