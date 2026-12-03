@@ -109,10 +109,12 @@ test('model, pawn/FX progress and completion share the slower clock for every me
 
 test('the runtime passes the resolved shared duration to mechanics, cues, pawn and terminal completion', () => {
   const board = readFileSync(new URL('../src/client/scene/Board3D.tsx', import.meta.url), 'utf8');
-  for (const tag of ['FullCoverageMechanismLayer', 'EnvironmentEventCues', 'Pawn', 'RaceEffects', 'Minimap']) {
+  for (const tag of ['FullCoverageMechanismLayer', 'EnvironmentEventCues', 'Pawn', 'RaceEffects']) {
     const line = board.split('\n').find(line => line.includes(`<${tag} `));
     assert(line?.includes('durationMs'), `${tag} must receive the shared resolved duration, not a model-only multiplier`);
   }
+  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
+  assert.match(app, /<RaceMinimap [\s\S]*?durationMs=\{presentation.durationMs\}/);
   const hook = readFileSync(new URL('../src/client/usePresentation.ts', import.meta.url), 'utf8');
   assert.match(hook, /const durationMs = beat \? beatDuration\(beat, options\)/);
   assert.match(hook, /beatCompletionTime\(beat,startedAt,durationMs,diceSettledAt\)/);

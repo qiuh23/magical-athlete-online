@@ -17,8 +17,7 @@ export function RoomPauseControl({ room, busy, act, compact = false }: { room: R
   </div>;
 }
 
-export function RoomPauseNotice({ room, immersive }: { room: RoomView; immersive: boolean }) {
+export function RoomPauseNotice({ room }: { room: RoomView }) {
   if (!room.pause || room.continuation?.stage === 'voting') return null;
-  const host = room.role !== 'spectator' && room.hostId === room.selfId;
-  return <aside className={`room-pause-notice${immersive ? ' is-immersive' : ''}${host ? ' is-host' : ''}`} role="status" aria-live="polite" data-testid="room-pause-notice"><span className="pause-notice-symbol" aria-hidden="true">Ⅱ</span><div><strong>房主已暂停对局</strong><p>操作、计时与动画已暂停，等待房主恢复。<br />{room.pause.offlineExpiresAt!==undefined?`本次暂停离线保留截止：${new Date(room.pause.offlineExpiresAt).toLocaleString('zh-CN')}（重连不顺延）`:`房主离线后最多保留 ${ownerAwayLabel(room)}，原浏览器返回可继续。`}</p></div></aside>;
+  return <aside className="room-pause-notice" role="status" aria-live="polite" data-testid="room-pause-notice"><span className="pause-notice-symbol" aria-hidden="true">Ⅱ</span><div><strong>房主已暂停对局</strong><p>操作、计时与动画已暂停，等待房主恢复。<br />{room.pause.offlineExpiresAt!==undefined?`本次暂停离线保留截止：${new Date(room.pause.offlineExpiresAt).toLocaleString('zh-CN')}（重连不顺延）`:`房主离线后最多保留 ${ownerAwayLabel(room)}，原浏览器返回可继续。`}</p></div></aside>;
 }

@@ -14,13 +14,15 @@ const fixture = (): RoomView => ({
   // Deliberately different from current totals, which include skill/event scores.
   results: [{ round: 1, placements: [{ racerId: 'old', playerId: 'p0', characterId: 'banana', rank: 1, points: 5 }] }], logs: [],
 });
-const render = (room: RoomView, racers = room.racers) => renderToStaticMarkup(createElement(RaceOrder, { room, racers, order: ['r2', 'r0', 'r3', 'r1'], activeId: 'r0', onDetail() {} }));
+const render = (room: RoomView, racers = room.racers, defaultOpen = true) => renderToStaticMarkup(createElement(RaceOrder, { room, racers, order: ['r2', 'r0', 'r3', 'r1'], activeId: 'r0', defaultOpen, onDetail() {} }));
 const totals = (html: string) => [...html.matchAll(/<span>(-?\d+)<small>分<\/small><\/span>/g)].map(match => Number(match[1]));
 
 test('duo player totals are deduplicated per player rather than repeated under each pawn', () => {
   const room = fixture();
   const initial = render(room);
   assert.deepEqual(totals(initial), [0, 7]);
+  assert.match(initial, /floating-avatar-ring is-self/);
+  assert.doesNotMatch(initial, /racer-seat|racer-state|<i>你<\/i>/);
   assert.match(initial, /data-racer-id="r3" data-next="true"/);
   room.players[0]!.score = 9;
   assert.deepEqual(totals(render(room)), [9, 7]);
@@ -78,4 +80,16 @@ test('playback-bound scores never spoil star-tile or finish bonuses while pawns 
   assert.equal(presentedPlayers(playback.confirmed, playback.queue)[0]!.score, 2);
   playback = completeBeat(playback); // finish finish beat -> full 7 points shown
   assert.equal(presentedPlayers(playback.confirmed, playback.queue)[0]!.score, 7);
+});
+
+test('folded order has both current and next portraits and a complete accessible sequence', () => {
+  const room = fixture();
+  const html = render(room, room.racers, false);
+  assert.match(html, /data-testid="race-order-toggle" aria-expanded="false"/);
+  assert.match(html, /基础顺序2，1号你，累计0分，当前行动/);
+  assert.match(html, /基础顺序3，2号玩家1，累计7分，下一位/);
+  assert.equal((html.match(/class="floating-avatar-ring/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /race-order-scores|is-popover/);
+  room.racers.filter(racer => racer.id !== 'r0').forEach(racer => { racer.finished = true; });
+  assert.equal((render(room, room.racers, false).match(/class="floating-avatar-ring/g) ?? []).length, 1);
 });

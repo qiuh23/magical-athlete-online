@@ -5,64 +5,7 @@
   .board-webgl { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
   .board-scene canvas { touch-action: none; }
 
-  .scene-camera-toolbar { position: absolute; top: 82px; left: max(20px, env(safe-area-inset-left)); z-index: var(--z-dock); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: calc(100% - 230px); color: var(--ui-text); font-size: 12px; }
-  .scene-camera-toolbar button, .camera-options summary { border: 1.5px solid var(--ui-control-border); background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: 12px; font-weight: 800; min-height: var(--ui-touch-size); padding: 8px 12px; cursor: pointer; border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
-  .scene-camera-modes { display: flex; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-md); overflow: hidden; background: var(--ui-surface); }
-  .scene-camera-modes button { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
-  .scene-camera-modes button[aria-pressed="true"] { background: var(--ui-text); color: var(--paper); }
-  .camera-options { position: relative; }
-  .camera-options summary { list-style: none; font-weight: 800; }
-  .camera-options summary::-webkit-details-marker { display: none; }
-  .camera-options[open] { z-index: var(--z-menu); }
-  .camera-options label, .camera-options small { position: absolute; top: 44px; left: 0; width: 220px; background: var(--paper); padding: 12px; box-shadow: var(--shadow-2); display: flex; align-items: center; gap: 8px; white-space: nowrap; border-radius: var(--radius-md) var(--radius-md) 0 0; font-size: 12px; font-weight: 700; }
-  .camera-options input { width: 17px; height: 17px; accent-color: var(--ui-text); }
-  .camera-options small { top: 84px; color: var(--ui-text-muted); border-radius: 0 0 var(--radius-md) var(--radius-md); padding-top: 4px; }
-  .camera-paused { font-weight: 700; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--ui-surface); border: 1px solid var(--ui-control-border); font-size: 12px; }
-
   /* Minimap (Info Layer) */
-  .board-minimap { position: absolute; right: max(20px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); width: 252px; padding: 12px; z-index: var(--z-dock); border: 1.5px solid var(--ui-control-border); background: var(--ui-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); pointer-events: none; }
-  .minimap-heading { display: flex; justify-content: space-between; align-items: center; color: var(--ui-text); font-size: 12px; font-weight: 800; }
-  .minimap-heading > span:last-child { display: flex; align-items: center; gap: 4px; color: var(--ui-text); }
-  .minimap-heading i { display: block; width: 7px; height: 7px; border: 2px solid var(--ui-text); background: var(--brand-yellow); border-radius: 50%; }
-  .board-minimap > .minimap-track { display: block; width: 100%; overflow: visible; margin-top: 4px; }
-  .board-minimap > .minimap-track text { font-size: 12px; fill: var(--ui-text-muted); font-weight: 800; }
-  .board-minimap > .minimap-track .minimap-own-marker { fill: var(--paper); }
-  .board-minimap > .minimap-track .minimap-seat-marker { fill: var(--ui-text); }
-  .minimap-track :is(.minimap-choice-marker, .minimap-choice-hit) { pointer-events: auto; cursor: pointer; }
-  .minimap-track.is-choice-busy :is(.minimap-choice-marker, .minimap-choice-hit) { pointer-events: none; }
-  .minimap-choice-hit { fill: transparent; stroke: transparent; stroke-width: 32px; vector-effect: non-scaling-stroke; }
-  .minimap-choice-preview { fill: none; stroke: var(--brand-blue); stroke-width: 2; stroke-dasharray: 4 3; stroke-linecap: round; pointer-events: none; }
-  .minimap-choice-node-link { stroke: var(--brand-blue); stroke-width: 1; pointer-events: none; }
-  .board-minimap > .minimap-track .minimap-choice-node-label { fill: var(--ui-text); stroke: var(--paper); stroke-width: 2; paint-order: stroke; }
-
-  .minimap-own-positions { display: grid; gap: 4px; }
-  .minimap-own-position { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px; border: 1px solid var(--ui-gold); border-radius: var(--radius-md); background: var(--ui-control-hover); color: var(--ui-text); }
-  .minimap-own-position.is-active { border-color: var(--ui-text); box-shadow: var(--shadow-1); }
-  .minimap-own-avatar { position: relative; display: block; flex: 0 0 29px; width: 29px; height: 29px; border-radius: 50%; background: var(--brand-yellow); border: 1px solid var(--ui-text); }
-  .minimap-own-avatar svg { display: block; width: 100%; height: 100%; }
-  .minimap-own-avatar > b { position: absolute; bottom: -2px; right: -3px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-text); color: var(--paper); font-size: 12px; line-height: 1; }
-  .minimap-own-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-  .minimap-own-numbers { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .minimap-progress-bar { display: block; width: 100%; height: 6px; border-radius: var(--radius-pill); background: var(--paper); border: 1px solid var(--ui-control-border); overflow: hidden; }
-  .minimap-progress-bar > b { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--brand-blue); }
-  .minimap-own-position strong { display: block; font-size: 14px; font-weight: 800; white-space: nowrap; }
-  .minimap-own-position small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ui-text-muted); line-height: 1.35; margin-top: 0; }
-  .minimap-own-position > i { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-text); }
-
-  .minimap-roster-toggle { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--ui-border); pointer-events: auto; }
-  .minimap-roster-toggle > summary { display: flex; align-items: center; gap: 4px; min-height: var(--ui-touch-size); padding: 4px 8px; border-radius: var(--radius-sm); background: var(--paper); border: 1px solid var(--ui-control-border); list-style: none; cursor: pointer; font-size: 12px; font-weight: 800; color: var(--ui-text); }
-  .minimap-roster-toggle > summary::-webkit-details-marker { display: none; }
-  .minimap-roster-toggle > summary > small { color: var(--ui-text-muted); font-size: 12px; font-weight: 600; }
-  .minimap-roster-chevron { margin-left: auto; transition: transform var(--duration-2) cubic-bezier(.2,.7,.3,1); }
-  .minimap-roster-toggle[open] .minimap-roster-chevron { transform: rotate(180deg); }
-  .minimap-positions { display: flex; justify-content: flex-start; gap: 4px; flex-wrap: wrap; margin-top: 8px; padding-top: 4px; border-top: 0; }
-  .minimap-positions > span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; background: var(--paper); padding: 4px; border-radius: var(--radius-sm); border-bottom: 2px solid; line-height: 1.35; }
-  .minimap-positions > span.is-self { background: var(--ui-control-hover); box-shadow: var(--shadow-1); }
-  .minimap-positions > span.is-active { background: var(--ui-control); outline: 1.5px solid var(--ui-text); }
-  .minimap-positions i { width: 5px; height: 5px; border-radius: 50%; }
-  .minimap-positions small { color: var(--ui-text-muted); }
-  .minimap-positions b { color: var(--ui-text); }
-  .minimap-positions em { font-weight: 700; font-style: normal; margin-left: 4px; color: var(--ui-text-muted); }
 
   /* 3D projected pawn badges & floating score callouts */
   .scene-labels { position: absolute; inset: 0; z-index: var(--z-dock); pointer-events: none; overflow: hidden; }
@@ -78,25 +21,16 @@
   .scene-fallback p { font-size: 14px; }
   .scene-fallback button { pointer-events: auto; border: 2px solid var(--ui-text); background: var(--paper); border-radius: var(--radius-sm); box-shadow: var(--shadow-tactile); padding: 8px 12px; color: var(--ui-text); font-size: 14px; font-weight: 800; min-height: var(--ui-touch-size); }
 
-  @keyframes skill-burst { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.94); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
-  .scene-action-banner { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: var(--z-banner); display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; max-width: min(470px, calc(100% - 32px)); background: var(--ui-surface); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); pointer-events: none; animation: skill-burst var(--duration-3) cubic-bezier(.2,.7,.3,1) both; }
-  .scene-action-banner > div { min-width: 0; }
-  .scene-action-banner small { display: block; font-size: 12px; color: var(--ui-text-muted); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .scene-action-banner strong { display: block; font-family: var(--font-display); font-size: 22px; line-height: 1.2; color: var(--ui-text); font-weight: 400; white-space: nowrap; }
-  .scene-action-banner div > span { display: block; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--ui-text-muted); margin-top: 4px; }
-  .scene-action-banner > b { font-family: var(--font-display); color: var(--ui-gold); font-size: 32px; }
   .banner-trip { border-color: var(--brand-red); }
   .banner-trip strong { color: var(--ui-danger-text); }
   .banner-score, .banner-finish { border-color: var(--ui-gold); }
   .banner-swap, .banner-warp { border-color: var(--brand-blue); }
-  .board-scene[data-camera-state="action"][data-camera-shot*=","] .scene-action-banner { top: auto; bottom: 140px; }
 
   .race-intro { position: absolute; z-index: var(--z-banner); top: max(140px, 17dvh); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--ui-surface); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); color: var(--ui-text); }
   .race-intro-avatar { display: block; width: 46px; height: 46px; background: var(--ui-control-hover); border-radius: var(--radius-md); overflow: hidden; }
   .race-intro-avatar svg { width: 100%; height: 100%; }
   .race-intro small { display: block; font-size: 12px; color: var(--ui-gold-text); font-weight: 800; white-space: nowrap; }
   .race-intro strong { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 22px; font-weight: 400; white-space: nowrap; }
-  .race-intro button { border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); background: var(--paper); color: var(--ui-text); font-size: 12px; font-weight: 800; min-height: var(--ui-touch-size); padding: 8px 12px; margin-left: 12px; white-space: nowrap; }
 
   .dice-spotlight { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 310px; height: 325px; z-index: var(--z-banner); background: var(--ui-surface); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); pointer-events: none; overflow: hidden; }
   .dice-spotlight > div:not([class]) { position: absolute !important; inset: 32px 0 18px !important; }
@@ -168,30 +102,11 @@
   .duel-values i { font-style: normal; color: var(--ui-text-muted); font-weight: 800; font-size: 14px; }
   .dice-batch-values { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
   .dice-batch-values b { display: grid; place-items: center; width: 35px; height: 35px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-sm); background: var(--paper); font-family: var(--font-display); font-size: 22px; color: var(--ui-text); }
-  .public-dice-summary { position: absolute; top: 144px; left: max(20px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 8px; padding: 8px 12px; z-index: var(--z-banner); background: var(--ui-surface); border: 1.5px solid var(--ui-gold); border-radius: var(--radius-md); box-shadow: var(--shadow-1); color: var(--ui-text); max-width: calc(100% - 40px); }
-  .public-dice-summary > .board-avatar-button { width: 38px; height: 38px; background: var(--ui-control-hover); }
-  .public-dice-summary strong { display: block; font-size: 12px; }
-  .public-dice-summary span { display: flex; gap: 4px; margin: 4px 0; }
-  .public-dice-summary b { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-sm); background: var(--paper); font-size: 14px; }
-  .public-dice-summary small { display: block; font-size: 12px; color: var(--ui-text-muted); }
 
   /* Prediction HUD */
-  .prediction-hud { position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 97px); z-index: var(--z-banner); max-width: calc(100% - 275px); pointer-events: none; color: var(--ui-text); }
-  .prediction-hud.is-choosing { bottom: auto; top: 150px; }
-  .prediction-hud-title { display: inline-block; font-size: 12px; font-weight: 800; background: var(--ui-surface); padding: 4px 8px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; color: var(--ui-gold-text); }
-  .prediction-hud-list { display: flex; gap: 4px; flex-wrap: wrap; max-height: 116px; overflow: auto; scrollbar-width: none; pointer-events: auto; }
-  .prediction-hud-list::-webkit-scrollbar { display: none; }
-  .prediction-chip { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--ui-surface); border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); max-width: 100%; }
-  .prediction-avatar { display: block; width: 25px; height: 25px; flex: 0 0 25px; border-radius: var(--radius-sm); background: var(--ui-control-hover); overflow: hidden; }
-  .prediction-avatar svg { display: block; width: 100%; height: 100%; }
-  .prediction-chip > b { font-family: var(--font-display); font-size: 16px; font-weight: 400; color: var(--ui-gold-text); }
-  .prediction-chip > em { font-size: 12px; font-style: normal; color: var(--ui-text-muted); white-space: nowrap; }
-  .prediction-chip.is-inactive { opacity: .72; }
 
   .board-avatar-button { display: inline-block; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 50%; pointer-events: auto; flex-shrink: 0; line-height: 0; }
   .race-intro .race-intro-avatar.board-avatar-button { margin: 0; padding: 0; border-radius: 50%; min-height: 0; background: var(--ui-control-hover); }
-  .minimap-own-avatar.board-avatar-button { position: relative; pointer-events: auto; }
-  .prediction-avatar.board-avatar-button { pointer-events: auto; }
   .dice-source-avatar { display: block; width: 36px; height: 36px; border: 1.5px solid var(--ui-gold); border-radius: 50%; padding: 4px; background: var(--ui-control-hover); cursor: pointer; pointer-events: auto; flex-shrink: 0; }
   .dice-source-avatar .avatar { display: block; width: 100%; height: 100%; }
   .duel-contenders > div > .dice-source-avatar { grid-row: 1 / 3; width: 38px; height: 38px; }
@@ -216,11 +131,7 @@
   .board-cell-picker-heading > button { justify-content: center; }
   .board-cell-picker button[aria-pressed="true"] { background: var(--brand-blue); color: var(--paper); }
   .board-cell-picker button .avatar { width: 28px; height: 28px; }
-
-  .mechanism-load-error { position: absolute; z-index: var(--z-banner); top: 5rem; right: 1rem; max-width: 18rem; padding: 8px 12px; border: 1.5px solid var(--ui-danger-text); border-radius: var(--radius-md); color: var(--ui-danger-text); background: var(--paper); font-size: 14px; }
-  .mechanism-load-error button { margin-left: 8px; }
   .mechanism-focus-node { position: absolute; left: 0; top: 0; display: grid; place-items: center; min-width: 28px; height: 22px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--brand-yellow); border-radius: var(--radius-sm); background: var(--ui-text); color: var(--paper); font: 800 14px/20px var(--ui-font); pointer-events: none; visibility: hidden; }
-  .camera-unavailable { padding: 8px; border-radius: var(--radius-md); background: var(--ui-surface); color: var(--ui-text-muted); font-size: 12px; }
   .dice-fallback { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 24px; text-align: center; }
   .dice-fallback p { font-size: 14px; }
   .dice-fallback button, .dice-renderer-fallback button { pointer-events: auto; min-height: var(--ui-touch-size); padding: 8px 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-sm); background: var(--paper); color: var(--ui-text); font-size: 12px; }
@@ -228,33 +139,9 @@
 }
 
 @layer responsive {
-  @media (max-width: 640px), (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
-    .scene-camera-toolbar { gap: 4px; max-width: calc(100% - 176px); }
-    .board-minimap { width: 148px; max-width: calc(100% - 24px); padding: 8px; border-radius: var(--radius-md); }
-    .minimap-heading i { width: 6px; height: 6px; border-width: 1.5px; }
-    .minimap-own-position { gap: 4px; padding: 4px; border-radius: var(--radius-sm); }
-    .minimap-own-avatar { flex-basis: 22px; width: 22px; height: 22px; }
-    .minimap-own-avatar > b { width: 12px; height: 12px; bottom: -1px; right: -2px; }
-    .minimap-own-position strong { font-size: 12px; }
-    .minimap-own-position small { margin-top: 0; }
-    .minimap-own-position > i { flex-basis: 4px; width: 4px; height: 4px; }
-    .minimap-positions { gap: 4px; margin-top: 4px; padding-top: 4px; }
-    .minimap-positions > span { gap: 4px; padding: 4px; border-radius: var(--radius-sm); }
-  }
   @media (max-width: 640px) {
-    .scene-camera-toolbar { left: max(12px, env(safe-area-inset-left)); top: 70px; max-width: calc(100% - 174px); }
-    .scene-camera-toolbar button, .camera-options summary { min-height: 44px; min-width: 44px; padding: 8px; border-radius: var(--radius-sm); }
-    .scene-camera-modes button { border-radius: 0; padding: 8px 12px; }
-    .camera-home span { display: none; }
-    .camera-home { font-size: 16px !important; padding: 4px 8px !important; }
-    .camera-options label, .camera-options small { left: 0; right: auto; width: 206px; }
-    .scene-action-banner { top: max(242px, 27dvh); gap: 8px; padding: 8px 12px 8px 8px; }
-    .board-scene[data-camera-state="action"][data-camera-shot*=","] .scene-action-banner { top: auto; bottom: 180px; }
-    .scene-action-banner div > span { max-width: 204px; }
-    .scene-action-banner > b { font-size: 22px; }
     .race-intro { top: max(242px, 29dvh); gap: 8px; padding: 8px; }
     .race-intro-avatar { width: 38px; height: 38px; }
-    .race-intro button { margin-left: 4px; padding: 8px; }
     .pawn-seat { width: 22px; height: 22px; border-width: 2px; }
     .pawn-seat.is-shared { width: 19px; height: 19px; }
     .pawn-seat.is-crowded { width: 18px; height: 18px; }
@@ -270,15 +157,6 @@
     .duel-contenders > b { top: 8px; }
     .dice-batch-values { gap: 4px; }
     .dice-batch-values b { width: 33px; height: 33px; }
-    .public-dice-summary { top: 132px; left: 12px; max-width: 202px; padding: 8px; gap: 4px; }
-    .public-dice-summary > .board-avatar-button { width: 29px; height: 29px; }
-    .public-dice-summary b { width: 20px; height: 22px; font-size: 12px; }
-    .prediction-hud { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 168px); max-width: none; }
-    .prediction-hud.is-choosing { top: max(260px, 32dvh); bottom: auto; }
-    .prediction-hud-title { padding: 4px; }
-    .prediction-hud-list { max-height: 94px; }
-    .prediction-chip { gap: 4px; padding: 4px 8px; }
-    .prediction-avatar { width: 22px; height: 22px; flex-basis: 22px; }
     .route-arrow { min-width: 56px; min-height: 46px; padding: 4px 8px; gap: 0; border-radius: var(--radius-md); }
     .route-arrow svg { width: 18px; height: 18px; }
   }

@@ -18,12 +18,13 @@ interface Props {
   racers: Racer[];
   reducedMotion: boolean;
   onManual: () => void;
+  onExploringChange?: (exploring: boolean) => void;
   root: RefObject<HTMLElement | null>;
   safeArea?: CameraSafeArea;
 }
 
 /** Demand-rendered follow camera. Manual pan/zoom remains untouched until reset. */
-export function CameraRig({ paused = false, track = 'mild', compact, reset, choiceFramingKey, focus, racers, reducedMotion, onManual, root, safeArea }: Props) {
+export function CameraRig({ paused = false, track = 'mild', compact, reset, choiceFramingKey, focus, racers, reducedMotion, onManual, onExploringChange, root, safeArea }: Props) {
   const { camera, size, invalidate, gl } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
   const userDrag = useRef(false);
@@ -31,6 +32,8 @@ export function CameraRig({ paused = false, track = 'mild', compact, reset, choi
   const lastReset = useRef(reset);
   const manual = useRef(onManual);
   manual.current = onManual;
+  const exploringChange = useRef(onExploringChange);
+  exploringChange.current = onExploringChange;
   const target = useMemo(() => new THREE.Vector3(), []);
   const offset = useMemo(() => new THREE.Vector3(), []);
   const desiredOffset = useMemo(() => new THREE.Vector3(), []);
@@ -68,9 +71,20 @@ export function CameraRig({ paused = false, track = 'mild', compact, reset, choi
     const element = gl.domElement;
     const pointers = new Map<number, { x: number; y: number }>();
     let dragged = false;
+    let exploring = false;
+    let wheelTimer: ReturnType<typeof setTimeout> | undefined;
+    const updateExploring = () => {
+      const next = (dragged && pointers.size > 0) || wheelTimer !== undefined;
+      if (next === exploring) return;
+      exploring = next;
+      exploringChange.current?.(next);
+    };
     const engage = (displacementPx: number, isZoomDelta = false) => {
       if (!shouldEngageManualCamera({ displacementPx, pointerCount: pointers.size, isZoomDelta })) return;
-      if (!isZoomDelta) dragged = true;
+      if (!isZoomDelta) {
+        dragged = true;
+        updateExploring();
+      }
       resetting.current = false;
       if (!userDrag.current) {
         userDrag.current = true;
@@ -88,8 +102,20 @@ export function CameraRig({ paused = false, track = 'mild', compact, reset, choi
       engage(Math.hypot(event.clientX - start.x, event.clientY - start.y));
       if (!dragged) event.stopImmediatePropagation();
     };
-    const up = (event: PointerEvent) => { pointers.delete(event.pointerId); };
-    const wheel = (event: WheelEvent) => { if (event.deltaY !== 0) engage(0, true); };
+    const up = (event: PointerEvent) => {
+      pointers.delete(event.pointerId);
+      updateExploring();
+    };
+    const wheel = (event: WheelEvent) => {
+      if (event.deltaY === 0) return;
+      engage(0, true);
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => {
+        wheelTimer = undefined;
+        updateExploring();
+      }, 450);
+      updateExploring();
+    };
     const click = (event: MouseEvent) => {
       if (!dragged || !event.detail) return;
       event.preventDefault();
@@ -103,6 +129,9 @@ export function CameraRig({ paused = false, track = 'mild', compact, reset, choi
     element.addEventListener('wheel', wheel, { capture: true, passive: true });
     element.addEventListener('click', click, true);
     return () => {
+      clearTimeout(wheelTimer);
+      pointers.clear();
+      exploringChange.current?.(false);
       element.removeEventListener('pointerdown', down, true);
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);

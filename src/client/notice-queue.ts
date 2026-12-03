@@ -1,50 +1,14 @@
-import type { PresentationBeat } from './presentation.js';
-
-export interface EventNoticeVisibilityInput {
-  immersive: boolean;
-  phase: string | undefined;
-  online: boolean;
-  pageVisible: boolean;
-  modalCount: number;
-  settingsOpen: boolean;
-  chatKeyboardOpen: boolean;
-  beatObscured: boolean;
-  ownChoiceExpanded: boolean;
-}
-
-export interface EventNoticeVisibilityResult {
-  visible: boolean;
-  paused: boolean;
-  deferToLogBadge: boolean;
-}
-
-export function evaluateEventNoticeVisibility(input: EventNoticeVisibilityInput): EventNoticeVisibilityResult {
-  const canShow = input.immersive && input.phase === 'race' && input.online
-    && input.modalCount === 0 && !input.settingsOpen;
-  const visible = canShow && input.pageVisible && !input.chatKeyboardOpen
-    && !input.beatObscured && !input.ownChoiceExpanded;
-  return { visible, paused: !visible, deferToLogBadge: canShow && input.ownChoiceExpanded };
-}
-
-export function isEventNoticeObscured(beat: PresentationBeat | undefined, showsRaceMoment: (beat: PresentationBeat) => boolean) {
-  return !!beat && (beat.kind === 'dice' || beat.kind === 'duel-dice' || !!beat.abilityReveal || showsRaceMoment(beat));
-}
-
 interface NoticeQueueOptions<T> {
   show: (item: T | null) => void;
   key: (item: T) => string | number;
   duration: (item: T) => number;
   delay?: number;
-  merge?: (batch: T[], omitted: number) => T;
-  pendingLimit?: number;
-  onPendingChange?: (count: number) => void;
   now?: () => number;
 }
 
 export class NoticeQueue<T> {
   private current: T | null = null;
   private pending: T[] = [];
-  private omitted = 0;
   private paused = false;
   private destroyed = false;
   private generation = 0;
@@ -56,15 +20,10 @@ export class NoticeQueue<T> {
 
   push(item: T) {
     if (this.destroyed) return;
-    const { key, delay = 0, pendingLimit = Infinity } = this.options;
+    const { key, delay = 0 } = this.options;
     const id = key(item);
     if ((this.current !== null && key(this.current) === id) || this.pending.some(value => key(value) === id)) return;
     this.pending.push(item);
-    if (this.pending.length > pendingLimit) {
-      this.pending.shift();
-      this.omitted++;
-    }
-    this.options.onPendingChange?.(this.pending.length + this.omitted);
     if (this.current === null && !this.next && this.pending.length) this.schedule(delay, () => this.advance());
   }
 
@@ -84,10 +43,8 @@ export class NoticeQueue<T> {
     this.cancelTimer();
     this.next = undefined;
     this.pending = [];
-    this.omitted = 0;
     const wasVisible = this.current !== null;
     this.current = null;
-    this.options.onPendingChange?.(0);
     if (wasVisible) this.options.show(null);
   }
 
@@ -122,12 +79,8 @@ export class NoticeQueue<T> {
   }
 
   private advance() {
-    const { merge, duration, show } = this.options;
-    this.current = this.pending.length && merge
-      ? merge(this.pending.splice(0), this.omitted)
-      : this.pending.shift() ?? null;
-    this.omitted = 0;
-    this.options.onPendingChange?.(this.pending.length);
+    const { duration, show } = this.options;
+    this.current = this.pending.shift() ?? null;
     if (this.current !== null) this.schedule(duration(this.current), () => this.advance());
     show(this.current);
   }
@@ -137,39 +90,27 @@ export function createToastQueue(show: (text: string | null) => void, now?: () =
   return new NoticeQueue({ show, key: (text: string) => text.trim(), duration: () => 3600, now });
 }
 
-type PublicNoticeEvent = { id: number; text: string };
-export type EventNotice = PublicNoticeEvent & { extraCount: number };
-
-export function createEventQueue(show: (notice: EventNotice | null) => void, now?: () => number, onPendingChange?: (count: number) => void) {
-  const seenEventIds = new Set<number>();
-  const queue = new NoticeQueue<EventNotice>({
-    show,
-    now,
-    onPendingChange,
-    key: event => event.id,
-    duration: () => 3600,
-    pendingLimit: 40,
-    delay: 180,
-    merge: (batch, omitted) => ({ ...batch.at(-1)!, extraCount: batch.length - 1 + omitted }),
-  });
+/** Count each new log once, even when snapshots overlap or trim old entries. */
+export function createUnreadLogTracker() {
+  let latest = 0;
+  let unread = 0;
   return {
-    seedSeen(logs: readonly { id: number }[]) {
-      for (const { id } of logs) seenEventIds.add(id);
+    sync(logs: readonly { id: number }[]) {
+      latest = logs.at(-1)?.id ?? 0;
+      unread = 0;
+      return unread;
     },
-    push(event: PublicNoticeEvent) {
-      if (seenEventIds.has(event.id)) return;
-      seenEventIds.add(event.id);
-      queue.push({ id: event.id, text: event.text, extraCount: 0 });
+    update(logs: readonly { id: number }[]) {
+      for (const { id } of logs) {
+        if (id <= latest) continue;
+        latest = id;
+        unread++;
+      }
+      return unread;
     },
-    pause: (paused: boolean) => queue.pause(paused),
-    clear: () => queue.clear(),
-    reset() {
-      seenEventIds.clear();
-      queue.clear();
-    },
-    destroy() {
-      seenEventIds.clear();
-      queue.destroy();
+    markRead() {
+      unread = 0;
+      return unread;
     },
   };
 }

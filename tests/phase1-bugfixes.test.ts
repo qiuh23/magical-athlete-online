@@ -74,13 +74,13 @@ test('the room reducer still accepts an online host as a target and rejects offl
   assert.throws(() => transfer('host', 'human'), { message: '只有房主能移交管理权。' });
 });
 
-test('the mobile notice slot anchors below the lower measured race HUD element', () => {
-  const theme = readFileSync(new URL('../src/client/ui-theme.css', import.meta.url), 'utf8');
-  const mobileBlocks = [...theme.matchAll(/@media \(max-width: 640px\) \{([\s\S]*?)\n\}/g)];
-  const slot = mobileBlocks.map(block => block[1]!.match(/\.race-top-banner-slot \{([^}]+)\}/)?.[1]).find(Boolean);
-  assert.ok(slot);
-  assert.match(slot, /top: calc\(max\(var\(--race-minimap-bottom, 176px\), var\(--race-status-bottom, 176px\)\) \+ 8px\);/);
-  assert.doesNotMatch(slot, /(?:bottom|inset):/);
+test('the mobile fast-forward summary sits below its status chip without contributing to its height', () => {
+  const source = readFileSync(new URL('../src/client/race-ui.css', import.meta.url), 'utf8');
+  const sheet = source.match(/\n  \.fast-forward-summary \{([^}]+)\}/)?.[1];
+  assert.ok(sheet);
+  assert.match(sheet, /position: absolute; top: max\(calc\(100% \+ 4px\), 44px\); height: 30px/);
+  const playback = readFileSync(new URL('../src/client/usePresentation.ts', import.meta.url), 'utf8');
+  assert.match(playback, /setTimeout\(dismissFastForwardSummary, 2500\)/);
 });
 
 test('competition ranking shares tied positions, skips the occupied ranks and preserves equal-score order', () => {

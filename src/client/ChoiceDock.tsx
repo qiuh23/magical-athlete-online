@@ -27,7 +27,6 @@ interface ChoiceDockProps {
   isMyTurn?: boolean;
   act: (action: GameAction) => void;
   onDetail: (id: string, racerId?: string) => void;
-  onExpandedChange?: (expanded: boolean) => void;
   selectedOptionId?: string;
   onSelectOption?: (optionId: string | undefined) => void;
   controlsRef?: Ref<ChoiceDockControls>;
@@ -45,7 +44,7 @@ export function ChoiceDock(props: ChoiceDockProps) {
   }
   return <PendingChoiceDock key={`${props.room.code}:${props.room.round}:${choice.id}`} {...props} />;
 }
-function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChange, selectedOptionId, onSelectOption, controlsRef }: ChoiceDockProps) {
+function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, selectedOptionId, onSelectOption, controlsRef }: ChoiceDockProps) {
   const choice = room.pending!;
   const [state, dispatch] = useReducer(choiceDockReducer, initialChoiceDockState);
   const [localOptionId, setLocalOptionId] = useState(selectedOptionId);
@@ -53,10 +52,6 @@ function PendingChoiceDock({ room, busy, act, onDetail, isMyTurn, onExpandedChan
   const select = onSelectOption ?? setLocalOptionId;
   const selectedOption = choice.options.find(option => option.id === selected);
   const confirmation = selectedOption && requiresChoiceConfirmation(choice, selectedOption, room.racers, room.track) ? selectedOption : undefined;
-  useEffect(() => {
-    onExpandedChange?.(!state.collapsed);
-    return () => onExpandedChange?.(false);
-  }, [state.collapsed, onExpandedChange]);
   const panel = useRef<HTMLDivElement>(null), heading = useRef<HTMLButtonElement>(null), collapse = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const returnScroll = useRef({ options: 0, context: 0, body: 0 });

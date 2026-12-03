@@ -55,23 +55,28 @@ test('HUD surfaces use crisp tactile paper without backdrop blur or full active-
   for (const { file, css: sheet } of sheets) {
     sheet.walkDecls('backdrop-filter', () => { assert.fail(`${file}: backdrop-filter is retired in Phase 3`); });
   }
-  for (const [file, selector] of [
-    ['immersive.css', '.race-status-pill'],
-    ['race-ui.css', '.immersive-race .floating-racers'],
-  ]) {
-    const rule = first(file!, selector!);
+  const chip = first('race-ui.css', '.race-track-toggle, .minimap-toggle, .race-order-toggle, .race-status-pill, .fast-forward-summary');
+  const popover = first('race-ui.css', '.floating-racers.is-popover');
+  for (const rule of [chip, popover]) {
     assert.equal(rule.background, 'var(--ui-surface)');
     assert.equal(rule.border, '1.5px solid var(--ui-control-border)');
     assert.equal(rule['box-shadow'], 'var(--shadow-1)');
   }
+  const touch = first('race-ui.css', ':is(.lobby-return-chip.is-compact, .race-menu-toggle, .camera-quick-btn, .race-track-toggle, .minimap-toggle, .race-order-toggle, .race-status-pill > button, .fast-forward-summary > button)::after');
+  assert.equal(touch.width, 'max(100%, var(--ui-touch-size))');
+  assert.equal(touch.height, 'max(100%, var(--ui-touch-size))');
+  assert.equal(touch.transform, 'translate(-50%, -50%)');
+  assert.equal(first('race-ui.css', '.race-status-pill').height, '34px');
+  assert.equal(first('race-ui.css', '.minimap-toggle').height, '36px');
+  assert.equal(first('race-ui.css', '.race-order-toggle').height, '36px');
   const dock = first('choice-dock.css', '.immersive-race .floating-choice.race-choice-dock');
   assert.equal(dock.background, 'var(--paper)');
   assert.equal(dock.border, '2px solid var(--ui-text)');
   assert.equal(dock['box-shadow'], 'var(--shadow-tactile)');
-  const active = first('race-ui.css', '.immersive-race .floating-racer.is-active:before');
-  assert.equal(active.width, '3px');
+  const active = first('race-ui.css', '.floating-racer.is-active::before');
+  assert.equal(active.height, '3px');
   assert.equal(active.background, 'var(--player-color)');
-  assert.equal(first('immersive.css', '.floating-racer').background, 'transparent');
+  assert.equal(first('race-ui.css', '.floating-racer').background, 'transparent');
   assert.equal(dock.overflow, 'visible', '44px heading controls need room for the outer focus ring');
   assert.equal(first('choice-dock.css', '.immersive-race .floating-choice.race-choice-dock .choice-dock-body').overflow, 'auto');
   assert.equal(first('choice-dock.css', '.immersive-race .floating-choice.race-choice-dock.is-collapsed').height, '44px');

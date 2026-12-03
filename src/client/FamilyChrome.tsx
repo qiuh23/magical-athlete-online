@@ -1,13 +1,14 @@
 import { Icon } from './Icons.js';
 
-export function LobbyReturnChip({ href, disabled, inRoom, onConfirmRequest, className }: {
+export function LobbyReturnChip({ href, disabled, inRoom, compact, onConfirmRequest, className }: {
   href: string;
   disabled?: boolean;
   inRoom?: boolean;
+  compact?: boolean;
   onConfirmRequest?: () => void;
   className?: string;
 }) {
-  return <a className={`lobby-return-chip${className ? ` ${className}` : ''}`} href={href} aria-label="返回游戏大厅" title="返回游戏大厅" aria-disabled={disabled || undefined} onClick={event => {
+  return <a className={`lobby-return-chip${compact ? ' is-compact' : ''}${className ? ` ${className}` : ''}`} href={href} aria-label="返回游戏大厅" title="返回游戏大厅" aria-disabled={disabled || undefined} onClick={event => {
     if (disabled || inRoom) event.preventDefault();
     if (!disabled && inRoom) onConfirmRequest?.();
   }} onAuxClick={event => { if (disabled || inRoom) event.preventDefault(); }}>

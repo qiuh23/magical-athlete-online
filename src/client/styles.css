@@ -355,3 +355,8 @@
     .leave-room-options p { font-size: 12px; }
   }
 }
+
+@layer responsive {
+  .sticky-action.single-selection-action { display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
+  .single-selection-action > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+}

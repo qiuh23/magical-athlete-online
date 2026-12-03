@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import './quality-suggestion.css';
 
 export type QualitySuggestionEvent = 'suggest' | 'unavailable';
 const SEEN_KEY = 'magical-athlete:quality-suggestion-seen';
@@ -60,11 +59,4 @@ export function useQualitySuggestion({ enabled, blocked, setLowQuality }: {
     finish(); setLowQuality(true); // The existing App setter owns persistence.
   };
   return { visible: state === 'shown' && enabled && !blocked, onSuggestion, dismiss: finish, lower };
-}
-
-export function QualitySuggestion({ onLower, onDismiss }: { onLower: () => void; onDismiss: () => void }) {
-  return <aside className="quality-suggestion" data-testid="quality-suggestion" aria-label="画质建议">
-    <span role="status">动画有些卡顿，要降低画质吗？</span>
-    <div><button type="button" onClick={onLower}>降低画质</button><button type="button" onClick={onDismiss}>保持高画质</button><button type="button" aria-label="关闭画质建议" onClick={onDismiss}>×</button></div>
-  </aside>;
 }

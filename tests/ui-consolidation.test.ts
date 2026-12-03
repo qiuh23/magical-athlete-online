@@ -30,8 +30,8 @@ test('each consolidated component has one stylesheet owner, including responsive
   for (const [owner, count] of counts) assert.ok(count > 0, `${owner} must keep its live components`);
 });
 
-test('retired DOM board and choice-panel selectors are absent while live choice observers remain', () => {
-  const retired = /\.(?:track-board|track-cell|track-token|track-section|track-heading|cell-label|cell-arrow|cell-tokens|track-legend|legend-ring|special-label|special-trip|special-arrow|track-warning|choice-panel|choice-heading|choice-option|choice-character|choice-character-detail|choice-offer|choice-collapse|collapsed-choice-summary|compact-choice-options|choice-number-option|choice-number-button|choice-number-metrics|choice-number-retreat|choice-number-detail|choice-shared-cost|choice-operator|spectator-wait)(?![\w-])/;
+test('retired board, HUD and choice selectors are absent while live choice observers remain', () => {
+  const retired = /\.(?:track-board|track-cell|track-token|track-section|track-heading|cell-label|cell-arrow|cell-tokens|track-legend|legend-ring|special-label|special-trip|special-arrow|track-warning|choice-panel|choice-heading|choice-option|choice-character|choice-character-detail|choice-offer|choice-collapse|collapsed-choice-summary|compact-choice-options|choice-number-option|choice-number-button|choice-number-metrics|choice-number-retreat|choice-number-detail|choice-shared-cost|choice-operator|spectator-wait|event-notice-banner|event-notice-badge|event-notice-link|event-notice-text|minimap-own-positions|minimap-roster-toggle|scene-camera-toolbar|camera-options|camera-paused|roll-caption|last-roll-numbers|spectator-race-label|racer-seat|racer-state|card-timing-badge)(?![\w-])/;
   for (const { file, css } of sheets) css.walkRules((rule: { selector: string }) => assert.doesNotMatch(rule.selector, retired, file));
   for (const file of ['tests/browser/playback-retention.spec.ts', 'tests/browser/three-scene.spec.ts']) {
     const source = readFileSync(new URL(file, root), 'utf8');

@@ -3,7 +3,7 @@ import { CHARACTERS } from '../shared/characters.js';
 import { TWIST_CARDS } from '../shared/twists.js';
 import { EVENTS_RULES_VERSION } from '../shared/rules-versions.js';
 import type { PresentationBeat } from './presentation.js';
-import { EventArt, eventVisual } from './EventArt.js';
+import { EventArt } from './EventArt.js';
 import { Icon } from './Icons.js';
 import { PortalPairList } from './PortalGuide.js';
 
@@ -14,13 +14,25 @@ export function visibleTwists(room: RoomView, queue: PresentationBeat[] = []) {
 
 export function TrackInfo({ room, queue, onDetails }: { room: RoomView; queue?: PresentationBeat[]; onDetails: () => void }) {
   const drawn = visibleTwists(room, queue), event = room.trackState?.event;
-  if (room.track !== 'bridges' && room.track !== 'whirly-world' && !drawn.length && !event) return null;
-  return <aside className="race-track-info race-event-chips" aria-label="本场地图与赛事">
-    {(room.track === 'bridges' || room.track === 'whirly-world') && <button type="button" className="race-event-chip" onClick={onDetails} aria-label={`查看${room.track === 'bridges' ? '桥梁' : '漩涡传送'}规则`}><Icon kind={room.track === 'bridges' ? 'overview' : 'warp'} /><span>{room.track === 'bridges' ? '桥上／桥下' : '停下才传送'}</span></button>}
-    {event && <button type="button" className="race-event-chip" data-testid="special-event" onClick={onDetails} aria-label={`特殊赛事：${CHARACTERS.find(card => card.id === event.id)?.nameZh ?? event.id}，查看详情`} title={eventVisual(event.id)?.label}><EventArt id={event.id} size={38} /><span>{eventVisual(event.id)?.label ?? '特殊赛事'}{event.npc && <b>标记 {event.npc.position}格</b>}{!!event.trampolines?.length && <b>{event.trampolines.join(' / ')}格</b>}</span></button>}
-    {drawn.map(id => <button type="button" key={id} className="race-event-chip" data-twist-card={id} onClick={onDetails} aria-label={`${TWIST_CARDS.find(card => card.id === id)?.name ?? id}，查看详情`}><EventArt id={id} family="twist" size={38} /><span>{eventVisual(id, 'twist')?.label ?? '变化卡'}</span></button>)}
-    {drawn.includes('randomness-ceased') && !!room.trackState?.twist?.fixedFaces && <div className="race-fixed-faces" aria-label="本场固定骰点">{room.players.map(player => { const face = room.trackState?.twist?.fixedFaces?.[player.id]; return face === undefined ? null : <span key={player.id}>{player.seat + 1}号 <b>{face}</b></span>; })}</div>}
-  </aside>;
+  const mapLabel = room.track === 'bridges' ? '桥上／桥下' : room.track === 'whirly-world' ? '停下才传送' : null;
+  const count = Number(!!event) + drawn.length + Number(!!mapLabel);
+  if (!count) return null;
+  const fixedFaces = drawn.includes('randomness-ceased') ? room.trackState?.twist?.fixedFaces : undefined;
+  const faces = room.players.flatMap(player => fixedFaces?.[player.id] === undefined ? [] : [`${player.seat + 1}号 ${fixedFaces[player.id]}点`]);
+  const label = [
+    '本场赛事与地图',
+    mapLabel,
+    event && `特殊赛事：${CHARACTERS.find(card => card.id === event.id)?.nameZh ?? event.id}`,
+    event?.npc && `标记 ${event.npc.position}格`,
+    !!event?.trampolines?.length && `标记 ${event.trampolines.join(' / ')}格`,
+    drawn.length > 0 && `变化卡：${drawn.map(id => TWIST_CARDS.find(card => card.id === id)?.name ?? id).join('、')}`,
+    faces.length > 0 && `本场固定骰点：${faces.join('、')}`,
+  ].filter(Boolean).join('，');
+  return <button type="button" className="race-track-toggle" data-testid={event ? 'special-event' : 'track-info'}
+    onClick={onDetails} aria-label={label} title={label} aria-haspopup="dialog">
+    {event ? <EventArt id={event.id} size={20} /> : drawn[0] ? <EventArt id={drawn[0]} family="twist" size={20} /> : <Icon kind="map" size={18} />}
+    {count > 1 && <span className="race-track-count" aria-hidden="true">{count}</span>}
+  </button>;
 }
 
 export function TrackDetails({ room, queue }: { room: RoomView; queue?: PresentationBeat[] }) {

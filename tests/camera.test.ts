@@ -20,10 +20,14 @@ test('only an explicit camera reset can interpolate while paused, until it finis
   assert.match(rig, /if \(reset === lastReset\.current\) return;\s*lastReset\.current = reset;\s*userDrag\.current = false;\s*resetting\.current = reset > 0;\s*invalidate\(\);\s*\}, \[reset\]\)/);
   assert.match(rig, /if \(\(!paused \|\| resetting\.current\) && !userDrag\.current && focus\.state !== 'manual'\)/);
   assert.match(rig, /controls\.current\.update\(\); invalidate\(\);\s*\} else resetting\.current = false/);
-  assert.match(rig, /if \(!isZoomDelta\) dragged = true;\s*resetting\.current = false;\s*if \(!userDrag\.current\)/);
+  assert.match(rig, /if \(!isZoomDelta\) \{\s*dragged = true;\s*updateExploring\(\);\s*\}\s*resetting\.current = false;\s*if \(!userDrag\.current\)/);
 });
 
 test('camera gestures distinguish a tap from dragging, two pointers, and wheel zoom', () => {
+  const rig = readFileSync(new URL('../src/client/scene/CameraRig.tsx', import.meta.url), 'utf8');
+  assert.match(rig, /pointers.delete\(event.pointerId\);\s*updateExploring\(\)/);
+  assert.match(rig, /wheelTimer = setTimeout\(\(\) => \{\s*wheelTimer = undefined;\s*updateExploring\(\);\s*\}, 450\)/);
+  assert.match(rig, /return \(\) => \{\s*clearTimeout\(wheelTimer\);\s*pointers.clear\(\);\s*exploringChange.current\?\.\(false\)/);
   assert.equal(CAMERA_DRAG_THRESHOLD_PX, 8);
   for (const displacementPx of [0, 1, 8]) assert.equal(shouldEngageManualCamera({ displacementPx, pointerCount: 1 }), false);
   assert.equal(shouldEngageManualCamera({ displacementPx: 8.01, pointerCount: 1 }), true);

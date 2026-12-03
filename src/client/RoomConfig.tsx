@@ -16,7 +16,11 @@ const PACK_INFO: Record<CharacterPackId,{ name:string; shortName:string; kind:st
   wurstii:{name:'Wurstii A',shortName:'Wurstii A',kind:'非官方'},
 };
 export function packCount(id:CharacterPackId) { return CHARACTERS.filter(character=>(character.edition==='leaf'?'leaf-fan':character.edition??'original')===id).length; }
-export function configSummary(config:RoomConfig,practice=false) { if(practice)return competitionSummary(config); return `${competitionSummary(config)} · ${config.quickMode ? '快速模式' : '选秀模式'}`; }
+function configSummary(config: RoomConfig, practice: boolean) {
+  const packs = CHARACTER_PACK_IDS.filter(id => config.characterPacks[id]).map(id => PACK_INFO[id].shortName);
+  return [competitionSummary(config), packs.length > 1 ? `${packs.length} 个角色包` : packs[0],
+    practice ? undefined : config.quickMode ? '快速模式' : '选秀模式'].filter(Boolean).join(' · ');
+}
 
 export interface RoomConfigDraftState {
   dirty: boolean;
@@ -92,8 +96,12 @@ export function RoomConfigPanel({room,busy,act,compact=false,results=false,onDra
   },[canEdit,changed,draft,validationError,onDraftChange]);
   const lobbyView=!compact&&!results;
   const showEditor=canEdit&&(lobbyView?editing:true);
-  return <details className={`room-config-panel${compact?' race-menu-section':''}${lobbyView?' is-lobby-rules':''}`} name={results?'result-details':compact?'race-menu-sections':undefined} open={compact||results?undefined:true} data-unsaved={canEdit&&changed?true:undefined}>
-    <summary>{compact&&<Icon kind="flag" />}<strong>{results?'下一局设置':room.phase==='finished'?'下一局玩法':compact?'比赛设置':'本局规则'}</strong>{!compact&&!results&&<span>{configSummary(current,room.mode==='practice')}</span>}</summary>
+  return <details className={`room-config-panel${compact?' race-menu-section':''}${lobbyView?' is-lobby-rules':''}`} name={results?'result-details':compact?'race-menu-sections':undefined} open={lobbyView && showEditor ? true : undefined} data-unsaved={canEdit&&changed?true:undefined}>
+    <summary>{compact && <Icon kind="flag" />}
+      {lobbyView ? <strong>{configSummary(current, room.mode === 'practice')}</strong> : <strong>{results ? '下一局设置' : '比赛设置'}</strong>}
+      {lobbyView && canEdit && <button type="button" className="button button-secondary" data-testid="edit-room-config" disabled={busy}
+        onClick={event => { event.preventDefault(); event.stopPropagation(); setEditing(true); }}>修改</button>}
+    </summary>
     <div className={results?'results-detail-body':undefined}>
       {showEditor ? <>
         <RoomConfigFields config={draft} onChange={setDraft} disabled={busy} players={room.maxPlayers} practice={room.mode==='practice'} tiered={lobbyView} />
@@ -104,7 +112,6 @@ export function RoomConfigPanel({room,busy,act,compact=false,results=false,onDra
         </div>
       </> : <>
         <RaceMenuConfigSummary room={room} config={current} showRoomMeta={lobbyView} />
-        {lobbyView&&canEdit&&<div className="lobby-config-edit-bar"><button type="button" className="button button-secondary" data-testid="edit-room-config" disabled={busy} onClick={()=>setEditing(true)}>编辑比赛设置</button><span>修改后全员需重新准备</span></div>}
       </>}
     </div>
   </details>;
