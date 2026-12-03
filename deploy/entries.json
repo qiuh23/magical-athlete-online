@@ -3,7 +3,7 @@
     "cloudflareOrigin": "https://magical-athlete.qiuh23.workers.dev",
     "aliyunOrigin": "https://athlete.magical-athlete-online.cn",
     "allowInsecureHttp": false,
-    "legacyOrigins": ["http://115.29.188.62", "http://magical-athlete-online.cn"],
+    "legacyOrigins": [],
     "plannedAliyunOrigin": "https://athlete.magical-athlete-online.cn"
   },
   "preview": {

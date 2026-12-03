@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# After merge only: add the reviewed game subdomain without replacing IP/preview sites.
+# After merge only: publish the reviewed game HTTPS subdomain.
 # sudo env DOMAIN=athlete.magical-athlete-online.cn CERT_EMAIL=operator@example.cn ICP_CONFIRMED=true bash scripts/deploy/publish.sh
 set -euo pipefail
 [[ $EUID -eq 0 && ${ICP_CONFIRMED:-false} == true ]] || { echo 'Root and confirmed filing are required.' >&2; exit 1; }
@@ -9,14 +9,14 @@ CERT_EMAIL=${CERT_EMAIL:?Set certificate contact email}
 SOURCE_DIR=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 bash "$SOURCE_DIR/scripts/deploy/security-preflight.sh"
 ENV_FILE=/etc/magical-athlete/server.env
-grep -Fqx 'SITE_EDITION=cn' "$ENV_FILE" || { echo 'Mainland and legacy HTTP entries require SITE_EDITION=cn.' >&2; exit 1; }
+grep -Fqx 'SITE_EDITION=cn' "$ENV_FILE" || { echo 'Mainland production requires SITE_EDITION=cn.' >&2; exit 1; }
 # Render/validate before any filesystem, service or certificate mutation.
 CONFIG=$(node "$SOURCE_DIR/scripts/deploy/render-https.mjs" "$DOMAIN")
 ACME_CONFIG=$(node "$SOURCE_DIR/scripts/deploy/render-https.mjs" "$DOMAIN" --acme-only)
 exec 8>/run/lock/magical-athlete-production.deploy.lock
 flock --wait 900 8
 for value in 'PUBLIC_ACCESS_ENABLED=true' 'CONTROLLED_VALIDATION=false' 'DUAL_BACKEND_ENABLED=true' 'HOST=127.0.0.1' 'PORT=3000' "PUBLIC_ORIGIN=https://$DOMAIN"; do
-    grep -Fqx "$value" "$ENV_FILE" || { echo 'Review the production env and preserve the exact legacy Origin before HTTPS publication.' >&2; exit 1; }
+    grep -Fqx "$value" "$ENV_FILE" || { echo "Review the required production setting: $value" >&2; exit 1; }
 done
 # Existing quota/capacity admission policy is unchanged.
 QUOTA_MAX=15
@@ -61,4 +61,4 @@ systemctl enable --now certbot.timer
 curl --fail --silent --show-error "https://$DOMAIN/api/connectivity"
 SUCCESS=true
 echo
-echo 'HTTPS vhost installed. Keep legacy IP/port entries; complete two-browser/WSS, assets, refresh, expiry and certbot renew --dry-run checks before switching the reviewed entry registry and lobby.'
+echo 'HTTPS vhost installed. Verify WSS, assets, refresh, and certbot renew --dry-run.'
