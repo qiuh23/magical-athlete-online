@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { computeHudSafeArea } from '../src/client/useRaceHudGeometry.js';
+import { computeHudSafeArea, intersectHudViewport } from '../src/client/useRaceHudGeometry.js';
+import { guardNextPointerClick } from '../src/client/race-menu-dismissal.js';
 import { cameraFrame } from '../src/client/scene/camera.js';
 import { RoomConfigFields, RoomConfigPanel } from '../src/client/RoomConfig.js';
 import { TrackPreview } from '../src/client/TrackPreview.js';
@@ -62,6 +63,47 @@ test('ChoiceDock zero-displacement contract prevents landscape chat notices from
   const chatTsx = readFileSync(new URL('../src/client/RoomChat.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(chatTsx, /useRaceHudGeometry/, 'RoomChat must not duplicate HUD geometry measurement');
   assert.match(chatTsx, /suppressNotices/);
+});
+
+test('HUD safe area intersects the visual viewport with the stage and keeps visual clipping outside the camera cap', () => {
+  const stage = { left: 10, top: 24, width: 375, height: 788 };
+  const visual = { offsetLeft: 30, offsetTop: 80, width: 320, height: 280 };
+  const viewport = intersectHudViewport(stage, visual);
+  assert.deepEqual(viewport, { left: 20, top: 56, width: 320, height: 280 });
+  assert.deepEqual(computeHudSafeArea({
+    viewportLeft: viewport.left, viewportTop: viewport.top, viewportWidth: viewport.width, viewportHeight: viewport.height,
+    stageWidth: stage.width, stageHeight: stage.height, northBottom: 48, statusBottom: 70, southTop: 260,
+  }), { top: 70, bottom: 497, left: 28, right: 43, width: 304, height: 221 });
+  assert.deepEqual(intersectHudViewport(stage, { ...visual, offsetLeft: 0, offsetTop: 0, width: 500, height: 900 }),
+    { left: 0, top: 0, width: 375, height: 788 });
+});
+
+test('a stage popover click guard survives a long press, and does not swallow another gesture', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const doc = new EventTarget();
+  const fire = (type: string, pointerId: number, detail = 1) => {
+    const event = Object.assign(new Event(type, { cancelable: true }), { pointerId, detail });
+    return !doc.dispatchEvent(event);
+  };
+  guardNextPointerClick(doc as Document, 1);
+  t.mock.timers.tick(600);
+  fire('pointerup', 1);
+  assert.equal(fire('click', 2), false);
+  assert.equal(fire('click', 1, 0), false);
+  assert.equal(fire('click', 1), true);
+
+  guardNextPointerClick(doc as Document, 2);
+  fire('pointercancel', 2);
+  t.mock.timers.tick(400);
+  assert.equal(fire('click', 2), false);
+
+  guardNextPointerClick(doc as Document, 3);
+  fire('pointerdown', 4);
+  assert.equal(fire('click', 3), false);
+  const cleanup = guardNextPointerClick(doc as Document, 4);
+  fire('pointerup', 4);
+  cleanup();
+  assert.equal(fire('click', 4), false);
 });
 
 test('tiered RoomConfigFields folds advanced maps/packs/events on first screen, and Lobby shows readable summary for non-host', () => {

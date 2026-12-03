@@ -1,4 +1,5 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+import { guardNextPointerClick } from './race-menu-dismissal.js';
 
 export function useStagePopover(
   open: boolean,
@@ -6,21 +7,19 @@ export function useStagePopover(
   trigger: RefObject<HTMLButtonElement | null>,
   setOpen: (open: boolean) => void,
 ) {
+  const cancelClickGuard = useRef<() => void>(undefined);
+  // Closing the panel must leave the guard armed through the pointer release.
+  useEffect(() => () => cancelClickGuard.current?.(), []);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
       if (!(event.target instanceof Node) || group.current?.contains(event.target)) return;
-      setOpen(false);
       // Tapping the 3D stage canvas to dismiss a popover should not also trigger a pawn click.
       if (event.target instanceof HTMLCanvasElement) {
-        const swallow = (click: MouseEvent) => {
-          click.preventDefault();
-          click.stopPropagation();
-          click.stopImmediatePropagation();
-        };
-        document.addEventListener('click', swallow, { capture: true, once: true });
-        setTimeout(() => document.removeEventListener('click', swallow, true), 400);
+        cancelClickGuard.current?.();
+        cancelClickGuard.current = guardNextPointerClick(document, event.pointerId);
       }
+      setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.key !== 'Escape' || event.isComposing || event.keyCode === 229

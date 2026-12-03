@@ -130,3 +130,63 @@ test('context loss, an invisible slot, and a foreground render error fall back t
     h.unmount();
   }
 });
+
+test('the next roll draws after a zero-height slot timed out on the previous roll', () => {
+  const h = spotlight({ shared: true });
+  h.slotRect.height = 0;
+  h.frame();
+  h.tick(4000);
+  assert.match(h.tree().props.className, /is-unavailable/);
+  assert.equal(h.bridge?.read(), null);
+
+  h.slotRect.height = 180;
+  h.props.beatKey = 'roll:2';
+  h.props.startedAt = h.now();
+  h.render();
+  assert.doesNotMatch(h.tree().props.className, /is-unavailable/);
+  assert.equal(h.bridge?.isRolling(), true);
+  h.frame();
+  assert.equal(h.paints.at(-1)?.foreground, true);
+  h.frame(h.props.durationMs - h.props.resultReadMs);
+  h.raf();
+  h.raf();
+  assert.equal(h.announced.at(-1), 'roll:2');
+  h.unmount();
+});
+
+test('retry restarts only the shared foreground unless the board context was lost', () => {
+  const h = spotlight({ shared: true });
+  assert.ok(h.bridge);
+  let rebuilds = 0;
+  h.props.onRetryRenderer = () => { rebuilds++; };
+  h.render();
+  const firstPlayback = h.bridge.read()?.playback;
+  h.slotRect.height = 0;
+  h.tick(4000);
+  assert.match(h.tree().props.className, /is-unavailable/);
+
+  h.slotRect.height = 180;
+  h.retryRenderer();
+  assert.equal(rebuilds, 0);
+  assert.ok(h.bridge.read());
+  assert.notEqual(h.bridge.read()?.playback, firstPlayback);
+  assert.doesNotMatch(h.tree().props.className, /is-unavailable/);
+  h.frame();
+  assert.equal(h.paints.at(-1)?.foreground, true);
+
+  h.loseContext();
+  h.retryRenderer();
+  assert.equal(rebuilds, 1);
+  assert.equal(h.bridge.read(), null);
+  assert.match(h.tree().props.className, /is-unavailable/);
+  h.unmount();
+});
+
+test('responsive styles give the shared dice slot positive height and keep the skip button inside the pill', () => {
+  const race = readFileSync('src/client/race-ui.css', 'utf8');
+  const scene = readFileSync('src/client/scene/scene.css', 'utf8');
+  assert.match(scene, /\.dice-spotlight\.is-shared-stage \.dice-stage-slot\s*\{[^}]*min-height: 148px/);
+  assert.match(race, /@media \(max-width: 640px\)(?:(?!@media)[\s\S])*?\.dice-stage-slot\s*\{\s*min-height: clamp\(132px, 20dvh, 172px\)/);
+  assert.match(race, /\.race-status-pill > button, \.fast-forward-summary > button\s*\{[^}]*height: 26px; min-height: 0/);
+  assert.doesNotMatch(race + scene, /\.skip-animation\s*\{[^}]*min-height:\s*38px/);
+});

@@ -71,7 +71,7 @@
     .result-racer .avatar { width: 28px; height: 28px; }
   }
   @media (orientation: landscape) and (max-height: 600px) {
-    .race-results-overlay { inset: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+    .race-results-overlay { inset: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
     .results-title { padding: 4px 12px; }
     .results-title > div { display: flex; align-items: baseline; gap: 12px; }
     .results-title h2 { font-size: 16px; }

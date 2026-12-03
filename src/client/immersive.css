@@ -3,7 +3,7 @@
 @layer views {
   html[data-view="race"], html[data-view="race"] body, html[data-view="race"] #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
   html[data-view="race"] .game-shell { position: fixed; inset: 0; max-width: none; padding: 0; margin: 0; }
-  .immersive-race { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #c4e4d7; isolation: isolate; color: var(--ui-text); }
+  .immersive-race { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: #c4e4d7; isolation: isolate; color: var(--ui-text); }
   .immersive-race > .board-scene { position: absolute; inset: 0; height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
   .scene-loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; font-weight: 800; }
 
@@ -100,7 +100,7 @@
   @media (max-width: 640px) {
     /* Keep the status centred whenever there is room between the corner controls. */
     .race-status-slot {
-      --status-clear-left: calc(var(--race-left) + 46px);
+      --status-clear-left: calc(var(--race-left) + var(--race-tl-width, 38px) + 8px);
       --status-clear-right: calc(var(--race-right) + var(--race-tr-width, 148px) + 8px);
       --status-width: min(210px, calc(100vw - 168px), calc(100vw - var(--status-clear-left) - var(--status-clear-right)));
       --status-half-width: calc(min(var(--status-width), var(--race-status-width, var(--status-width))) / 2);

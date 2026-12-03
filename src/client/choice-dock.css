@@ -61,10 +61,17 @@
 }
 
 @layer responsive {
+  @media (max-width: 640px) {
+    .immersive-race .floating-choice.race-choice-dock {
+      left: var(--race-left); right: calc(var(--race-right) + 46px); width: auto; max-width: 520px;
+      transform: none; max-height: min(38dvh, 240px);
+    }
+  }
   @media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
     html[data-race-chat-open="true"] .immersive-race .floating-choice.race-choice-dock {
-      max-height: min(30dvh, max(44px, calc(100dvh - var(--race-dock-bottom) - var(--race-status-bottom, 54px) - 12px)));
+      max-height: min(34dvh, max(120px, calc(100dvh - var(--race-dock-bottom) - var(--race-status-bottom, 54px) - 12px)));
     }
+    html[data-race-chat-open="true"] .immersive-race .floating-choice.race-choice-dock.is-collapsed { max-height: 44px; }
   }
   @media (orientation: landscape) and (max-height: 600px) {
     .immersive-race .floating-choice.race-choice-dock { max-height: min(40dvh, 170px); }

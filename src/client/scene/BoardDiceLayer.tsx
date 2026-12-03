@@ -2,13 +2,16 @@ import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
 import { Color, PerspectiveCamera, Scene, Vector2, Vector4 } from 'three';
 import { diceStageViewport, type DiceStageBridge, type DiceStageFrame } from './dice-stage-bridge.js';
+import { SceneBoundary } from './SceneBoundary.js';
 
 const DICE_STAGE_BACKDROP = new Color('#fffdf4');
 
 export function BoardDiceLayer({ bridge }: { bridge: DiceStageBridge }) {
   const frame = useSyncExternalStore(bridge.subscribe, bridge.read, bridge.read);
   // Only a visible foreground takes over Fiber's automatic board render.
-  return frame ? <DiceForeground bridge={bridge} frame={frame} /> : null;
+  return frame ? <SceneBoundary resetKey={0} retry={frame.onFailure} fallback={null} onFailure={frame.onFailure}>
+    <DiceForeground bridge={bridge} frame={frame} />
+  </SceneBoundary> : null;
 }
 
 function DiceForeground({ bridge, frame }: { bridge: DiceStageBridge; frame: DiceStageFrame }) {
@@ -31,7 +34,7 @@ function DiceForeground({ bridge, frame }: { bridge: DiceStageBridge; frame: Dic
     const observer = new ResizeObserver(() => invalidate());
     observer.observe(slot);
     return () => observer.disconnect();
-  }, [bridge, invalidate]);
+  }, [bridge, frame, invalidate]);
 
   useFrame(({ gl }) => {
     const slot = bridge.slotRef.current;

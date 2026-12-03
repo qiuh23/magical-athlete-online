@@ -5,7 +5,7 @@ import { MathUtils, QuadraticBezierCurve3, Vector3 } from 'three';
 import type { TrackId } from '../../shared/tracks.js';
 import type { PendingChoiceOptionView } from '../../shared/types.js';
 import { Icon } from '../Icons.js';
-import { CAMERA_DRAG_THRESHOLD_PX, type WorldPoint } from './camera.js';
+import { CAMERA_DRAG_THRESHOLD_PX, type CameraSafeArea, type WorldPoint } from './camera.js';
 import { boardPoint } from './math.js';
 
 const targetBlue = '#254de4';
@@ -50,20 +50,36 @@ export function ChoicePreviewArc({ from, to, swap }: { from: WorldPoint; to: Wor
   </group>;
 }
 
-export function CellPickerProjector({ track, compact, node, picker }: { track: TrackId; compact: boolean; node: number; picker: RefObject<HTMLDivElement | null> }) {
+export function CellPickerProjector({ track, compact, node, picker, safeArea }: {
+  track: TrackId; compact: boolean; node: number; picker: RefObject<HTMLDivElement | null>; safeArea?: CameraSafeArea;
+}) {
   const point = useMemo(() => new Vector3(...raised(boardPoint(node, compact, track), 1.45)), [track, compact, node]);
   const projected = useMemo(() => new Vector3(), []);
   const invalidate = useThree(state => state.invalidate);
-  useEffect(() => { invalidate(); }, [node, invalidate]);
+  useEffect(() => { invalidate(); }, [point, safeArea, invalidate]);
   useFrame(({ camera, size }) => {
     const element = picker.current;
     if (!element) return;
     projected.copy(point).project(camera);
     const { x, y, z } = projected;
-    element.style.visibility = Math.abs(x) <= 1 && Math.abs(y) <= 1 && Math.abs(z) <= 1 ? 'visible' : 'hidden';
+    const top = (safeArea?.top ?? 0) + 4, bottom = size.height - (safeArea?.bottom ?? 0) - 4;
+    const left = (safeArea?.left ?? 0) + 4, right = size.width - (safeArea?.right ?? 0) - 4;
+    const availableHeight = Math.max(0, bottom - top);
+    const availableWidth = Math.max(0, right - left);
+    element.style.maxHeight = `${Math.min(280, size.height / 2, availableHeight)}px`;
+    element.style.maxWidth = `${availableWidth}px`;
+    element.style.visibility = availableWidth >= 44 && availableHeight >= 44
+      && Math.abs(x) <= 1 && Math.abs(y) <= 1 && Math.abs(z) <= 1 ? 'visible' : 'hidden';
     const halfWidth = element.offsetWidth / 2;
-    element.style.left = `${MathUtils.clamp((x + 1) * size.width / 2, halfWidth + 4, size.width - halfWidth - 4)}px`;
-    element.style.top = `${Math.max(element.offsetHeight + 4, (1 - y) * size.height / 2)}px`;
+    element.style.left = `${MathUtils.clamp((x + 1) * size.width / 2, left + halfWidth, right - halfWidth)}px`;
+    const height = element.offsetHeight;
+    const anchor = (1 - y) * size.height / 2;
+    const below = anchor - 8 - height < top;
+    element.dataset.placement = below ? 'below' : 'above';
+    const yPosition = below
+      ? MathUtils.clamp(anchor + 8, top, bottom - height)
+      : MathUtils.clamp(anchor - 8, top + height, bottom);
+    element.style.top = `${yPosition}px`;
   });
   return null;
 }

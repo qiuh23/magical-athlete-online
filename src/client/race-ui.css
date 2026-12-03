@@ -76,18 +76,30 @@
 
 @layer responsive {
   @media (max-width: 640px) {
-    .immersive-race .race-moment, .immersive-race > .ability-reveal-card { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 174px); max-width: calc(100% - 28px); max-height: 160px; padding: 8px 12px; }
+    .immersive-race .race-moment, .immersive-race > .ability-reveal-card { bottom: calc(var(--race-dock-bottom, 12px) + 64px); max-width: calc(100% - 28px); max-height: 160px; padding: 8px 12px; }
     .moment-heading > strong { font-size: 14px; }
     .race-detail-content { padding: 12px; }
-    .immersive-race .dice-spotlight { top: max(80px, calc(var(--race-status-bottom, 52px) + 8px)); bottom: auto; transform: translateX(-50%); height: auto; max-height: 370px; width: min(310px, calc(100% - 28px)); }
-    .immersive-race .dice-spotlight.has-reason { height: auto; }
-    .immersive-race .dice-spotlight:is(.is-multi, .is-duel) { height: auto; width: min(342px, calc(100% - 28px)); }
+    .immersive-race .dice-spotlight {
+      top: max(56px, calc(var(--race-status-bottom, 46px) + 8px)); bottom: auto; transform: translateX(-50%);
+      width: min(310px, calc(100% - 28px)); height: auto;
+      max-height: min(370px, calc(100dvh - max(56px, calc(var(--race-status-bottom, 46px) + 8px)) - var(--race-dock-bottom, 12px) - 68px));
+    }
+    .immersive-race .dice-spotlight:is(.is-multi, .is-duel) { width: min(342px, calc(100% - 28px)); }
+    .immersive-race .dice-spotlight.is-shared-stage { grid-template-rows: auto minmax(112px, 1fr) auto; }
+    .immersive-race .dice-spotlight.is-shared-stage .dice-stage-slot { min-height: clamp(132px, 20dvh, 172px); }
+    .immersive-race .dice-spotlight.is-shared-stage:is(.is-multi, .is-duel) .dice-stage-slot { min-height: clamp(144px, 24dvh, 196px); }
+    .immersive-race .dice-spotlight.is-shared-stage.has-reason .dice-stage-slot { min-height: clamp(116px, 18dvh, 164px); }
   }
   @media (max-width: 640px) and (orientation: portrait) {
     html[data-chat-keyboard="true"] body > .room-community.in-race .room-chat { height: 180px; max-height: 180px; }
     html[data-chat-compact="true"] body > .room-community.in-race .room-chat { height: 124px; max-height: 124px; }
     html[data-chat-compact="true"] .room-chat header { padding: 4px 8px; }
     .immersive-race > .ability-reveal-card { padding: 8px; }
+    .immersive-race:has(.race-choice-dock) :is(.race-moment, .ability-reveal-card) { bottom: calc(var(--race-dock-bottom, 12px) + 196px); }
+    .race-corner-tr .board-minimap {
+      max-height: calc(100dvh - var(--race-status-bottom, 56px) - var(--race-dock-bottom, 12px) - 64px);
+      overflow-y: auto; overscroll-behavior: contain;
+    }
     .ability-reveal-heading h2 { font-size: 14px; }
     .ability-reveal-flow { gap: 4px; margin-top: 4px; }
     .ability-reveal-recipient { width: 36px; }
@@ -103,10 +115,18 @@
     .immersive-race .dice-spotlight { height: min(290px, calc(100dvh - 90px)); width: 260px; }
     .immersive-race .dice-spotlight.has-reason { height: calc(100dvh - 80px); }
     .immersive-race .dice-spotlight:is(.is-multi, .is-duel) { height: calc(100dvh - 80px); width: 310px; }
+    .immersive-race .dice-spotlight.is-shared-stage { grid-template-rows: auto minmax(clamp(92px, 32dvh, 160px), 1fr) auto; }
+    .immersive-race .dice-spotlight.is-shared-stage .dice-stage-slot,
+    .immersive-race .dice-spotlight.is-shared-stage:is(.is-multi, .is-duel, .has-reason) .dice-stage-slot { min-height: clamp(92px, 32dvh, 160px); }
+    .immersive-race .dice-spotlight.is-shared-stage :is(.dice-stage-header, .dice-result) { padding: 4px 8px; }
+    .immersive-race .dice-spotlight.is-shared-stage .dice-reason { max-height: 48px; padding: 4px 8px; line-height: 1.4; }
     body > .room-community.in-race .chat-notice-region { width: 228px; max-width: 228px; }
     html[data-chat-keyboard="true"] body > .room-community.in-race .room-chat { height: min(210px, calc(var(--chat-viewport-height, 100dvh) - 80px)); max-height: calc(var(--chat-viewport-height, 100dvh) - 80px); }
   }
   @media (orientation: landscape) and (max-width: 640px) and (max-height: 600px) {
+    .immersive-race .dice-spotlight.is-shared-stage {
+      max-height: min(370px, calc(100dvh - max(68px, calc(var(--race-status-bottom, 52px) + 8px)) - var(--race-dock-bottom, 12px) - 12px));
+    }
     .immersive-race .race-moment { bottom: 88px; padding: 8px; }
     .moment-heading { margin-bottom: 8px; }
     .moment-participants, .moment-targets, .ability-reveal-flow { gap: 4px; }
@@ -166,8 +186,9 @@
   .camera-quick-btn.is-highlighted:hover:not(:disabled) { background: var(--brand-yellow); }
 
   .race-status-pill {
-    height: 34px; max-width: 100%; padding: 0 8px 0 4px; font-weight: 700; pointer-events: auto;
+    height: 34px; max-width: 100%; padding: 0 4px; gap: calc(var(--ui-space) * 1.5); font-weight: 700; pointer-events: auto;
   }
+  .race-status-pill:not(:has(> button)) { padding-right: calc(var(--ui-space) * 2.5); }
   .race-status-pill.is-error { border-color: var(--brand-red); }
   .race-status-copy { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .race-status-dot, .race-match-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--brand-red); }
@@ -178,11 +199,14 @@
   .race-status-time, .countdown-compact { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
   .countdown-compact.urgent { font-weight: 800; }
   .race-status-pill > button, .fast-forward-summary > button {
-    height: 26px; flex: none; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: var(--radius-pill);
-    background: var(--ui-control); color: var(--ui-text); font: inherit; cursor: pointer;
+    height: 26px; min-height: 0; min-width: 0; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 calc(var(--ui-space) * 2.5); border: 1px solid var(--ui-control-border); border-radius: var(--radius-pill);
+    background: var(--ui-control); color: var(--ui-text); font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer;
   }
   .race-status-pill > button:hover:not(:disabled), .fast-forward-summary > button:hover { background: var(--ui-control-hover); }
-  button.race-status-close { width: 26px; padding: 0; border: 0; background: transparent; font-size: 16px; }
+  .race-status-pill > button.race-status-close, .fast-forward-summary > button.race-status-close {
+    width: 26px; min-width: 26px; padding: 0; border: 0; background: transparent; font-size: 16px; line-height: 1;
+  }
   .fast-forward-summary {
     position: absolute; top: max(calc(100% + 4px), 44px); height: 30px; width: max-content; max-width: min(260px, calc(100vw - 48px));
     padding: 0 8px; font-weight: 700; pointer-events: auto;
@@ -208,7 +232,7 @@
   .floating-racers.is-popover {
     position: absolute; bottom: calc(100% + 8px); left: 0; z-index: var(--z-menu);
     width: max-content; max-width: min(366px, calc(100vw - var(--order-popover-clearance, 24px) - env(safe-area-inset-right)));
-    max-height: calc(100dvh - 116px); overflow: auto;
+    max-height: calc(100dvh - var(--race-dock-bottom, 12px) - var(--race-status-bottom, 56px) - 56px); overflow: auto;
     display: grid; gap: 8px; padding: 8px; border: 1.5px solid var(--ui-control-border);
     border-radius: var(--radius-lg); background: var(--ui-surface); box-shadow: var(--shadow-1);
   }
@@ -252,6 +276,14 @@
 }
 
 @layer responsive {
+  @media (max-width: 640px) {
+    .race-order-dock { max-width: max(96px, calc(100vw - var(--race-left) - var(--race-right) - var(--race-br-width, 160px) - 8px)); }
+    .race-order-toggle { max-width: 100%; min-width: var(--ui-touch-size); height: var(--ui-touch-size); overflow: hidden; }
+    .floating-roll .race-roll-button { padding-inline: 12px; }
+    body:has(> .room-community.in-race) .race-order-toggle {
+      max-width: min(100%, max(var(--ui-touch-size), calc(100vw - var(--race-left) - 52px - var(--race-right) - var(--race-br-width, 160px) - 8px)));
+    }
+  }
   @media (width > 1024px) {
     .race-corner-tr .board-minimap { width: 280px; }
   }

@@ -114,7 +114,7 @@ interface Props extends ScenePlayback {
   onCellPickerChange?: (node: number | undefined) => void;
   cameraCommand?: { id: number; kind: 'self' | 'overview' };
   choiceBusy?: boolean;
-  hudSafeArea?: CameraSafeArea;
+  hudSafeArea?: CameraSafeArea & { picker?: CameraSafeArea };
 }
 const characterName = (id: string) => CHARACTERS.find(c => c.id === id)?.nameZh ?? id;
 /** Presentation captions describe the existing effect; they are not new rule names. */
@@ -352,7 +352,7 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
         {route && <RouteChoices {...{ route, compact, selectedOptionId }} track={room.track} buttons={routeButtons} />}
         {targets.nodeOptions.size > 0 && <ChoiceTileTargets nodes={targets.nodeOptions} track={room.track} compact={compact} selectedOptionId={selectedOptionId} onSelectOption={selectTarget} />}
         {actorPoint && targetPoint && <ChoicePreviewArc from={actorPoint} to={targetPoint} swap={swapPreview} />}
-        {pickerNode !== undefined && <CellPickerProjector track={room.track} compact={compact} node={pickerNode} picker={cellPicker} />}
+        {pickerNode !== undefined && <CellPickerProjector track={room.track} compact={compact} node={pickerNode} picker={cellPicker} safeArea={hudSafeArea?.picker ?? hudSafeArea} />}
         <Suspense fallback={null}><TwistPieces {...{ room, compact, lowQuality, reducedMotion }} />{racers.filter(r => !r.eliminated || beat?.kind === 'eliminate' && beat.targets.includes(r.id)).map(racer => {
           const option = targets.racerOptions.get(racer.id);
           return <Pawn qaTelemetry={qaTelemetry} actorBounds={actorBounds} physicalContacts={physicalContacts} certified={certified} trip={trip} sculptureReaders={sculptureReaders} punch={punch} paused={paused} clock={clock} key={racer.id} racer={racer} racers={racers} room={room} compact={compact} beat={beat} startedAt={startedAt} durationMs={durationMs} lowQuality={lowQuality} reducedMotion={reducedMotion} active={active === racer.id} onDetail={onDetail} labels={labels} onPick={option ? () => selectPawn(racer, option.id) : undefined} choiceSelected={!!option && option.id === selectedOptionId} />;
@@ -362,9 +362,7 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
         <PortalLabelProjector track={room.track} compact={compact} labels={portalLabels} root={root}/>
         <ScoreProjector track={room.track} beat={beat} racers={racers} compact={compact} label={scoreLabel} />
         {qaTelemetry && <PerformanceProbe root={root} />}
-        {dice && !sceneFailed && !lost && <SceneBoundary resetKey={resetKey} retry={retryScene} fallback={null} onFailure={() => diceStage.read()?.onFailure()}>
-          <BoardDiceLayer bridge={diceStage} />
-        </SceneBoundary>}
+        {dice && !sceneFailed && !lost && <BoardDiceLayer bridge={diceStage} key={beat?.key} />}
         <IntroReadiness beat={beat} count={racers.filter(racer=>!racer.eliminated).length} onReady={onIntroReady} root={root} />
       </Canvas>
     </SceneBoundary>

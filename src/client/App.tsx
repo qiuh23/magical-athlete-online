@@ -650,7 +650,7 @@ function Home({ code, onBackend, onBusy, onConnection, onEnter, onResume, onHome
         {unavailable && <button type="button" className="home-meta-link is-alert" disabled={busy} onClick={() => void servers.refresh()}>连接失败 · 重新检测</button>}
       </div>
     </div>
-    {entry && <Modal key={entry} title={entry === 'create' ? '创建房间' : entry === 'join' ? '加入房间' : '单人练习'} busy={busy} fitVisualViewport={entry === 'join'} onClose={closeEntry}>
+    {entry && <Modal key={entry} title={entry === 'create' ? '创建房间' : entry === 'join' ? '加入房间' : '单人练习'} busy={busy} fitVisualViewport onClose={closeEntry}>
       <form className="home-modal-form" onSubmit={event => { event.preventDefault(); void enterSelected(); }}>
         {entry === 'practice' && (() => {
           const comp = competitionConfig(roomConfig);
