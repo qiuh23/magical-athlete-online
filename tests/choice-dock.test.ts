@@ -93,8 +93,8 @@ test('offered characters remain private and character choices retain inspection 
 test('the race mounts only its own choice and the dock never reads another viewer’s private fields', () => {
   const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
   assert.match(app, /const ownChoice = pendingChoice\?\.playerId === room\.selfId && !spectator \? pendingChoice : undefined/);
-  assert.match(app, /: ownChoice \? <ChoiceDock\b/);
-  assert.doesNotMatch(app, /: pendingChoice \? <ChoiceDock\b/);
+  assert.match(app, /\{ownChoice && <ChoiceDock\b/);
+  assert.doesNotMatch(app, /\{pendingChoice && <ChoiceDock\b/);
   const view = room({
     ...choice, kind: 'flip-flop',
     get title(): string { throw new Error('private title was read'); },

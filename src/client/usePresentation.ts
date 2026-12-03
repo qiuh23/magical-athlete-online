@@ -75,7 +75,7 @@ export function usePresentation(room: RoomView | null, options: PresentationOpti
   const dismissFastForwardSummary = useCallback(() => setSummary(null), []);
   useEffect(() => {
     if (!summary) return;
-    const timer = setTimeout(dismissFastForwardSummary, 6000);
+    const timer = setTimeout(dismissFastForwardSummary, 2500);
     return () => clearTimeout(timer);
   }, [summary, dismissFastForwardSummary]);
   const skipStep = useCallback(() => {

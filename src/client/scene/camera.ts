@@ -215,12 +215,12 @@ export function cameraFrame(positions: number[], compact: boolean, width: number
   const spanX = overview ? fittedWidth : Math.max(TILE * (compact ? closeUp ? 2.35 : 2.85 : closeUp ? 3.6 : 5.3), fittedWidth);
   const spanY = overview ? fittedHeight : Math.max(TILE * (compact ? closeUp ? 3.1 : 3.7 : closeUp ? 2.55 : 3.15), fittedHeight);
   const horizontalMargin = safeArea
-    ? Math.max(compact ? 24 : 48, (safeArea.left ?? 0) + (safeArea.right ?? 0))
+    ? Math.max(compact ? 16 : 32, (safeArea.left ?? 0) + (safeArea.right ?? 0))
     : compact ? 24 : 80;
   const usableWidth = Math.max(160, width - horizontalMargin);
   // Prefer measured HUD safe-area heights when supplied; fall back to legacy margins when absent.
   const verticalMargin = safeArea
-    ? Math.max(compact && overview && track === 'whirly-world' ? 220 : 120, safeArea.top + safeArea.bottom)
+    ? Math.max(compact && overview && track === 'whirly-world' ? 140 : 88, safeArea.top + safeArea.bottom)
     : compact ? overview && track === 'whirly-world' ? 380 : 235 : 190;
   const usableHeight = Math.max(180, height - verticalMargin);
   return { x, y, z, zoom: Math.max(candidate?.5:3, Math.min(MAX_CAMERA_ZOOM, usableWidth / spanX, usableHeight / spanY)) };

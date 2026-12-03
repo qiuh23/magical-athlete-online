@@ -27,13 +27,6 @@
   .card-print-line { position: relative; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; padding-right: calc(var(--ui-touch-size) + 4px); white-space: normal; overflow-wrap: anywhere; }
   .card-print-line>span { min-width: 0; }
   .card-number-badge { display: inline-flex; align-items: center; padding: 0 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); font-family: var(--font-display); font-size: 12px; line-height: 1.5; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-  .card-timing-badge { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); font-family: var(--ui-font); font-size: 12px; font-weight: 700; line-height: 1.5; }
-  .card-timing-badge > i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ui-text); background: var(--ui-text-muted); flex: none; }
-  .card-timing-badge.is-pre > i { background: var(--brand-blue); }
-  .card-timing-badge.is-dice > i { background: var(--brand-red); }
-  .card-timing-badge.is-move > i { background: var(--brand-green); }
-  .card-timing-badge.is-turn > i { background: var(--brand-yellow); }
-  .card-timing-badge.is-trigger > i { background: var(--ui-text); }
 
   /* Single top-right 44x44 info button for full details & rulings */
   .character-card .character-card-info {

@@ -87,25 +87,31 @@ function hintModule(storage = new Map<string, string>(), denied = false) {
     window: win, document: doc, clearTimeout: (id: number) => timers.delete(id),
     localStorage: { getItem: (key: string) => { if (denied) throw Error('denied'); return storage.get(key); }, setItem: (key: string, value: string) => { if (denied) throw Error('denied'); storage.set(key, value); } },
   });
+  const status = sourceModule('src/client/RaceStatusSlot.tsx', name => name === 'react/jsx-runtime' ? { jsx, jsxs: jsx } : {});
   let result: any, writes: boolean[] = [];
   const props = { enabled: true, blocked: false, setLowQuality: (value: boolean) => writes.push(value) };
   const render = () => { let count = 0; do { dirty = false; cursor = 0; result = module.useQualitySuggestion(props); const run = pending; pending = []; run.forEach(fn => fn()); assert.ok(++count < 12); } while (dirty); return result; };
   render();
   return { props, storage, writes, win, doc, render, get: () => result,
     signal: (value = 'suggest') => { result.onSuggestion(value); render(); },
-    button: (text: string) => { const tree = module.QualitySuggestion({ onLower: result.lower, onDismiss: result.dismiss }); const buttons = tree.props.children[1].props.children; buttons.find((node: any) => node.props.children === text || node.props['aria-label'] === text).props.onClick(); render(); },
+    button: (text: string) => {
+      const tree = status.RaceStatusSlot({ online: true, qualitySuggestion: result, presentation: {} });
+      const buttons = tree.props.children[0].props.children.filter((node: any) => node?.type === 'button');
+      buttons.find((node: any) => node.props.children === text || node.props['aria-label'] === text).props.onClick();
+      render();
+    },
     advance: (ms: number) => { now += ms; for (const [id, timer] of timers) if (timer.at <= now) { timers.delete(id); timer.fn(); } render(); },
     remount: () => { effectCleanups.forEach(fn => fn?.()); slots.length = effectDeps.length = effectCleanups.length = 0; render(); },
   };
 }
 test('only the actual lower button writes the original quality setter, once', () => {
   const h = hintModule(); h.signal(); assert.equal(h.get().visible, true); assert.deepEqual(h.writes, []);
-  const staleLower = h.get().lower; h.button('降低画质'); staleLower();
+  const staleLower = h.get().lower; h.button('低画质'); staleLower();
   assert.deepEqual(h.writes, [true]); assert.equal(h.get().visible, false);
   h.remount(); h.signal(); assert.equal(h.get().visible, false); assert.deepEqual(h.writes, [true]);
 });
 test('decline, close, ignore and interruption preserve high quality and never reappear', () => {
-  for (const action of ['保持高画质', '关闭画质建议', 'timeout', 'blocked', 'unavailable', 'blur', 'resize', 'visibilitychange']) {
+  for (const action of ['关闭画质建议', 'timeout', 'blocked', 'unavailable', 'blur', 'resize', 'visibilitychange']) {
     const h = hintModule(); h.signal();
     if (action === 'timeout') h.advance(12_000);
     else if (action === 'blocked') { h.props.blocked = true; h.render(); h.props.blocked = false; h.render(); }
@@ -133,10 +139,11 @@ test('storage denial still prevents repeats across rounds; shallow/hidden screen
   const hidden = hintModule(); hidden.doc.visibilityState = 'hidden'; hidden.signal(); assert.equal(hidden.get().visible, false);
 });
 test('wiring keeps explicit settings, original adaptive-demand fix, reduced motion and fallback guards', () => {
-  const app = readFileSync('src/client/App.tsx', 'utf8'), board = readFileSync('src/client/scene/Board3D.tsx', 'utf8'), css = readFileSync('src/client/quality-suggestion.css', 'utf8');
+  const app = readFileSync('src/client/App.tsx', 'utf8'), board = readFileSync('src/client/scene/Board3D.tsx', 'utf8'), status = readFileSync('src/client/RaceStatusSlot.tsx', 'utf8');
   assert.ok(app.includes('onQualitySuggestion={qualitySuggestion.onSuggestion}'));
   assert.ok(app.includes("setting('low-quality', false)")); assert.ok(app.includes("localStorage.setItem('magical-athlete:low-quality', String(lowQuality))"));
   assert.ok(board.includes('<AdaptiveQuality lowQuality={lowQuality} root={root} />'));
   assert.ok(board.includes('enabled={!lowQuality && !reducedMotion && !paused && !sceneFailed && !lost'));
-  assert.ok(!css.includes('position:fixed')); assert.ok(!css.includes('position:absolute'));
+  assert.match(status, /assetIssue \|\| qualitySuggestion.visible/);
+  assert.match(status, /onClick=\{qualitySuggestion.lower\}/);
 });

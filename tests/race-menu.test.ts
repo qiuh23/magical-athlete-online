@@ -118,14 +118,14 @@ test('all menu exits keep unsaved settings on cancel and block a submitting form
  assert.equal(canDismissRaceMenu(panel,()=>true),true);
  submitting=true;assert.equal(canDismissRaceMenu(panel,confirm),false);assert.equal(asked,1);
  const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');
- const menu=app.slice(app.indexOf('{settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
+ const menu=app.slice(app.indexOf('{!resultsVisible && settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
  assert.doesNotMatch(menu.slice(menu.indexOf('<div className="race-menu-content">')),/setSettingsOpen\(false\)/);
  for(const label of ['onRules','onRename','onLeave','onEnd'])assert.ok(menu.includes(`leaveMenu(${label})`));
 });
 
 test('menu groups are initially folded and house quick info & utility controls',()=>{
  const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');
- const menu=app.slice(app.indexOf('{settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
+ const menu=app.slice(app.indexOf('{!resultsVisible && settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
  assert.equal((menu.match(/name="race-menu-sections"/g)??[]).length,3);
  assert.doesNotMatch(menu,/<details[^>]*\bopen\b/);
  const quick=menu.slice(menu.indexOf('<nav'),menu.indexOf('</nav>'));
@@ -134,23 +134,28 @@ test('menu groups are initially folded and house quick info & utility controls',
  assert.match(quick,/事件记录/);
  assert.match(quick,/提示音/);
  assert.match(quick,/<RoomPauseControl/);
- // Top-left HUD bar is slimmed down: no trophy/rules/sound/pause buttons in race-hud-buttons.
- const hud=app.slice(app.indexOf('<nav className="race-hud-buttons"'),app.indexOf('</nav>',app.indexOf('<nav className="race-hud-buttons"')));
- assert.doesNotMatch(hud,/icon="trophy"|icon="rules"|icon=\{muted|<RoomPauseControl/);
+ const roomBar=menu.slice(menu.indexOf('<div className="race-menu-room-bar">'),menu.indexOf('<nav'));
+ assert.match(roomBar, /<RoomCodeChip compact code=\{externalCode\} onCopy=\{onCopyCode\}/);
+ assert.match(roomBar, /第 .*\/.* 场 · .*TRACKS/);
+ assert.match(roomBar, /race-match-dot/);
+ assert.match(quick, /unreadLogs/);
+ assert.match(menu, /checked=\{autoWatch\}/);
+ assert.match(app, /magical-athlete:auto-watch/);
+ assert.match(app, /autoWatch=\{autoWatch\}/);
  assert.match(menu,/<RoomConfigPanel[^>]*compact/);
  const config=readFileSync(new URL('../src/client/RoomConfig.tsx',import.meta.url),'utf8');
- assert.match(config,/open=\{compact\|\|results\?undefined:true\}/);
+ assert.match(config,/open=\{lobbyView && showEditor \? true : undefined\}/);
  const css=readFileSync(new URL('../src/client/ui-theme.css',import.meta.url),'utf8');
  assert.match(css,/\.race-menu-panel :is\(\.preset-options,\.map-options\)[^}]*repeat\(2,minmax\(0,1fr\)\)/);
 });
 
 test('host end-room action is a direct menu item, never nested in more actions',()=>{
  const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');
- const menu=app.slice(app.indexOf('{settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
+ const menu=app.slice(app.indexOf('{!resultsVisible && settingsOpen && <RaceMenuPanel'),app.indexOf('</div></RaceMenuPanel>}'));
  const end=menu.indexOf('className="race-menu-danger"');
  assert.ok(end>menu.lastIndexOf('</details>'));
  assert.doesNotMatch(menu, /返回游戏大厅/);
- assert.match(app, /className="race-hud-buttons"[^>]*>\s*<LobbyReturnChip/);
+ assert.match(app, /className="race-corner-tl"[^>]*>\s*<LobbyReturnChip inRoom compact/);
  assert.match(app, /title="解散房间？".*'解散房间'/);
  assert.equal((menu.match(/>解散房间<\/button>/g)??[]).length,1);
  assert.match(menu,/!spectator && room.hostId === room.selfId && <div className="race-menu-danger"><button className="end-room-button" disabled=\{leavingBusy \|\| !canClose\} onClick=\{\(\) => leaveMenu\(onEnd\)\}/);
@@ -167,8 +172,9 @@ test('quick mode is a non-practice editable config field and updates lobby start
  assert.match(config,/config.quickMode \? '快速模式' : '选秀模式'/);
  const app=readFileSync(new URL('../src/client/App.tsx',import.meta.url),'utf8');
  assert.match(app,/onClick=\{start\}><Icon kind="flag" \/>开始游戏<\/Button>/);
- assert.match(app,/className="three-player-actions".*取消<\/Button>.*>开始游戏<\/Button>/);
- assert.match(app,/room.mode!=='practice'&&room.config\?\.quickMode===true/);
+ assert.match(app,/className="three-player-mode"/);
+ assert.match(app,/\{modeControls\}\{self && <div className="lobby-actions">/);
+ assert.match(app,/room.mode !== 'practice' && room.config\?\.quickMode === true/);
 });
 
 test('family chrome supplies accessible navigation, code copying and a native modal shell', () => {

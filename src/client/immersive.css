@@ -3,64 +3,9 @@
 @layer views {
   html[data-view="race"], html[data-view="race"] body, html[data-view="race"] #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
   html[data-view="race"] .game-shell { position: fixed; inset: 0; max-width: none; padding: 0; margin: 0; }
-  .immersive-race { position: relative; width: 100%; height: 100dvh; overflow: hidden; background: #c4e4d7; isolation: isolate; color: var(--ui-text); }
+  .immersive-race { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #c4e4d7; isolation: isolate; color: var(--ui-text); }
   .immersive-race > .board-scene { position: absolute; inset: 0; height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
   .scene-loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; font-weight: 800; }
-
-  /* Safe-Area HUD Shell & Top-Left Single-Row Bar */
-  .race-hud-shell { position: absolute; inset: 0; z-index: var(--z-dock); pointer-events: none; }
-  .race-hud-top { position: absolute; z-index: var(--z-dock); top: var(--family-chrome-top); left: var(--family-chrome-left); right: calc(max(20px, env(safe-area-inset-right)) + 268px); display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; pointer-events: none; }
-  .race-hud-buttons { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; min-width: 0; pointer-events: auto; }
-  .race-match-label { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: var(--ui-touch-size); padding: 4px 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-md); background: var(--ui-surface); box-shadow: var(--shadow-1); font-size: 14px; line-height: 20px; white-space: nowrap; min-width: 0; max-width: 240px; }
-  .race-match-label > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .race-match-label > strong > span { font-weight: 600; font-size: 12px; }
-  .race-match-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--brand-red); border: 1px solid var(--ui-text); }
-  .race-match-dot.is-online { background: #267349; }
-  .race-match-label .connection { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ui-text); flex: none; }
-  .race-match-label .connection:not(.is-online) { color: var(--ui-danger-text); }
-  .race-hud-menu-wrap { position: relative; display: inline-flex; flex: none; }
-  .spectator-race-label { display: block; background: var(--ui-surface); border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-md); padding: 12px 16px; color: var(--ui-text); font-size: 14px; font-weight: 800; box-shadow: var(--shadow-1); }
-
-  /* Info-layer status pill (high-opacity warm paper, crisp border, zero blur) */
-  .race-status-pill { position: static; transform: none; z-index: var(--z-banner); max-width: 100%; min-height: var(--ui-touch-size); padding: 4px 8px 4px 4px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-lg); background: var(--ui-surface); box-shadow: var(--shadow-1); display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 4px; font-size: 14px; font-weight: 800; line-height: 1.4; pointer-events: auto; }
-  .race-status-pill > i { height: 7px; width: 7px; flex: none; border-radius: 50%; background: var(--ui-text-muted); }
-  .race-status-pill.is-mine > i { background: var(--brand-red); }
-  .race-status-pill .countdown { border: 0; width: auto; height: auto; font-size: 14px; margin-left: 0; gap: 4px; }
-  .race-status-pill .countdown small { font-size: 12px; }
-
-  /* Info-layer racer order strip & deduplicated player totals */
-  .floating-racers { position: absolute; z-index: var(--z-dock); left: max(18px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom)); max-width: calc(100% - 245px); display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--ui-surface); border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; pointer-events: auto; }
-  .floating-racers::-webkit-scrollbar { display: none; }
-  .race-order-sequence { display: flex; align-items: flex-start; gap: 4px; flex: none; }
-  .floating-racer { position: relative; flex: 0 0 56px; width: 56px; padding: 4px 4px 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ui-text); opacity: 1 !important; }
-  .floating-racer.is-out { opacity: .62 !important; }
-  .floating-avatar { display: block; position: relative; height: 48px; width: 48px; margin: 0 auto; border-radius: 50%; border: 2px solid var(--player-color); background: var(--ui-control); transition: background var(--duration-2) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-2) cubic-bezier(.2,.7,.3,1); }
-  .floating-avatar .avatar { height: 42px; width: 42px; }
-  .floating-avatar > i { position: absolute; bottom: -2px; right: -3px; background: var(--ui-text); color: var(--paper); font-size: 12px; font-style: normal; border: 2px solid var(--paper); border-radius: var(--radius-sm); padding: 0 4px; line-height: 15px; }
-  .floating-racer.is-active .floating-avatar { background: var(--paper); outline: 2px solid var(--ui-accent); box-shadow: var(--shadow-1); }
-  .floating-racer.is-next .floating-avatar { border-style: dashed; background: var(--ui-control-hover); }
-  .floating-racer-cue { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 16px; color: var(--ui-text-muted); text-align: center; white-space: nowrap; }
-  .floating-racer.is-active .floating-racer-cue { color: var(--ui-text); font-weight: 800; }
-  .floating-racer.is-next .floating-racer-cue { color: var(--brand-blue); }
-  .race-order-scores { display: flex; align-items: center; gap: 4px; flex: none; padding-left: 8px; border-left: 1px solid var(--ui-border); }
-  .race-order-score-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--ui-border); border-radius: var(--radius-md); background: var(--paper); color: var(--ui-text); white-space: nowrap; font-size: 12px; }
-  .race-order-score-chip.is-self { border-color: var(--ui-text); background: var(--ui-control-hover); }
-  .race-order-score-chip > i { width: 8px; height: 8px; border-radius: 50%; background: var(--player-color); border: 1px solid var(--ui-text); flex: none; }
-  .race-order-score-chip > small { font-size: 12px; font-weight: 700; color: var(--ui-text-muted); }
-  .race-order-score-chip > span { font-family: var(--font-display); font-size: 16px; line-height: 18px; font-weight: 700; }
-  .race-order-score-chip > span > small { font-family: var(--ui-font); font-size: 12px; font-weight: 500; margin-left: 4px; }
-  .floating-racer-score { display: flex; align-items: center; justify-content: center; margin-top: 4px; font-size: 16px; line-height: 20px; gap: 4px; color: var(--ui-text); white-space: nowrap; }
-  .floating-racer-score > b { font-size: 12px; font-weight: 600; }
-  .floating-racer-score > span { font-weight: 700; }
-  .floating-racer-score small { font-size: 12px; margin-left: 4px; font-weight: 500; }
-
-  /* Action-layer floating roll button */
-  .floating-roll { position: absolute; z-index: var(--z-dock); right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; flex-direction: column; gap: 8px; pointer-events: auto; }
-  .roll-caption { background: var(--ui-surface); border: 1px solid var(--ui-control-border); border-radius: var(--radius-sm); padding: 4px 8px; color: var(--ui-text); font-size: 12px; font-weight: 700; }
-  .roll-caption:empty { display: none; }
-  .floating-roll .race-roll-button { background: var(--brand-red); color: var(--paper); box-shadow: var(--shadow-hard); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); min-width: 190px; min-height: 68px; font-family: var(--ui-font); font-size: 16px; font-weight: 800; padding: 12px 24px; gap: 12px; }
-  .floating-roll .race-roll-button:disabled { opacity: 1; background: var(--ui-surface); color: var(--ui-text-muted); box-shadow: var(--shadow-1); border: 1.5px solid var(--ui-control-border); min-height: var(--ui-touch-size); min-width: 136px; padding: 8px 12px; border-radius: var(--radius-md); font-size: 14px; gap: 8px; }
-  .floating-roll .race-roll-button:not(:disabled):active { box-shadow: none; transform: translate(2px, 2px); }
 
   /* Shared choice & menu sub-blocks */
   .floating-choice h2 { font-size: 16px; line-height: 1.5; color: var(--ui-text); }
@@ -89,8 +34,6 @@
   .race-menu-content .my-team { margin: 0; padding: 0; border: 0; }
   .race-menu-note { font-size: 12px; color: var(--ui-text-muted); line-height: 1.8; margin-top: 12px; }
 
-  html[data-view="race"] .error-banner, html[data-view="race"] .connection-banner { position: fixed; z-index: var(--z-toast); top: 75px; left: 50%; transform: translateX(-50%); width: min(600px, calc(100% - 36px)); border-radius: var(--radius-md); padding: 12px 16px; }
-
   .track-rule-card, .twist-card-panel { background: var(--ui-surface); border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-md); color: var(--ui-text); box-shadow: var(--shadow-1); overflow: hidden; }
   .track-rule-card { padding: 8px 12px; }
   .track-rule-card summary { cursor: pointer; font-weight: 800; }
@@ -108,40 +51,76 @@
 }
 
 @layer responsive {
-  @media (max-width: 1024px) {
-    .floating-racer { flex-basis: 48px; width: 48px; }
-    .floating-avatar { width: 42px; height: 42px; }
-    .floating-avatar .avatar { height: 36px; width: 36px; }
-    .floating-racers { gap: 4px; padding: 4px 8px; }
-    .race-hud-wide-only { display: none; }
-  }
-  @media (width > 640px) and (max-width: 1024px) and (min-height: 601px) {
-    .race-hud-top { right: calc(max(20px, env(safe-area-inset-right)) + 272px); flex-wrap: nowrap; gap: 8px; }
-    .race-hud-buttons { flex-wrap: nowrap; max-width: 100%; }
-    .race-match-label > strong > span { display: none; }
-  }
   @media (max-width: 640px) {
     html[data-view="race"] .game-shell { padding: 0; }
     .character-choice-panel .choice-options:not(.choice-dock-options) { grid-template-columns: minmax(0, 1fr); }
-    .floating-racers { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 87px); width: max-content; max-width: calc(100% - 20px); gap: 4px; padding: 4px; }
-    .floating-racer { flex-basis: 38px; width: 38px; padding: 4px 0 0; }
-    .floating-avatar { width: 34px; height: 34px; }
-    .floating-avatar .avatar { height: 28px; width: 28px; }
-    .floating-avatar > i { font-size: 12px; line-height: 12px; padding: 0 4px; border-width: 1px; }
-    .floating-racer-score { font-size: 14px; line-height: 18px; }
-    .race-order-scores { padding-left: 4px; gap: 4px; }
-    .race-order-score-chip { padding: 4px; gap: 4px; }
-    .race-order-score-chip > span { font-size: 14px; }
-    .floating-roll { right: max(14px, env(safe-area-inset-right)); bottom: max(17px, env(safe-area-inset-bottom)); gap: 4px; }
-    .floating-roll .race-roll-button { min-height: 59px; min-width: 166px; font-size: 16px; padding: 12px 16px; }
-    .floating-roll .race-roll-button:disabled { font-size: 14px; }
-    .spectator-race-label { font-size: 12px; padding: 12px; }
     .race-menu-links { gap: 8px; }
     .race-menu-content .presentation-settings { padding: 8px; gap: 4px 16px; }
     .floating-choice.route-choice-panel { padding: 8px 12px; }
     .floating-choice.route-choice-panel h2 { font-size: 14px; }
   }
-  @media (orientation: landscape) and (max-height: 600px) {
-    .floating-racer-score { font-size: 14px; line-height: 18px; }
+}
+
+@layer views {
+  .immersive-race {
+    --race-left: max(12px, env(safe-area-inset-left));
+    --race-right: max(12px, env(safe-area-inset-right));
+    --race-dock-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .race-hud-shell { position: absolute; inset: 0; pointer-events: none; }
+  .race-corner-tl, .race-corner-tr, .race-order-dock, .race-corner-br {
+    position: absolute; z-index: var(--z-dock); pointer-events: auto;
+  }
+  .race-corner-tl { top: var(--family-chrome-top); left: var(--race-left); }
+  .race-corner-tr { top: var(--family-chrome-top); right: var(--race-right); display: flex; align-items: center; gap: 4px; }
+  .race-corner-tr:has(.board-minimap) { z-index: var(--z-menu); }
+  .race-order-dock { left: var(--race-left); bottom: var(--race-dock-bottom); }
+  .race-corner-br { right: var(--race-right); bottom: var(--race-dock-bottom); display: flex; align-items: center; gap: 8px; }
+  .race-status-slot {
+    position: absolute; z-index: var(--z-banner); top: var(--family-chrome-top); left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: max-content; max-width: min(210px, calc(100vw - 168px)); pointer-events: none;
+  }
+
+  .immersive-race :is(.race-corner-tl, .race-status-slot, .race-corner-tr, .race-order-dock, .race-corner-br) {
+    transition: opacity var(--duration-2) cubic-bezier(.2,.7,.3,1);
+  }
+  .immersive-race[data-stage-exploring="true"] :is(.race-corner-tl, .race-status-slot, .race-corner-tr, .race-order-dock, .race-corner-br) {
+    opacity: 0.12; pointer-events: none;
+  }
+  .immersive-race[data-stage-exploring="true"] :is(.race-corner-tl, .race-status-slot, .race-corner-tr, .race-order-dock, .race-corner-br) :not(dialog, dialog *) {
+    pointer-events: none;
+  }
+}
+
+@layer responsive {
+  @media (width > 1024px) {
+    .race-status-slot { max-width: min(280px, calc(100vw - 260px)); }
+  }
+  @media (max-width: 640px) {
+    /* Keep the status centred whenever there is room between the corner controls. */
+    .race-status-slot {
+      --status-clear-left: calc(var(--race-left) + 46px);
+      --status-clear-right: calc(var(--race-right) + var(--race-tr-width, 148px) + 8px);
+      --status-width: min(210px, calc(100vw - 168px), calc(100vw - var(--status-clear-left) - var(--status-clear-right)));
+      --status-half-width: calc(min(var(--status-width), var(--race-status-width, var(--status-width))) / 2);
+      max-width: var(--status-width);
+      left: clamp(calc(var(--status-clear-left) + var(--status-half-width)), 50%, calc(100vw - var(--status-clear-right) - var(--status-half-width)));
+    }
+  }
+  @media (max-width: 640px), (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
+    body:has(> .room-community.in-race) .race-order-dock {
+      left: calc(var(--race-left) + 52px);
+      --order-popover-clearance: 76px;
+    }
+  }
+  @media (max-width: 640px) and (orientation: portrait) {
+    body:has(> .room-community.in-race:is(.is-open, :has(.chat-notice-region))) .immersive-race {
+      --race-dock-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--race-chat-height, 44px) + 12px);
+    }
+  }
+  @media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
+    body:has(> .room-community.in-race.is-open) .race-order-dock { left: max(246px, env(safe-area-inset-left)); --order-popover-clearance: 258px; }
+    html[data-chat-keyboard="true"] .immersive-race { --race-dock-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px)); }
   }
 }

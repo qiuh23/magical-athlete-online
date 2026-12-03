@@ -1,4 +1,4 @@
-/* Single owner for match/round results overlays, accessible tabs, same-screen score breakdowns and final rankings. */
+/* Match and round results, score details and final rankings. */
 @layer tokens, base, components, views, responsive;
 @layer views {
   .race-results-overlay {
@@ -12,23 +12,11 @@
   .results-title > div { min-width: 0; }
   .results-title h2 { font-family: var(--font-display); font-size: 22px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
   .results-title p { font-size: 12px; opacity: .92; margin-top: 4px; }
-  .results-title p:empty { display: none; }
   .results-panel .round-draw-notice { flex: none; margin: 0; padding: 4px 12px; border-width: 0 0 1px; border-radius: 0; font-size: 12px; line-height: 1.4; }
 
-  /* Accessible single-row tablist (WCAG 1.4.1 shape + underline active indicator) */
-  .results-tabs { flex: none; display: flex; gap: 4px; padding: 0 12px; border-bottom: 1.5px solid var(--ui-border); background: var(--ui-control); }
-  .results-tabs [role="tab"] { position: relative; min-height: var(--ui-touch-size); padding: 8px 16px; border: 0; border-radius: 0; background: transparent; color: var(--ui-text-muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
-  .results-tabs [role="tab"][aria-selected="true"] { color: var(--ui-text); }
-  .results-tabs [role="tab"][aria-selected="true"]::after { content: ''; position: absolute; inset: auto 4px 0; border-bottom: 3px solid var(--brand-blue); }
-
   .round-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: stretch; gap: 8px 12px; min-height: 0; padding: 8px 12px; flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; }
-  .result-rank-card, .result-team { display: flex; flex-direction: column; min-width: 0; border: 1.5px solid var(--ui-border); border-radius: var(--radius-md); background: var(--paper); padding: 4px 8px; }
-  .result-rank-card.rank-1 { border-color: var(--rank-gold); }
-  .result-rank-card.rank-2 { border-color: var(--rank-silver); }
-  .result-rank-card.rank-3 { border-color: var(--rank-bronze); }
   .result-team-header { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--ui-border); font-size: 14px; }
   .result-team-header i { width: 10px; height: 10px; border: 1px solid var(--ui-text); border-radius: 50%; flex: none; }
-  .result-team-header strong small { font-size: 12px; padding: 0 4px; margin-left: 4px; background: var(--brand-yellow); border: 1px solid var(--ui-text); border-radius: var(--radius-sm); }
   .result-racer { display: grid; grid-template-columns: 24px var(--ui-touch-size) minmax(0, 1fr) auto; align-items: center; gap: 4px; min-width: 0; padding: 4px; background: var(--paper); border: 0; border-bottom: 1px solid var(--ui-border); text-align: left; }
   .result-racer.rank-1 { border-color: var(--rank-gold); }
   .result-racer.rank-2 { border-color: var(--rank-silver); }
@@ -43,8 +31,6 @@
   .result-racer h3 { font-size: 14px; font-weight: 800; line-height: 1.25; }
   .result-racer p { font-size: 12px; line-height: 1.25; margin: 0; color: var(--ui-text-muted); }
   .result-racer h3, .result-racer p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .result-racer > strong { font-family: var(--font-display); font-size: 22px; line-height: 1.2; margin: 0; white-space: nowrap; }
-  .result-racer > strong small { font-family: inherit; font-size: 12px; margin-left: 4px; }
 
   /* Same-screen score breakdown formula + clickable category chips */
   .result-score-breakdown { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 4px 0; }
@@ -98,5 +84,17 @@
     .final-ranking { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding: 4px 12px; }
     .final-ranking > div { padding: 4px 8px; }
     .results-actions { padding: 4px 12px; }
+  }
+}
+
+@layer views {
+  .result-row-totals { display: grid; justify-items: end; gap: 4px; margin-left: auto; text-align: right; font-size: 14px; white-space: nowrap; }
+  .result-row-totals > span { font-size: 12px; color: var(--ui-text-muted); }
+  .result-unplaced { padding: 4px 8px; }
+  .result-action-feedback { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+  .result-action-feedback > span { min-width: 0; overflow-wrap: anywhere; }
+  .result-action-feedback[role="alert"] { color: var(--ui-danger-text); }
+  .results-actions .continuation-notice {
+    position: static; transform: none; max-width: none; padding: 4px; border: 0; background: transparent; box-shadow: none; font-size: 12px;
   }
 }

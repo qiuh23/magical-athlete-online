@@ -44,10 +44,12 @@ const baseRoom = (patch: Partial<RoomView> = {}): RoomView => ({
 });
 
 test('Safe-Area HUD geometry computes real board viewport and drives cameraFrame margins', () => {
-  const desktop = computeHudSafeArea({ viewportWidth: 1440, viewportHeight: 900, northBottom: 56, statusBottom: 112, minimapBottom: 180, minimapWidth: 252, southTop: 816 });
-  assert.ok(desktop.top >= 64 && desktop.top <= 180);
-  assert.ok(desktop.bottom >= 84);
-  assert.ok(desktop.width > 1200 && desktop.height > 580);
+  const desktop = computeHudSafeArea({ viewportWidth: 1440, viewportHeight: 900, northBottom: 50, statusBottom: 44, southTop: 844 });
+  assert.deepEqual(desktop, { top: 50, bottom: 56, left: 16, right: 16, width: 1408, height: 794 });
+  const short = computeHudSafeArea({ viewportWidth: 568, viewportHeight: 320, northBottom: 80, statusBottom: 160, southTop: 182 });
+  assert.deepEqual(short, { top: 51, bottom: 51, left: 8, right: 8, width: 552, height: 218 });
+  const observer = readFileSync(new URL('../src/client/useRaceHudGeometry.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(observer, /querySelector[^\n]*board-minimap/);
   const tight = cameraFrame([], false, 1440, 900, true, undefined, false, 'mild', { top: 220, bottom: 220, left: 40, right: 40 });
   const roomy = cameraFrame([], false, 1440, 900, true, undefined, false, 'mild', { top: 64, bottom: 80, left: 20, right: 20 });
   assert.ok(roomy.zoom > tight.zoom, 'measured safe-area insets dynamically adjust camera framing');
@@ -77,7 +79,9 @@ test('tiered RoomConfigFields folds advanced maps/packs/events on first screen, 
   // Host in lobby defaults to summary with one-click edit button.
   const hostHtml = renderToStaticMarkup(createElement(RoomConfigPanel, { room: baseRoom({ selfId: 'p0' }), busy: false, act() {} }));
   assert.match(hostHtml, /race-menu-config-summary/);
-  assert.match(hostHtml, /data-testid="edit-room-config"/);
+  assert.match(hostHtml, /<summary>.*data-testid="edit-room-config"[^>]*>修改<\/button>/);
+  assert.doesNotMatch(hostHtml, /<details[^>]*is-lobby-rules[^>]*\bopen=/);
+  assert.doesNotMatch(guestHtml, /data-testid="edit-room-config"/);
 });
 
 test('TrackPreview renders compact single-row strip with portal pairs folded inside details', () => {
@@ -113,8 +117,13 @@ test('Lobby pre-selects configured threePlayerMode and Results guards unsaved re
   assert.match(app, /下一局设置尚未保存/);
   assert.match(app, /保存新设置并重开/);
   assert.match(app, /沿用已保存设置重开/);
-  assert.match(app, /按冲线名次/);
-  assert.match(app, /按玩家汇总/);
+  assert.match(app, /resultsVisible \? <div className="race-results-overlay">/);
+  assert.match(app, /className="result-row-totals"/);
+  assert.match(app, /<details className="score-audit" name="result-details"><summary>查看明细<\/summary>.*renderBreakdownRow/);
+  assert.match(app, /threePlayers \? \{ type: 'start', threePlayerMode \}/);
+  assert.doesNotMatch(app, /确认三人玩法/);
+  assert.match(app, /className="sticky-action single-selection-action"/);
+  assert.doesNotMatch(app, /card-timing-badge/);
   assert.doesNotMatch(app, /className="lobby-invite"/, 'duplicate lobby invite sidebar must be removed');
 });
 

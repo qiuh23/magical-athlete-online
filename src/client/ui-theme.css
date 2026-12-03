@@ -101,7 +101,7 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 
 @layer base {
   body[data-game-theme="athlete"] { min-height: 100dvh; font-family: var(--ui-font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
-  .countdown, .racer-seat, .floating-racer-score, .dice-result b, .duel-values, .score-float { font-family: var(--font-display); }
+  .countdown, .dice-result b, .duel-values, .score-float { font-family: var(--font-display); }
   button, input, select, textarea { font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
   button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button { cursor: pointer; color: inherit; transition: background-color var(--duration-2) cubic-bezier(.2,.7,.3,1), border-color var(--duration-2) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-2) cubic-bezier(.2,.7,.3,1), transform var(--duration-1) cubic-bezier(.2,.7,.3,1); }
@@ -151,11 +151,9 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   .button-danger { background: var(--brand-red); color: var(--paper); }
 
   .lobby-actions .button { flex: 1; padding: 12px; }
-  .lobby-invite > .button { width: 100%; min-height: 48px; background: var(--brand-yellow); color: var(--ui-text); box-shadow: var(--shadow-tactile); }
-  .lobby-invite > .button:not(:disabled):hover { filter: none; background: var(--ui-control-hover); }
   .config-actions .button { padding: 8px 16px; white-space: nowrap; }
   .room-config-panel .config-actions .button { min-height: 48px; }
-  .three-player-actions .button, .sticky-action .button { min-height: 46px; }
+  .sticky-action .button { min-height: 46px; }
   .choice-options .button { padding: 8px 16px; }
   .choice-options .button-secondary { background: var(--brand-yellow); }
   .duo-selection-action .selection-order > .button { width: auto; flex: none; min-width: 80px; padding: 8px 12px; white-space: nowrap; }
@@ -180,6 +178,7 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   /* 3. Native <dialog> Modal & Shared Panel Chrome */
   dialog.modal-panel { margin: auto; padding: 0; width: min(560px, calc(100vw - 24px)); max-width: 620px; --dialog-clearance: 24px; max-height: calc(var(--dialog-viewport-height, 100dvh) - var(--dialog-clearance)); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-3); overflow: hidden; }
   dialog.modal-panel[open] { display: flex; flex-direction: column; }
+  .race-status-slot > .modal-panel { pointer-events: auto; }
   dialog.modal-panel[data-fit-viewport] { position: fixed; inset-block: calc(var(--dialog-viewport-top, 0px) + var(--dialog-viewport-height, 100dvh) / 2) auto; margin-block: 0; translate: 0 -50%; }
   dialog.modal-panel:modal { overscroll-behavior: contain; }
   dialog.modal-panel::backdrop { background: color-mix(in srgb, var(--ui-text) 46%, transparent); overflow: hidden; overscroll-behavior: contain; }
@@ -195,7 +194,6 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   .character-detail .modal-avatar .portrait-scene { background: var(--portrait-paper); }
 
   /* 4. Edge Race Menu Panel */
-  .racer-seat { position: absolute; z-index: var(--z-sticky); top: -3px; left: -4px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1.5px solid var(--paper); border-radius: var(--radius-sm); background: var(--ui-text); color: var(--paper); font: 400 12px/1 var(--font-display); }
   .race-menu-content { padding: 16px 24px 24px; font: 400 14px/1.6 var(--ui-font); }
   /* Keep the broad menu baseline before the denser note and summary rules. */
   .race-menu-content :is(.race-menu-note, summary, .button, .end-room-button, label) { font-size: 14px; }
@@ -203,8 +201,8 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   .race-menu-links, .race-menu-shortcuts { gap: calc(var(--ui-space) * 2); }
   :is(.error-banner, .connection-banner) { border-radius: var(--radius-lg); font-size: 14px; box-shadow: var(--shadow-2); }
 
-  .immersive-race .race-menu-panel { position: absolute; z-index: var(--z-menu); right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + var(--race-hud-height, 66px) + 10px); width: min(320px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: min(440px, 52dvh, calc(100dvh - var(--race-hud-height, 66px) - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); display: flex; flex-direction: column; min-height: 52px; overflow: hidden; background: var(--paper); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); color: var(--ui-text); pointer-events: auto; }
-  .immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel { max-height: min(440px, calc(70dvh - var(--race-hud-height, 66px) - 40px - env(safe-area-inset-top))); }
+  .immersive-race .race-menu-panel { position: absolute; z-index: var(--z-menu); right: max(12px, env(safe-area-inset-right)); top: calc(var(--family-chrome-top) + 46px); width: min(320px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: min(440px, 52dvh, calc(100dvh - 44px - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); display: flex; flex-direction: column; min-height: 52px; overflow: hidden; background: var(--paper); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); color: var(--ui-text); pointer-events: auto; }
+  .immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel { max-height: min(440px, calc(70dvh - 44px - 40px - env(safe-area-inset-top))); }
   .race-menu-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 12px; border-bottom: 2px solid var(--ui-text); flex: none; }
   .race-menu-panel-header h2 { margin: 0; font: 400 22px/1.3 var(--font-display); }
   .race-menu-panel-header .close-button { display: grid; place-items: center; width:44px;height:44px; min-width: 44px; padding: 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-control); color: var(--ui-text); }
@@ -218,7 +216,6 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   .race-menu-pause-slot .room-pause-actions { width: 100%; display: flex; flex-direction: column; }
   .race-menu-pause-slot .room-pause-control { width: 100%; min-height: 60px; flex-direction: column; gap: 4px; padding: 8px 4px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); background: var(--ui-control); font-size: 12px; font-weight: 700; }
   .race-menu-pause-slot .room-pause-description { display: none; }
-  .race-hud-compact-badge { display: none; }
   .race-menu-panel .race-menu-content > .race-menu-section { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; background: transparent; min-width: 0; }
   .race-menu-panel .race-menu-section > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 4px; list-style: none; font: 700 14px/1.5 var(--ui-font); color: var(--ui-text); }
   .race-menu-panel .race-menu-section > summary::-webkit-details-marker { display: none; }
@@ -281,23 +278,12 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 
   .continuation-vote-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; pointer-events: auto; }
   .continuation-vote-status [role="timer"] { padding: 4px 8px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-sm); background: var(--ui-surface); color: var(--ui-text); font-size: 12px; font-weight: 700; }
-  .race-status-stack > .modal-panel { pointer-events: auto; }
 
-  /* 6. Dual-Channel Notice Queue: Channel A (Toast z60) & Channel B (Banner z30) */
+  /* Transient feedback for actions such as copying a room code. */
   .toast { position: fixed; z-index: var(--z-toast); bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: min(420px, calc(100vw - 32px)); padding: 12px 16px; border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--ui-text); color: var(--paper); box-shadow: var(--shadow-2); font-size: 14px; font-weight: 700; text-align: center; pointer-events: none; }
-  .race-top-banner-slot { position: fixed; z-index: var(--z-banner); top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 12px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: min(440px, calc(100vw - 32px)); pointer-events: none; }
-  .race-top-banner-slot .event-notice-banner { position: static; transform: none; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: var(--ui-touch-size); padding: 8px 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-lg); background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--shadow-1); font-size: 14px; font-weight: 700; line-height: 1.4; cursor: pointer; }
-  .event-notice-banner:hover { background: var(--ui-control-hover); border-color: var(--ui-text); }
-  .event-notice-link { flex: none; font-size: 12px; font-weight: 700; color: var(--ui-text-muted); white-space: nowrap; }
-  .event-notice-badge { white-space: nowrap; flex: none; padding: 4px 8px; border: 1px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--brand-yellow); color: var(--ui-text); font-size: 12px; font-weight: 800; }
-  .event-notice-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 @layer responsive {
-@media (max-width: 1024px) {
-  .lobby-invite > .button { width: auto; }
-  .race-hud-compact-badge { display: inline-grid; }
-}
 @media (max-width: 640px) {
   :root { --family-chrome-left: max(12px, env(safe-area-inset-left)); }
   .site-header { padding-right: max(12px, env(safe-area-inset-right)); }
@@ -307,7 +293,8 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   .site-header .logo-dice { width: 28px; height: 28px; }
   .site-header .site-edition-meta { padding: 0 8px; }
   .config-actions .button { white-space: normal; }
-  .three-player-actions .button, .lobby-invite > .button, .sticky-action .button, .results-actions .button { width: 100%; }
+  .sticky-action .button, .results-actions .button { width: 100%; }
+  .single-selection-action > .button, .result-action-feedback > .button { width: auto; flex: none; }
   .lobby-actions .button { min-height: 48px; }
   .choice-options .button { flex: 1; min-width: 100px; padding: 8px 12px; }
   .end-room-confirm-actions .button { flex: 1; min-height: 46px; }
@@ -320,23 +307,8 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   dialog.modal-panel { width: calc(100vw - 16px); --dialog-clearance: 16px; }
   .modal-header { padding: 8px 12px; }
   .race-menu-content { padding: 12px; }
-  .race-top-banner-slot {
-    top: calc(max(var(--race-minimap-bottom, 176px), var(--race-status-bottom, 176px)) + 8px);
-    left: 12px;
-    right: 12px;
-    transform: none;
-    max-width: none;
-  }
-  .race-top-banner-slot .event-notice-banner { font-size: 12px; }
 }
 @media (max-width: 640px) and (orientation: portrait) {
-  html[data-race-chat-open="true"] .immersive-race { --race-chat-choice-bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--race-chat-height, 44px) + 12px); }
-  html[data-race-chat-open="true"] .immersive-race .race-hud-top { padding-bottom: 0; }
-  html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
-  html[data-race-chat-open="true"] .immersive-race :is(.race-match-label, .scene-camera-toolbar, .minimap-roster-toggle) { display: none; }
-  html[data-view="race"][data-race-chat-open="true"] body .immersive-race .floating-racers { top: 62px; bottom: auto; left: 12px; right: 12px; width: max-content; max-width: calc(100% - 24px); padding: 4px; }
-  html[data-race-chat-open="true"] .immersive-race .board-minimap { top: calc(62px + var(--race-chat-order-height, 72px) + 12px); }
-  html[data-race-chat-open="true"]:not([data-chat-compact="true"]) .immersive-race .race-status-stack { top: calc(62px + var(--race-chat-order-height, 72px) + 12px); left: 12px; right: 152px; width: auto; max-height: 96px; overflow: auto; }
   html[data-race-chat-open="true"] body > .room-community.in-race .room-chat { position: relative; }
   html[data-race-chat-open="true"] body > .room-community.in-race .room-chat header { min-height: 60px; padding-right: calc(var(--ui-touch-size) + 16px); }
   html[data-race-chat-open="true"] body > .room-community.in-race .room-chat header button { position: absolute; top: 8px; right: 8px; }
@@ -351,16 +323,12 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
 }
 @media (orientation: landscape) and (max-height: 600px) {
   dialog.modal-panel { --dialog-clearance: 16px; }
-  .immersive-race .race-menu-panel { width: min(300px, 44vw); max-height: calc(100dvh - var(--race-hud-height, 44px) - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-  .immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel { max-height: calc(60dvh - var(--race-hud-height, 44px) - 40px - env(safe-area-inset-top)); }
-  .race-top-banner-slot { top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px); left: 196px; right: 172px; transform: none; max-width: none; }
+  .immersive-race .race-menu-panel { width: min(300px, 44vw); max-height: calc(100dvh - 44px - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .immersive-race:has(.race-choice-dock, .floating-choice) .race-menu-panel { max-height: calc(60dvh - 44px - 40px - env(safe-area-inset-top)); }
 }
 @media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
   .floating-choice .button { padding: 8px; font-size: 14px; }
-  html[data-race-chat-open="true"] .immersive-race .floating-racer-score { font-size: 14px; line-height: 18px; }
   body > .room-community.in-race .chat-notice-region { max-height: none; }
-  body:has(> .room-community.in-race.is-open) .immersive-race .floating-roll,
-  body:has(> .room-community.in-race .chat-notice-region) .immersive-race .floating-roll { bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px)); }
   html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race :is(.chat-personal, .chat-report) { display: none; }
   html[data-chat-keyboard="true"][data-chat-compact="true"] body > .room-community.in-race .chat-messages { padding: 4px 8px; }
 }

@@ -5,39 +5,7 @@
   .immersive-race .room-pause-control.race-icon-button { width: var(--ui-touch-size); height: var(--ui-touch-size); padding: 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--paper); color: var(--ui-text); }
   .immersive-race .room-pause-control.is-paused { background: var(--ui-text); color: var(--paper); }
   .immersive-race .room-pause-control.is-paused:hover:not(:disabled) { background: #34796c; }
-
-  /* Right-edge floating camera capsule (no longer sits over top-left status stack) */
-  .immersive-race .scene-camera-toolbar { top: var(--race-minimap-bottom, 168px); right: max(20px, env(safe-area-inset-right)); left: auto; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; padding: 4px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-pill); background: var(--ui-surface); box-shadow: var(--shadow-1); }
-  .immersive-race .scene-camera-toolbar:has(.camera-options[open]) { z-index: var(--z-menu); }
-  .immersive-race .scene-camera-toolbar :is(.camera-home, .camera-overview-toggle), .immersive-race .camera-options summary { display: grid; place-items: center; width: var(--ui-touch-size); height: var(--ui-touch-size); min-width: var(--ui-touch-size); min-height: var(--ui-touch-size); padding: 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); box-shadow: none; font-size: 12px; }
-  .immersive-race .scene-camera-toolbar .camera-overview-toggle.is-active { background: var(--brand-yellow); }
-  .immersive-race .scene-camera-toolbar .camera-options { position: relative; inset: auto; }
-  .immersive-race .camera-settings-content { position: absolute; top: calc(100% + 8px); right: 0; left: auto; width: 220px; max-height: min(260px, calc(100dvh - 120px)); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 2px solid var(--ui-text); background: var(--paper); border-radius: var(--radius-md); box-shadow: var(--shadow-2); }
-  .immersive-race .camera-options[data-placement="above"] .camera-settings-content { top: auto; bottom: calc(100% + 8px); }
-  .immersive-race .camera-settings-content label, .immersive-race .camera-settings-content small { position: static; display: flex; align-items: center; gap: 4px; width: auto; white-space: normal; border: 0; border-radius: 0; box-shadow: none; background: none; padding: 8px 4px; font-size: 12px; }
-  .immersive-race .camera-settings-content small { padding: 4px; }
-  .immersive-race .camera-settings-content .scene-camera-modes { display: flex; }
-  .immersive-race .scene-camera-modes button { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: var(--ui-touch-size); flex: 1; padding: 8px; font-size: 12px; }
-  .immersive-race .scene-camera-toolbar .camera-paused { position: static; font-size: 12px; white-space: nowrap; padding: 4px 8px; border-radius: var(--radius-pill); }
-
-  .immersive-race .race-status-stack { position: absolute; z-index: var(--z-banner); top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px); left: var(--family-chrome-left); right: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: min(300px, calc(100% - 310px)); pointer-events: none; }
-  .status-portrait { display: block; flex: none; width: 32px; height: 32px; background: var(--ui-control); border-radius: 50%; }
-  .status-portrait > .avatar { width: 32px; height: 32px; }
-  .race-status-copy { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; }
-  .race-status-skip-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-  .immersive-race .race-status-pill :is(.skip-step, .skip-animation) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 4px 8px; font-size: 12px; font-weight: 700; border-radius: var(--radius-sm); background: var(--ui-control); color: var(--ui-text); border: 1.5px solid var(--ui-control-border); cursor: pointer; white-space: nowrap; }
-  .immersive-race .race-status-pill .skip-animation.is-my-turn { background: var(--brand-yellow); border-color: var(--ui-text); }
-  .immersive-race .race-status-pill :is(.skip-step, .skip-animation):disabled { opacity: .55; cursor: default; }
-
-  .immersive-race .race-status-stack > .race-event-chips { position: static; display: flex; flex-direction: column; gap: 4px; width: 100%; max-height: 140px; overflow: auto; pointer-events: auto; scrollbar-width: thin; font-size: 12px; }
-  .race-event-chip { display: flex; align-items: center; gap: 8px; flex: none; width: fit-content; max-width: 100%; min-height: var(--ui-touch-size); padding: 4px 8px 4px 4px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-md); background: var(--ui-surface); box-shadow: var(--shadow-1); color: var(--ui-text); font: inherit; text-align: left; cursor: pointer; line-height: 1.35; }
-  .race-event-chip > .event-art, .race-event-chip > svg { flex: none; }
-  .race-event-chip > span { min-width: 0; overflow-wrap: anywhere; font-size: 12px; font-weight: 800; }
-  .race-event-chip b { display: block; font-size: 12px; font-weight: 600; margin-top: 4px; }
   .event-art { flex: none; color: var(--ui-text); overflow: visible; }
-  .race-fixed-faces { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 8px; border: 1px solid var(--ui-control-border); border-radius: var(--radius-md); background: var(--ui-surface); font-size: 12px; }
-  .race-fixed-faces > span { white-space: nowrap; }
-  .race-fixed-faces b { font-size: 14px; }
 
   .race-detail-content { padding: 16px 24px 24px; overflow-wrap: anywhere; }
   .race-detail-content .event-log { margin: 0; }
@@ -48,13 +16,6 @@
   .race-track-details .event-art { float: left; margin: 0 8px 4px 0; }
   .race-track-details .special-event-detail { padding: 12px 16px; border: 1.5px solid var(--brand-blue); border-radius: var(--radius-lg); background: var(--paper); }
   .race-track-details p { margin: 8px 0; }
-  .race-menu-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-
-  .immersive-race .floating-racers { background: var(--ui-surface); border: 1.5px solid var(--ui-control-border); box-shadow: var(--shadow-1); }
-  .immersive-race .floating-racer.is-active:before { content: ""; position: absolute; width: 3px; height: auto; inset: 4px auto 4px 0; border-radius: var(--radius-pill); background: var(--player-color); border: 0; }
-  .racer-state { position: absolute; top: -4px; right: -5px; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-sm); background: var(--paper); color: var(--ui-text); font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; }
-  .last-roll-numbers { display: flex; align-items: center; gap: 4px; font-size: 12px; }
-  .last-roll-numbers > svg:nth-of-type(2) { margin-left: 4px; }
 
   /* Info-layer race moment & ability reveal cards */
   .immersive-race .race-moment, .immersive-race > .ability-reveal-card { position: absolute; z-index: var(--z-banner); top: auto; bottom: max(128px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(360px, calc(100% - 36px)); padding: 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-lg); background: var(--ui-surface); box-shadow: var(--shadow-1); color: var(--ui-text); }
@@ -80,8 +41,6 @@
   .event-log .event-log-mark { display: flex; flex: none; flex-direction: column; align-items: center; width: 36px; color: var(--ui-text); gap: 4px; }
   .event-log .event-log-mark small { font-size: 12px; }
   .event-log li > div > small { display: block; }
-
-  /* Choice tokens & minimap player callouts */
   .floating-choice .choice-power-icons { grid-column: 2 / -1; display: flex; align-items: center; gap: 4px; padding: 0; min-height: 0; font-size: 12px; }
   .choice-power-icons:empty { display: none !important; }
   .choice-power-icons .avatar { width: 24px; height: 24px; }
@@ -91,96 +50,43 @@
   .compact-dice-hint > b { display: grid; place-items: center; min-width: 22px; height: 26px; border: 1.5px solid var(--ui-gold); border-radius: var(--radius-sm); background: var(--paper); font-family: var(--font-display); font-size: 16px; }
   .compact-dice-hint > small { font-size: 12px; }
 
-  .immersive-race .minimap-own-positions { display: flex; flex-wrap: wrap; gap: 4px; }
-  .immersive-race .minimap-own-position { display: flex; align-items: center; gap: 4px; flex: 1 1 75px; min-height: var(--ui-touch-size); padding: 4px; min-width: 0; }
-  .immersive-race .minimap-own-position > span { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .immersive-race .minimap-own-position strong { font-family: var(--font-display); font-size: 22px; line-height: 1.1; white-space: nowrap; }
-  .immersive-race .minimap-own-position small { font-size: 12px; white-space: nowrap; }
-  .immersive-race .minimap-own-avatar { display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; }
-  .immersive-race .minimap-own-avatar > .avatar { width: 30px; height: 30px; }
-
-  .immersive-race .prediction-hud { max-width: min(420px, calc(100% - 36px)); gap: 4px; }
+  .public-dice-summary { display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--ui-surface); border: 1.5px solid var(--ui-gold); border-radius: var(--radius-md); box-shadow: var(--shadow-1); color: var(--ui-text); max-width: 100%; }
+  .public-dice-summary > .board-avatar-button { width: 44px; height: 44px; background: var(--ui-control-hover); }
+  .public-dice-summary strong { display: block; font-size: 12px; }
+  .public-dice-summary span { display: flex; gap: 4px; margin: 4px 0; }
+  .public-dice-summary b { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-sm); background: var(--paper); font-size: 14px; }
+  .public-dice-summary small { display: block; font-size: 12px; color: var(--ui-text-muted); }
+  .prediction-hud-title { display: inline-block; font-size: 12px; font-weight: 800; background: var(--ui-surface); padding: 4px 8px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; color: var(--ui-gold-text); }
+  .prediction-hud-list { display: flex; gap: 4px; flex-wrap: wrap; max-height: 116px; overflow: auto; scrollbar-width: none; pointer-events: auto; }
+  .prediction-hud-list::-webkit-scrollbar { display: none; }
+  .prediction-chip { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--ui-surface); border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); max-width: 100%; }
+  .prediction-avatar { display: block; width: 25px; height: 25px; flex: 0 0 25px; border-radius: var(--radius-sm); background: var(--ui-control-hover); overflow: hidden; }
+  .prediction-avatar svg { display: block; width: 100%; height: 100%; }
+  .prediction-chip > b { font-family: var(--font-display); font-size: 16px; font-weight: 400; color: var(--ui-gold-text); }
+  .prediction-chip > em { font-size: 12px; font-style: normal; color: var(--ui-text-muted); white-space: nowrap; }
+  .prediction-chip.is-inactive { opacity: .72; }
+  .prediction-avatar.board-avatar-button { pointer-events: auto; }
+  .prediction-hud { display: grid; justify-items: start; gap: 4px; margin: 8px 0; }
   .prediction-hud .prediction-hud-title { display: grid; place-items: center; padding: 4px 8px; border-radius: var(--radius-md); }
   .prediction-hud .prediction-chip { gap: 4px; padding: 4px; }
   .prediction-hud .prediction-avatar { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--radius-md); overflow: visible; }
   .prediction-hud .prediction-avatar > .avatar { width: 32px; height: 32px; }
   .prediction-avatar > b { position: absolute; right: -2px; bottom: -1px; display: grid; place-items: center; min-width: 16px; height: 16px; border: 1px solid var(--ui-text); border-radius: 50%; background: var(--paper); font-size: 12px; line-height: 1; color: var(--ui-text); }
-
-  /* Turn shortcut primary action */
-  .immersive-race .floating-roll.is-turn-shortcut .race-roll-button.race-turn-shortcut { background: var(--brand-red); color: var(--paper); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-hard); min-height: var(--ui-touch-size); padding: 8px 16px; gap: 8px; font-family: var(--ui-font); font-size: 14px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
-  .turn-shortcut-countdown { display: inline-flex; align-items: center; padding: 4px 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--brand-yellow); color: var(--ui-text); font-family: var(--font-display); font-size: 14px; font-weight: 400; line-height: 1.2; }
-  .turn-shortcut-countdown:has(.countdown.urgent) { background: var(--ui-text); color: var(--brand-yellow); border-color: var(--paper); }
-  .immersive-race .turn-shortcut-countdown .countdown { margin: 0; padding: 0; background: transparent; border: 0; color: inherit; font-size: inherit; width: auto; height: auto; }
-  .turn-shortcut-countdown .countdown small { margin: 0; }
-
-  .fast-forward-summary { background: var(--ui-surface); color: var(--ui-text); border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-pill); box-shadow: var(--shadow-1); padding: 4px 4px 4px 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; max-width: min(440px, calc(100vw - 24px)); pointer-events: auto; overflow-wrap: anywhere; }
-  .fast-forward-summary > button { display: grid; place-items: center; flex: none; min-width: var(--ui-touch-size); min-height: var(--ui-touch-size); padding: 0; border: 1px solid var(--ui-border); border-radius: var(--radius-pill); background: var(--ui-control); color: var(--ui-text); font-size: 16px; cursor: pointer; }
-  .race-hud-buttons .race-event-log { position: relative; }
-  .hud-log-unread { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border: 2px solid var(--paper); border-radius: var(--radius-pill); background: var(--brand-red); color: var(--paper); font-size: 12px; font-weight: 800; line-height: 14px; display: inline-grid; place-items: center; }
 }
 
 @layer responsive {
-  @media (width > 640px) {
-    html[data-view="race"] .immersive-race:has(.is-turn-shortcut) .floating-racers { max-width: calc(100% - 360px); }
-  }
-  @media (max-width: 1024px) and (width > 640px) and (min-height: 601px) {
-    .immersive-race .scene-camera-toolbar { top: var(--race-minimap-bottom, 168px); right: max(20px, env(safe-area-inset-right)); left: auto; max-width: calc(100% - 24px); }
-    .immersive-race .race-status-stack { top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 8px); width: min(300px, calc(100% - 310px)); }
-  }
   @media (max-width: 640px) {
-    .immersive-race .race-hud-top { right: max(12px, env(safe-area-inset-right)); display: flex; flex-direction: row; align-items: center; gap: 4px; }
-    .immersive-race .race-hud-buttons { gap: 4px; flex-wrap: nowrap; width: 100%; }
-    .immersive-race .race-hud-top .race-match-label { flex: 1 1 auto; gap: 4px; padding: 4px 8px; font-size: 12px; line-height: 18px; max-width: none; }
-    .immersive-race .race-match-label > strong { display: block; }
-    .immersive-race .board-minimap { top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 8px); right: max(12px, env(safe-area-inset-right)); width: 144px; padding: 8px; }
-    .immersive-race .minimap-heading { white-space: nowrap; }
-    .immersive-race .minimap-heading > span:last-child { display: none; }
-    .immersive-race .minimap-roster-toggle > summary { flex-wrap: nowrap; white-space: nowrap; gap: 4px; padding: 4px 8px; }
-    .immersive-race .minimap-own-position { gap: 4px; min-height: 44px; padding: 4px; }
-    .immersive-race .minimap-own-position strong { font-size: 16px; }
-    .immersive-race .minimap-own-position small { display: none; }
-    .immersive-race .minimap-own-avatar > .avatar { width: 26px; height: 26px; min-width: 26px; }
-    .immersive-race .scene-camera-toolbar { top: var(--race-minimap-bottom, 196px); right: max(12px, env(safe-area-inset-right)); left: auto; max-width: calc(100% - 24px); }
-    .immersive-race .camera-settings-content { right: 0; left: auto; width: min(220px, calc(100vw - 24px)); padding: 4px; }
-    .immersive-race .camera-settings-content .scene-camera-modes { flex-wrap: wrap; }
-    .immersive-race .race-status-stack { top: calc(var(--family-chrome-top) + var(--race-hud-height, 48px) + 8px); left: max(12px, env(safe-area-inset-left)); right: calc(max(12px, env(safe-area-inset-right)) + 156px); width: auto; gap: 8px; }
-    .immersive-race .race-status-copy { font-size: 12px; line-height: 18px; }
-    .immersive-race .race-status-stack > .race-status-pill { font-size: 12px; gap: 4px; padding-right: 4px; }
-    .immersive-race .race-status-stack > .race-event-chips { max-height: 110px; }
-    .race-event-chip { padding-right: 4px; gap: 4px; }
-    .race-event-chip > .event-art { width: 32px; height: 32px; }
     .immersive-race .race-moment, .immersive-race > .ability-reveal-card { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 174px); max-width: calc(100% - 28px); max-height: 160px; padding: 8px 12px; }
     .moment-heading > strong { font-size: 14px; }
     .race-detail-content { padding: 12px; }
-    .immersive-race:has(.dice-spotlight:not([hidden])) :is(.minimap-own-positions, .minimap-roster-toggle) { display: none; }
-    .immersive-race:has(.dice-spotlight:not([hidden])) .race-event-chips { max-height: 44px; }
-    .immersive-race .dice-spotlight { top: max(208px, calc(var(--race-minimap-bottom, 180px) + 8px), calc(var(--race-status-bottom, 190px) + 8px)); bottom: 174px; transform: translateX(-50%); height: auto; max-height: 370px; width: min(310px, calc(100% - 28px)); }
+    .immersive-race .dice-spotlight { top: max(80px, calc(var(--race-status-bottom, 52px) + 8px)); bottom: auto; transform: translateX(-50%); height: auto; max-height: 370px; width: min(310px, calc(100% - 28px)); }
     .immersive-race .dice-spotlight.has-reason { height: auto; }
     .immersive-race .dice-spotlight:is(.is-multi, .is-duel) { height: auto; width: min(342px, calc(100% - 28px)); }
   }
-  @media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
-    .immersive-race .race-hud-buttons { flex-wrap: nowrap; }
-    .immersive-race .race-hud-buttons .race-hud-wide-only { display: none; }
-    .immersive-race .race-hud-buttons .room-code-chip { padding-inline: 8px; gap: 4px; }
-    html[data-view="race"] .immersive-race .floating-roll.is-turn-shortcut { max-width: calc(100vw - 24px); }
-    .immersive-race .floating-roll.is-turn-shortcut .race-roll-button.race-turn-shortcut { font-size: 14px; padding: 8px 12px; max-width: calc(100vw - 24px); }
-  }
   @media (max-width: 640px) and (orientation: portrait) {
-    html[data-view="race"]:not([data-chat-keyboard="true"]) body:has(.floating-choice.is-collapsed) .immersive-race .floating-racers { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 87px); }
     html[data-chat-keyboard="true"] body > .room-community.in-race .room-chat { height: 180px; max-height: 180px; }
-    html[data-chat-keyboard="true"] .immersive-race :is(.scene-camera-toolbar, .minimap-own-positions, .minimap-roster-toggle) { display: none; }
-    html[data-chat-keyboard="true"] .immersive-race .race-hud-top { padding-bottom: 0; }
-    html[data-chat-keyboard="true"] .immersive-race .board-minimap { top: 124px; width: 110px; }
-    html[data-chat-keyboard="true"] .immersive-race .race-status-stack { top: 124px; left: 12px; right: 136px; max-height: 96px; overflow: auto; }
-    html[data-chat-keyboard="true"][data-view="race"] body .immersive-race .floating-racers { top: 62px; bottom: auto; left: 12px; right: 12px; max-width: calc(100% - 24px); width: max-content; padding: 4px; gap: 4px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-avatar { width: 30px; height: 30px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-avatar > .avatar { width: 26px; height: 26px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-racer { width: 34px; flex-basis: 34px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-racer-score { font-size: 12px; margin-top: 4px; }
     html[data-chat-compact="true"] body > .room-community.in-race .room-chat { height: 124px; max-height: 124px; }
     html[data-chat-compact="true"] .room-chat header { padding: 4px 8px; }
-    html[data-chat-compact="true"] :is(.room-chat .chat-report, .immersive-race .race-event-chips, .immersive-race .board-minimap) { display: none; }
-    html[data-chat-compact="true"] .immersive-race .race-status-stack { max-height: 44px; }
     .immersive-race > .ability-reveal-card { padding: 8px; }
     .ability-reveal-heading h2 { font-size: 14px; }
     .ability-reveal-flow { gap: 4px; margin-top: 4px; }
@@ -192,39 +98,13 @@
     .ability-reveal-card .ability-reveal-duration { margin-top: 4px; }
   }
   @media (orientation: landscape) and (max-height: 600px) {
-    .immersive-race .race-hud-top { right: calc(max(8px, env(safe-area-inset-right)) + 168px); flex-flow: row nowrap; align-items: center; gap: 4px; }
-    .immersive-race .race-hud-top .race-match-label { padding: 4px 8px; font-size: 12px; max-width: 180px; }
-    .immersive-race :is(.minimap-own-position small, .camera-settings-content small) { display: none; }
-    .immersive-race .scene-camera-toolbar { top: var(--race-minimap-bottom, 134px); right: 8px; left: auto; max-width: 160px; }
-    .immersive-race .race-status-stack { top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px); left: var(--family-chrome-left); right: auto; width: 172px; }
-    .immersive-race .race-status-copy { font-size: 12px; line-height: 18px; }
-    .immersive-race .race-status-stack > .race-event-chips { max-height: 64px; }
-    .immersive-race .board-minimap { top: 8px; right: 8px; width: 148px; }
-    html[data-view="race"] .immersive-race .floating-racers { bottom: 14px; left: 72px; right: auto; max-width: calc(100% - 260px); width: max-content; }
-    .immersive-race .floating-roll { bottom: 14px; right: 14px; flex-direction: row; align-items: center; gap: 8px; }
-    .immersive-race .floating-roll .race-roll-button { min-width: 140px; min-height: 44px; font-size: 14px; padding: 8px 16px; }
     .immersive-race .race-moment, .immersive-race > .ability-reveal-card { left: 196px; transform: none; top: auto; bottom: 100px; width: calc(100% - 370px); max-width: 360px; max-height: 180px; padding: 8px; }
     .moment-heading > strong { font-size: 14px; }
-    .immersive-race .camera-settings-content { right: 0; left: auto; width: 180px; max-height: min(168px, calc(100dvh - 88px)); }
     .immersive-race .dice-spotlight { height: min(290px, calc(100dvh - 90px)); width: 260px; }
     .immersive-race .dice-spotlight.has-reason { height: calc(100dvh - 80px); }
     .immersive-race .dice-spotlight:is(.is-multi, .is-duel) { height: calc(100dvh - 80px); width: 310px; }
-    .race-top-banner-slot .fast-forward-summary { max-width: min(440px, 100%); }
     body > .room-community.in-race .chat-notice-region { width: 228px; max-width: 228px; }
-    body:has(> .room-community.in-race.is-open) .immersive-race .floating-racers { left: 246px; max-width: calc(100% - 412px); }
-    html[data-view="race"] body:has(> .room-community.in-race.is-open) .immersive-race:has(.is-turn-shortcut) .floating-racers { max-width: calc(100% - 534px); }
-    /* Keep continuation voting entry visible under keyboard; hide only ambient status pill and event chips. */
-    html[data-chat-keyboard="true"] .immersive-race :is(.scene-camera-toolbar, .race-status-pill, .race-event-chips, .race-fixed-faces, .minimap-own-positions, .minimap-roster-toggle) { display: none; }
-    html[data-chat-keyboard="true"] .immersive-race .race-status-stack { top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px); left: 246px; right: 132px; width: auto; }
-    html[data-chat-keyboard="true"] .immersive-race .minimap-heading > span:last-child { display: none; }
-    html[data-chat-keyboard="true"] .immersive-race .board-minimap { top: 8px; right: 8px; width: 110px; }
     html[data-chat-keyboard="true"] body > .room-community.in-race .room-chat { height: min(210px, calc(var(--chat-viewport-height, 100dvh) - 80px)); max-height: calc(var(--chat-viewport-height, 100dvh) - 80px); }
-    html[data-chat-keyboard="true"][data-view="race"] body .immersive-race .floating-racers { left: 250px; bottom: calc(var(--chat-keyboard-offset, 0px) + 8px); max-width: calc(100% - 430px); padding: 4px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-racer { width: 32px; flex-basis: 32px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-avatar { width: 28px; height: 28px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-avatar > .avatar { width: 24px; height: 24px; }
-    html[data-chat-keyboard="true"] .immersive-race .floating-racer-score { font-size: 12px; margin-top: 4px; }
-    html[data-chat-keyboard="true"][data-view="race"] .immersive-race .floating-roll { bottom: calc(var(--chat-keyboard-offset, 0px) + 8px); }
   }
   @media (orientation: landscape) and (max-width: 640px) and (max-height: 600px) {
     .immersive-race .race-moment { bottom: 88px; padding: 8px; }
@@ -241,13 +121,141 @@
     .ability-reveal-powers:has(button:nth-child(2)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; }
     .ability-reveal-powers button { min-width: 0; padding: 4px; gap: 4px; }
     .ability-reveal-powers strong { line-height: 1.2; }
-    html[data-view="race"] body .immersive-race:has(.is-turn-shortcut) .floating-racers,
-    html[data-view="race"] body:has(> .room-community.in-race.is-open) .immersive-race:has(.is-turn-shortcut) .floating-racers { bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--ui-touch-size) + 10px); max-width: calc(100% - 84px); }
-    html[data-view="race"] body:has(> .room-community.in-race.is-open) .immersive-race:has(.is-turn-shortcut) .floating-racers { max-width: calc(100% - 262px); }
   }
   @media (orientation: landscape) and (max-height: 350px) and (width > 640px) {
-    .immersive-race .race-status-stack { top: calc(var(--family-chrome-top) + var(--race-hud-height, 44px) + 8px); left: var(--family-chrome-left); width: 172px; }
-    .immersive-race .race-status-stack > .race-event-chips { max-height: 44px; }
     .immersive-race .race-moment, .immersive-race > .ability-reveal-card { bottom: 88px; max-height: 124px; }
+  }
+}
+
+@layer views {
+  .race-corner-tl .lobby-return-chip.is-compact, .race-menu-toggle, .camera-quick-btn {
+    display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; min-width: 0; min-height: 0; padding: 0;
+    border: 2px solid var(--ui-text); border-radius: 50%; background: var(--paper); color: var(--ui-text);
+    box-shadow: var(--shadow-tactile); touch-action: manipulation; cursor: pointer;
+  }
+  .race-corner-tl .lobby-return-chip.is-compact .lobby-family-mark { bottom: 4px; right: 4px; }
+  .camera-quick-btn {
+    border: 1.5px solid var(--ui-control-border); background: color-mix(in srgb, var(--paper) 82%, transparent); box-shadow: var(--shadow-1);
+  }
+  .camera-quick-btn.is-highlighted { background: var(--brand-yellow); border: 2px solid var(--ui-text); box-shadow: var(--shadow-tactile); }
+  .camera-quick-btn:disabled, .race-status-pill > button:disabled { opacity: .55; cursor: default; }
+
+  .race-track-toggle, .minimap-toggle, .race-order-toggle, .race-status-pill, .fast-forward-summary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0;
+    border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-pill);
+    background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--shadow-1);
+    font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .race-track-toggle { height: 34px; width: 34px; flex: none; padding: 0; border-radius: 50%; cursor: pointer; }
+  .minimap-toggle { height: 36px; padding: 0 8px; cursor: pointer; }
+  .race-order-toggle { height: 36px; padding: 0 8px 0 4px; cursor: pointer; }
+  .race-corner-tr > :is(button, .race-minimap) { flex: none; }
+  .race-track-count, .hud-menu-dot { position: absolute; top: -3px; right: -3px; border-radius: 50%; pointer-events: none; }
+  .race-track-count {
+    display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: var(--radius-pill); background: var(--brand-yellow); color: var(--ui-text);
+  }
+  .hud-menu-dot { width: 8px; height: 8px; background: var(--brand-red); border: 1.5px solid var(--paper); }
+
+  :is(.lobby-return-chip.is-compact, .race-menu-toggle, .camera-quick-btn, .race-track-toggle, .minimap-toggle, .race-order-toggle, .race-status-pill > button, .fast-forward-summary > button) { position: relative; }
+  :is(.lobby-return-chip.is-compact, .race-menu-toggle, .camera-quick-btn, .race-track-toggle, .minimap-toggle, .race-order-toggle, .race-status-pill > button, .fast-forward-summary > button)::after {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: max(100%, var(--ui-touch-size)); height: max(100%, var(--ui-touch-size));
+  }
+  :is(.race-menu-toggle, .camera-quick-btn, .race-track-toggle, .minimap-toggle, .race-order-toggle):hover:not(:disabled) { background: var(--ui-control-hover); }
+  .camera-quick-btn.is-highlighted:hover:not(:disabled) { background: var(--brand-yellow); }
+
+  .race-status-pill {
+    height: 34px; max-width: 100%; padding: 0 8px 0 4px; font-weight: 700; pointer-events: auto;
+  }
+  .race-status-pill.is-error { border-color: var(--brand-red); }
+  .race-status-copy { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .race-status-dot, .race-match-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--brand-red); }
+  .race-status-dot.is-gold { background: var(--ui-gold); }
+  .race-match-dot.is-online { background: var(--brand-green); }
+  .status-portrait, .status-portrait > .avatar { display: block; width: 24px; height: 24px; border-radius: 50%; flex: none; }
+  .status-portrait { background: var(--ui-control); }
+  .race-status-time, .countdown-compact { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .countdown-compact.urgent { font-weight: 800; }
+  .race-status-pill > button, .fast-forward-summary > button {
+    height: 26px; flex: none; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: var(--radius-pill);
+    background: var(--ui-control); color: var(--ui-text); font: inherit; cursor: pointer;
+  }
+  .race-status-pill > button:hover:not(:disabled), .fast-forward-summary > button:hover { background: var(--ui-control-hover); }
+  button.race-status-close { width: 26px; padding: 0; border: 0; background: transparent; font-size: 16px; }
+  .fast-forward-summary {
+    position: absolute; top: max(calc(100% + 4px), 44px); height: 30px; width: max-content; max-width: min(260px, calc(100vw - 48px));
+    padding: 0 8px; font-weight: 700; pointer-events: auto;
+  }
+
+  .race-corner-tr .board-minimap {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-menu);
+    width: min(260px, calc(100vw - 24px)); padding: 8px;
+    border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-2);
+  }
+  .board-minimap > .minimap-track { display: block; width: 100%; overflow: visible; }
+  .minimap-track text { font-size: 12px; fill: var(--ui-text-muted); font-weight: 800; }
+  .minimap-track .minimap-own-marker { fill: var(--paper); }
+  .minimap-track .minimap-seat-marker, .minimap-track .minimap-choice-node-label { fill: var(--ui-text); }
+  .minimap-track .minimap-choice-node-label { stroke: var(--paper); stroke-width: 2; paint-order: stroke; }
+  .minimap-track :is(.minimap-choice-marker, .minimap-choice-hit) { pointer-events: auto; cursor: pointer; }
+  .minimap-track.is-choice-busy :is(.minimap-choice-marker, .minimap-choice-hit) { pointer-events: none; }
+  .minimap-choice-hit { fill: transparent; stroke: transparent; stroke-width: 32px; vector-effect: non-scaling-stroke; }
+  .minimap-choice-preview { fill: none; stroke: var(--brand-blue); stroke-width: 2; stroke-dasharray: 4 3; stroke-linecap: round; pointer-events: none; }
+  .minimap-choice-node-link { stroke: var(--brand-blue); stroke-width: 1; pointer-events: none; }
+  .minimap-choice-marker:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+
+  .floating-racers.is-popover {
+    position: absolute; bottom: calc(100% + 8px); left: 0; z-index: var(--z-menu);
+    width: max-content; max-width: min(366px, calc(100vw - var(--order-popover-clearance, 24px) - env(safe-area-inset-right)));
+    max-height: calc(100dvh - 116px); overflow: auto;
+    display: grid; gap: 8px; padding: 8px; border: 1.5px solid var(--ui-control-border);
+    border-radius: var(--radius-lg); background: var(--ui-surface); box-shadow: var(--shadow-1);
+  }
+  .race-order-sequence, .race-order-scores { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .race-order-scores { padding-top: 8px; border-top: 1px solid var(--ui-border); }
+  .floating-racer {
+    position: relative; display: grid; justify-items: center; gap: 4px; min-width: 46px; min-height: var(--ui-touch-size);
+    padding: 4px; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--ui-text); cursor: pointer;
+  }
+  .floating-racer.is-active { background: var(--ui-control-hover); }
+  .floating-racer.is-active::before {
+    content: ''; position: absolute; inset: auto 8px 0; height: 3px; border-radius: var(--radius-pill); background: var(--player-color);
+  }
+  .floating-racer.is-next { border: 1px dashed var(--ui-text-muted); }
+  .floating-racer.is-out { opacity: .62; }
+  .floating-avatar-ring { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 2px solid transparent; border-radius: 50%; }
+  .floating-avatar-ring.is-self { border-color: var(--ui-gold); }
+  .floating-avatar { display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--player-color); border-radius: 50%; }
+  .floating-avatar > .avatar { width: 32px; height: 32px; }
+  .race-order-toggle .floating-avatar-ring { width: 28px; height: 28px; }
+  .race-order-toggle .floating-avatar { width: 24px; height: 24px; }
+  .race-order-toggle .floating-avatar > .avatar { width: 20px; height: 20px; }
+  .floating-racer-cue { white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 700; }
+  .race-order-score-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--ui-border);
+    border-radius: var(--radius-pill); background: var(--paper); font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .race-order-score-chip.is-self { border-color: var(--ui-gold); }
+  .race-order-score-chip > i { width: 8px; height: 8px; border-radius: 50%; background: var(--player-color); }
+  .race-order-score-chip small { font-size: 12px; font-weight: 600; }
+  .race-order-score-chip > span > small { margin-left: 4px; }
+
+  .floating-roll .race-roll-button {
+    min-height: 44px; padding: 8px 16px; gap: 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-pill);
+    background: var(--brand-red); color: var(--paper); box-shadow: var(--shadow-hard); font-size: 14px; font-weight: 800;
+  }
+  .floating-roll .race-roll-button:not(:disabled):active { box-shadow: none; transform: translate(2px, 2px); }
+  .race-menu-room-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .race-menu-room-bar > span { min-width: 0; overflow-wrap: anywhere; }
+  .race-menu-room-bar > .race-match-dot { margin-left: auto; }
+}
+
+@layer responsive {
+  @media (width > 1024px) {
+    .race-corner-tr .board-minimap { width: 280px; }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .race-corner-tr .board-minimap { max-height: calc(100dvh - 108px); overflow: auto; }
   }
 }

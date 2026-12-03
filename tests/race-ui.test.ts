@@ -8,6 +8,10 @@ import type { RoomView } from '../src/shared/types.js';
 import type { PresentationBeat } from '../src/client/presentation.js';
 import { EventArt } from '../src/client/EventArt.js';
 import { TrackInfo } from '../src/client/TrackInfo.js';
+import { RaceStatusSlot } from '../src/client/RaceStatusSlot.js';
+import { RaceMinimap } from '../src/client/RaceMinimap.js';
+import { RoomContinuationNotice } from '../src/client/RoomContinuation.js';
+import { wallPresentationClock } from '../src/client/presentation-clock.js';
 import { RaceMoment } from '../src/client/RaceMoment.js';
 import { cueArt, raceCue } from '../src/client/race-cue.js';
 import { choiceVisual } from '../src/client/choice-visuals.js';
@@ -79,5 +83,76 @@ test('a neutral marker never borrows the current player portrait, and dice have 
 test('compact HUD retains marker positions and all public fixed dice; explanations stay in details', () => {
   const showing: RoomView = { ...room, trackState: { reversed: false, event: { id: 'mouth', description: THIRD_EVENTS.mouth, direction: 1, trampolines: undefined, newStart: undefined, npc: { id: 'mouth', position: 19 } }, twist: { triggered: true, drawn: ['randomness-ceased'], fixedFaces: { p0: 4 } } }, players: [{ id: 'p0', name: '选手', color: '#000', seat: 0, score: 0, hand: [], handCount: 0, selected: false, used: [], connected: true, ready: true }] };
   const html = renderToStaticMarkup(createElement(TrackInfo, { room: showing, onDetails() {} }));
-  assert.match(html, /标记 19格/); assert.match(html, /1号 <b>4<\/b>/); assert.doesNotMatch(html, /停在其格子的角色淘汰/);
+  assert.equal((html.match(/<button/g) ?? []).length, 1);
+  assert.match(html, /class="race-track-count" aria-hidden="true">2</);
+  assert.equal(renderToStaticMarkup(createElement(TrackInfo, { room, onDetails() {} })), '');
+  assert.match(html, /标记 19格/); assert.match(html, /本场固定骰点：1号 4点/); assert.doesNotMatch(html, /停在其格子的角色淘汰/);
+});
+
+
+const noop = () => {};
+const statusProps: Parameters<typeof RaceStatusSlot>[0] = {
+  online: true, connectionError: '', reconnect: noop, paused: false, busy: false,
+  error: '', dismissError: noop, assetIssue: null, dismissAssetIssue: noop,
+  qualitySuggestion: { visible: false, lower: noop, dismiss: noop },
+  showAction: true, characterId: room.racers[0]?.characterId, status: '等3号助威', deadline: null, liveTurn: false,
+  presentation: { playing: false, paused: false, fastForward: noop, fastForwardSummary: null, dismissFastForwardSummary: noop },
+};
+const statusHtml = (patch: Partial<typeof statusProps> = {}) =>
+  renderToStaticMarkup(createElement(RaceStatusSlot, { ...statusProps, ...patch }));
+
+test('the race status chip follows priority and disappears for local action', () => {
+  const problems = { paused: true, error: '操作失败', assetIssue: '素材降级' };
+  const offline = statusHtml({ ...problems, online: false });
+  assert.match(offline, /重连中.*重试/);
+  assert.doesNotMatch(offline, /已暂停|操作失败|素材降级|animation-phase/);
+  const paused = statusHtml({ ...problems, resume: noop });
+  assert.match(paused, /data-testid="room-pause-notice".*已暂停.*继续/);
+  assert.doesNotMatch(paused, /操作失败|素材降级|animation-phase/);
+  assert.match(statusHtml({ ...problems, paused: false }), /is-error.*title="操作失败"/);
+  assert.match(statusHtml({ assetIssue: '素材降级' }), /data-testid="asset-issue"/);
+  assert.match(statusHtml({ deadline: Date.now() + 98_000 }), /等3号助威.*>98s</);
+  assert.equal(statusHtml({ showAction: false }), '');
+});
+
+test('playback shows one fast-forward button and the summary can stand on its own', () => {
+  const playing = statusHtml({ presentation: { ...statusProps.presentation, playing: true } });
+  assert.equal((playing.match(/<button/g) ?? []).length, 1);
+  assert.match(playing, /data-testid="skip-animation"[^>]*>快进</);
+  const summary = statusHtml({ showAction: false, presentation: { ...statusProps.presentation, fastForwardSummary: '跳过 3 段演出' } });
+  assert.match(summary, /data-testid="fast-forward-summary".*关闭快进摘要/);
+  assert.doesNotMatch(summary, /race-status-pill/);
+});
+
+test('paused continuation uses one status chip and retains access to the voting dialog', () => {
+  const view: RoomView = { ...room, continuation: {
+    id: 'vote', round: 1, stage: 'voting', accepted: [], voters: ['p0'], seen: [], deadline: Date.now() + 60_000,
+  } };
+  const html = statusHtml({
+    paused: true,
+    continuationNotice: raceChip => createElement(RoomContinuationNotice, {
+      room: view, raceChip, resultsVisible: false, busy: false, act: async () => true,
+    }),
+  });
+  assert.equal((html.match(/class="race-status-pill"/g) ?? []).length, 1);
+  assert.match(html, /data-testid="room-pause-notice".*查看续赛投票/);
+  assert.match(html, /房主已离开，是否继续？/);
+});
+
+test('the collapsed minimap shows only own positions, including finish and elimination', () => {
+  const racers = [
+    { ...room.racers[0]!, position: 20 },
+    { ...room.racers[0]!, id: 'r1', position: 27 },
+  ];
+  const draw = (view: RoomView) => renderToStaticMarkup(createElement(RaceMinimap, {
+    room: view, racers, clock: wallPresentationClock, paused: false, startedAt: 0, durationMs: 0,
+    reducedMotion: true, choiceBusy: false, onSelectOption: noop,
+  }));
+  const html = draw(room);
+  assert.match(html, /data-testid="minimap-toggle" aria-expanded="false".*20·27/);
+  assert.doesNotMatch(html, /data-testid="board-minimap"|minimap-own-positions|minimap-roster-toggle/);
+  racers[0]!.finished = true;
+  racers[1]!.eliminated = true;
+  assert.match(draw(room), /终·出/);
+  assert.doesNotMatch(draw({ ...room, role: 'spectator' }), /终·出|你的位置/);
 });

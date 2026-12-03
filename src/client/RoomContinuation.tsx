@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Modal } from './Modal.js';
+import { Icon } from './Icons.js';
 import type { GameAction, RoomView } from '../shared/types.js';
 
 interface ResultsAcknowledgementInput {
@@ -18,7 +19,9 @@ export function canAutoAcknowledgeResults(input: ResultsAcknowledgementInput): b
     && !input.seen && !input.documentHidden && input.modalCount === 0 && !input.hasOpenDialog;
 }
 
-export function RoomContinuationNotice({room, busy, resultsVisible, modalCount = 0, act}: {room:RoomView; busy:boolean; resultsVisible:boolean; modalCount?:number; act:(action:GameAction)=>Promise<boolean>}) {
+export type RaceVoteChip = 'vote' | 'paused' | 'hidden';
+
+export function RoomContinuationNotice({room, busy, resultsVisible, modalCount = 0, raceChip, act}: {room:RoomView; busy:boolean; resultsVisible:boolean; modalCount?:number; raceChip?: RaceVoteChip; act:(action:GameAction)=>Promise<boolean>}) {
   const c = room.continuation;
   const actRef=useRef(act);actRef.current=act;
   const seen=c?.seen.includes(room.selfId);
@@ -63,11 +66,12 @@ export function RoomContinuationNotice({room, busy, resultsVisible, modalCount =
   if(!c)return null;
   if (c.stage === 'voting') {
     const summary = `${Math.max(0, Math.ceil((c.deadline - now) / 1000))} 秒内确认 · 已同意 ${c.accepted.length}/${c.voters.length} 人`;
-    if (!(detailsOpen ?? !spectator)) return <div className="continuation-vote-status">
+    const showDetails = detailsOpen ?? !spectator;
+    if (!raceChip && !showDetails) return <div className="continuation-vote-status">
       <button ref={resumeButton} type="button" className="button" aria-haspopup="dialog" onClick={() => setDetailsOpen(true)}>{spectator ? '查看投票' : '继续投票'}</button>
       <span role="timer">{summary}</span>
     </div>;
-    return <Modal title="房主已离开，是否继续？" dismissible={false}><div className="end-room-confirm">
+    const dialog = showDetails && <Modal title="房主已离开，是否继续？" dismissible={false}><div className="end-room-confirm">
       <p>房主离线保留期限已到，当前比赛尚未完成。所有在场真人选手同意后只打完当前这一场，本场结果显示后解散。离线席位由 AI 临时代打，回来后可接手。房主在正式关闭前返回会取消此限制，继续完整对局。</p>
       <p role="timer">{summary}；有人拒绝或超时未确认即关闭。</p>
       <ul>{c.voters.map(id => <li key={id}>{room.players.find(p => p.id === id)?.name}：{c.accepted.includes(id) ? '已同意' : '等待确认'}</li>)}</ul>
@@ -80,6 +84,14 @@ export function RoomContinuationNotice({room, busy, resultsVisible, modalCount =
         </>}
       </div>
     </div></Modal>;
+    return raceChip ? <>
+      {raceChip !== 'hidden' && <div className="race-status-pill" data-testid={raceChip === 'paused' ? 'room-pause-notice' : 'continuation-vote-status'}>
+        {raceChip === 'paused' ? <><Icon kind="pause" size={16} /><span>已暂停</span></>
+          : <span className="race-status-copy" title={summary}>续赛投票 {c.accepted.length}/{c.voters.length}</span>}
+        <button ref={resumeButton} type="button" aria-haspopup="dialog" aria-label="查看续赛投票" onClick={() => setDetailsOpen(true)}>投票</button>
+      </div>}
+      {dialog}
+    </> : dialog;
   }
   return <div className="continuation-notice">
     <span role="status">{c.stage==='playing'?'已全员同意续赛 · 本场结果显示后解散房间':resultsVisible?'本场结果已显示 · 阅读结束后自动解散房间':'正在播放最后的赛况 · 显示本场结果后解散房间'}</span>
