@@ -19,7 +19,7 @@ BACKEND_ID=aliyun
 BACKENDS_CONFIG_JSON='{"siteEdition":"cn","backends":[{"id":"aliyun","origin":"","transport":"socketio","enabled":true}]}'
 ```
 
-保留各环境原来的精确 `PUBLIC_ORIGIN`、同站旧 HTTP `PUBLIC_ORIGINS`、容量和持久化路径；删除海外 Origin。预览继续使用独立端口和数据库。旧 IP/HTTP vhost 必须指向此国内进程，不能运行缺少策略的旧服务。生产启动会验证 `site-edition.json`，发布器在激活前核对国内客户端、大厅和 registry 的模式。不能以清空数据库代替昵称迁移。
+各环境的 `PUBLIC_ORIGIN` 和 `PUBLIC_ORIGINS` 均设为 `deploy/entries.json` 中对应的 `aliyunOrigin`。容量和持久化路径沿用原配置。旧 vhost 的退役步骤见 [国内入口说明](http-transition.md)。生产启动会验证 `site-edition.json`，发布器在激活前核对国内客户端、大厅和 registry 的模式。不能以清空数据库代替昵称迁移。
 
 Cloudflare checked-artifact 与 Workers Builds 的可信变量由 `workerVariables` 统一生成：`SITE_EDITION=global`，`PUBLIC_ORIGINS`仅其本站源，`BACKENDS_CONFIG_JSON`为global单条。发布准备阶段核验 `dist/browser/site-edition.json`。自动发布继续通过现有 Checks → Deploy checked backends，保持已验证SHA、预览/生产目标、受限安装器、失败回滚及容量隔离。更新远端受信安装器 `install-ci.sh` 需要运维按原受审流程安装；源码变更不会自动更新实例 `/usr/local/lib/magical-athlete-deploy` 的旧副本。
 

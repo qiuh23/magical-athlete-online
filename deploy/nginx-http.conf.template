@@ -1,26 +1,9 @@
-# Temporary direct-IP HTTP entry. No filing exemption is implied.
-# IPv4 /32 by default; 0.0.0.0/0 requires explicit PUBLIC_HTTP_ACCESS=true.
+# Retired direct-IP HTTP entry. Use the instance IPv4 for PUBLIC_IP.
 server {
     listen 80;
     server_name ${PUBLIC_IP};
     server_tokens off;
     access_log off;
     error_log /var/log/nginx/error.log warn;
-    client_max_body_size 16k;
-    if ($host != "${PUBLIC_IP}") { return 421; }
-${HTTP_ACCESS_RULES}
-    deny all;
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_read_timeout 75s;
-        proxy_send_timeout 75s;
-        proxy_buffering off;
-    }
+    return 410;
 }

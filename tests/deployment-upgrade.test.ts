@@ -19,7 +19,7 @@ for target,port,data,quota,origin in [("production","3000","/var/lib/magical-ath
  upgraded=m.render_environment(text,target,entries);values=m.assignments(upgraded)
  assert values["SITE_EDITION"]=="cn" and values["BACKEND_ID"]=="aliyun"
  for key in ["HOST","PORT","DATA_DIR","MULTIPLAYER_ROOM_LIMIT","DUAL_BACKEND_ENABLED","PUBLIC_ACCESS_ENABLED","CONTROLLED_VALIDATION","SHARED_PREVIEW_ENABLED","PRIVATE_SECRET"]:assert values[key]==m.assignments(text)[key],key
- assert "workers.dev" not in values["PUBLIC_ORIGINS"]
+ assert values["PUBLIC_ORIGINS"]==origin
  assert values["PUBLIC_ORIGIN"]==origin
  assert json.loads(values["BACKENDS_CONFIG_JSON"])["siteEdition"]=="cn"
  assert m.render_environment(upgraded,target,entries)==upgraded

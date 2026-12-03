@@ -1,9 +1,11 @@
 # 国内 HTTP 与 HTTPS 入口
 
-当前站点策略见 [独立站点部署与验证](site-editions.md)，旧选择服务器与跨站自动跳转方案已替代。国内新游戏入口为 https://athlete.magical-athlete-online.cn/，大厅为 https://magical-athlete-online.cn/。备案号沿用已核实的京ICP备2026075006号-1。
+正式游戏入口为 `https://athlete.magical-athlete-online.cn/`，大厅为 `https://magical-athlete-online.cn/`。PR 预览继续使用 `http://115.29.188.62:8080` 和 Cloudflare Worker `magical-athlete-preview`。
 
-旧 `http://115.29.188.62/`、`http://magical-athlete-online.cn/` 如保留服务，继续反代国内Node，必须执行 `SITE_EDITION=cn`、固定体育昵称和无交流策略。HTTP、IP、HTTPS的浏览器身份按各自Origin保留；旧身份不自动搬迁、不跳转海外、不跨站查询。精确同站旧Origin列入Node部署白名单，Worker只接受其本站Origin。
+在主机上应用受审配置时，将生产 `server.env` 的 `PUBLIC_ORIGIN` 和 `PUBLIC_ORIGINS` 设为 `https://athlete.magical-athlete-online.cn`。已有环境可使用 [幂等配置升级](host-site-edition-upgrade.md) 重写 Origin 白名单，由后续正式发布使配置生效。
 
-源码中的 `publish-http.sh` 和 `publish.sh` 均要求可信server.env明确cn；保留原公网门禁、容量、ACME/TLS与Nginx配置校验。它们不会购买云资源。Node发布激活前检查国内产物marker，`disable-cn-audit.sh`关闭本游戏国内访问日志及审计cron，保留故障与游戏数据和历史私有记录。旧版不具备cn策略的产物不能用于回滚。
+- 用 `deploy/nginx-http.conf.template` 渲染实例 IPv4 并替换旧的 `magical-athlete` Nginx 站点。裸 IP 的 TCP 80 请求应返回 410。
+- 用 `scripts/prepare-lobby-https.mjs` 生成根域站点配置并替换 `magical-athlete-lobby`。HTTP 根域的常规请求应返回 301 并保留路径和查询参数，`/.well-known/acme-challenge/` 继续从 `/var/lib/letsencrypt` 提供续期文件。
+- 通过 `nginx -t` 后重载 Nginx，核验裸 IP 的 410、根域的 301、两处正式 HTTPS、PR 预览及 `certbot renew --dry-run`。
 
-预览继续使用独立8080/3001端口与数据库，生产3000端口不复用预览状态。发布后分别检查国内HTTPS、保留HTTP与预览的模式、完整SHA、同源实时连接、昵称迁移和重连。合并、本机构建或历史HTTP验收不能当作本次实际发布证明。
+浏览器身份按 Origin 存储。两个旧 HTTP 入口的身份不会自动迁入正式 HTTPS。

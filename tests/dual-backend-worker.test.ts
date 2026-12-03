@@ -31,9 +31,8 @@ test('Worker same-site connectivity and preflight do not touch the room namespac
 
 test('the global Worker rejects mainland, legacy HTTP and preview Origins',async()=>{
   const {deploymentSettings,workerVariables}=await import(new URL('../scripts/deploy/ci-release.mjs',import.meta.url).href);
-  const entries={production:{cloudflareOrigin:'https://magical-athlete.qiuh23.workers.dev',aliyunOrigin:'https://athlete.magical-athlete-online.cn',allowInsecureHttp:false,legacyOrigins:['http://115.29.188.62','http://magical-athlete-online.cn']},preview:{cloudflareOrigin:'https://magical-athlete-preview.qiuh23.workers.dev',aliyunOrigin:'http://115.29.188.62:8080',allowInsecureHttp:true,legacyOrigins:[]}};
   let accesses=0;
-  const env={...workerVariables(deploymentSettings('production',entries)),ROOMS:{get(){accesses++;throw Error('Origin probe must not allocate rooms');}},ASSETS:{fetch:()=>Response.json({siteEdition:'global'})}};
+  const env={...workerVariables(deploymentSettings('production')),ROOMS:{get(){accesses++;throw Error('Origin probe must not allocate rooms');}},ASSETS:{fetch:()=>Response.json({siteEdition:'global'})}};
   for(const origin of ['https://magical-athlete.qiuh23.workers.dev']) {
     const response=await worker.default.fetch(new Request('https://magical-athlete.qiuh23.workers.dev/api/connectivity',{headers:{Origin:origin}}),env);
     assert.equal(response.status,200);assert.equal(response.headers.get('Access-Control-Allow-Origin'),origin);

@@ -7,8 +7,14 @@ const {httpsGameDomain,renderHttpsSite}=await import(new URL('../scripts/deploy/
 const entries=JSON.parse(readFileSync(new URL('../deploy/entries.json',import.meta.url),'utf8'));
 
 test('release registries and worker policy stay within the trusted site and preview environment',()=>{
- for(const target of ['production','preview']){
-  const settings=deploymentSettings(target,entries);
+ const production=deploymentSettings('production',entries),preview=deploymentSettings('preview',entries);
+ assert.deepEqual(entries.production.legacyOrigins,[]);
+ assert.deepEqual(production.publicOrigins,['https://athlete.magical-athlete-online.cn']);
+ assert.deepEqual(preview.publicOrigins,['http://115.29.188.62:8080']);
+ assert.equal(preview.workerName,'magical-athlete-preview');
+ const env=readFileSync(new URL('../deploy/aliyun.env.example',import.meta.url),'utf8');
+ assert.equal(env.match(/^PUBLIC_ORIGINS=(.*)$/m)?.[1],production.aliyunOrigin);
+ for(const settings of [production,preview]){
   for(const [edition,origin,id] of [['global',settings.cloudflareOrigin,'cloudflare'],['cn',settings.aliyunOrigin,'aliyun']]){
    const registry=deploymentRegistry(settings,edition);assert.equal(registry.siteEdition,edition);assert.equal(registry.backends.length,1);assert.equal(registry.backends[0].id,id);assert.equal(registry.backends[0].origin,'');
    validateDeployedRegistry(registry,origin,settings);
@@ -18,9 +24,17 @@ test('release registries and worker policy stay within the trusted site and prev
  }
  const source=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
  assert.deepEqual(source.observability,{enabled:true,head_sampling_rate:1,logs:{enabled:true,invocation_logs:false}});
- assert.deepEqual(source.vars,workerVariables(deploymentSettings('production',entries),source.vars));
- assert.deepEqual(JSON.parse(readFileSync(new URL('../public/backends.json',import.meta.url),'utf8')),deploymentRegistry(deploymentSettings('production',entries),'global'));
+ assert.deepEqual(source.vars,workerVariables(production,source.vars));
+ assert.deepEqual(JSON.parse(readFileSync(new URL('../public/backends.json',import.meta.url),'utf8')),deploymentRegistry(production,'global'));
  const unsafe=structuredClone(entries);unsafe.production.aliyunOrigin='http://115.29.188.62';assert.throws(()=>deploymentSettings('production',unsafe));
+});
+
+test('the production direct-IP HTTP vhost no longer proxies the game',()=>{
+ const http=readFileSync(new URL('../deploy/nginx-http.conf.template',import.meta.url),'utf8');
+ assert.match(http,/listen 80;/);
+ assert.match(http,/server_name \$\{PUBLIC_IP\};/);
+ assert.match(http,/return 410;/);
+ assert.doesNotMatch(http,/proxy_pass/);
 });
 
 test('HTTPS vhost keeps ACME renewal, exact host/origin and realtime upgrades separate from IP and preview',()=>{

@@ -69,26 +69,28 @@ test('SQLite creation receipts expire at 24 hours and the old three-column write
 });
 
 test('Node lightweight HTTP/realtime probes, CORS, private launch gate and authenticated recovery',async()=>{
+  const {deploymentSettings}=await import(new URL('../scripts/deploy/ci-release.mjs',import.meta.url).href);
+  const {aliyunOrigin,publicOrigins}=deploymentSettings('production');
   const keys=['SITE_EDITION','BACKEND_ID','NODE_ENV','PUBLIC_ORIGIN','PUBLIC_ORIGINS','PUBLIC_ACCESS_ENABLED','CONTROLLED_VALIDATION','HOST','BACKENDS_CONFIG_JSON'];
   const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
-  Object.assign(process.env,{SITE_EDITION:'cn',BACKEND_ID:'aliyun',NODE_ENV:'production',PUBLIC_ORIGIN:'https://game.example.cn',PUBLIC_ORIGINS:'https://game.example.cn',PUBLIC_ACCESS_ENABLED:'false',CONTROLLED_VALIDATION:'false'});
+  Object.assign(process.env,{SITE_EDITION:'cn',BACKEND_ID:'aliyun',NODE_ENV:'production',PUBLIC_ORIGIN:aliyunOrigin,PUBLIC_ORIGINS:publicOrigins.join(','),PUBLIC_ACCESS_ENABLED:'false',CONTROLLED_VALIDATION:'false'});
   delete process.env.BACKENDS_CONFIG_JSON;
   const cleanupAssets=productionAssets();
   const application=createApplication(':memory:');application.http.listen(0,'127.0.0.1');await once(application.http,'listening');
   const origin=`http://127.0.0.1:${(application.http.address() as {port:number}).port}`;
   try{
-    const response=await fetch(origin+'/api/connectivity',{headers:{Origin:'https://game.example.cn'}});
-    assert.equal(response.headers.get('Access-Control-Allow-Origin'),'https://game.example.cn');assert.deepEqual(await response.json(),{...connectivityInfo('aliyun'),siteEdition:'cn'});
-    const preflight=await fetch(origin+'/api/rooms',{method:'OPTIONS',headers:{Origin:'https://game.example.cn','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'Content-Type'}});
+    const response=await fetch(origin+'/api/connectivity',{headers:{Origin:aliyunOrigin}});
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'),aliyunOrigin);assert.deepEqual(await response.json(),{...connectivityInfo('aliyun'),siteEdition:'cn'});
+    const preflight=await fetch(origin+'/api/rooms',{method:'OPTIONS',headers:{Origin:aliyunOrigin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'Content-Type'}});
     assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Headers'),'Content-Type');
     assert.equal((await fetch(origin+'/api/connectivity',{headers:{Origin:'https://evil.example'}})).status,403);
-    for(const denied of ['http://game.example.cn','https://game.example.cn.evil.example','https://other.example.cn'])assert.equal((await fetch(origin+'/api/connectivity',{headers:{Origin:denied}})).status,403);
+    for(const denied of ['http://115.29.188.62','http://magical-athlete-online.cn','http://athlete.magical-athlete-online.cn',`${aliyunOrigin}.evil.example`,deploymentSettings('preview').aliyunOrigin])assert.equal((await fetch(origin+'/api/connectivity',{headers:{Origin:denied}})).status,403);
     const lobbyRedirect=await fetch(origin+'/lobby?game=athlete&server=aliyun&room=A-ABC234&spectate=1',{redirect:'manual'});
     assert.equal(lobbyRedirect.status,308);
     assert.equal(lobbyRedirect.headers.get('Location'),'/lobby/?game=athlete&server=aliyun&room=A-ABC234&spectate=1');
     const health=await (await fetch(origin+'/api/health')).json() as {publicAccessEnabled:boolean;controlledValidation:boolean};assert.equal(health.publicAccessEnabled,false);assert.equal(health.controlledValidation,false);
     assert.equal((await fetch(origin+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'公开拒绝',maxPlayers:2})})).status,503);
-    const probe=io(origin,{auth:{probe:true},transports:['websocket'],reconnection:false,extraHeaders:{Origin:'https://game.example.cn'}});
+    const probe=io(origin,{auth:{probe:true},transports:['websocket'],reconnection:false,extraHeaders:{Origin:aliyunOrigin}});
     try{const reply=await socketEvent(probe,'connectivity');assert.deepEqual(reply,{...connectivityInfo('aliyun'),siteEdition:'cn'});}finally{probe.disconnect();}
     assert.equal(application.rooms.rooms.size,0);assert.equal(application.rooms.capacity().used,0);
     const host=application.rooms.create('追风',2),blocked=io(origin,{auth:host.identity,transports:['websocket'],reconnection:false});
