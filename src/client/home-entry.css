@@ -1,8 +1,8 @@
 /* Full-bleed miniature stadium and tactile paper starting grid. */
 @layer tokens, base, components, views, responsive;
 @layer views {
-  body:has(.home) { background: var(--paper); color: var(--ui-text); height: 100dvh; overflow: hidden; }
-  body:has(.home) #root { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  body:has(.home) { background: var(--paper); color: var(--ui-text); height: 100vh; height: 100dvh; overflow: hidden; }
+  body:has(.home) #root { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .home.home-stage-shell { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; padding: 0; overflow: hidden; --dock-clearance: calc(216px + env(safe-area-inset-bottom)); }
   .home > .hero.carnival-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: stretch; border: 0; border-radius: 0; box-shadow: none; padding: 0; background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--brand-yellow) 32%, var(--paper)), var(--paper) 74%); overflow: hidden; isolation: isolate; }
   .home-stage-layer { position: absolute; inset: 0; touch-action: none; cursor: grab; }

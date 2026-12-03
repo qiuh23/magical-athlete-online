@@ -27,6 +27,7 @@
     .portal-sign .portal-pair-mark { width: 18px; height: 18px; flex-basis: 18px; font-size: 12px; }
     .portal-legend summary { font-size: 12px; gap: 4px; }
     .portal-pair-panel { max-height: min(240px, 42dvh); }
+    .race-corner-tr .board-minimap .portal-pair-panel { position: static; width: 100%; max-width: none; margin-top: 8px; box-shadow: none; }
   }
   @media (forced-colors:active) {
     .portal-pair-mark, .portal-sign, .portal-pair-list > li, .portal-pair-panel { border: 1px solid CanvasText; background: Canvas !important; color: CanvasText; }

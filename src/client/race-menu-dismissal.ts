@@ -12,41 +12,43 @@ export function isProtectedRaceActionTarget(target: EventTarget | null): boolean
   return typeof element?.closest === 'function' && !!element.closest(PROTECTED_MENU_OUTSIDE_SELECTOR);
 }
 
+const consume = (event: Event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+
+export function guardNextPointerClick(doc: Document, pointerId: number | undefined) {
+  const capture = { capture: true };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const matches = (event: MouseEvent & { pointerId?: number }) => pointerId === undefined || event.pointerId === undefined || event.pointerId === pointerId;
+  const swallow = (event: MouseEvent) => {
+    if (event.detail === 0 || !matches(event)) return;
+    disarm();
+    consume(event);
+  };
+  const release = (event: PointerEvent) => {
+    if (matches(event) && timer === undefined) timer = setTimeout(disarm, 400);
+  };
+  const disarm = () => {
+    clearTimeout(timer);
+    doc.removeEventListener('click', swallow, capture);
+    doc.removeEventListener('pointerup', release, capture);
+    doc.removeEventListener('pointercancel', release, capture);
+    doc.removeEventListener('pointerdown', disarm, capture);
+  };
+  doc.addEventListener('click', swallow, capture);
+  doc.addEventListener('pointerup', release, capture);
+  doc.addEventListener('pointercancel', release, capture);
+  doc.addEventListener('pointerdown', disarm, capture);
+  return disarm;
+}
+
 // A nonmodal menu leaves board input and normal Tab navigation available.
 export function installRaceMenuDismissal(panel: HTMLElement, trigger: HTMLElement | null, dismiss: (reason: RaceMenuDismissReason) => boolean, doc: Document = document) {
   const hasModal = () => !!doc.querySelector('[aria-modal="true"], dialog[open]');
-  const consume = (event: Event) => { event.preventDefault(); event.stopImmediatePropagation(); };
   let cancelClickGuard: (() => void) | undefined;
-  const guardNextClick = (pointerId: number | undefined) => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const matches = (event: MouseEvent & { pointerId?: number }) => pointerId === undefined || event.pointerId === undefined || event.pointerId === pointerId;
-    const swallow = (event: MouseEvent) => {
-      if (!matches(event)) return;
-      disarm();
-      consume(event);
-    };
-    const release = (event: PointerEvent) => {
-      if (matches(event) && timer === undefined) timer = setTimeout(disarm, 400);
-    };
-    const disarm = () => {
-      clearTimeout(timer);
-      doc.removeEventListener('click', swallow, true);
-      doc.removeEventListener('pointerup', release, true);
-      doc.removeEventListener('pointercancel', release, true);
-      doc.removeEventListener('pointerdown', disarm, true);
-      cancelClickGuard = undefined;
-    };
-    cancelClickGuard = disarm;
-    doc.addEventListener('click', swallow, true);
-    doc.addEventListener('pointerup', release, true);
-    doc.addEventListener('pointercancel', release, true);
-    doc.addEventListener('pointerdown', disarm, true);
-  };
   const outside = (event: PointerEvent) => {
     cancelClickGuard?.();
     if (hasModal() || !event.target || panel.contains(event.target as Node) || trigger?.contains(event.target as Node)) return;
     const protectedAction = isProtectedRaceActionTarget(event.target);
-    if (protectedAction) guardNextClick(event.pointerId);
+    if (protectedAction) cancelClickGuard = guardNextPointerClick(doc, event.pointerId);
     if (!dismiss('outside') || protectedAction) consume(event);
   };
   const key = (event: KeyboardEvent) => {

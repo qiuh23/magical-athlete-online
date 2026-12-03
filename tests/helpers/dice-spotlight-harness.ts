@@ -126,7 +126,8 @@ export function spotlight(options:{count?:number;paired?:boolean;reduced?:boolea
       const gate = walk(tree, n => n.type === exports.TestGate)[0];
       if (gate) mount('gate', exports.TestGate, gate.props);
       else remove('gate');
-      const foreground = bridge && mount('layer', layer.BoardDiceLayer, { bridge });
+      const boundary = bridge && mount('layer', layer.BoardDiceLayer, { bridge });
+      const foreground = boundary?.props.children;
       const diceTree = bridge ? foreground && mount('foreground', foreground.type, foreground.props) : tree;
       if (!foreground) remove('foreground');
       const oldDiceCount = dieTrees.length;
@@ -145,6 +146,12 @@ export function spotlight(options:{count?:number;paired?:boolean;reduced?:boolea
   const tick=(ms:number)=>{now+=ms;for(const [key,timer] of [...timers])if(timer.at<=now){timers.delete(key);timer.fn();}if(dirty)render();};
   return {props,announced,clock,render,bridge,paints,slotRect,tree:()=>tree,dieTrees:()=>dieTrees,canvas:()=>walk(tree,n=>n.type===Canvas)[0],boundary:()=>walk(tree,n=>n.type===SceneBoundary)[0],tick,
     hasSlot:()=>walk(tree,node=>node.props?.['data-dice-stage']==='shared').length===1,
+    retryRenderer:()=>{
+      const fallback = walk(tree, node => node.props?.className === 'dice-renderer-fallback')[0];
+      assert.ok(fallback);
+      walk(fallback, node => node.type === 'button')[0].props.onClick();
+      render();
+    },
     depthClears:()=>depthClears,
     rendererState:()=>({viewport:viewport.toArray(),scissor:scissor.toArray(),scissorTest,autoClear:gl.autoClear,exposure:gl.toneMappingExposure,renderTarget,activeCubeFace,activeMipLevel}),
     failForeground:()=>{failForeground=true;},

@@ -51,12 +51,21 @@ interface Props {sharedStage?:DiceStageBridge;sharedUnavailable?:boolean;rendere
 export function DiceSpotlight({sharedStage,sharedUnavailable=false,rendererResetKey=0,onRetryRenderer=()=>{},clock=wallPresentationClock,paused=false,active,beatKey,contenders,face,faces,cause,triggered,reason,detail,sourceRacerId,sourceCharacterId,stageActor,startedAt,durationMs,resultReadMs,reducedMotion,lowQuality,source,onDetail,onSettled}:Props) {
   const [settledKey,setSettledKey]=useState<string>();
   const [rendererFailed,setRendererFailed]=useState(false);
+  const [localRetryKey, setLocalRetryKey] = useState(0);
   const unavailable=rendererFailed||sharedUnavailable;
   const failed=useCallback(()=>setRendererFailed(true),[]);
   const pips=useMemo(createDicePips,[]);
   useEffect(()=>()=>pips.dispose(),[pips]);
-  const playback=useMemo(()=>new DiceThrowPlayback(),[beatKey,rendererResetKey]);
-  useEffect(()=>setRendererFailed(false),[rendererResetKey]);
+  const playback=useMemo(()=>new DiceThrowPlayback(),[beatKey,rendererResetKey,localRetryKey]);
+  useEffect(()=>setRendererFailed(false),[beatKey,rendererResetKey,localRetryKey]);
+  const retryRenderer = () => {
+    if (sharedStage && !sharedUnavailable) {
+      setRendererFailed(false);
+      setLocalRetryKey(n => n + 1);
+    } else {
+      onRetryRenderer();
+    }
+  };
   const rendered=useCallback(()=>{if(active&&beatKey&&!clock.paused)setSettledKey(beatKey);},[active,beatKey,clock]);
   const announcedKey=useRef<string|undefined>(undefined);
   const paired=contenders?.length===2,multiple=!paired&&(faces?.length??0)>1,sixDice=multiple&&faces?.length===6,brokenClock=multiple&&cause==='extra-mile-broken-clock',eventDuel=cause==='thirds-duel',ability=cause==='nemesis'||cause==='the-hose';
@@ -127,20 +136,20 @@ export function DiceSpotlight({sharedStage,sharedUnavailable=false,rendererReset
     } : null);
   }, [sharedStage, active, unavailable, tray, dice, clock, paused, finalPose, playback, throwDuration, rendered, failed]);
   const frameloop=!active?'never':paused||reducedMotion||settled?'demand':'always';
-  const rendererFallback=<div className="dice-renderer-fallback"><span>3D 骰子动画暂时无法显示</span><button onClick={onRetryRenderer}>重新载入骰子动画</button></div>;
+  const rendererFallback=<div className="dice-renderer-fallback"><span>3D 骰子动画暂时无法显示</span><button type="button" onClick={retryRenderer}>重新载入骰子动画</button></div>;
   const label=brokenClock?'主移动双骰':sixDice?'六颗主移动骰':multiple?'双骰':eventDuel?'决斗家事件骰':stageActor?triggered?'赛场效果骰 · 触发三角人':'赛场效果骰':triggered?'三角人触发骰':cause?.startsWith('twist-')?'赛场效果骰':cause==='nemesis'?'跟掷骰':cause==='the-hose'?'回合结束 · 水管范围骰':cause==='show-off'?'追加骰':cause&&cause!=='main'?'技能骰':'主移动骰';
   const avatar=(characterId:string,racerId?:string)=>stageActor?<span className="dice-source-avatar" aria-label={source}><Avatar id={characterId}/></span>:<button type="button" className="dice-source-avatar" onClick={()=>onDetail(characterId,racerId)} aria-label={`查看${source}技能与当前玩家`}><Avatar id={characterId}/></button>;
   const header = <>
     {paired?<div className="duel-contenders">{contenders.map((contender,index)=><div key={contender.racerId} data-duel-racer-id={contender.racerId}>{avatar(contender.characterId,contender.racerId)}<strong>{contender.name}</strong><small>{index?'应战方':'挑战方'}</small></div>)}<b>VS</b></div>:<div className="dice-caption">{sourceCharacterId&&avatar(sourceCharacterId,sourceRacerId)}<span>{source} · {label}<strong>{settled?'点数确认':'好戏，掷出来！'}</strong></span></div>}
     {rollReason&&<p className="dice-reason" data-testid="dice-reason">{rollReason}</p>}
   </>;
-  return <div hidden={!active} className={`dice-spotlight ${settled?'is-settled':''} ${paired?'is-duel':''} ${multiple?'is-multi':''} ${rollReason?'has-reason':''}${sharedStage?' is-shared-stage':''}`} role="status" aria-label={paired?`${contenders[0]!.name}与${contenders[1]!.name}的决斗骰`:`${source}正在掷${label}`} data-dice-renderer={sharedStage?'shared-board-context':undefined} data-dice-event-key={active?beatKey:''} data-frameloop={frameloop} data-dice-mode={paired?'duel':multiple?'multi':'single'} data-up-face={!paired&&!multiple&&settled?face:''} data-up-faces={settled?paired?contenders.map(contender=>contender.face).join(','):multiple?faces!.join(','):'':''} data-result-read-ms={active?resultReadMs:undefined}>
+  return <div hidden={!active} className={`dice-spotlight ${settled?'is-settled':''} ${paired?'is-duel':''} ${multiple?'is-multi':''} ${rollReason?'has-reason':''}${sharedStage?' is-shared-stage':''}${unavailable?' is-unavailable':''}`} role="status" aria-label={paired?`${contenders[0]!.name}与${contenders[1]!.name}的决斗骰`:`${source}正在掷${label}`} data-dice-renderer={sharedStage?'shared-board-context':undefined} data-dice-event-key={active?beatKey:''} data-frameloop={frameloop} data-dice-mode={paired?'duel':multiple?'multi':'single'} data-up-face={!paired&&!multiple&&settled?face:''} data-up-faces={settled?paired?contenders.map(contender=>contender.face).join(','):multiple?faces!.join(','):'':''} data-result-read-ms={active?resultReadMs:undefined}>
     {sharedStage ? <div className="dice-stage-header">{header}</div> : header}
     {/* Keep confirmed numeric results and their read-clock effects mounted if only WebGL fails. */}
     {sharedStage ? <>
       <div ref={sharedStage.slotRef} className="dice-stage-slot" data-dice-stage="shared" />
       {unavailable && rendererFallback}
-    </> : <SceneBoundary resetKey={rendererResetKey} retry={onRetryRenderer} onFailure={failed} fallback={rendererFallback}>
+    </> : <SceneBoundary key={beatKey} resetKey={rendererResetKey} retry={onRetryRenderer} onFailure={failed} fallback={rendererFallback}>
     {rendererFailed?rendererFallback:<Canvas key={rendererResetKey} frameloop={frameloop} shadows={!lowQuality} dpr={lowQuality?1:[1,1.5]} camera={{position:[3.7,6.5,5],fov:38}} gl={{alpha:true,antialias:!lowQuality}}>{tray}
       <DiceFrameGate active={active} paused={paused} clock={clock} playback={playback} durationMs={throwDuration} reducedMotion={finalPose} onRendered={rendered} onFailure={failed}/>
       {dice}
