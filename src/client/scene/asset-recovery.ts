@@ -49,6 +49,12 @@ export class AssetRecovery {
 
   success = () => { this.failed = false; this.attempts = 0; this.cancelPending(); };
 
+  /** An explicit retry also reopens a boundary after a non-network failure. */
+  reset() {
+    this.success();
+    this.evict();
+  }
+
   private online = () => {
     if (!this.failed || !this.options.isOnline()) return;
     this.cancelPending(); this.attempts = 0; this.retry();
@@ -57,6 +63,10 @@ export class AssetRecovery {
   private retry() {
     if (!this.failed) return;
     this.attempts++;
+    this.evict();
+  }
+
+  private evict() {
     // Evict the rejected promise only. Geometry already in use remains owned
     // by the loader/material caches and must never be disposed here.
     this.options.clearCache();

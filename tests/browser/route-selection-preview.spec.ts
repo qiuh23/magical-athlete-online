@@ -72,8 +72,10 @@ test('Boardwalks keeps the authoritative dice visible through route selection, m
   });
   await expect(page.getByTestId('roll-button')).toBeEnabled();
   await page.getByTestId('roll-button').click();
-  const panel = page.getByRole('region', { name: '选择路线', exact: true });
+  const panel = page.getByTestId('skill-choice');
   await expect(panel).toBeVisible();
+  await expect(panel).toHaveAccessibleName(/查看完整技能说明：.*选择路线$/);
+  const dice = panel.getByTestId('dice-value');
   const confirmed = app.rooms.get(code).game;
   expect(confirmed.pending?.kind).toBe('track-branch');
   expect(confirmed.lastRoll).toEqual({ racerId: 'r0', face: 3, distance: 3 });
@@ -81,9 +83,10 @@ test('Boardwalks keeps the authoritative dice visible through route selection, m
   const choiceId = confirmed.pending!.id;
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 667 }]) {
     await page.setViewportSize(viewport);
-    await expect(panel.getByTestId('dice-value')).toContainText('骰面 3');
-    await expect(panel.getByTestId('dice-value')).toContainText('主移动 3 格');
-    const box = await panel.getByTestId('dice-value').boundingBox();
+    await expect(dice).toHaveAttribute('aria-label', '上次骰面 3，主移动 3 格');
+    await expect(dice).toBeVisible();
+    await expect(dice.locator('b')).toHaveText(['3', '3格']);
+    const box = await dice.boundingBox();
     expect(box).not.toBeNull(); expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
     await noHorizontalOverflow(page);
@@ -91,8 +94,9 @@ test('Boardwalks keeps the authoritative dice visible through route selection, m
   }
   await page.screenshot({ path: info.outputPath('route-dice-mobile.png') });
   await page.reload();
-  await expect(panel.getByTestId('dice-value')).toContainText('骰面 3');
-  await expect(panel.getByTestId('dice-value')).toContainText('主移动 3 格');
+  await expect(dice).toHaveAttribute('aria-label', '上次骰面 3，主移动 3 格');
+  await expect(dice).toBeVisible();
+  await expect(dice.locator('b')).toHaveText(['3', '3格']);
   expect(app.rooms.get(code).game.pending!.id).toBe(choiceId);
   expect(app.rooms.get(code).game.randomLog).toHaveLength(draws);
   await routeArrowsAreClickable(page);
@@ -118,7 +122,7 @@ test('selection previews every current track, updates next round, fits phones an
   await identify(page, made.identity);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${url}/room/${code}`);
-  await expect(page.locator('.connection.is-online')).toBeVisible();
+  await expect(page.getByRole('img', { name: '已连接', exact: true })).toBeVisible();
   const preview = page.getByTestId('selection-track-preview');
   for (const track of Object.keys(TRACKS) as TrackId[]) {
     const current = app.rooms.get(code); current.game.track = track; publish(current);
@@ -133,7 +137,15 @@ test('selection previews every current track, updates next round, fits phones an
     await expect(svg.locator('[data-map-node="30"]')).toContainText('终');
     if (track === 'wild') await expect(svg.locator('[data-map-node="5"]')).toContainText('!');
     if (track === 'squiggle') await expect(svg.locator('[data-map-node="23"]')).toContainText('-3');
-    if (track === 'whirly-world') await expect(svg.locator('[data-map-node] text').filter({ hasText: '↪' })).toHaveCount(12);
+    if (track === 'whirly-world') {
+      const endpoints = svg.locator('[data-map-node][data-portal-to]');
+      await expect(endpoints).toHaveCount(12);
+      const pairs = [['A', 3, 5], ['B', 7, 12], ['C', 10, 15], ['D', 18, 22], ['E', 20, 23], ['F', 24, 27]] as const;
+      for (const [letter, from, to] of pairs) {
+        await expect(svg.locator(`[data-map-node="${from}"][data-portal-to="${to}"] > text`)).toHaveText(letter);
+        await expect(svg.locator(`[data-map-node="${to}"][data-portal-to="${from}"] > text`)).toHaveText(letter);
+      }
+    }
     if (track === 'twisty-twirl') await expect(svg.locator('[data-twist-boundary="13-14"]')).toHaveCount(1);
   }
   const next = app.rooms.get(code); next.game.round = 2; next.game.track = 'boardwalks'; publish(next);

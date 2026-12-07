@@ -158,4 +158,17 @@ export function buildDisplayFoundation(placement:DisplayPlacement,model:Group,co
 export function disposeDisplayFoundation(root:Group){const geometry=new Set<import('three').BufferGeometry>(),material=new Set<import('three').Material>();root.traverse(n=>{if(n instanceof Mesh){geometry.add(n.geometry);const m=Array.isArray(n.material)?n.material:[n.material];m.forEach(x=>material.add(x));}});geometry.forEach(g=>g.dispose());material.forEach(m=>m.dispose());}
 /** A shared geometry/material batch per authored part, rather than a full clone
  * with a draw call per idle machine. Animated current-event machines are separate. */
-export function createDisplayBatch(source:Mesh,count:number){const mesh=new InstancedMesh(source.geometry,source.material,count);mesh.name=`coverage-idle:${source.name}`;mesh.castShadow=source.castShadow;mesh.receiveShadow=source.receiveShadow;mesh.frustumCulled=false;mesh.raycast=()=>{};if(source.morphTargetInfluences){for(let i=0;i<count;i++)mesh.setMorphAt(i,source);if(mesh.morphTexture)mesh.morphTexture.needsUpdate=true;}return mesh;}
+export function createDisplayBatch(source: Mesh, count: number) {
+ const mesh = new InstancedMesh(source.geometry, source.material, count);
+ mesh.name = `coverage-idle:${source.name}`;
+ mesh.castShadow = source.castShadow;
+ mesh.receiveShadow = source.receiveShadow;
+ mesh.frustumCulled = false;
+ mesh.raycast = () => {};
+ if (source.morphTargetInfluences) {
+  mesh.morphTargetInfluences = [...source.morphTargetInfluences];
+  for (let i = 0; i < count; i++) mesh.setMorphAt(i, source);
+  if (mesh.morphTexture) mesh.morphTexture.needsUpdate = true;
+ }
+ return mesh;
+}

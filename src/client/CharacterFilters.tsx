@@ -43,29 +43,35 @@ export function characterTimingTags(character?: CharacterData): { bucket: Timing
 }
 
 export const isSecondWind = (character?: CharacterData) => character?.edition === 'second-wind';
-export function EditionBadge({ character }: {character?: CharacterData}) { const edition=character?.edition??'original'; return <span className={`edition-badge ${edition}`}>{EDITION_LABELS[edition]}{['extra-mile','leaf','wurstii'].includes(edition)&&' · 非官方粉丝扩展'}</span>; }
+export function EditionBadge({ character, compact = false }: {character?: CharacterData; compact?: boolean}) { const edition=character?.edition??'original'; return <span className={`edition-badge ${edition}`}>{EDITION_LABELS[edition]}{!compact && ['extra-mile','leaf','wurstii'].includes(edition)&&' · 非官方粉丝扩展'}</span>; }
 
-export function useCharacterFilter() {
+export function useCharacterFilter({ collapsible = false, totalCount = 0 }: { collapsible?: boolean; totalCount?: number } = {}) {
   const [edition, setEdition] = useState<keyof typeof EDITION_LABELS | 'all'>('all');
   const [timing, setTiming] = useState<TimingBucket | 'all'>('all');
   const [query, setQuery] = useState('');
-  const active = edition !== 'all' || timing !== 'all' || !!query.trim();
+  const [open, setOpen] = useState(false);
+  const search = query.trim().toLocaleLowerCase();
+  const active = edition !== 'all' || timing !== 'all' || !!search;
   const filter = (ids: readonly string[]) => ids.filter(id => {
     const character = CHARACTERS.find(card => card.id === id);
     if (!character) return false;
     if (edition !== 'all' && (character.edition ?? 'original') !== edition) return false;
     if (timing !== 'all' && !characterTimingTags(character).some(tag => tag.bucket === timing)) return false;
-    const q = query.trim().toLocaleLowerCase();
-    if (!q) return true;
+    if (!search) return true;
     const tagText = characterTimingTags(character).map(tag => tag.label).join(' ');
-    return `${character.nameZh} ${character.nameEn} ${id} ${tagText}`.toLocaleLowerCase().includes(q);
+    return `${character.nameZh} ${character.nameEn} ${id} ${tagText}`.toLocaleLowerCase().includes(search);
   });
   const reset = () => { setEdition('all'); setTiming('all'); setQuery(''); };
-  const controls = <div className="character-filters">
-    <input aria-label="搜索角色" type="search" placeholder="搜索名称 / English / 触发时机" value={query} onChange={event => setQuery(event.target.value)} />
-    <label>版本筛选<select aria-label="角色版本筛选" value={edition} onChange={event => setEdition(event.target.value as typeof edition)}><option value="all">全部角色包</option>{Object.entries(EDITION_LABELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-    <label>触发时机<select aria-label="触发时机筛选" value={timing} onChange={event => setTiming(event.target.value as typeof timing)}><option value="all">全部时机</option>{Object.entries(TIMING_FILTER_LABELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-    {active && <button type="button" className="text-button filter-reset-button" onClick={reset}>重置筛选</button>}
+  const resetButton = active && <button type="button" className="text-button filter-reset-button" onClick={reset}>重置筛选</button>;
+  const toggle = (visibleCount: number) => <button type="button" className="character-filter-toggle" aria-label="筛选" aria-expanded={open}
+    title={active ? `显示 ${visibleCount} / ${totalCount} 位` : '筛选'} onClick={() => setOpen(previous => !previous)}>
+    {active ? '筛选 ✓' : '筛选'}
+  </button>;
+  const controls = (!collapsible || open) && <div className="character-filters">
+      <input aria-label="搜索角色" type="search" placeholder="搜索名称 / English / 触发时机" value={query} onChange={event => setQuery(event.target.value)} />
+      <label>版本筛选<select aria-label="角色版本筛选" value={edition} onChange={event => setEdition(event.target.value as typeof edition)}><option value="all">全部角色包</option>{Object.entries(EDITION_LABELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label>触发时机<select aria-label="触发时机筛选" value={timing} onChange={event => setTiming(event.target.value as typeof timing)}><option value="all">全部时机</option>{Object.entries(TIMING_FILTER_LABELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      {resetButton}
   </div>;
-  return { filter, controls, active, reset };
+  return { filter, toggle, controls };
 }

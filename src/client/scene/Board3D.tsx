@@ -1,6 +1,7 @@
 import './asset-loading.js';
 import { Suspense, useEffect, useMemo, useCallback, useRef, useState, useSyncExternalStore, useImperativeHandle, type Ref } from 'react';
 import {MechanismActorBounds} from './mechanisms/actor-bounds.js';
+import { useGLTF } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Racer, RoomView } from '../../shared/types.js';
@@ -47,6 +48,8 @@ import { validateSceneAssemblyContract } from './environment/map-assembly.js';
 import { VenueLighting, clearFloodlightCache } from './environment/VenueLighting.js';
 import {punchWindRoute} from './environment/force-presentation.js';
 import { FullCoverageMechanismLayer, clearFullCoverageCache } from './environment/FullCoverageMechanismLayer.js';
+import { useFullCoverageLoad } from './environment/use-full-coverage-load.js';
+import { mechanismPadUrl } from './mechanisms/models.js';
 import { mechanismActions } from './mechanisms/events.js';
 import { EnvironmentEventCues } from './environment/EnvironmentEventCues.js';
 import { RebuiltMechanismCourse } from './environment/RebuiltMechanismCourse.js';
@@ -145,14 +148,15 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
   const environmentOnFailure = useCallback(() => setEnvironmentStatus({key:environmentKey,state:'failed'}), [environmentKey]);
   const [mechanismRetry,setMechanismRetry]=useState(0);
   const [padStatus,setPadStatus]=useState<{key:string;state:SceneAssetState}>({key:'',state:'loading'});
-  const loadKey=`${room.track}:${mechanismRetry}`;
+  const loadKey=`${room.track}:${environmentCandidate}:${mechanismRetry}:${resetKey}`;
   const [certifiedFailure,setCertifiedFailure]=useState('');
   const certifiedFailed=certifiedFailure===loadKey;
   const [mechanismStatus,setMechanismStatus]=useState<{key:string;state:'loading'|'ready'|'failed'}>({key:'',state:'loading'});
-  const mechanismLoad=mechanismStatus.key===loadKey?mechanismStatus.state:'loading';
-  const setMechanismLoad=useCallback((state:'loading'|'ready'|'failed')=>setMechanismStatus(previous=>previous.key===loadKey&&(previous.state===state||previous.state==='failed'&&state==='ready')?previous:{key:loadKey,state}),[loadKey]);
-  const mechanismOnReady=useCallback(()=>setMechanismLoad('ready'),[setMechanismLoad]);
   const mechanismCandidate = mechanismsEnabled() && activeMechanismLayout(room.track).lift > 0;
+  const coverage=useFullCoverageLoad(environmentCandidate&&mechanismCandidate?room.track:null,resetKey);
+  const mechanismLoad=environmentCandidate?coverage.load:sceneAssetState(loadKey,mechanismStatus);
+  const setMechanismLoad=useCallback((state:SceneAssetState)=>setMechanismStatus(previous=>
+    previous.key===loadKey&&previous.state===state?previous:{key:loadKey,state}),[loadKey]);
   const directedBeat=!!(environmentCandidate&&mechanismCandidate&&mechanismActions(room.track,beat,racers).some(a=>a.anchor.kind==='gain'||a.anchor.kind==='punch'&&!['wild:23','wild:24'].includes(a.anchor.id)));
   const directedQualityLock=useMemo(()=>new TripSweepLayout(),[]);
   const lowQuality=directedQualityLock.sample(`${mechanismScope(room)}:${beat?.key??''}`,requestedLowQuality,directedBeat);
@@ -308,12 +312,15 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
   useImperativeHandle(ref, () => ({
     retryAssets() {
       if (cameraUnavailable) retryScene();
-      if (mechanismFailed) {
+      if (mechanismCandidate && environmentCandidate) {
+        clearFullCoverageCache(room.track, coverage.retryVariants);
+        if (padFailed) {
+          useGLTF.clear(mechanismPadUrl(lowQuality));
+          setMechanismRetry(n => n + 1);
+        }
+      } else if (mechanismFailed) {
         clearMechanismCache(room.track);
-        clearFullCoverageCache(room.track);
-        setPadStatus({ key: padKey, state: 'loading' });
         setCertifiedFailure('');
-        setMechanismLoad('loading');
         setMechanismRetry(n => n + 1);
       }
       if (environmentFailed) {
@@ -346,7 +353,7 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
           : fallbackStadium}
         {environmentCandidate&&<ApprovedEnvironment key={environmentKey} reversed={room.trackState?.reversed} track={room.track} compact={compact} lowQuality={lowQuality} onReady={environmentOnReady} onFailure={environmentOnFailure}/>}
         {mechanismCandidate&&environmentCandidate&&<EnvironmentEventCues actorBounds={actorBounds} outlets={mechanismOutlets} {...{track:room.track,beat,racers,compact,lowQuality,paused,reducedMotion,clock,startedAt,durationMs}}/>}
-        {mechanismCandidate&&environmentCandidate&&<FullCoverageMechanismLayer onTripUnavailable={tripUnavailable} actorBounds={actorBounds} outlets={mechanismOutlets} key={`coverage:${room.track}:${mechanismRetry}`} onReady={mechanismOnReady} onFailure={()=>setMechanismLoad('failed')} physicalVisible={()=>false} {...{track:room.track,compact,lowQuality,racers,beat,clock,startedAt,durationMs,paused,reducedMotion}}/>}
+        {mechanismCandidate&&environmentCandidate&&<FullCoverageMechanismLayer onTripUnavailable={tripUnavailable} actorBounds={actorBounds} outlets={mechanismOutlets} key={`coverage:${room.track}:${resetKey}`} onVariantState={coverage.report} physicalVisible={()=>false} {...{track:room.track,compact,lowQuality,racers,beat,clock,startedAt,durationMs,paused,reducedMotion}}/>}
         {physicalContacts && <MechanismLayer certified={certified} trip={trip} tripReady={tripReady} contactReady={contactReady} punch={punch} key={mechanismRetry} paused={paused} onLoadState={setMechanismLoad} {...{track:room.track,compact,racers,beat,clock,startedAt,durationMs,reducedMotion,lowQuality,root}}/>}
         {physicalContacts&&<CertifiedTripLayer onFailure={()=>setCertifiedFailure(loadKey)} key={`certified:${mechanismRetry}`} controller={certified} racers={racers} {...{track:room.track,compact,lowQuality,paused,reducedMotion,beat,clock,startedAt,durationMs,root}}/>}
         {route && <RouteChoices {...{ route, compact, selectedOptionId }} track={room.track} buttons={routeButtons} />}
