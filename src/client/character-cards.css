@@ -1,84 +1,127 @@
-/* Tactile tabletop athlete cards: warm paper shell, single-tap pick body, top-right 44px info trigger. */
+/* The roster presents portraits at a glance. Ability text lives in the inspector. */
 @layer tokens, base, components, views, responsive;
 @layer components {
   body:has(.character-grid) { background: var(--paper); }
   .avatar.sw-avatar, .avatar.fan-avatar { border-radius: 0; clip-path: none; background: transparent; }
 
   .portrait-scene { position: relative; display: block; isolation: isolate; width: 100%; aspect-ratio: 1; color: var(--portrait-accent); }
-  .portrait-scene > .avatar { position: absolute; width: 88%; height: 88%; left: 6%; top: 5%; transition: transform var(--duration-3) cubic-bezier(.2,.7,.3,1); }
+  .portrait-scene > .avatar { position: absolute; width: 94%; height: 94%; left: 3%; top: 3%; transition: transform var(--duration-3) cubic-bezier(.2,.7,.3,1); }
 
-  .character-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
-  .character-card { isolation: isolate; position: relative; display: flex; flex-direction: column; min-width: 0; padding: 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-tactile); overflow: hidden; transition: transform var(--duration-2) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-2) cubic-bezier(.2,.7,.3,1), border-color var(--duration-2) cubic-bezier(.2,.7,.3,1); }
+  .character-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .practice-pool { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .character-card { isolation: isolate; position: relative; min-width: 0; border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-tactile); transition: transform var(--duration-2) cubic-bezier(.2,.7,.3,1), box-shadow var(--duration-2) cubic-bezier(.2,.7,.3,1), border-color var(--duration-2) cubic-bezier(.2,.7,.3,1); }
   .character-card.selected { border-color: var(--brand-blue); outline: 2px solid var(--brand-blue); outline-offset: 2px; box-shadow: var(--shadow-hard); }
-  .character-card.used { opacity: .72; }
-  .character-card.used .portrait-scene { filter: grayscale(.7); }
+  .character-card.is-inspected:not(.selected) { background: var(--ui-control-hover); }
+  .character-card.used { opacity: .55; }
+  .character-card.used .portrait-scene { filter: grayscale(.85); }
 
-  .character-card .character-card-main { display: flex; flex-direction: column; flex: 1; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; text-align: left; font: inherit; }
-  .character-card .character-card-main:disabled { opacity: 1; cursor: default; }
+  .character-card .character-card-main { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; cursor: pointer; }
+  .character-card .character-card-main:disabled { pointer-events: none; }
+  .character-card:has(.character-card-main:disabled) { cursor: pointer; }
 
-  .character-card .character-stage {
-    display: flex; flex-direction: column; justify-content: flex-start; position: relative; width: 100%; height: auto; padding: 8px 12px;
-    border: 1.5px solid color-mix(in srgb, var(--ui-text) 28%, transparent); border-radius: var(--radius-md);
+  .character-stage, .spotlight-stage {
+    position: relative; aspect-ratio: 1; padding: 4px;
     background-color: var(--portrait-paper); background-image: radial-gradient(color-mix(in srgb, var(--ui-text) 6%, transparent) 1px, transparent 1px); background-size: 10px 10px;
-    overflow: hidden; color: var(--portrait-accent);
   }
-  .character-stage .portrait-scene { width: 100%; max-width: 248px; margin: 0 auto; }
-
-  .card-print-line { position: relative; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; padding-right: calc(var(--ui-touch-size) + 4px); white-space: normal; overflow-wrap: anywhere; }
+  .character-stage { border-radius: var(--radius-md) var(--radius-md) 0 0; pointer-events: none; }
+  .card-print-line { position: absolute; top: 4px; left: 4px; right: 32px; z-index: var(--z-base); pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; white-space: normal; overflow-wrap: anywhere; }
   .card-print-line>span { min-width: 0; }
   .card-number-badge { display: inline-flex; align-items: center; padding: 0 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); font-family: var(--font-display); font-size: 12px; line-height: 1.5; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 
-  /* Single top-right 44x44 info button for full details & rulings */
   .character-card .character-card-info {
-    position: absolute; top: 12px; right: 12px; z-index: var(--z-sticky);
-    display: grid; place-items: center; width: var(--ui-touch-size); height: var(--ui-touch-size);
-    min-width: var(--ui-touch-size); min-height: var(--ui-touch-size); padding: 8px;
-    border: 2px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-1);
+    position: absolute; top: 4px; right: 4px; z-index: var(--z-sticky);
+    display: grid; place-items: center; width: 24px; height: 24px;
+    min-width: 24px; min-height: 24px; padding: 0;
+    border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-1); pointer-events: auto; cursor: pointer;
   }
+  .character-card .character-card-info::after { content: ''; position: absolute; inset: -8px; }
   .character-card .character-card-info:active { transform: translate(2px, 2px); box-shadow: none; }
 
-  .character-card .character-copy { display: flex; flex-direction: column; flex: 1; width: 100%; min-width: 0; padding: 12px 8px 8px; background: var(--paper); }
-  .character-copy h3 { font-family: var(--font-display); font-size: 22px; line-height: 1.25; font-weight: 400; letter-spacing: 0.02em; color: var(--ui-text); overflow-wrap: anywhere; }
-  .character-card .english-name { margin: 4px 0 8px; font-family: var(--ui-font); font-size: 12px; line-height: 1.4; font-weight: 600; color: var(--ui-text-muted); overflow-wrap: anywhere; }
-  .card-meta-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  .character-copy .edition-badge { align-self: flex-start; max-width: 100%; margin: 0; padding: 4px 8px; background: var(--ui-control); color: var(--ui-text); border: 1px solid var(--ui-border); border-radius: var(--radius-sm); font-size: 12px; line-height: 1.4; font-weight: 600; white-space: normal; }
-  .card-timing-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-  .card-timing-chip { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--ui-control-border); border-radius: var(--radius-pill); background: var(--ui-control-hover); color: var(--ui-text); font-size: 12px; font-weight: 700; line-height: 1.2; }
-  .character-copy .ability-text { min-height: 0; margin-top: 8px; color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+  .character-copy { min-width: 0; padding: 4px 8px; text-align: center; }
+  .character-copy h3 { font-family: var(--font-display); font-size: 16px; font-weight: 400; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .character-pick-bar { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--ui-touch-size); margin-top: auto; padding: 8px 12px; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--ui-text); color: var(--paper); font-size: 14px; font-weight: 800; }
-  .character-pick-bar.is-selected { background: var(--brand-yellow); color: var(--ui-text); }
-  .character-pick-bar.is-disabled { background: var(--ui-control); border-color: var(--ui-border); color: var(--ui-text-muted); }
-
-  .character-card .selected-tick { position: absolute; bottom: 8px; right: 8px; z-index: var(--z-sticky); display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--paper); border-radius: 50%; background: var(--brand-blue); color: var(--paper); box-shadow: var(--shadow-1); font-size: 14px; font-weight: 800; }
-  .character-card .used-label { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: var(--z-sticky); padding: 4px 8px; border: 1.5px solid var(--paper); border-radius: var(--radius-sm); background: var(--ui-text); color: var(--paper); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .character-card .selected-tick { position: absolute; bottom: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--paper); border-radius: 50%; background: var(--brand-blue); color: var(--paper); box-shadow: var(--shadow-1); font-size: 14px; font-weight: 800; }
+  .selected-order-badge { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 0 8px; border: 2px solid var(--ui-text); border-radius: var(--radius-pill); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  :is(.selected-order-badge, .duo-slot-number, .spotlight-chip).is-slot-1 { background: var(--brand-blue); color: var(--paper); }
+  :is(.selected-order-badge, .duo-slot-number, .spotlight-chip).is-slot-2 { background: var(--brand-yellow); color: var(--ui-text); }
+  .character-card .used-label { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 0 8px; border: 1.5px solid var(--paper); border-radius: var(--radius-sm); background: var(--ui-text); color: var(--paper); font-size: 12px; font-weight: 800; white-space: nowrap; }
   .character-card button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; z-index: var(--z-dock); }
   .character-detail .identity-name { font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--ui-text); }
   .duo-selection .character-card, .duo-selection .character-card button { scroll-margin-bottom: calc(190px + var(--selection-action-bottom)); }
 
+  .selection-inspector { display: grid; gap: 12px; min-width: 0; padding: 12px; border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-tactile); }
+  .spotlight-stage { width: 144px; height: 144px; justify-self: center; border: 2px solid var(--ui-text); border-radius: var(--radius-md); }
+  .spotlight-copy { min-width: 0; display: grid; align-content: start; gap: 8px; }
+  .spotlight-heading { display: flex; justify-content: space-between; align-items: start; gap: 4px; }
+  .spotlight-identity { min-width: 0; line-height: 1.25; }
+  .spotlight-identity h2 { font-family: var(--font-display); font-size: 22px; font-weight: 400; overflow-wrap: anywhere; }
+  .spotlight-identity span { display: block; color: var(--ui-text-muted); font-size: 12px; overflow-wrap: anywhere; }
+  .spotlight-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+  .spotlight-chip, .spotlight-meta .edition-badge { padding: 0 4px; font-size: 12px; font-weight: 700; line-height: 1.25; }
+  .spotlight-chip { border: 1px solid var(--ui-control-border); border-radius: var(--radius-pill); background: var(--ui-control-hover); color: var(--ui-text); }
+  .spotlight-chip.is-selected:not(.is-slot-2) { background: var(--brand-blue); color: var(--paper); }
+  .spotlight-ability { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+  .spotlight-controls { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+  .spotlight-step { display: inline-grid; place-items: center; width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--paper); color: var(--ui-text); font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .spotlight-step:hover { background: var(--ui-control-hover); }
+  .spotlight-ruling { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--ui-control); color: var(--ui-text); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .spotlight-ruling:hover { background: var(--ui-control-hover); }
+
   @media (hover: hover) {
     .character-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hard); }
     .character-card.selected:hover { border-color: var(--brand-blue); box-shadow: var(--shadow-hard); }
-    .character-card .character-card-main:hover:not(:disabled) .avatar { transform: translateY(-3px) rotate(-2deg); }
+    .character-card:hover .portrait-scene > .avatar { transform: translateY(-3px) rotate(-2deg); }
     .character-card .character-card-info:hover { background: var(--ui-control-hover); }
   }
-  @media (prefers-reduced-motion: reduce) { .character-card:hover, .character-card .character-card-main:hover .avatar { transform: none; } }
-  html[data-motion="reduce"] .character-card:hover, html[data-motion="reduce"] .character-card .character-card-main:hover .avatar { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .character-card:hover, .character-card:hover .portrait-scene > .avatar { transform: none; } }
+  html[data-motion="reduce"] .character-card:hover, html[data-motion="reduce"] .character-card:hover .portrait-scene > .avatar { transform: none; }
 }
 
 @layer responsive {
+  @media (width > 1024px) and (min-height: 601px) {
+    /* Leave room for three card rows, their labels and the stage controls. */
+    .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) {
+      --selection-portrait-height: max(88px, calc((100dvh - 224px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 3));
+    }
+    .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) .character-stage { max-height: var(--selection-portrait-height); display: grid; place-items: center; }
+    .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) .portrait-scene { max-width: calc(var(--selection-portrait-height) - 8px); }
+  }
   @media (max-width: 1024px) {
-    .character-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .character-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .selection-inspector { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   }
   @media (max-width: 640px) {
-    .character-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .character-card { padding: 4px; }
-    .character-card .character-stage { padding: 8px; }
-    .character-stage .portrait-scene { margin: 4px auto 0; }
-    .character-card .character-card-info { top: 8px; right: 8px; }
-    .character-card .character-copy { padding: 8px 4px 4px; }
-    .character-copy .ability-text { font-size: 12px; line-height: 1.65; }
-    .character-pick-bar { font-size: 12px; padding: 8px; }
-    .character-card .selected-tick { bottom: 6px; right: 6px; width: 24px; height: 24px; }
+    .selection-workspace:not(.is-practice) .character-grid:not(.is-horizontal-roster) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
+    .character-copy { padding: 4px; }
+    .character-copy h3 { font-size: 12px; }
+    .card-number-badge, .selected-order-badge > span { display: none; }
+    .character-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+    .character-grid.is-horizontal-roster { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 84px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+    .character-grid.is-horizontal-roster > .character-card { scroll-snap-align: start; }
+    .selection-inspector { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 8px; gap: 8px; max-height: 192px; grid-template-rows: minmax(0, 1fr); }
+    .spotlight-stage { width: 84px; height: 84px; }
+    .spotlight-copy { gap: 4px; min-height: 0; align-self: stretch; grid-template-rows: auto auto minmax(0, auto); }
+    .spotlight-identity h2 { font-size: 16px; }
+    .spotlight-ability { max-height: 112px; padding-bottom: 4px; overflow-y: auto; font-size: 14px; line-height: 1.5; }
+  }
+  @media (max-width: 640px) and (orientation: portrait) {
+    .selection-workspace:not(.is-practice) .selection-inspector { max-height: 248px; }
+    .selection-workspace:not(.is-practice) .spotlight-ability { max-height: 168px; }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .selection-workspace:not(.is-practice) .character-grid:not(.is-horizontal-roster) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .selection-workspace:not(.is-practice) .character-grid { --selection-portrait-height: max(60px, calc((100dvh - 172px) / 2)); }
+    .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) { --selection-portrait-height: max(44px, calc((100dvh - 232px) / 3)); }
+    .selection-workspace:not(.is-practice) .character-grid .character-stage { max-height: var(--selection-portrait-height); display: grid; place-items: center; }
+    .selection-workspace:not(.is-practice) .character-grid .portrait-scene { max-width: calc(var(--selection-portrait-height) - 8px); }
+    .selection-workspace:not(.is-practice) .spotlight-stage { width: 64px; height: 64px; }
+    .selection-workspace:not(.is-practice) .selection-inspector { max-height: 176px; }
+    .selection-workspace:not(.is-practice) .selection-side:has(.sticky-action) .selection-inspector {
+      max-height: min(176px, max(112px, calc(100dvh - var(--selection-short-clearance) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
+    }
+    .selection-workspace:not(.is-practice) { --selection-short-clearance: 164px; }
+    .selection-workspace.duo-selection { --selection-short-clearance: 200px; }
   }
 }

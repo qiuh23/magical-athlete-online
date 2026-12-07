@@ -10,6 +10,38 @@ async function fits(page:Page,locator?:Locator) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   if(locator) await expect.poll(()=>locator.evaluate(n=>{const r=n.getBoundingClientRect();return r.width>=40&&r.height>=40&&r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
 }
+async function fitsCompactButton(button:Locator) {
+  // The 38px circle has a larger ::after hit area. Check the actual 40px touch area.
+  await expect(button).toBeEnabled();
+  await expect.poll(()=>button.evaluate(node=>{
+    const {left,top,width,height}=node.getBoundingClientRect();
+    const x=left+width/2,y=top+height/2,halfSide=20;
+    if(x-halfSide<0||x+halfSide>innerWidth+1||y-halfSide<0||y+halfSide>innerHeight+1)return false;
+    const hits=(dx:number,dy:number)=>node.contains(document.elementFromPoint(x+dx,y+dy));
+    const edge=halfSide-.5;
+    return hits(0,0)&&[-edge,edge].every(dx=>[-edge,edge].every(dy=>hits(dx,dy)));
+  })).toBe(true);
+}
+async function enteredRoomCode(page:Page) {
+  const path=/^\/room\/([CA]-[A-Z2-9]{6})$/;
+  await expect(page).toHaveURL(url=>path.test(url.pathname));
+  const parsed=parseRoomCode(path.exec(new URL(page.url()).pathname)?.[1]??'');
+  if(!parsed)throw Error(`无法解析房间链接 ${page.url()}`);
+  return parsed.code;
+}
+async function startPractice(page:Page) {
+  await page.getByRole('button',{name:'单人练习',exact:true}).click();
+  await page.getByRole('dialog',{name:'单人练习',exact:true}).getByRole('button',{name:'开始游戏',exact:true}).click();
+  await expect(page.locator('.practice-pool')).toBeVisible();
+  await expect(page.getByRole('img',{name:'已连接',exact:true})).toBeVisible();
+}
+async function openMenuSection(page:Page,title:'房间菜单'|'比赛菜单',section:'房间与更多'|'画面与声音') {
+  await page.getByTestId(title==='比赛菜单'?'presentation-settings':'selection-menu-toggle').tap();
+  const menu=page.getByRole('complementary',{name:title,exact:true});
+  const summary=menu.locator('summary').filter({hasText:section});
+  await summary.tap();
+  return {menu,control:summary.locator('..').locator('[data-landscape-control]')};
+}
 test.beforeEach(async({page})=>{
   await mockDirection(page);
   await page.addInitScript(()=>{localStorage.setItem('magical-athlete:low-quality','true');localStorage.setItem('magical-athlete:reduced-motion','true');localStorage.setItem('magical-athlete:muted','true');localStorage.setItem('magical-athlete:animation-speed','4');});
@@ -17,27 +49,50 @@ test.beforeEach(async({page})=>{
 
 test('建房草稿和可见玩法在连续旋转后保留，创建只提交一次',async({page,application},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');await page.getByRole('tab',{name:'创建房间',exact:true}).click();
-  await page.getByLabel('你的昵称').fill('旋转后仍是我');await page.getByLabel('房间人数上限').selectOption('2');
-  await page.getByLabel('每次操作时限').selectOption('60');await page.getByLabel('房间可见性').selectOption('private');
-  await page.getByRole('checkbox',{name:'Extra Mile',exact:true}).check();
-  await landscapeCycle(page,page.locator('[data-landscape-control]').first());
+  await page.goto('/');
+  const create=page.getByRole('button',{name:'创建房间',exact:true});
+  const form=page.getByRole('dialog',{name:'创建房间',exact:true});
+  const nickname=form.getByLabel('昵称',{exact:true});
+  const players=form.getByLabel('房间人数上限');
+  const timeout=form.getByLabel('每次操作时限');
+  const visibility=form.getByLabel('房间可见性');
+  const advanced=form.getByTestId('config-advanced');
+  const extraMile=form.getByRole('checkbox',{name:'Extra Mile',exact:true});
+  await create.click();
+  await nickname.fill('旋转后仍是我');await players.selectOption('2');
+  await timeout.selectOption('60');await visibility.selectOption('private');
+  await advanced.locator('summary').click();await extraMile.check();
+  // Orientation lives in a separate modal. Reopen the saved draft, then rotate with the form on screen.
+  await form.getByRole('button',{name:'关闭',exact:true}).click();
+  await page.getByRole('button',{name:'设置',exact:true}).click();
+  const settings=page.getByRole('dialog',{name:'设置',exact:true});
+  await landscapeCycle(page,settings.locator('[data-landscape-control]'));
+  await settings.getByRole('button',{name:'关闭',exact:true}).click();
+  await create.click();await advanced.locator('summary').click();
   for(const [width,height] of sizes){
     await page.setViewportSize({width:width!,height:height!});await settle(page);
-    await expect(page.getByLabel('你的昵称')).toHaveValue('旋转后仍是我');await expect(page.locator('.pack-settings')).toBeVisible();
-    await expect(page.getByRole('checkbox',{name:'Extra Mile',exact:true})).toBeChecked();await fits(page);
+    await expect(nickname).toHaveValue('旋转后仍是我');await expect(players).toHaveValue('2');
+    await expect(timeout).toHaveValue('60');await expect(visibility).toHaveValue('private');
+    await expect(advanced).toHaveAttribute('open','');await expect(form.locator('.pack-settings')).toBeVisible();
+    await expect(extraMile).toBeChecked();await fits(page);
   }
-  await expect(page.locator('.pack-option').filter({has:page.getByRole('checkbox',{name:'Extra Mile',exact:true})})).toContainText('非官方');
+  await expect(form.locator('.pack-option').filter({has:page.getByRole('checkbox',{name:'Extra Mile',exact:true})})).toContainText('非官方');
   await page.setViewportSize({width:390,height:844});
-  await page.locator('.setup-heading h2').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('compact-setup.png')});
+  await extraMile.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('compact-setup.png')});
   let creates=0;page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname==='/api/rooms')creates++;});
-  const button=page.getByRole('button',{name:'创建房间，召集朋友',exact:true});await button.click();
-  await expect(page.locator('.connection.is-online')).toBeVisible();const code=parseRoomCode(page.url().split('/').at(-1)!)!.code;
+  await form.getByRole('button',{name:'创建房间',exact:true}).click();
+  await expect(page.locator('.room-bar .connection.is-online')).toBeVisible();const code=await enteredRoomCode(page);
   const room=application.rooms.get(code);expect(room.game.config?.visibility).toBe('private');expect(room.game.config?.characterPacks['extra-mile']).toBe(true);
+  expect(room.maxPlayers).toBe(2);expect(room.timeoutSeconds).toBe(60);
   const version=room.version,connections=[...application.io.sockets.sockets.values()].filter(s=>s.data.identity?.roomCode===code).map(s=>s.id);
-  await page.getByRole('button',{name:'房间聊天',exact:true}).click();await page.locator('#room-chat-input').fill('未发送的聊天草稿');
+  const openChat=page.getByRole('button',{name:'房间聊天',exact:true});
+  await openChat.click();await page.locator('#room-chat-input').fill('未发送的聊天草稿');
+  await page.getByRole('button',{name:'收起聊天',exact:true}).click();
   await page.locator('.room-config-panel>summary').click();
-  await landscapeCycle(page,page.locator('[data-landscape-control]').first());
+  const roomDetails=page.locator('.room-details');
+  await roomDetails.locator('summary').click();
+  await landscapeCycle(page,roomDetails.locator('[data-landscape-control]'));
+  await openChat.click();
   for(const [width,height] of sizes.slice(0,9)){await page.setViewportSize({width:width!,height:height!});await settle(page);await fits(page);await expect(page.locator('#room-chat-input')).toHaveValue('未发送的聊天草稿');await expect(page.locator('.room-config-panel')).toHaveAttribute('open','');}
   expect(creates).toBe(1);expect(application.rooms.get(code).version).toBe(version);
   expect([...application.io.sockets.sockets.values()].filter(s=>s.data.identity?.roomCode===code).map(s=>s.id)).toEqual(connections);expect(errors).toEqual([]);
@@ -45,10 +100,11 @@ test('建房草稿和可见玩法在连续旋转后保留，创建只提交一�
 
 test('练习完整选角流程保留选牌与弹窗；比赛横竖屏、聊天和技能可操作',async({page,application},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');await page.getByRole('button',{name:'单人练习',exact:true}).click();await page.getByRole('button',{name:'开始游戏',exact:true}).click();
-  await expect(page.locator('.practice-pool')).toBeVisible();const code=parseRoomCode(page.url().split('/').at(-1)!)!.code;
+  await page.goto('/');await startPractice(page);const code=await enteredRoomCode(page);
   for(const id of ['alchemist','legs','banana','genius'])await page.locator(`[data-character-id="${id}"] .character-pick`).click();
-  await landscapeCycle(page,page.locator('[data-landscape-control]').first());
+  const selectionMenu=await openMenuSection(page,'房间菜单','房间与更多');
+  await landscapeCycle(page,selectionMenu.control);
+  await selectionMenu.menu.getByRole('button',{name:'关闭房间菜单',exact:true}).tap();
   await page.setViewportSize({width:844,height:390});await page.setViewportSize({width:390,height:844});await expect(page.locator('.practice-pool .character-pick[aria-pressed="true"]')).toHaveCount(4);
   await page.getByRole('button',{name:'确认练习阵容',exact:true}).click();await page.locator('[data-character-id="alchemist"] .character-pick').click();
   await page.locator('[data-character-id="alchemist"] .detail-button').click();
@@ -71,20 +127,31 @@ test('练习完整选角流程保留选牌与弹窗；比赛横竖屏、聊天�
   }
   expect(application.rooms.get(code).game.pending?.id).toBe(pending);expect(application.rooms.get(code).version).toBe(version);
   await page.getByRole('button',{name:'收起聊天',exact:true}).click();
-  await page.getByRole('button',{name:'比赛菜单',exact:true}).click();
-  const scores=page.getByRole('dialog',{name:'比赛菜单',exact:true}).locator('details').filter({has:page.locator('summary').filter({hasText:'累计积分'})});
-  await scores.locator('summary').tap();
-  await landscapeCycle(page,page.locator('[data-landscape-control]').last());
+  const raceMenu=await openMenuSection(page,'比赛菜单','画面与声音');
+  const direction=raceMenu.control.locator('[data-screen-direction]');
+  await direction.tap();await expect(direction).toHaveAttribute('aria-pressed','true');
+  await raceMenu.menu.locator('.race-menu-shortcuts').getByRole('button',{name:'累计积分',exact:true}).tap();
+  const scores=page.getByRole('dialog',{name:'累计积分',exact:true});
+  await expect(scores).toBeVisible();
+  await page.setViewportSize({width:844,height:390});
+  await expect(scores.getByRole('heading',{name:'积分榜',exact:true})).toBeVisible();await fits(page);
+  await page.evaluate(()=>(window as any).__direction.leave());
+  await page.setViewportSize({width:390,height:844});
   await expect(scores).toHaveAttribute('open','');
+  await expect(scores.getByRole('heading',{name:'积分榜',exact:true})).toBeVisible();await fits(page);
   await expect(page.locator('dialog.screen-direction')).toHaveCount(0);
-  await expect(page.getByRole('dialog',{name:'比赛菜单',exact:true})).toBeVisible();await page.getByRole('button',{name:'关闭',exact:true}).click();
+  await scores.getByRole('button',{name:'关闭',exact:true}).click();
   await page.locator('.floating-choice .choice-options button').first().click();await expect(page.locator('.floating-choice')).toHaveCount(0);expect(errors).toEqual([]);
 });
 
-test('安全区与键盘视觉视口收缩后聊天草稿和发送按钮仍可用',async({page,application},info)=>{
+test('安全区与键盘视觉视口收缩后聊天草稿和发送按钮仍可用',async({page},info)=>{
   await page.route(/\/assets\/.*\.css$/,async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replaceAll('env(safe-area-inset-left)','44px').replaceAll('env(safe-area-inset-right)','44px').replaceAll('env(safe-area-inset-bottom)','21px')});});
   await page.addInitScript(()=>{const viewport=new EventTarget() as EventTarget&{height:number;offsetTop:number};Object.assign(viewport,{height:844,offsetTop:0});Object.defineProperty(window,'visualViewport',{configurable:true,value:viewport});(window as any).__keyboard=(height:number)=>{viewport.height=height;viewport.dispatchEvent(new Event('resize'));};});
-  await page.goto('/');await page.locator('[data-screen-direction]').tap();await page.getByRole('button',{name:'单人练习',exact:true}).click();await page.getByRole('button',{name:'开始游戏',exact:true}).click();await expect(page.locator('.practice-pool')).toBeVisible();
+  await page.goto('/');await page.getByRole('button',{name:'设置',exact:true}).tap();
+  const settings=page.getByRole('dialog',{name:'设置',exact:true});
+  await settings.locator('[data-screen-direction]').tap();
+  await settings.getByRole('button',{name:'关闭',exact:true}).tap();
+  await startPractice(page);
   for(const id of ['legs','alchemist','banana','genius'])await page.locator(`[data-character-id="${id}"] .character-pick`).click();
   await page.getByRole('button',{name:'确认练习阵容',exact:true}).click();await page.locator('[data-character-id="legs"] .character-pick').click();
   await page.getByRole('button',{name:'锁定上场角色',exact:true}).click();await expect(page.getByTestId('board-3d')).toBeVisible();
@@ -109,10 +176,13 @@ test('八人比赛横竖屏保留 HUD、镜头与操作，成绩面板可滚动�
   const publish=()=>{room.version=Math.max(room.version,application.rooms.get(code).version)+1;application.rooms.rooms.set(code,room);application.store.save(room);for(const socket of application.io.sockets.sockets.values())if(socket.data.identity?.roomCode===code)socket.emit('snapshot',application.rooms.view(room,socket.data.identity.playerId));};
   publish();await page.addInitScript(identity=>localStorage.setItem(`magical-athlete:identity:${identity.roomCode}`,JSON.stringify(identity)),made.identity);
   await page.goto(`/room/${code}`);await expect(page.getByTestId('board-3d')).toBeVisible();
-  await page.getByRole('button',{name:'比赛菜单',exact:true}).tap();await page.locator('[data-screen-direction]').last().tap();await page.getByRole('button',{name:'关闭',exact:true}).tap();
+  const raceMenu=await openMenuSection(page,'比赛菜单','画面与声音');
+  await raceMenu.control.locator('[data-screen-direction]').tap();
+  await raceMenu.menu.getByRole('button',{name:'关闭比赛菜单',exact:true}).tap();
   for(const [width,height] of sizes.slice(0,11)){
-    await page.setViewportSize({width:width!,height:height!});await settle(page);await fits(page,page.getByRole('button',{name:'比赛菜单',exact:true}));
-    await fits(page,page.getByTestId('roll-button'));await fits(page,page.locator('.scene-camera-modes button').first());
+    await page.setViewportSize({width:width!,height:height!});await settle(page);
+    await fits(page,page.getByTestId('roll-button'));
+    await fitsCompactButton(page.getByTestId('presentation-settings'));await fitsCompactButton(page.getByTestId('camera-quick-btn'));
     if(width===568)await page.screenshot({path:info.outputPath('eight-racers-landscape.png')});
   }
   // Finish two racers through the engine, then exercise the retained result UI.

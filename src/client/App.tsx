@@ -124,6 +124,8 @@ function ProjectLinks({ settings = false }: { settings?: boolean }) {
 
 type EntryConnection = 'checking' | 'ready' | 'error';
 type RacePanel = 'menu' | 'scores' | 'log' | 'track';
+type RenderSelectionBar = (props: { label: string; yourTurn?: boolean; deadline?: RoomView['deadline']; status?: ReactNode; filterToggle?: ReactNode; filters?: ReactNode }) => ReactNode;
+type SelectionPhaseProps = { room: RoomView; busy: boolean; act: (action: GameAction) => void; onDetail: ShowCharacter; renderBar: RenderSelectionBar };
 const INITIAL_BOARD_HUD: BoardHudState = { cameraMode: 'self', manualCamera: false, cameraUnavailable: true, assetIssue: null };
 
 export function App() {
@@ -137,6 +139,8 @@ export function App() {
   const [modalCount, setModalCount] = useState(0);
   const countModal = useCallback((delta: number) => setModalCount(count => count + delta), []);
   const [racePanel, setRacePanel] = useState<RacePanel>();
+  const [selectionMenuOpen, setSelectionMenuOpen] = useState(false);
+  const [selectionModal, setSelectionModal] = useState<'scores' | 'log'>();
   const [eventLogFocus, setEventLogFocus] = useState<EventLogFocusFilter | null>(null);
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState === 'visible');
   useEffect(() => {
@@ -159,7 +163,7 @@ export function App() {
   const [unreadLogs, setUnreadLogs] = useState(0);
   const unreadLogTracker = useMemo(createUnreadLogTracker, [identity]);
   const logOpen = useRef(false);
-  useLayoutEffect(() => { logOpen.current = racePanel === 'log'; }, [racePanel]);
+  useLayoutEffect(() => { logOpen.current = racePanel === 'log' || selectionModal === 'log'; }, [racePanel, selectionModal]);
   // Silence the actionable turn contained in the first authoritative snapshot.
   const [turnBaseline, setTurnBaseline] = useState<RoomView | null>(null);
   const cueState = useRef<{ baseline: RoomView | null; key: string | null }>({ baseline: null, key: null });
@@ -330,9 +334,15 @@ export function App() {
   const spectator = room?.role === 'spectator';
   const externalCode = room ? formatRoomCode(room.code,identity?.backendId??room.backendId??'cloudflare') : code;
   const invite = room ? roomEntryUrl(getBackend(identity?.backendId??room.backendId??'cloudflare'),room.code,room.role==='spectator') : '';
-  const visiblePhase = visibleRoom?.phase ?? room?.phase;
+  const showingRoom = visibleRoom ?? room;
+  const visiblePhase = showingRoom?.phase;
   const immersive = !closed && !!room && !!visiblePhase && ['race', 'results', 'finished'].includes(visiblePhase);
+  const isSelecting = !!room && !closed && !kicked && (visiblePhase === 'draft' || visiblePhase === 'selection');
   useLayoutEffect(() => { if (!immersive) setRacePanel(undefined); }, [immersive]);
+  useLayoutEffect(() => {
+    setSelectionMenuOpen(false);
+    setSelectionModal(undefined);
+  }, [isSelecting, visiblePhase, externalCode]);
   const homePage = !identity && !closed;
   const latestEventId = (room?.presentationEvents ?? room?.logs)?.at(-1)?.id ?? 0;
   const sameStage = !!room && visibleRoom?.phase === room.phase && visibleRoom?.round === room.round
@@ -362,7 +372,7 @@ export function App() {
   }, [muted, online, turnBaseline, turnKey]);
   const hudSafeArea = useRaceHudGeometry(immersive, room?.round);
   useEffect(() => { document.documentElement.dataset.matchPaused = String(!!room?.pause); return () => { delete document.documentElement.dataset.matchPaused; }; }, [!!room?.pause]);
-  useEffect(() => { document.documentElement.dataset.view = immersive ? 'race' : 'page'; return () => { delete document.documentElement.dataset.view; }; }, [immersive]);
+  useLayoutEffect(() => { document.documentElement.dataset.view = immersive ? 'race' : isSelecting ? 'selection' : 'page'; return () => { delete document.documentElement.dataset.view; }; }, [immersive, isSelecting]);
   const lobbyURL = gameLobbyURL(identity?.backendId ?? room?.backendId ?? entryBackend);
   const currentServer = identity?.backendId ?? room?.backendId ?? entryBackend ?? currentBackendId();
   const requestLobby = () => { if (!busyRef.current && !readPendingCreation()) setLobbyNavigation('return'); };
@@ -375,8 +385,39 @@ export function App() {
     act={act}
   />;
   const editionStatus = homePage ? entryConnection : online ? 'ready' : connection === 'connecting' ? 'checking' : 'error';
+  const hostName = room?.players.find(player => player.id === room.authorityId)?.name ?? '创建者';
+  const authorityText = room?.authorityId === room?.selfId ? '请保持负责计算的原浏览器标签页打开。对局存档保存在这个浏览器中。' : '计算房主页面在线时对局继续；关闭后等待其用原浏览器返回。';
+  const authorityNotice = !immersive && !isSelecting && room?.hosting === 'browser' && <div className="authority-notice"><strong>计算房主：{hostName}</strong><span>{authorityText}</span></div>;
+  const sessionNote = !immersive && room && <div className={`room-session-note ${spectator ? 'is-spectating' : ''}`}>{spectator && <strong>你正在观战 · 可查看公开赛况，不参与选人和操作</strong>}<span aria-label={`${room.spectators?.filter(spectator => spectator.connected).length ?? 0} 人观战`}><Icon kind="eye" size={18} />{room.spectators?.filter(spectator => spectator.connected).length ?? 0}{!!room.expiresAt && room.expiresAt !== Number.MAX_SAFE_INTEGER && <> · <RoomLifetime expiresAt={room.expiresAt} mode={room.mode} /></>}</span></div>;
+  const stageHeading = !immersive && !isSelecting && room && <div className="stage-heading"><div>
+    <p className="stage-kicker">{room.phase === 'lobby' ? '候场' : `第 ${Math.max(1, room.round)} / ${matchRaceCount(room)} 场 · ${TRACKS[room.track].name}`}</p>
+    <h1>{phaseLabels[visibleRoom?.phase ?? room.phase]}</h1>
+  </div><span className="mode-tag">{room.mode === 'practice' ? '单人练习' : room.mode === 'ai' ? '人机对战' : multiplayerModeLabel(room)}</span></div>;
+  const selectionStageLabel = showingRoom && (visiblePhase === 'draft'
+    ? showingRoom.mode === 'practice' ? '单人练习' : `第 ${(showingRoom.draft?.batch ?? 0) + 1} 次选秀`
+    : `第 ${Math.max(1, showingRoom.round)}/${matchRaceCount(showingRoom)} 场 · ${TRACKS[showingRoom.track].name}`);
+  const closeSelectionMenu = () => { setSelectionMenuOpen(false); setSelectionModal(undefined); };
+  const connectionLabel = online ? '已连接' : connection === 'connecting' ? '连接中' : '重连中';
+  const renderSelectionBar: RenderSelectionBar = ({ label, yourTurn, deadline, status, filterToggle, filters }) => <>
+    <div className="selection-stage-bar">
+      <LobbyReturnChip inRoom compact href={lobbyURL} disabled={busy || !!readPendingCreation()} onConfirmRequest={requestLobby} />
+      <div className={`selection-turn-pill${yourTurn ? ' your-turn' : ''}`}>
+        <span title={label}>{label}</span>{deadline != null && <Countdown deadline={deadline} />}
+      </div>
+      <div className="selection-stage-status">{status}</div>
+      <div className="selection-stage-tools">
+        <span className={`connection ${online ? 'is-online' : ''}`} role="img" aria-label={connectionLabel} title={online ? '已连接' : '重连中'}><i /></span>
+        {filterToggle}
+        <button type="button" className="race-menu-toggle selection-menu-toggle" data-testid="selection-menu-toggle" aria-label="房间菜单" title="房间菜单"
+          aria-expanded={selectionMenuOpen} aria-controls="presentation-settings-panel" onClick={() => selectionMenuOpen ? closeSelectionMenu() : setSelectionMenuOpen(true)}><Icon kind="menu" size={18} /></button>
+      </div>
+      {filters && <div className="selection-filter-popover">{filters}</div>}
+    </div>
+    {spectator && sessionNote}
+    {voting && renderContinuation()}
+  </>;
   return <ModalCount.Provider value={countModal}><PublicEventConnection value={socket.current}>
-    {!immersive && <header className="site-header">
+    {!immersive && !isSelecting && <header className="site-header">
       <div className="site-header-start">
         <LobbyReturnChip href={lobbyURL} inRoom={!!identity && !closed} disabled={busy || entryBusy || !!readPendingCreation()} onConfirmRequest={requestLobby} />
         <span className="wordmark"><span className="logo-dice"><Icon kind="dice" size={28} /></span><span>胡闹运动会</span></span>
@@ -389,18 +430,20 @@ export function App() {
       </nav>
     </header>}
     {kicked ? <main className="restore-screen" data-testid="room-kicked"><h1>你已被房主踢出房间</h1><p>原席位和准备状态已清除，原身份不能继续操作或重连占位。<br />可返回首页重新加入房间。</p><Button onClick={home}>返回首页</Button></main> : closed ? <main className="restore-screen room-closed" data-room-closed="true"><div className="large-dice"><Icon kind="flag" size={68} /></div><h1>{expired ? '房间已到期' : awayClosed ? '房间已关闭' : '房间已解散'}</h1><p>{expired || awayClosed ? <>房主最后一个有效连接离线后，个人练习保留 10 分钟，人机与普通好友房保留 30 分钟，主动暂停的好友房最多保留 4 小时。<br />返回首页即可创建或加入新的房间。</> : <>此房间已关闭，所有玩家和观战者已退出。<br />此房间不能恢复。</>}</p><Button onClick={home}>返回首页</Button></main> : !identity ? <Home code={code} onBackend={setEntryBackend} onBusy={setEntryBusy} onConnection={setEntryConnection} onEnter={enter} onResume={resume} onHome={home} onDetail={showCharacter} paused={modalCount > 0 || !pageVisible} settingsOpen={homeSettingsOpen} onCloseSettings={() => setHomeSettingsOpen(false)} preferences={{ lowQuality, setLowQuality, reduceMotion, setReduceMotion, muted, setMuted }} /> : !room ? <main className="restore-screen"><div className="large-dice"><Icon kind="dice" size={68} /></div><h1>{connectionError.includes('计算房主网页离线') ? '等待计算房主返回' : '正在回到赛场…'}</h1><p>{connectionError || '正在恢复你的座位与对局进度。'}</p>{connection === 'offline' && <Button secondary onClick={() => socket.current?.connect()}>重新同步</Button>}{connection === 'error' && <><Button onClick={() => socket.current?.connect()}>重新连接</Button><Button secondary onClick={() => { forgetIdentity(code,identity); setIdentity(null); }}>{IS_CN_SITE ? '返回首页' : '重新输入昵称'}</Button></>}<Button secondary disabled={busy} onClick={requestLeave}>退出房间</Button>{error && <p className="form-error" role="alert">{error}</p>}</main> : <>
-      {!immersive && <div className="room-bar"><div className="room-label"><RoomCodeChip code={externalCode} onCopy={copyCode} />{spectator && <span className="spectator-badge">正在观战</span>}<span className={`connection ${online ? 'is-online' : ''}`}><i />{online ? '已连接' : connection === 'connecting' ? '连接中' : '重连中'}</span></div><div className="room-actions"><RoomPauseControl room={room} busy={busy || !online} act={act} compact /><button className="invite-button" onClick={() => void copy(invite, '邀请链接')}><Icon kind="copy" size={17} />邀请朋友</button><button className="leave-room-button" disabled={busy} onClick={requestLeave}>退出房间</button>{!spectator && room.hostId === room.selfId && <button className="end-room-button" disabled={busy || !canCloseRoom} onClick={() => setEndRoom(true)}>解散房间</button>}</div></div>}
+      {!immersive && !isSelecting && <div className="room-bar"><div className="room-label"><RoomCodeChip code={externalCode} onCopy={copyCode} />{spectator && <span className="spectator-badge">正在观战</span>}<span className={`connection ${online ? 'is-online' : ''}`}><i />{connectionLabel}</span></div><div className="room-actions"><RoomPauseControl room={room} busy={busy || !online} act={act} compact /><button className="invite-button" onClick={() => void copy(invite, '邀请链接')}><Icon kind="copy" size={17} />邀请朋友</button><button className="leave-room-button" disabled={busy} onClick={requestLeave}>退出房间</button>{!spectator && room.hostId === room.selfId && <button className="end-room-button" disabled={busy || !canCloseRoom} onClick={() => setEndRoom(true)}>解散房间</button>}</div></div>}
       {!immersive && <RoomPauseNotice room={room} />}
       {!immersive && !online && <div className="connection-banner" role="status">{connectionError || '连接暂时中断，恢复后会自动同步。'}<button onClick={reconnect}>立即重连</button></div>}
       {!immersive && error && !endRoom && <div className="error-banner" role="alert"><span>{error}</span><button onClick={() => setError('')} aria-label="关闭错误提示">×</button></div>}
       <main className={`game-shell phase-${visibleRoom?.phase ?? room.phase}`} data-room-version={room.version} data-room-paused={String(!!room.pause)}>
-        {!immersive && <div className={`room-session-note ${spectator ? 'is-spectating' : ''}`}>{spectator && <strong>你正在观战 · 可查看公开赛况，不参与选人和操作</strong>}<span aria-label={`${room.spectators?.filter(spectator => spectator.connected).length ?? 0} 人观战`}><Icon kind="eye" size={18} />{room.spectators?.filter(spectator => spectator.connected).length ?? 0}{!!room.expiresAt && room.expiresAt !== Number.MAX_SAFE_INTEGER && <> · <RoomLifetime expiresAt={room.expiresAt} mode={room.mode} /></>}</span></div>}
-        {!immersive && room.hosting === 'browser' && <div className="authority-notice"><strong>计算房主：{room.players.find(player => player.id === room.authorityId)?.name ?? '创建者'}</strong><span>{room.authorityId === room.selfId ? '请保持负责计算的原浏览器标签页打开。对局存档保存在这个浏览器中。' : '计算房主页面在线时对局继续；关闭后等待其用原浏览器返回。'}</span></div>}
-        {!immersive && voting && renderContinuation()}
-        {!immersive && <div className="stage-heading"><div><p className="stage-kicker">{room.phase === 'lobby' ? '候场' : room.phase === 'draft' ? `第 ${(room.draft?.batch ?? 0) + 1} 次选秀` : `第 ${Math.max(1, room.round)} / ${matchRaceCount(room)} 场 · ${TRACKS[room.track].name}`}</p><h1>{phaseLabels[visibleRoom?.phase ?? room.phase]}</h1></div><span className="mode-tag">{room.mode === 'practice' ? '单人练习' : room.mode === 'ai' ? '人机对战' : multiplayerModeLabel(room)}</span></div>}
+        {!isSelecting && sessionNote}
+        {authorityNotice}
+        {!immersive && !isSelecting && voting && renderContinuation()}
+        {stageHeading}
         {visiblePhase === 'lobby' ? <Lobby room={room} busy={busy || !online} act={act} copy={copy} copyCode={copyCode} /> : <>
-          {visiblePhase === 'draft' && <Draft room={visibleRoom ?? room} busy={playBusy || !!room.pause} act={act} onDetail={showCharacter} />}
-          {visiblePhase === 'selection' && <Selection room={visibleRoom ?? room} busy={playBusy || !!room.pause} act={act} onDetail={showCharacter} />}
+          {visiblePhase === 'draft' && (room.mode === 'practice'
+            ? <PracticeTeam key={externalCode} room={visibleRoom ?? room} busy={playBusy || !!room.pause} act={act} onDetail={showCharacter} renderBar={renderSelectionBar} />
+            : <Draft room={visibleRoom ?? room} busy={playBusy || !!room.pause} act={act} onDetail={showCharacter} renderBar={renderSelectionBar} />)}
+          {visiblePhase === 'selection' && <Selection room={visibleRoom ?? room} busy={playBusy || !!room.pause} act={act} onDetail={showCharacter} renderBar={renderSelectionBar} />}
           {immersive && <Race room={room} busy={playBusy} leavingBusy={busy} canClose={canCloseRoom}
             act={act} onSaveAndRematch={saveAndRematch} onDetail={showCharacter}
             continuationNotice={voting ? renderContinuation : undefined} resultsNotice={renderContinuation()}
@@ -415,12 +458,51 @@ export function App() {
             racePanel={racePanel} setRacePanel={setRacePanel} eventLogFocus={eventLogFocus}
             onClearEventLogFocus={() => setEventLogFocus(null)} onOpenEventLog={openEventLog} />}
           {visiblePhase === 'paused' && <div className="paper-panel"><h2>比赛已保存</h2><p>需要处理规则状态后继续，当前对局与所有分数均已保留。</p><p>{room.rulesStatus}</p><Button secondary onClick={() => socket.current?.emit('sync')}>重新同步</Button></div>}
-          {!immersive && <><div className="below-game"><Scoreboard room={room} /><EventLog room={room} /></div><MyTeam room={room} onDetail={showCharacter} /></>}
+          {!immersive && !isSelecting && <><div className="below-game"><Scoreboard room={room} /><EventLog room={room} /></div><MyTeam room={room} onDetail={showCharacter} /></>}
         </>}
-        {!immersive && <details className="room-details"><summary>房间设置与扩展说明</summary><p>最多 {room.maxPlayers} 人 · 操作时限 {room.timeoutSeconds === 0 ? '不限时' : `${room.timeoutSeconds} 秒`}。超时会自动代选，可选技能默认放弃。</p><button className="text-button" onClick={() => setRules(true)}>查看规则与操作说明</button><LandscapeControl className="text-button" /><ServerChoices current={currentServer} disabled={busy || !!readPendingCreation()} onSelect={requestServer} /></details>}
+        {!immersive && !isSelecting && <details className="room-details"><summary>房间设置与扩展说明</summary><p>最多 {room.maxPlayers} 人 · 操作时限 {room.timeoutSeconds === 0 ? '不限时' : `${room.timeoutSeconds} 秒`}。超时会自动代选，可选技能默认放弃。</p><button className="text-button" onClick={() => setRules(true)}>查看规则与操作说明</button><LandscapeControl className="text-button" /><ServerChoices current={currentServer} disabled={busy || !!readPendingCreation()} onSelect={requestServer} /></details>}
       </main>
     </>}
-    {!homePage && !immersive && <footer className="footer"><ProjectLinks /></footer>}
+    {isSelecting && selectionMenuOpen && room && <RaceMenuPanel title="房间菜单" toggleSelector='[data-testid="selection-menu-toggle"]' className="selection-menu-panel" onClose={closeSelectionMenu}>
+      <div className="race-menu-content">
+        <div className="race-menu-room-bar">
+          <RoomCodeChip compact code={externalCode} onCopy={copyCode} />
+          <span>{selectionStageLabel}</span>
+          <i className={`race-match-dot${online ? ' is-online' : ''}`} role="img" aria-label={connectionLabel} />
+        </div>
+        <nav className="race-menu-shortcuts" aria-label="房间快捷操作">
+          <Button secondary aria-label="累计积分" onClick={() => setSelectionModal('scores')}><Icon kind="trophy" /><span>积分</span></Button>
+          <Button secondary aria-label="事件记录" onClick={() => { setUnreadLogs(unreadLogTracker.markRead()); setSelectionModal('log'); }}><Icon kind="log" /><span>记录</span></Button>
+          <Button secondary aria-label="玩法规则" onClick={() => setRules(true)}><Icon kind="rules" /><span>规则</span></Button>
+          <Button secondary aria-label={muted ? '开启提示音' : '关闭提示音'} aria-pressed={!muted} onClick={() => setMuted(!muted)}><Icon kind={muted ? 'mute' : 'sound'} /><span>提示音</span></Button>
+          {!spectator && room.hostId === room.selfId && <div className="race-menu-pause-slot"><RoomPauseControl room={room} busy={busy || !online} act={act} /></div>}
+        </nav>
+        {visiblePhase !== 'draft' && !spectator && <details className="race-menu-section" name="selection-menu-sections">
+          <summary><Icon kind="people" /><span>我的队伍</span></summary>
+          <div className="race-menu-section-body"><MyTeam room={room} onDetail={showCharacter} /></div>
+        </details>}
+        <details className="race-menu-section" name="selection-menu-sections">
+          <summary><Icon kind="menu" /><span>房间与更多</span></summary>
+          <div className="race-menu-section-body">
+            <div className="race-menu-links">
+              {room.mode !== 'practice' && room.mode !== 'ai' && <Button secondary onClick={() => void copy(invite, '邀请链接')}><Icon kind="copy" />邀请朋友</Button>}
+              {!IS_CN_SITE && !spectator && <Button secondary onClick={() => setRenameOpen(true)}>修改昵称</Button>}
+              <Button secondary disabled={busy} onClick={requestLeave}>退出房间</Button>
+              <LandscapeControl className="button button-secondary" />
+            </div>
+            <ServerChoices current={currentServer} disabled={busy || !!readPendingCreation()} onSelect={requestServer} />
+            <p className="race-menu-note">最多 {room.maxPlayers} 人 · 操作时限 {room.timeoutSeconds === 0 ? '不限时' : `${room.timeoutSeconds} 秒`}。超时会自动代选，可选技能默认放弃。</p>
+            <p className="race-menu-note">{room.spectators?.filter(player => player.connected).length ?? 0} 人观战 · <RoomLifetime expiresAt={room.expiresAt} mode={room.mode} /></p>
+            {room.hosting === 'browser' && <p className="race-menu-note">计算房主：{hostName}。{authorityText}</p>}
+          </div>
+        </details>
+        {!spectator && room.hostId === room.selfId && <div className="race-menu-danger"><button type="button" className="end-room-button" disabled={busy || !canCloseRoom} onClick={() => setEndRoom(true)}>解散房间</button></div>}
+      </div>
+    </RaceMenuPanel>}
+    {isSelecting && selectionMenuOpen && selectionModal && room && <Modal title={selectionModal === 'scores' ? '累计积分' : '事件记录'} onClose={() => setSelectionModal(undefined)}>
+      <div className="race-detail-content">{selectionModal === 'scores' ? <Scoreboard room={room} /> : <EventLog room={room} />}</div>
+    </Modal>}
+    {!homePage && !immersive && !isSelecting && <footer className="footer"><ProjectLinks /></footer>}
     {!IS_CN_SITE && room && !closed && <RoomChat key={externalCode} room={room} community={community} connection={socket.current} immersive={immersive} suppressNotices={!!ownChoiceKey} onRename={() => setRenameOpen(true)} />}
     {!IS_CN_SITE && renameOpen && room && !closed && !spectator && <Modal title="修改昵称" onClose={() => setRenameOpen(false)}><RenameForm room={room} community={community} connection={socket.current} onSuccess={name => { setRenameOpen(false); toastQueue.push(`昵称已更新为 ${name}`); }} /></Modal>}
     {toast && <div className="toast" role="status">{toast}</div>}
@@ -915,34 +997,126 @@ function Lobby({ room, busy, act }: { room: RoomView; busy: boolean; act: (actio
   return <><div className="lobby-layout is-focused"><section className="player-area"><div className="lobby-count"><span>{room.players.length}<small> / {room.maxPlayers} 人已入座</small></span><span className="ready-count">{room.players.filter(p => p.ready).length} 人已准备</span></div><div className="lobby-seats">{Array.from({ length: room.maxPlayers }, (_, index) => { const player = room.players.find(p => p.seat === index); return player ? <div className={`seat ${player.id === room.selfId ? 'self-seat' : ''}`} key={player.id} style={{ '--player-color': player.color } as CSSProperties}><span className="seat-avatar">{player.name.slice(0, 1)}<span>{player.seat + 1}</span></span><div><strong>{player.name}{player.id === room.selfId && <small>你</small>}{player.isAI && <small>电脑</small>}{!!player.nicknameBadge && <small>#{player.nicknameBadge}</small>}</strong><p>{player.id === room.hostId ? '房主' : '运动员'} · {player.connected ? '在线' : '暂时离线'}</p></div>{isHost&&self&&player.id!==room.hostId&&<button type="button" className="seat-kick" aria-label={`踢出 ${player.name}`} disabled={busy} onClick={()=>{if(window.confirm(`确认将「${player.name}」踢出房间？席位和准备状态将清除，原身份无法继续操作或重连。`))void act({type:'kick',playerId:player.id});}}>踢出</button>}<span className={`ready-badge ${player.ready ? 'is-ready' : ''}`}>{player.ready ? '已准备' : '未准备'}</span></div> : <div className="seat empty-seat" key={index}><span className="empty-avatar">＋</span><span>空位</span></div>; })}</div>{modeControls}{self && <div className="lobby-actions"><Button secondary={self.ready} disabled={busy} onClick={() => void act({ type: 'ready', ready: !self.ready })}>{self.ready ? '取消准备' : '准备'}</Button>{isHost && <Button disabled={busy || !ready || !!modeError} onClick={start}><Icon kind="flag" />开始游戏</Button>}</div>}<div className="lobby-footer-row"><p className="helper-text">{!self ? '你正在观战，等待选手准备与房主开局。' : room.players.length < (room.mode==='practice'?1:2) ? '点击顶栏房间码或「邀请朋友」分享链接，至少 2 人入座即可开赛。' : ready ? isHost ? '全员准备完毕，随时开跑！' : '全员准备完毕，等待房主开局。' : quickMode ? '所有人点击准备后，系统分配队伍，再选择上场选手。' : '所有人点击准备后，房主就能开始选秀。'}</p>{isHost && <details className="transfer-host"><summary>转交房主</summary><div className="transfer-host-list">{transferTargets.length ? transferTargets.map(player => <button key={player.id} type="button" disabled={busy} onClick={() => void act({ type: 'transfer', playerId: player.id })}>交给 {player.name}</button>) : <p className="transfer-host-empty">暂无可转交的在线真人玩家</p>}</div></details>}</div></section></div><RoomConfigPanel room={room} busy={busy} act={act} /></>;
 }
 
-function CharacterCard({ id, selected, disabled, onChoose, onDetail, used }: { id: string; selected?: boolean; disabled?: boolean; onChoose?: () => void; onDetail: ShowCharacter; used?: boolean }) {
-  const character = findCharacter(id);
+const SELECTION_ORDER_BADGES = [
+  { index: 1, numeral: '①', short: '先', label: '先行动' },
+  { index: 2, numeral: '②', short: '后', label: '后行动' },
+] as const;
+type SelectionOrderBadge = typeof SELECTION_ORDER_BADGES[number];
+
+function CharacterCard({ id, selected, inspected, disabled, onChoose, onDetail, onInspect, onHover, used, orderBadge }: {
+  id: string;
+  selected?: boolean;
+  inspected?: boolean;
+  disabled?: boolean;
+  onChoose: () => void;
+  onDetail: ShowCharacter;
+  onInspect?: () => void;
+  onHover: (hovering: boolean) => void;
+  used?: boolean;
+  orderBadge?: SelectionOrderBadge;
+}) {
+  const name = characterName(id);
   const number = String(characters.findIndex(card => card.id === id) + 1).padStart(3, '0');
-  const timingTags = characterTimingTags(character).slice(0, 3);
-  const cardBody = <>
+  const canChoose = !disabled && !used;
+  return <article data-character-id={id} className={`character-card${selected ? ' selected' : ''}${inspected ? ' is-inspected' : ''}${used ? ' used' : ''}`} style={portraitStyle(id)}
+    onPointerEnter={event => { if (event.pointerType === 'mouse') onHover(true); }}
+    onPointerLeave={event => { if (event.pointerType === 'mouse') onHover(false); }}
+    onFocus={onInspect} onClick={onInspect}>
+    <button type="button" className="character-card-main character-pick" disabled={!canChoose} onClick={onChoose}
+      aria-label={`${selected ? '取消选择' : '选择'}${name}`} aria-pressed={!!selected} />
     <div className="character-stage">
-      <span className="card-print-line" aria-hidden="true">
-        <span className="card-number-badge">#{number}</span>
-      </span>
+      <span className="card-print-line" aria-hidden="true"><span className="card-number-badge">#{number}</span></span>
       <PortraitScene id={id} />
-      {selected && <span className="selected-tick" aria-label="已选择">✓</span>}
-      {used && <span className="used-label">已上场</span>}
+      {used ? <span className="used-label">已上场</span> : orderBadge
+        ? <span className={`selected-order-badge is-slot-${orderBadge.index}`} aria-label={orderBadge.label}>{orderBadge.numeral}<span> {orderBadge.short}</span></span>
+        : selected && <span className="selected-tick" aria-hidden="true">✓</span>}
+      <button type="button" className="character-card-info detail-button" onClick={() => onDetail(id)} aria-label={`查看${name}完整详情与裁定`} title="查看完整详情与裁定"><Icon kind="info" size={14} /></button>
     </div>
-    <div className="character-copy">
-      <h3>{characterName(id)}</h3>
-      <p className="english-name">{character?.nameEn ?? id.replace(/-/g, ' ')}</p>
-      <div className="card-meta-badges">
-        <EditionBadge character={character} />
-        <div className="card-timing-tags" aria-label="触发时机">{timingTags.map(tag => <span key={tag.bucket} className="card-timing-chip">{tag.label}</span>)}</div>
-      </div>
-      <p className="ability-text">{character?.ability ?? '点击右上角详情查看角色能力。'}</p>
-      {onChoose && <span className={`character-pick-bar${selected ? ' is-selected' : ''}${disabled || used ? ' is-disabled' : ''}`} aria-hidden="true">{used ? '已上场' : selected ? '已预选 · 点击取消 ✓' : '点击卡片预选 ↗'}</span>}
-    </div>
-  </>;
-  return <article data-character-id={id} className={`character-card ${selected ? 'selected' : ''} ${used ? 'used' : ''}`} style={portraitStyle(id)}>
-    {onChoose ? <button type="button" className="character-card-main character-pick" disabled={disabled || used} onClick={onChoose} aria-label={`${selected ? '取消选择' : '选择'}${characterName(id)}`} aria-pressed={!!selected}>{cardBody}</button> : <div className="character-card-main">{cardBody}</div>}
-    <button type="button" className="character-card-info detail-button" onClick={() => onDetail(id)} aria-label={`查看${characterName(id)}完整详情与裁定`} title="查看完整详情与裁定"><Icon kind="info" size={20} /></button>
+    <div className="character-copy"><h3>{name}</h3></div>
   </article>;
+}
+
+function CharacterSpotlight({ id, orderBadge, used, selected, onDetail, onStep }: {
+  id: string; orderBadge?: SelectionOrderBadge; used?: boolean; selected: boolean; onDetail: ShowCharacter; onStep?: (delta: -1 | 1) => void;
+}) {
+  const character = findCharacter(id);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  return <section className="selection-inspector" aria-label="角色能力" data-inspected-id={id} style={portraitStyle(id)}
+    onTouchStart={event => { const touch = event.touches[0]; swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null; }}
+    onTouchEnd={event => {
+      const start = swipeStart.current, touch = event.changedTouches[0];
+      swipeStart.current = null;
+      if (!start || !touch || !onStep) return;
+      const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.4) onStep(dx < 0 ? 1 : -1);
+    }}>
+    <div className="spotlight-stage"><PortraitScene id={id} /></div>
+    <div className="spotlight-copy">
+      <div className="spotlight-heading">
+        <div className="spotlight-identity">
+          <h2>{characterName(id)}</h2>
+          {character && <span lang="en">{character.nameEn}</span>}
+        </div>
+        <div className="spotlight-controls">
+          {onStep && <>
+            <button type="button" className="spotlight-step" onClick={() => onStep(-1)} aria-label="上一位角色" title="上一位角色">‹</button>
+            <button type="button" className="spotlight-step" onClick={() => onStep(1)} aria-label="下一位角色" title="下一位角色">›</button>
+          </>}
+          <button type="button" className="spotlight-ruling" onClick={() => onDetail(id)} aria-label={`查看${characterName(id)}裁定`}>裁定 <Icon kind="info" size={14} /></button>
+        </div>
+      </div>
+      <div className="spotlight-meta">
+        {characterTimingTags(character).slice(0, 2).map(tag => <span className="spotlight-chip" key={tag.bucket}>{tag.label}</span>)}
+        {(character?.edition ?? 'original') !== 'original' && <EditionBadge compact character={character} />}
+        {used ? <span className="spotlight-chip">已上场</span> : selected && <span className={`spotlight-chip is-selected${orderBadge ? ` is-slot-${orderBadge.index}` : ''}`}>{orderBadge ? `${orderBadge.numeral} ${orderBadge.label}` : '已选 ✓'}</span>}
+      </div>
+      <p key={id} className="spotlight-ability">{character?.ability}</p>
+    </div>
+  </section>;
+}
+
+function SelectionWorkspace({ ids, selectedIds, usedIds, ordered, disabled, maxPicks, variant, onChoose, onDetail, action }: {
+  ids: readonly string[];
+  selectedIds: readonly string[];
+  usedIds?: ReadonlySet<string>;
+  ordered?: boolean;
+  disabled?: boolean;
+  maxPicks?: number;
+  variant: 'draft' | 'practice' | 'selection';
+  onChoose: (id: string) => void;
+  onDetail: ShowCharacter;
+  action?: (inspect: (id: string) => void) => ReactNode;
+}) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
+  const activeHover = hoveredId && ids.includes(hoveredId) ? hoveredId : null;
+  const activeInspection = inspectedId && (ids.includes(inspectedId) || selectedIds.includes(inspectedId)) ? inspectedId : null;
+  const focusedId = activeHover ?? activeInspection ?? selectedIds.at(-1) ?? ids.find(id => !usedIds?.has(id)) ?? ids[0];
+  const slotOf = (id: string) => ordered ? SELECTION_ORDER_BADGES[selectedIds.indexOf(id)] : undefined;
+  const inspect = (id: string) => { setHoveredId(null); setInspectedId(id); };
+  const stepFocused = ids.length > 1 ? (delta: -1 | 1) => {
+    const current = focusedId ? ids.indexOf(focusedId) : -1;
+    const nextIndex = current < 0 ? 0 : (current + delta + ids.length) % ids.length;
+    inspect(ids[nextIndex]!);
+  } : undefined;
+  const poolClass = variant === 'practice' ? ' practice-pool' : variant === 'selection' ? ' hand-selection' : '';
+  const horizontalClass = variant !== 'practice' && ids.length > 12 ? ' is-horizontal-roster' : '';
+
+  return <div className={`selection-workspace is-${variant}${ordered ? ' duo-selection' : ''}`} aria-label={variant === 'practice' ? '练习角色牌池' : undefined} role={variant === 'practice' ? 'region' : undefined}>
+    <div className="selection-roster">
+      {ids.length > 0 ? <div className={`character-grid${poolClass}${horizontalClass}`}>{ids.map(id => {
+        const selected = selectedIds.includes(id);
+        return <CharacterCard key={id} id={id} selected={selected} inspected={focusedId === id} used={usedIds?.has(id)} orderBadge={slotOf(id)}
+          disabled={disabled || (!selected && maxPicks !== undefined && selectedIds.length >= maxPicks)}
+          onChoose={() => onChoose(id)} onDetail={onDetail} onInspect={() => inspect(id)}
+          onHover={hovering => setHoveredId(previous => hovering ? id : previous === id ? null : previous)} />;
+      })}</div> : <p className="selection-empty" role="status">没有符合筛选条件的角色</p>}
+    </div>
+    <div className="selection-side">
+      {focusedId && <CharacterSpotlight id={focusedId} selected={selectedIds.includes(focusedId)} used={usedIds?.has(focusedId)} orderBadge={slotOf(focusedId)} onDetail={onDetail} onStep={stepFocused} />}
+      {action?.(inspect)}
+    </div>
+  </div>;
 }
 
 function SelectedTray({ ids, max, disabled, onRemove, onDetail, emptyText }: { ids: readonly string[]; max: number; disabled?: boolean; onRemove: (id: string) => void; onDetail: ShowCharacter; emptyText?: string }) {
@@ -954,64 +1128,105 @@ function SelectedTray({ ids, max, disabled, onRemove, onDetail, emptyText }: { i
   </div>;
 }
 
-function Draft({ room, busy, act, onDetail }: { room: RoomView; busy: boolean; act: (action: GameAction) => void; onDetail: ShowCharacter }) {
+function Draft({ room, busy, act, onDetail, renderBar }: SelectionPhaseProps) {
   const [pick, setPick] = useState<string | null>(null);
-  const {filter, controls} = useCharacterFilter();
   const draft = room.draft;
+  const market = draft?.market ?? [];
+  const { filter, toggle, controls } = useCharacterFilter({ collapsible: true, totalCount: market.length });
   const currentId = draft?.order[draft.cursor];
   const current = room.players.find(p => p.id === currentId);
-  const mine = room.role !== 'spectator' && currentId === room.selfId;
+  const self = room.role === 'spectator' ? undefined : room.players.find(player => player.id === room.selfId);
+  const mine = !!self && currentId === self.id;
   useEffect(() => setPick(null), [draft?.cursor, draft?.batch]);
-  if (room.mode === 'practice') return <PracticeTeam key={formatRoomCode(room.code,room.backendId??'cloudflare')} room={room} busy={busy} readOnly={room.role === 'spectator'} act={act} onDetail={onDetail} />;
-  return <><div className={`turn-notice ${mine ? 'your-turn' : ''}`}><Icon kind="flag" /><span>{mine ? '轮到你挑选了' : `等待 ${current?.name ?? '运动员'} 挑选`}<small>点击卡片主体即可预选，右上角 ⓘ 查看完整详情与裁定。</small></span><Countdown deadline={room.deadline} /></div><div className="draft-order">{draft?.order.map((id, index) => <span key={`${id}-${index}`} className={index === draft.cursor ? 'active' : index < draft.cursor ? 'done' : ''}>{room.players.find(p => p.id === id)?.name}{index < draft.cursor ? ' ✓' : ''}</span>)}</div>{controls}<div className="character-grid">{filter(draft?.market ?? []).map(id => <CharacterCard key={id} id={id} selected={pick === id} disabled={!mine || busy} onChoose={() => setPick(pick === id ? null : id)} onDetail={onDetail} />)}</div>{mine && <div className="sticky-action"><SelectedTray ids={pick ? [pick] : []} max={1} disabled={busy} onRemove={() => setPick(null)} onDetail={onDetail} emptyText="点击一位运动员预选" /><Button disabled={busy || !pick} onClick={() => { if (pick) act({ type: 'draft', characterId: pick }); }}>确认选择{pick ? ` · ${characterName(pick)}` : ''}</Button></div>}</>;
+  const visibleCards = filter(market);
+  const draftStatus = self?.hand?.length ? <section className="draft-my-team" aria-label="已选队伍">
+    <strong>已选 {self.hand.length}</strong>
+    {self.hand.map(id => <button type="button" key={id} onClick={() => onDetail(id)} aria-label={`查看已选角色${characterName(id)}详情`}><Avatar id={id} />{characterName(id)}</button>)}
+  </section> : <div className="draft-order" role="region" aria-label="选秀顺序" tabIndex={0}>
+    {draft?.order.map((id, index) => <span key={`${id}-${index}`} className={index === draft.cursor ? 'active' : index < draft.cursor ? 'done' : ''}>{room.players.find(p => p.id === id)?.name}{index < draft.cursor ? ' ✓' : ''}</span>)}
+  </div>;
+  return <>
+    {renderBar({ label: mine ? '轮到你挑' : `等 ${current?.name ?? '运动员'}`, yourTurn: mine, deadline: room.deadline,
+      status: draftStatus, filterToggle: toggle(visibleCards.length), filters: controls })}
+    <SelectionWorkspace key={draft?.batch} ids={visibleCards} selectedIds={pick ? [pick] : []} variant="draft" disabled={!mine || busy}
+      onChoose={id => setPick(pick === id ? null : id)} onDetail={onDetail} action={mine ? () => <div className="sticky-action draft-action">
+        <SelectedTray ids={pick ? [pick] : []} max={1} disabled={busy} onRemove={() => setPick(null)} onDetail={onDetail} emptyText="点卡预选" />
+        <Button disabled={busy || !pick} onClick={() => { if (pick) act({ type: 'draft', characterId: pick }); }}>确认选择</Button>
+      </div> : undefined} />
+  </>;
 }
-function PracticeTeam({ room, busy, readOnly, act, onDetail }: { room:RoomView; busy: boolean; readOnly: boolean; act: (action: GameAction) => void; onDetail: ShowCharacter }) {
-  const {filter, controls} = useCharacterFilter();
-  const allowed=new Set(enabledCharacterIds(room.config,room.characterPool,room.mode==='practice'));
-  const practiceCards = characters.filter(character=>allowed.has(character.id));
+function PracticeTeam({ room, busy, act, onDetail, renderBar }: SelectionPhaseProps) {
+  const { filter, controls } = useCharacterFilter();
+  const readOnly = room.role === 'spectator';
+  const allowed = new Set(enabledCharacterIds(room.config, room.characterPool, room.mode === 'practice'));
+  const visibleCards = filter(characters.map(character => character.id).filter(id => allowed.has(id)));
   const [picked, setPicked] = useState<string[]>([]);
   const targetCount = matchRaceCount(room);
   const toggle = (id: string) => setPicked(previous => previous.includes(id) ? previous.filter(value => value !== id) : previous.length < targetCount ? [...previous, id] : previous);
-  return <section aria-label="练习角色牌池"><div className="turn-notice"><Icon kind="flag" /><span>{readOnly ? `等待练习者挑选${targetCount}张角色` : `从完整牌池自由挑选${targetCount}张`}<small>点击卡片主体预选/取消，筛选后可在底部托盘随时点回或移除。</small></span></div>{controls}<div className="character-grid practice-pool">{filter(practiceCards.map(character => character.id)).map(id => <CharacterCard key={id} id={id} selected={picked.includes(id)} disabled={readOnly || busy || (picked.length === targetCount && !picked.includes(id))} onChoose={() => toggle(id)} onDetail={onDetail} />)}</div>{!readOnly && <div className="sticky-action is-tray-action"><div className="sticky-tray-meta"><span role="status">已选 {picked.length} / {targetCount} 张 · 完整牌池 {practiceCards.length} 张</span><SelectedTray ids={picked} max={targetCount} disabled={busy} onRemove={id => setPicked(prev => prev.filter(v => v !== id))} onDetail={onDetail} emptyText="尚未选择角色" /></div><div className="practice-team-actions"><Button secondary disabled={busy || !picked.length} onClick={() => setPicked([])}>清空</Button><Button disabled={busy || picked.length !== targetCount} onClick={() => act({ type: 'practice-team', characterIds: picked })}>确认练习阵容</Button></div></div>}</section>;
+  return <>
+    {renderBar({ label: readOnly ? '观战选角' : `挑 ${targetCount} 位出战`, yourTurn: !readOnly })}
+    {controls}
+    <SelectionWorkspace ids={visibleCards} selectedIds={picked} variant="practice" disabled={readOnly || busy} maxPicks={targetCount}
+      onChoose={toggle} onDetail={onDetail} action={readOnly ? undefined : () => <div className="sticky-action is-tray-action">
+      <div className="sticky-tray-meta">
+        <SelectedTray ids={picked} max={targetCount} disabled={busy} onRemove={id => setPicked(previous => previous.filter(value => value !== id))} onDetail={onDetail} emptyText="点卡预选" />
+      </div>
+      <div className="practice-team-actions">
+        <span role="status">已选 {picked.length} / {targetCount}</span>
+        <Button secondary disabled={busy || !picked.length} onClick={() => setPicked([])}>清空</Button>
+        <Button disabled={busy || picked.length !== targetCount} onClick={() => act({ type: 'practice-team', characterIds: picked })}>确认练习阵容</Button>
+      </div>
+    </div>} />
+  </>;
 }
-function Selection({ room, busy, act, onDetail }: { room: RoomView; busy: boolean; act: (action: GameAction) => void; onDetail: ShowCharacter }) {
-  const self = room.players.find(p => p.id === room.selfId);
-  const count = racersPerPlayer(room.players.length,room.config);
-  const {filter, controls} = useCharacterFilter();
+
+function Selection({ room, busy, act, onDetail, renderBar }: SelectionPhaseProps) {
+  const self = room.role === 'spectator' ? undefined : room.players.find(p => p.id === room.selfId);
+  const count = racersPerPlayer(room.players.length, room.config);
+  const cards = self?.hand ?? [];
+  const { filter, toggle: filterToggle, controls } = useCharacterFilter({ collapsible: true, totalCount: cards.length });
   const [picked, setPicked] = useState<string[]>([]);
   useEffect(() => setPicked([]), [room.round]);
   const toggle = (id: string) => setPicked(previous => previous.includes(id) ? previous.filter(value => value !== id) : count === 1 ? [id] : previous.length < count ? [...previous, id] : previous);
-  const ordered = self?.selected ? self.selection ?? [] : picked;
-  if (room.role === 'spectator' || !self) return <><div className="turn-notice"><span className="secret-icon">?</span><span>选手正在秘密选择上场角色<small>你正在观战，角色将在所有选手锁定后一起揭示。</small></span><Countdown deadline={room.deadline} /></div><TrackPreview room={room} /><div className="selection-progress">{room.players.map(player => <span key={player.id} className={player.selected ? 'locked' : ''}><i style={{ background: player.color }} />{player.name}<strong>{player.selected ? '已锁定 ✓' : '思考中…'}</strong></span>)}</div></>;
-  const hand = <>{controls}<div className="character-grid hand-selection">{filter(self.hand ?? []).map(id => <CharacterCard key={id} id={id} used={self.used.includes(id)} selected={self.selected ? self.selection?.includes(id) : picked.includes(id)} disabled={busy || self.selected} onChoose={() => toggle(id)} onDetail={onDetail} />)}</div></>;
-  const lockButton = <Button disabled={busy || self.selected || picked.length !== count} onClick={() => act({ type: 'select', characterIds: picked })}>{self.selected ? '已锁定 · 等待其他玩家' : '锁定上场角色'}</Button>;
-  return <>
-    <div className="turn-notice"><span className="secret-icon">?</span><span>{self.selected ? '你已锁定，等大家选好就揭示' : `秘密选择 ${count} 位未上场的运动员`}<small>点击卡片预选，右上角 ⓘ 看详情与裁定；揭示前他人不可见。</small></span><Countdown deadline={room.deadline} /></div>
+  const progress = <div className="selection-progress" role="region" aria-label="玩家锁定状态" tabIndex={0}>{room.players.map(player => <span key={player.id} className={player.selected ? 'locked' : ''}><i style={{ background: player.color }} />{player.name}<strong aria-label={player.selected ? '已锁定' : '思考中'}>{player.selected ? '✓' : '…'}</strong></span>)}</div>;
+  const round = Math.max(1, room.round);
+  if (!self) return <>
+    {renderBar({ label: `第 ${round} 场 · 等待锁定`, deadline: room.deadline, status: progress })}
     <TrackPreview room={room} />
-    <div className="selection-progress">{room.players.map(player => <span key={player.id} className={player.selected ? 'locked' : ''}><i style={{ background: player.color }} />{player.name}<strong>{player.selected ? '已锁定 ✓' : '思考中…'}</strong></span>)}</div>
-    {count === 2 ? <div className="duo-selection">
-      {hand}
-      <div className="sticky-action duo-selection-action">
+  </>;
+
+  const ordered = self.selected ? self.selection ?? [] : picked;
+  const used = new Set(self.used);
+  const visibleCards = filter(cards).sort((a, b) => Number(used.has(a)) - Number(used.has(b)));
+  const lockButton = <Button disabled={busy || self.selected || picked.length !== count} onClick={() => act({ type: 'select', characterIds: picked })}>{self.selected ? '已锁定 · 等待其他玩家' : '锁定上场角色'}</Button>;
+  const slot = ({ index, label }: SelectionOrderBadge, inspect: (id: string) => void) => {
+    const cid = ordered[index - 1];
+    return <div className={`duo-slot${cid ? ' is-filled' : ''}`} data-slot={index === 1 ? 'first' : 'second'}>
+      <span className={`duo-slot-number is-slot-${index}`} aria-hidden="true">{index}</span>
+      {cid ? <>
+        <button type="button" className="duo-slot-avatar" onClick={() => inspect(cid)} aria-label={`查看${label}角色${characterName(cid)}能力`} title={characterName(cid)}><Avatar id={cid} /><strong>{characterName(cid)}</strong></button>
+        {!self.selected && !busy && <button type="button" className="selected-tray-remove" onClick={() => toggle(cid)} aria-label={`移出${label}角色${characterName(cid)}`}>×</button>}
+      </> : <span className="duo-slot-empty">{label}</span>}
+    </div>;
+  };
+  return <>
+    {renderBar({ label: `第 ${round}/${matchRaceCount(room)} 场 · ${self.selected ? '已锁定' : `选 ${count} 位`}`,
+      yourTurn: !self.selected, deadline: room.deadline, status: progress, filterToggle: filterToggle(visibleCards.length), filters: controls })}
+    <TrackPreview room={room} />
+    <SelectionWorkspace key={room.round} ids={visibleCards} selectedIds={ordered} usedIds={used} ordered={count === 2}
+      variant="selection" disabled={busy || self.selected} maxPicks={count === 2 ? count : undefined}
+      onChoose={toggle} onDetail={onDetail} action={inspect => count === 2 ? <div className="sticky-action duo-selection-action">
         <section className="selection-order" aria-label="本场行动顺序" data-testid="duo-selection-slots">
-          <div className="duo-slot-group" aria-live="polite" aria-atomic="true">
-            {[0, 1].map(index => {
-              const cid = ordered[index];
-              return <div key={index} className={`duo-slot${cid ? ' is-filled' : ''}`} data-slot={index === 0 ? 'first' : 'second'}>
-                <span className="duo-slot-label">{index === 0 ? '先行动' : '后行动'}</span>
-                {cid ? <div className="duo-slot-card">
-                  <button type="button" className="duo-slot-avatar" onClick={() => onDetail(cid)} aria-label={`查看${index === 0 ? '先行动' : '后行动'}角色${characterName(cid)}详情`}><Avatar id={cid} /><strong>{characterName(cid)}</strong></button>
-                  {!self.selected && !busy && <button type="button" className="selected-tray-remove" onClick={() => toggle(cid)} aria-label={`移出${index === 0 ? '先行动' : '后行动'}角色${characterName(cid)}`}>×</button>}
-                </div> : <span className="duo-slot-empty">点击卡片填入</span>}
-              </div>;
-            })}
+          <div className="duo-slot-row" aria-live="polite" aria-atomic="true">
+            {slot(SELECTION_ORDER_BADGES[0], inspect)}
+            <Button secondary className="duo-swap-button" aria-label="交换行动顺序" title="交换行动顺序" disabled={busy || self.selected || ordered.length !== 2} onClick={() => setPicked(previous => [...previous].reverse())}><Icon kind="swap" size={18} /></Button>
+            {slot(SELECTION_ORDER_BADGES[1], inspect)}
           </div>
-          <Button secondary className="duo-swap-button" aria-label="交换行动顺序" disabled={busy || self.selected || ordered.length !== 2} onClick={() => setPicked(previous => [...previous].reverse())}><Icon kind="swap" size={18} /><span>互换顺序</span></Button>
         </section>
-        <div className="selection-confirm"><span>{self.selected ? '已锁定 · 等待揭示' : `已选 ${picked.length} / 2 位`}</span>{lockButton}</div>
-      </div>
-    </div> : <>{hand}<div className="sticky-action single-selection-action">
-      <span aria-live="polite">{ordered[0] ? characterName(ordered[0]) : '点击卡片预选'}</span>{lockButton}
-    </div></>}
+        <div className="selection-confirm"><span>已选 {ordered.length}/2</span>{lockButton}</div>
+      </div> : <div className="sticky-action single-selection-action">
+        <SelectedTray ids={ordered} max={1} disabled={busy || self.selected} onRemove={toggle} onDetail={onDetail} emptyText="点卡预选" />{lockButton}
+      </div>} />
   </>;
 }
 

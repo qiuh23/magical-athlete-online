@@ -9,29 +9,25 @@ import { PortalPairList } from './PortalGuide.js';
 export function TrackPreview({ room }: { room: Pick<RoomView, 'track' | 'round'> }) {
   const track = TRACKS[room.track], catalog = TRACK_CATALOG[room.track];
   const kinds = new Set(Object.values(track.specials).map(space => space.kind));
+  const mechanisms = [
+    kinds.has('warp') && '传送',
+    track.twistBoundary && '变化卡',
+    !!track.bridges?.length && '高架',
+    kinds.has('trip') && '绊倒',
+    kinds.has('arrow') && '位移',
+    kinds.has('star') && '积分',
+  ].filter(Boolean).join(' · ');
   const corners = [track.firstCorner >= 0 ? `第一弯道 ${track.firstCorner} 格` : '', track.secondCorner >= 0 ? `第二弯道 ${track.secondCorner} 格` : ''].filter(Boolean);
-  const mechanismTags: { key: string; cls?: string; mark: string; label: string }[] = [];
-  if (kinds.has('star')) mechanismTags.push({ key: 'star', mark: '★', label: '积分格' });
-  if (kinds.has('trip')) mechanismTags.push({ key: 'trip', mark: '!', label: '绊倒格' });
-  if (kinds.has('arrow')) mechanismTags.push({ key: 'arrow', mark: '±', label: '位移格' });
-  if (kinds.has('warp')) mechanismTags.push({ key: 'warp', mark: '↔', label: '漩涡传送' });
-  if (track.twistBoundary) mechanismTags.push({ key: 'twist', cls: 'preview-twist', mark: '扭', label: '变化卡' });
-  if (track.bridges?.length) mechanismTags.push({ key: 'bridge', cls: 'preview-bridge', mark: '▣', label: '高架桥' });
-
   return <section className="selection-track-preview" data-testid="selection-track-preview" data-track={room.track} aria-label="本场地图预览">
     <div className="selection-track-bar">
       <div className="selection-track-map"><TrackThumbnail id={room.track} /></div>
       <div className="selection-track-summary">
-        <div className="selection-track-heading">
-          <span className="selection-track-kicker">第 {room.round} 场</span>
-          <h2>{track.name} <small>{catalog.name}</small></h2>
-        </div>
-        <div className="selection-track-tags" aria-label="本场关键机制">
-          {mechanismTags.map(tag => <span key={tag.key}><b className={tag.cls}>{tag.mark}</b>{tag.label}</span>)}
-        </div>
+        <span className="selection-track-kicker">第 {Math.max(1, room.round)} 场</span>
+        <h2>{track.name}</h2>
+        {mechanisms && <span className="selection-track-mechanisms" title={mechanisms}>{mechanisms}</span>}
       </div>
       <details className="selection-track-more" data-testid="selection-track-details">
-        <summary>{kinds.has('warp') ? '地图详情 · 传送配对' : '展开地图详情'}</summary>
+        <summary aria-label="地图详情">详情</summary>
         <div className="selection-track-expanded">
           <p className="selection-track-description">{catalog.description}</p>
           {!!corners.length && <p className="selection-track-corners">{corners.join(' · ')}</p>}
@@ -44,7 +40,7 @@ export function TrackPreview({ room }: { room: Pick<RoomView, 'track' | 'round'>
             {track.twistBoundary && <span><b className="preview-twist">扭</b>变化卡边界</span>}
             {!!track.bridges?.length && <span><b className="preview-bridge">▣</b>白边为高架路段</span>}
           </div>
-          {kinds.has('warp') && <PortalPairList track={room.track}/>}
+          {kinds.has('warp') && <div className="selection-track-portals"><h3>传送配对</h3><PortalPairList track={room.track} /></div>}
         </div>
       </details>
     </div>

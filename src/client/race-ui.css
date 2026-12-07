@@ -154,6 +154,9 @@
     box-shadow: var(--shadow-tactile); touch-action: manipulation; cursor: pointer;
   }
   .race-corner-tl .lobby-return-chip.is-compact .lobby-family-mark { bottom: 4px; right: 4px; }
+  .selection-stage-bar :is(.lobby-return-chip.is-compact, .selection-menu-toggle) { width: 36px; height: 36px; }
+  .selection-stage-bar .lobby-return-chip.is-compact { min-width: 0; min-height: 0; padding: 0; border-radius: 50%; touch-action: manipulation; }
+  .selection-stage-bar .lobby-family-mark { bottom: 4px; right: 4px; }
   .camera-quick-btn {
     border: 1.5px solid var(--ui-control-border); background: color-mix(in srgb, var(--paper) 82%, transparent); box-shadow: var(--shadow-1);
   }
