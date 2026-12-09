@@ -43,9 +43,3 @@ test('domestic multiplayer, spectator, refresh and landscape race retain control
   await page.screenshot({path:`test-results/site-editions/cn-landscape-${role}.png`});await context.close();
  }
 });
-
-test('each local lobby artifact contains three own-site entry links and never redirects a foreign invitation',async({page})=>{
- await page.goto(url+'/lobby/');await expect(page.locator('[data-game][href]')).toHaveCount(3);await expect(page.locator('input[name="server"]')).toHaveCount(0);
- const hrefs=await page.locator('[data-game]').evaluateAll(links=>links.map(link=>(link as HTMLAnchorElement).href));expect(hrefs.every(value=>new URL(value).hostname.endsWith('.magical-athlete-online.cn'))).toBeTruthy();
- await page.goto(url+'/lobby/?game=athlete&room=C-ABC234');await expect(page.locator('#status')).toHaveText('此邀请不属于当前站点，请向房主确认原始邀请链接。');expect(new URL(page.url()).origin).toBe(url);
-});

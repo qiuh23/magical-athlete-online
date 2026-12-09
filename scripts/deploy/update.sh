@@ -51,7 +51,7 @@ if [[ ! -f $RELEASE/.ready ]]; then
     fi
     node --input-type=module - "$RELEASE/dist/client" <<'SITE'
 import fs from 'node:fs';
-const dir=process.argv[2];for(const file of ['site-edition.json','backends.json','lobby/config.json'])if(JSON.parse(fs.readFileSync(`${dir}/${file}`,'utf8')).siteEdition!=='cn')throw Error('Node artifact must contain matching domestic assets and configuration.');
+const dir=process.argv[2];for(const file of ['site-edition.json','backends.json'])if(JSON.parse(fs.readFileSync(`${dir}/${file}`,'utf8')).siteEdition!=='cn')throw Error('Node artifact must contain matching domestic assets and configuration.');
 SITE
     touch "$RELEASE/.ready"
     chown -R "root:$DEPLOY_GROUP" "$RELEASE"

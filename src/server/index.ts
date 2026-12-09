@@ -163,9 +163,7 @@ export function createApplication(dbPath=resolve(process.env.DATA_DIR??'data','r
   // Compiled entry is dist/server/server/index.js; dev entry is src/server/index.ts.
   const staticDir=existsSync(resolve('dist/client/index.html'))?resolve('dist/client'):clientDir;
   app.get('/backends.json',(_req,res)=>{res.setHeader('Cache-Control','no-store');res.json({siteEdition,backends:[{id:backendId,origin:'',transport:'socketio',enabled:true}]});});
-  app.get(/^\/lobby$/,(req,res)=>{res.setHeader('Cache-Control','no-store');res.redirect(308,'/lobby/'+new URL(req.originalUrl,'http://localhost').search);});
-  app.get('/lobby/',(_req,res)=>{res.setHeader('Cache-Control','no-store');res.sendFile(resolve(staticDir,'lobby/index.html'));});
-  app.use(express.static(staticDir,{index:false,maxAge:'1h',setHeaders:(res,path)=>{if(path.includes(`${sep}game-assets${sep}`))res.setHeader('Cache-Control','public, max-age=31536000, immutable');else if(path.endsWith('asset-cache-sw.js')||path.endsWith('asset-manifest.json'))res.setHeader('Cache-Control','no-cache');else if(path.endsWith('backends.json')||path.includes(`${sep}lobby${sep}`))res.setHeader('Cache-Control','no-store');}}));
+  app.use(express.static(staticDir,{index:false,maxAge:'1h',setHeaders:(res,path)=>{if(path.includes(`${sep}game-assets${sep}`))res.setHeader('Cache-Control','public, max-age=31536000, immutable');else if(path.endsWith('asset-cache-sw.js')||path.endsWith('asset-manifest.json'))res.setHeader('Cache-Control','no-cache');else if(path.endsWith('backends.json'))res.setHeader('Cache-Control','no-store');}}));
   app.use('/game-assets',(_req,res)=>{res.setHeader('Cache-Control','no-store');res.sendStatus(404);});
   app.get('/{*path}',(_req,res)=>{if(existsSync(resolve(staticDir,'index.html')))res.sendFile(resolve(staticDir,'index.html'));else res.status(503).send('前端尚未构建。请运行 pnpm build。');});
   app.use((e:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{res.status(e instanceof Error&&e.message===SECURITY_UNAVAILABLE?503:400).json({error:e instanceof z.ZodError?e.issues[0]?.message:e instanceof Error?e.message:'请求失败。'});});

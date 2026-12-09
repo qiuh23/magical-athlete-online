@@ -69,7 +69,6 @@ jobs:
           tests/ci-installer.test.ts tests/build-info.test.ts
           tests/deployment-info.test.ts tests/deployment-capacity.test.ts
           tests/https-entries.test.ts tests/backends.test.ts
-          tests/lobby.test.ts tests/lobby-resources.test.ts
           tests/dual-backend-worker.test.ts tests/dual-backend-server.test.ts
           tests/network-backends.test.ts tests/asset-cache.test.ts
       - name: Validate the full gameplay and persistence unit suite on explicit request

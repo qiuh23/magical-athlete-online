@@ -57,7 +57,7 @@ test('HTTPS vhost keeps ACME renewal, exact host/origin and realtime upgrades se
 test('mainland templates and host migration stop new access audits while retaining fault and game recovery data',()=>{
  const service=readFileSync(new URL('../deploy/magical-athlete.service',import.meta.url),'utf8');
  assert.match(service,/^MemoryHigh=384M$/m);assert.match(service,/^MemoryMax=512M$/m);
- for(const name of ['nginx-http.conf.template','nginx-preview.conf.template','nginx.conf.template','nginx-lobby.conf.template']){
+ for(const name of ['nginx-http.conf.template','nginx-preview.conf.template','nginx.conf.template']){
   const nginx=readFileSync(new URL('../deploy/'+name,import.meta.url),'utf8');assert.match(nginx,/access_log off;/);assert.doesNotMatch(nginx,/access_log \/var\/log\/game-network/);assert.match(nginx,/error_log \/var\/log\/nginx\/error\.log warn;/);
   assert.equal(nginx.match(/server_tokens off;/g)?.length,nginx.match(/^server \{/gm)?.length);
  }

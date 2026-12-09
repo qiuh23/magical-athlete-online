@@ -1,28 +1,4 @@
-/* Game tokens and the independently published lobby's baseline values are
-   maintained here. scripts/build-lobby.mjs regenerates the fallback values in
-   the existing lobby/style.css before copying it unchanged to either site.
-   The metadata preserves the lobby's appearance; it does not override the game.
-   改 token 必须两处同步：修改本文件后运行大厅构建，更新生成的 lobby/style.css。 */
-/* @lobby-baseline
-{
-  "--ui-font": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif",
-  "--ui-text": "#173b3d",
-  "--ui-text-muted": "#536b5e",
-  "--ui-surface": "#f8f7ef",
-  "--ui-control": "#e4ece4",
-  "--ui-control-hover": "#d0dfd3",
-  "--ui-control-active": "#dce8d5",
-  "--ui-border": "#d1d9c6",
-  "--ui-control-border": "#b8c9bf",
-  "--ui-accent": "#397456",
-  "--ui-focus": "#9a4c26",
-  "--radius-lg": "14px",
-  "--ui-space": "4px",
-  "--ui-touch-size": "44px",
-  "--shadow-2": "0 8px 24px #173b3d18",
-  "--duration-2": "150ms"
-}
-@end-lobby-baseline */
+/* Game design tokens. The standalone unified lobby now maintains its own tokens in qiuh23/game-lobby. */
 @layer tokens, base, components, views, responsive;
 
 @font-face {

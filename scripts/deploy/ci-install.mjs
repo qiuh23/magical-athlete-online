@@ -76,7 +76,7 @@ async function run(command,args,env){
 
 // Download retries happen before extraction or release activation. Never include the
 // signed source URL or the underlying fetch error in logs.
-export async function downloadArtifact(request,zip,{fetchImpl=fetch,maxAttempts=3,attemptTimeoutMs=180_000,idleTimeoutMs=30_000,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms)),progress=message=>console.log(message)}={}){
+export async function downloadArtifact(request,zip,{fetchImpl=fetch,maxAttempts=3,attemptTimeoutMs=420_000,idleTimeoutMs=30_000,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms)),progress=message=>console.log(message)}={}){
   const maximum=512*1024*1024;
   for(let attempt=1;attempt<=maxAttempts;attempt++){
     let bytes=0,idleTimer,reason='network',retryable=true;
