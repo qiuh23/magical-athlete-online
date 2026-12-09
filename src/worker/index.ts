@@ -130,6 +130,7 @@ async function handleRequest(request:Request,env:Env):Promise<Response> {
       validateSiteRegistry(env.BACKENDS_CONFIG_JSON,edition,'worker');
       await checkArtifact(request,env);
       const url=new URL(request.url);
+      if(url.pathname==='/lobby'||url.pathname.startsWith('/lobby/'))return new Response(null,{status:308,headers:{Location:`https://game-lobby.qiuh23.workers.dev/${url.search}`,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
       if(url.pathname==='/backends.json')return json({siteEdition:edition,backends:[{id:edition==='cn'?'aliyun':'cloudflare',origin:'',transport:'worker',enabled:true}]});
       if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
       if(url.pathname==='/api/security/health'&&request.method==='GET'){

@@ -38,7 +38,7 @@ try {
   } else {
     await expect(page.getByRole('radiogroup', { name: '服务器', exact: true })).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: '当前线路' })).toContainText('Cloudflare');
-    await expect(page.getByRole('link', { name: '返回游戏大厅', exact: true })).toHaveAttribute('href', 'https://magical-athlete.qiuh23.workers.dev/lobby/');
+    await expect(page.getByRole('link', { name: '返回游戏大厅', exact: true })).toHaveAttribute('href', 'https://game-lobby.qiuh23.workers.dev/');
     await expect(page.getByRole('button', { name: '切换到阿里云内地', exact: true })).toHaveCount(0);
     await page.getByText('线路设置', { exact: true }).click();
     await expect(page.getByRole('button', { name: '当前线路 Cloudflare', exact: true })).toBeDisabled();
@@ -79,7 +79,7 @@ try {
     await expect(page.locator('.connection.is-online')).toBeVisible();
     await expect(page.getByRole('dialog', { name: /返回游戏大厅？|切换服务器？/ })).toHaveCount(0);
     expect(await page.evaluate(() => sessionStorage.getItem('magical-athlete:route-identity:v1'))).toBe(saved);
-    const lobbyURL = 'https://magical-athlete.qiuh23.workers.dev/lobby/';
+    const lobbyURL = 'https://game-lobby.qiuh23.workers.dev/';
     await context.route(lobbyURL, route => route.fulfill({ contentType: 'text/html', body: '<h1>本地大厅导航替身</h1>' }));
     await page.getByRole('link', { name: '返回游戏大厅', exact: true }).click();
     await dialog.getByRole('button', { name: '确认返回游戏大厅', exact: true }).click();

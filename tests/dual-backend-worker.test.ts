@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { connectivityInfo } from '../src/shared/backend-protocol.js';
 import { CREATION_RECEIPT_TTL_MS } from '../src/shared/constants.js';
@@ -27,6 +28,28 @@ test('Worker same-site connectivity and preflight do not touch the room namespac
   const preflight=await request('/api/browser/rooms',{method:'OPTIONS'});assert.equal(preflight.status,204);assert.match(preflight.headers.get('Access-Control-Allow-Methods')??'',/POST/);
   assert.equal((await request('/api/connectivity',{headers:{Origin:'https://evil.example'}})).status,403);
   assert.equal((await request('/api/connectivity/ws')).status,426);assert.equal(accesses,0);
+});
+
+test('Worker permanently redirects legacy /lobby paths to the standalone global lobby while preserving query parameters',async()=>{
+  const wrangler=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+  assert.ok(wrangler.assets?.run_worker_first?.includes('/lobby')&&wrangler.assets?.run_worker_first?.includes('/lobby/*'),'wrangler.jsonc must route /lobby and /lobby/* through the Worker first');
+  let assetCalls=0;
+  const env={SITE_EDITION:'global',PUBLIC_ORIGINS:'https://magical-athlete.qiuh23.workers.dev',ROOMS:{get(){throw Error('Redirect must not touch DO');}},ASSETS:{fetch(req:Request){if(new URL(req.url).pathname==='/site-edition.json')return Response.json({siteEdition:'global'});assetCalls++;return new Response('should not reach assets',{status:500});}}};
+  for(const [path,expected] of [
+    ['/lobby','https://game-lobby.qiuh23.workers.dev/'],
+    ['/lobby/','https://game-lobby.qiuh23.workers.dev/'],
+    ['/lobby?game=athlete&room=C-ABC234&watch=1','https://game-lobby.qiuh23.workers.dev/?game=athlete&room=C-ABC234&watch=1'],
+    ['/lobby/?game=wizard&room=C-ABCD2345','https://game-lobby.qiuh23.workers.dev/?game=wizard&room=C-ABCD2345'],
+    ['/lobby/index.html?game=catan&room=C-ABC234','https://game-lobby.qiuh23.workers.dev/?game=catan&room=C-ABC234'],
+  ]){
+    const response=await worker.default.fetch(new Request('https://magical-athlete.qiuh23.workers.dev'+path),env);
+    assert.equal(response.status,308,path);
+    assert.equal(response.headers.get('Location'),expected,path);
+    assert.equal(response.headers.get('Cache-Control'),'no-store',path);
+    assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff',path);
+    assert.equal(response.headers.get('Referrer-Policy'),'no-referrer',path);
+  }
+  assert.equal(assetCalls,0);
 });
 
 test('the global Worker rejects mainland, legacy HTTP and preview Origins',async()=>{

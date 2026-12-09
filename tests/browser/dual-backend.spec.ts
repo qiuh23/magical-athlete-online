@@ -115,7 +115,7 @@ test('当前入口失败不自动改线，建房禁用而大厅导航保留', as
   await expect(page.locator('.current-line')).toContainText('暂不可用');
   await page.getByRole('tab',{name:'创建房间',exact:true}).click();
   await expect(page.getByRole('button',{name:'创建房间，召集朋友',exact:true})).toBeDisabled();
-  await expect(page.getByRole('link',{name:'返回游戏大厅',exact:true})).toHaveAttribute('href','https://magical-athlete.qiuh23.workers.dev/lobby/');
+  await expect(page.getByRole('link',{name:'返回游戏大厅',exact:true})).toHaveAttribute('href','https://game-lobby.qiuh23.workers.dev/');
 });
 
 test('本入口邀请等待初次探测完成，避免将检测中误报为连接失败', async ({page}) => {
