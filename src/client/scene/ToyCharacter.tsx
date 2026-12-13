@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { AnimationMixer, LoopOnce, LoopRepeat, Mesh, MeshStandardMaterial, type AnimationClip, type Group } from 'three';
 import { toyResources } from './pawn-materials.js';
 import { AssetRecovery } from './asset-recovery.js';
-import { characterModelUrl, ORIGINAL_MODEL_URL, ORIGINAL_ECONOMY_URL } from './expansion-models.js';
+import { characterModelUrl } from './expansion-models.js';
 import { standeeLayout } from './loading-standee.js';
 import { cloneToyModel, disposeToyModel, resolveCharacterSource } from './toy-model-instance.js';
 import { characterArchetype, evaluateSemanticPose, isSemanticIntent, toSculptClipName, type PawnAnimationIntent } from './pawn-motion-semantics.js';
@@ -33,15 +33,11 @@ const createRecovery = (url: string) => new AssetRecovery({
 });
 // Each asset has its own failed promise and retry budget. Switching quality
 // must not leave the other asset's boundary or successful load in charge.
-const modelRecovery = createRecovery(ORIGINAL_MODEL_URL);
-const economyRecovery = createRecovery(ORIGINAL_ECONOMY_URL);
-const additionalRecovery = new Map<string, AssetRecovery>();
+const recoveries = new Map<string, AssetRecovery>();
 const warnedMissingRoots = new Set<string>();
 function recoveryFor(url: string) {
-  if (url === ORIGINAL_MODEL_URL) return modelRecovery;
-  if (url === ORIGINAL_ECONOMY_URL) return economyRecovery;
-  let recovery = additionalRecovery.get(url);
-  if (!recovery) { recovery = createRecovery(url); additionalRecovery.set(url, recovery); }
+  let recovery = recoveries.get(url);
+  if (!recovery) { recovery = createRecovery(url); recoveries.set(url, recovery); }
   return recovery;
 }
 
@@ -218,7 +214,8 @@ export function ToyCharacter({ paused,characterId, color, lowQuality = false, ca
     <mesh geometry={geometry.cap} material={toyResources.baseMaterial(color, lowQuality, true)} receiveShadow={!lowQuality} dispose={null} />
     {mount && <group position={[0, .164, 0]} ref={hog}><Sculpture paused={paused} characterId="hog-knight-hog" rootName="toy_hog-knight-hog" url={characterModelUrl("hog-knight-hog", lowQuality)} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} /></group>}
     <group ref={main} position={[0, .164 + (mount ? .34 : 0), mount ? -.07 : 0]} scale={mount ? .7 : 1} userData={{racerMainSculpture:true}}>
-      <Sculpture paused={paused} url={url} rootName={`toy_${modelId}`} characterId={characterId} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} />
+      {url ? <Sculpture paused={paused} url={url} rootName={`toy_${modelId}`} characterId={characterId} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} />
+        : <LoadingToy characterId={characterId} color={color} castShadow={castShadow} failed fallbackReason="missing-root" />}
     </group>
   </group>;
 }

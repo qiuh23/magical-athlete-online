@@ -6,19 +6,23 @@ import { AnimationMixer, Box3, LoadingManager, Mesh, Raycaster, SkinnedMesh, Vec
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { characterModelUrl, expansionEconomyModels, expansionModels } from '../src/client/scene/expansion-models.js';
+import { characterModelUrl, expansionEconomyModels, expansionModels, originalModels, originalEconomyModels } from '../src/client/scene/expansion-models.js';
 
-for(const variant of ['toy-racers','toy-racers-economy']) test(`${variant}: all 36 established racers use independent local skeletons`,async()=>{
-  const bytes=await readFile(new URL(`../public/models/${variant}.glb`,import.meta.url));
-  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
-  assert.equal(gltf.scene.children.length,36);
-  const manifest=JSON.parse(await readFile(new URL(`../public/models/${variant}.manifest.json`,import.meta.url),'utf8'));
-  for(const root of gltf.scene.children){
-    const id=root.name.slice(4);let skins=0;
-    root.traverse(o=>{if(o instanceof SkinnedMesh){skins++;assert.equal(o.skeleton.bones.length,manifest.models.find((m:{id:string})=>m.id===id).bones);}});assert.ok(skins>0);
-    for(const action of ['idle','move','skill','fall','recover']) assert.ok(gltf.animations.find(c=>c.name===`${id}-${action}`),`${id} missing ${action}`);
-    const mixer=new AnimationMixer(root);mixer.clipAction(gltf.animations.find(c=>c.name===`${id}-move`)!).play();mixer.setTime(.2);
-    assert.deepEqual(root.position.toArray(),[0,0,0]);assert.deepEqual(root.scale.toArray(),[1,1,1]);
+const originals = JSON.parse(await readFile(new URL('../public/models/original/manifest.json', import.meta.url), 'utf8'));
+for (const suffix of ['', '-economy']) test('original' + suffix + ': all 36 rigs animate locally without moving their root', async () => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  for (const { id, node, bones } of originals.models) {
+    const bytes = await readFile(new URL('../public/models/original/' + id + suffix + '.glb', import.meta.url));
+    const { scene, animations } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
+    const root = scene.getObjectByName(node)!;
+    const mesh = root.getObjectByProperty('isSkinnedMesh', true);
+    assert.ok(mesh instanceof SkinnedMesh);
+    assert.equal(mesh.skeleton.bones.length, bones);
+    const mixer = new AnimationMixer(root);
+    mixer.clipAction(animations.find(c => c.name === 'move')!).play();
+    mixer.setTime(.2);
+    assert.deepEqual(root.position.toArray(), [0, 0, 0]);
+    assert.deepEqual(root.scale.toArray(), [1, 1, 1]);
   }
 });
 
@@ -135,13 +139,18 @@ for (const [pack, count] of economyRoster) {
   }
 }
 
-test('model lookup covers every expansion form, both Original bundles and standalone Banana', () => {
+test('model lookup covers every expansion form, both Original tiers and standalone Banana', () => {
   assert.equal(expansionIds.size, 117);
   assert.deepEqual(Object.keys(expansionModels).sort(), [...expansionIds].sort());
   assert.deepEqual(Object.keys(expansionEconomyModels).sort(), [...expansionIds].sort());
   for (const lowQuality of [false, true]) {
     const suffix = lowQuality ? '-economy' : '';
-    assert.equal(characterModelUrl('hare', lowQuality), `/models/toy-racers${suffix}.glb?v=phase6-20261202`);
+    const urls = lowQuality ? originalEconomyModels : originalModels;
+    assert.equal(Object.keys(urls).length, 36);
+    for (const { id } of originals.models) {
+      assert.equal(urls[id], '/models/original/' + id + suffix + '.glb?v=phase6-20261202');
+      if (id !== 'banana') assert.equal(characterModelUrl(id, lowQuality), urls[id]);
+    }
     assert.equal(characterModelUrl('banana', lowQuality), `/models/banana/banana${suffix}.glb?v=phase6-20261202`);
   }
 });

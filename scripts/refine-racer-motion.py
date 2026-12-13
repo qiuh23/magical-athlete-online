@@ -9,8 +9,9 @@ from pathlib import Path
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'assets/blender'
-OUT = ROOT / 'public/models'
+# Standalone 5.2 commands operate on scratch originals. The current sculpt
+# builder imports rig() directly and publishes through publish-originals.mjs.
+OUT = SOURCE = ROOT / 'tmp/legacy-originals'
 FLOAT = {'blimp','genius','romantic','soulmate','null','nemesis','magical-athlete','icarus','kraken','mush'}
 LONG = {'banana','inchworm','gunk','suckerfish','tail','the-hose','gloth'}
 WHEEL = {'third-wheel','scoocher','mastermind','hotel','rocket-scientist'}
@@ -65,12 +66,12 @@ def geometry():
     edit['refinement_20261022']='smoother curved peel; moulded toe caps and cream soles; same silhouette and ground pivot'
     for obj in [edit,*edit.children]: obj.hide_set(True); obj.hide_render=True
     # Keep export metadata exact after topology changes.
-    manifest=json.loads((OUT/'toy-racers.manifest.json').read_text())
+    manifest=json.loads((OUT/'base.manifest.json').read_text())
     row=next(m for m in manifest['models'] if m['id']=='banana')
     row['triangles']=sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in game.children if o.type=='MESH')
     row['refinement']+='; '+edit['refinement_20261022']
     manifest['totalTriangles']=sum(m['triangles'] for m in manifest['models'])
-    (OUT/'toy-racers.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    (OUT/'base.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE/'toy-racers.blend'),compress=True)
     print('BANANA_GEOMETRY_DONE',row['triangles'],flush=True)
 
@@ -176,43 +177,43 @@ def update_base():
     bpy.ops.wm.open_mainfile(filepath=str(SOURCE/'toy-racers.blend'))
     roots=sorted([o for o in bpy.context.scene.objects if o.name.startswith('toy_') and o.type=='EMPTY'],key=lambda o:o.name)
     for root in roots: rig(root,root.name[4:],root.name[4:]+'-')
-    export(OUT/'toy-racers.glb',roots)
+    export(OUT/'base.glb',roots)
     for root in roots:
         for obj in [root,*root.children]: obj.hide_set(False); obj.hide_render=False
     bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE/'toy-racers.blend'),compress=True)
-    path=OUT/'toy-racers.manifest.json'; manifest=json.loads(path.read_text()); manifest['version']=3
+    path=OUT/'base.manifest.json'; manifest=json.loads(path.read_text()); manifest['version']=3
     for row in manifest['models']:
         root=next(r for r in roots if r.name=='toy_'+row['id'])
         row.update(motionProfile=profile(row['id']),animations=['idle','move','skill','fall','recover'],bones=5,triangles=sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in root.children if o.type=='MESH'))
     manifest['totalTriangles']=sum(m['triangles'] for m in manifest['models'])
-    manifest['bytes']=manifest['optimizedBytes']=(OUT/'toy-racers.glb').stat().st_size; manifest['skeletalAnimation']=True
+    manifest['bytes']=manifest['optimizedBytes']=(OUT/'base.glb').stat().st_size; manifest['skeletalAnimation']=True
     path.write_text(json.dumps(manifest,indent=2)+'\n')
 
 def update_economy():
     # Low tier reuses the same five-joint standard on independently reduced meshes.
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    source=ROOT/'tmp/toy-racers-economy-base.glb'
+    source=ROOT/'tmp/legacy-originals/unrigged-economy.glb'
     if not source.exists(): raise RuntimeError('Run export-blender-economy.py to create the canonical unrigged low-tier input first.')
     bpy.ops.import_scene.gltf(filepath=str(source))
     # Imported glTF is Y-up; work in Blender's native Z-up before authoring rigs.
     roots=sorted([o for o in bpy.context.scene.objects if o.name.startswith('toy_') and o.type=='EMPTY'],key=lambda o:o.name)
     for root in roots: rig(root,root.name[4:],root.name[4:]+'-')
-    export(OUT/'toy-racers-economy.glb',roots)
-    path=OUT/'toy-racers-economy.manifest.json'; manifest=json.loads(path.read_text()); manifest['version']=3; manifest['skeletalAnimation']=True
+    export(OUT/'base-economy.glb',roots)
+    path=OUT/'base-economy.manifest.json'; manifest=json.loads(path.read_text()); manifest['version']=3; manifest['skeletalAnimation']=True
     for row in manifest['models']:
         root=next(r for r in roots if r.name=='toy_'+row['id'])
         row.update(motionProfile=profile(row['id']),animations=['idle','move','skill','fall','recover'],bones=5,triangles=sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in root.children if o.type=='MESH'))
     manifest['totalTriangles']=sum(m['triangles'] for m in manifest['models'])
-    manifest['bytes']=manifest['optimizedBytes']=(OUT/'toy-racers-economy.glb').stat().st_size
+    manifest['bytes']=manifest['optimizedBytes']=(OUT/'base-economy.glb').stat().st_size
     path.write_text(json.dumps(manifest,indent=2)+'\n')
     print('BASE_RIGGED',len(roots),flush=True)
 
 def update_second():
-    path=OUT/'second-wind/manifest.json'; manifest=json.loads(path.read_text())
+    path=ROOT/'public/models/second-wind/manifest.json'; manifest=json.loads(path.read_text())
     for row in manifest['models']+manifest['variants']:
         id=row['id']; bpy.ops.wm.open_mainfile(filepath=str(ROOT/row['editableSource']))
         for action in list(bpy.data.actions): bpy.data.actions.remove(action)
-        game=bpy.data.objects[row['node']]; rig(game,id,''); target=OUT/'second-wind'/(id+'.glb'); export(target,[game])
+        game=bpy.data.objects[row['node']]; rig(game,id,''); target=ROOT/'public/models/second-wind'/(id+'.glb'); export(target,[game])
         bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/row['editableSource']),compress=True)
         row.update(bytes=target.stat().st_size,motionProfile=profile(id),bones=5)
         print('RIGGED',id,row['bytes'],flush=True)

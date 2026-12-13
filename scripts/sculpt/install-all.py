@@ -71,7 +71,11 @@ def economy_report(measured, generator):
         models = []
         for row in rows:
             id, full, economy = row['id'], row['full'], row['economy']
-            if pack != 'original':
+            if pack == 'original':
+                # Removing Blender's clip prefixes changes the shipped JSON length.
+                for tier, suffix in [(full, ''), (economy, '-economy')]:
+                    tier['bytes'] = (MODELS / pack / f'{id}{suffix}.glb').stat().st_size
+            else:
                 assert .4 <= row['reduction'] <= .6
                 assert (MODELS / pack / f'{id}.glb').stat().st_size == full['bytes']
                 assert (MODELS / pack / f'{id}-economy.glb').stat().st_size == economy['bytes']
@@ -83,9 +87,6 @@ def economy_report(measured, generator):
         reductions = [r['reductionPct'] for r in models]
         full_bytes = sum(r['fullBytes'] for r in models)
         economy_bytes = sum(r['economyBytes'] for r in models)
-        if pack == 'original':
-            full_bytes = (MODELS / 'toy-racers.glb').stat().st_size
-            economy_bytes = (MODELS / 'toy-racers-economy.glb').stat().st_size
         packs[pack] = dict(count=count, fullBytes=full_bytes, economyBytes=economy_bytes,
                            fullTris=sum(r['fullTris'] for r in models),
                            economyTris=sum(r['economyTris'] for r in models),
@@ -108,7 +109,7 @@ def economy_report(measured, generator):
         '# Expansion Economy Decimation Report', '',
         f'{generator} produced both LODs. Three.js and MeshoptDecoder verified 306 finalized sculpts. '
         'All 117 expansion sculpts meet the 40%–60% reduction target and stay below 4,000 Economy triangles.', '',
-        'Original byte totals are the sizes of the installed bundles. Expansion byte totals are sums of the '
+        'Byte totals are sums of the '
         'installed per-character files. Average reduction is the arithmetic mean across the models in the pack.', '',
         '| Pack | Models | Full bytes | Economy bytes | Full triangles | Economy triangles | Min reduction | Avg reduction | Max reduction |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
@@ -142,8 +143,10 @@ def refresh_coverage(measured, verified, generator):
     for row in coverage['rows']:
         id, pack = row['id'], row['edition']
         data = measured[id]
-        if pack != 'original':
-            row['extraQualityFiles'] = [f'public/models/{pack}/{id}-economy.glb']
+        folder = 'banana' if id == 'banana' else pack
+        row['actualLoadFile'] = f'public/models/{folder}/{id}.glb'
+        row['extraQualityFiles'] = [f'public/models/{folder}/{id}-economy.glb']
+        row['bundleAlias'] = None
         row['current'] = verified[id]
         row['economy'] = data['economy']
         row['status'] = 'completed-local-validation'

@@ -2,11 +2,11 @@
 
 Blender 5.3.0 produced both LODs. Three.js and MeshoptDecoder verified 306 finalized sculpts. All 117 expansion sculpts meet the 40%–60% reduction target and stay below 4,000 Economy triangles.
 
-Original byte totals are the sizes of the installed bundles. Expansion byte totals are sums of the installed per-character files. Average reduction is the arithmetic mean across the models in the pack.
+Byte totals are sums of the installed per-character files. Average reduction is the arithmetic mean across the models in the pack.
 
 | Pack | Models | Full bytes | Economy bytes | Full triangles | Economy triangles | Min reduction | Avg reduction | Max reduction |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| original | 36 | 1,618,128 | 1,137,096 | 137,878 | 70,901 | 48.09% | 48.57% | 49.06% |
+| original | 36 | 1,692,400 | 1,211,244 | 137,878 | 70,901 | 48.09% | 48.57% | 49.06% |
 | second-wind | 38 | 2,242,516 | 1,625,104 | 207,344 | 106,701 | 48.11% | 48.52% | 49.42% |
 | extra-mile | 31 | 1,716,912 | 1,244,868 | 169,914 | 87,202 | 48.26% | 48.63% | 49.47% |
 | leaf | 18 | 1,014,300 | 732,652 | 98,392 | 50,592 | 48.31% | 48.57% | 49.67% |

@@ -1,5 +1,5 @@
 import './asset-loading.js';
-import { Suspense, useEffect, useMemo, useCallback, useRef, useState, useSyncExternalStore, useImperativeHandle, type Ref } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useState, useSyncExternalStore, useImperativeHandle, type Ref } from 'react';
 import {MechanismActorBounds} from './mechanisms/actor-bounds.js';
 import { useGLTF } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -15,6 +15,13 @@ import { buildChoiceTargetMap, extractOptionNode, extractOptionRacerId } from '.
 import { ToyCharacter } from './ToyCharacter.js';
 import { TripSweepLayout } from './mechanisms/trip-sweep-layout.js';
 import { DioramaStadium } from './DioramaStadium.js';
+import { CarnivalVenueEnhancements } from './carnival/CarnivalVenueEnhancements.js';
+import { WhirlyEnhancements } from './carnival/WhirlyEnhancements.js';
+import { planCarnivalVenue } from './carnival/venue-layout.js';
+import { cheering } from './carnival/spectators.js';
+import { detectOvertakeBeat, findRaceLeaderIds } from './carnival/leader.js';
+import { LeaderCrown } from './carnival/LeaderCrown.js';
+import { evaluatePawnComicSquash } from './carnival/comic-motion.js';
 import { WhirlyStadium } from './WhirlyStadium.js';
 import { CameraRig } from './CameraRig.js';
 import { AdaptiveQuality, PawnContact } from './StudioLighting.js';
@@ -168,6 +175,17 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
   const [requestedCompact, setCompact] = useState(() => matchMedia('(max-width: 650px)').matches);
   const tripLayoutLock=useMemo(()=>new TripSweepLayout(),[]);
   const compact=tripLayoutLock.sample(`${mechanismScope(room)}:${beat?.key??''}`,requestedCompact,directedBeat||!!(environmentCandidate&&mechanismCandidate&&beat?.kind==='trip'&&beat.events.some(e=>e.type==='trip'&&e.source==='track')));
+  const reversed = room.trackState?.reversed;
+  const mechanismsActive = mechanismCandidate && environmentCandidate;
+  const fallbackDecor = !environmentCandidate || environmentLoad==='failed';
+  const carnival = useMemo(() => planCarnivalVenue({ track:room.track, compact, lowQuality, reversed,
+    mechanismsActive, fallback:fallbackDecor }), [room.track, compact, lowQuality, reversed, mechanismsActive, fallbackDecor]);
+  const activeAnchors = useMemo(() => new Set(mechanismsActive ? mechanismActions(room.track,beat,racers).map(a=>a.anchor.id) : []),
+    [room.track,mechanismsActive,beat,racers]);
+  const leaderIds = findRaceLeaderIds(racers, room.track, reversed);
+  const celebrating = cheering({ beat }) || detectOvertakeBeat(beat, racers, room.track, reversed);
+  const crowd = { beat, paused, reducedMotion, celebrating,
+    celebrationProgress: celebrating ? () => progress(startedAt, durationMs, clock) : undefined };
   const physicalContacts = mechanismCandidate && environmentAllowsPhysicalContact(environmentCandidate);
   const sculptureReaders=useRef(new Map<string,()=>boolean>());
   const contactReady=useCallback(()=>sculptureReaders.current.get(`${beat?.motions[0]?.racerId}:${lowQuality}`)?.()===true,[beat?.motions[0]?.racerId,lowQuality]);
@@ -335,7 +353,7 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
     },
   }));
   const fallbackStadium = assembly.fallbackStadium === 'diorama'
-    ? <DioramaStadium environmentReady={environmentReady} compact={compact} track={room.track} reversed={assembly.stadiumBuilder === 'whirly' && !environmentReady ? false : room.trackState?.reversed} lowQuality={lowQuality} beat={beat} racers={racers} showTallDecor={showTallDecor} />
+    ? <DioramaStadium environmentReady={environmentReady} compact={compact} track={room.track} reversed={assembly.stadiumBuilder === 'whirly' && !environmentReady ? false : room.trackState?.reversed} lowQuality={lowQuality} {...crowd} racers={racers} showTallDecor={showTallDecor} />
     : null;
   return <section ref={root} inert={!interactive} className={`board-scene ${compact ? 'compact-scene' : ''}`} data-testid="board-3d" data-board-choice-active={boardChoiceActive ? 'true' : undefined} data-scene-failed={String(sceneFailed || lost)} data-track={room.track} data-environment-candidate={String(environmentCandidate)} data-environment-load={environmentCandidate?environmentLoad:undefined} data-contact-mode={environmentCandidate?'trip-geometry-sweep-other-outboard':undefined} data-pad-load={environmentCandidate&&mechanismCandidate?padLoad:undefined} data-mechanism-candidate={String(mechanismCandidate)} data-mechanism-load={mechanismCandidate?mechanismLoad:undefined} data-scene-contact-assets-ready={String(sceneMechanisms)} data-appearance-mode={appearanceMode} data-lighting-cycle-ms={SCENE_LIGHT_CYCLE_MS} data-lighting-running={String(lightingRunning)} data-tall-decor={String(showTallDecor)} data-node-count={trackNodeIds(room.track).length} data-twist-boundary={TRACKS[room.track].twistBoundary?`${TRACKS[room.track].twistBoundary!.before}-${TRACKS[room.track].twistBoundary!.after}`:undefined} data-neutral-monster={room.trackState?.twist?.monster&&!room.trackState.twist.monster.racerId&&!room.trackState.twist.monster.finished?room.trackState.twist.monster.position:undefined} data-twist-chips={room.trackState?.twist?.chips?.join(',')} data-special-event={room.trackState?.event?.id} data-event-marker={room.trackState?.event?.npc?.position} data-trampolines={room.trackState?.event?.trampolines?.join(',')} data-phase={beat?.kind ?? 'idle'} data-intro-ready={String(introReady)} data-event-ids={beat?.events.map(e => e.id).join(',') ?? ''} data-motion-count={beat?.motions.length ?? 0} data-renderer="react-three-fiber" data-playback-paused={String(paused)} data-frameloop={frameloop} data-camera-mode={cameraMode} data-camera-state={focus.state} data-camera-target-ids={focus.ids.join(',')} data-camera-chain-id={focus.chainId ?? ''} data-camera-positions={focus.positions.join(',')} data-camera-piece={focus.piece} data-camera-shot={shot?.keys.join(',')} aria-label={`${TRACKS[room.track].name}立体棋盘`}>
     {intro.focus && <div className="race-intro" data-testid="race-intro" data-intro-index={intro.index} role="status">
@@ -351,7 +369,10 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
         {mechanismCandidate ? (environmentCandidate ? <RebuiltMechanismCourse environmentReady={environmentReady} key={padKey} onPadReady={padOnReady} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/> : <MechanismCourse key={mechanismRetry} onPadFailure={padOnFailure} track={room.track} compact={compact} lowQuality={lowQuality} showTallDecor={showTallDecor}/>) : assembly.stadiumBuilder === 'whirly' && !environmentReady
           ? <WhirlyStadium compact={compact} lowQuality={lowQuality} fallback={fallbackStadium} />
           : fallbackStadium}
-        {environmentCandidate&&<ApprovedEnvironment key={environmentKey} reversed={room.trackState?.reversed} track={room.track} compact={compact} lowQuality={lowQuality} onReady={environmentOnReady} onFailure={environmentOnFailure}/>}
+        {environmentCandidate&&<ApprovedEnvironment {...crowd} key={environmentKey} reversed={room.trackState?.reversed} track={room.track} compact={compact} lowQuality={lowQuality} onReady={environmentOnReady} onFailure={environmentOnFailure}/>}
+        <CarnivalVenueEnhancements track={room.track} layout={carnival} {...crowd} {...{compact,lowQuality,reversed,mechanismsActive,activeAnchors}}
+          introProgress={()=>introReady?(clock.now()-startedAt)/Math.max(durationMs,1):0}/>
+        {room.track==='whirly-world' && <WhirlyEnhancements rails={carnival.rails} {...{compact,lowQuality,reversed,paused,reducedMotion}}/>}
         {mechanismCandidate&&environmentCandidate&&<EnvironmentEventCues actorBounds={actorBounds} outlets={mechanismOutlets} {...{track:room.track,beat,racers,compact,lowQuality,paused,reducedMotion,clock,startedAt,durationMs}}/>}
         {mechanismCandidate&&environmentCandidate&&<FullCoverageMechanismLayer onTripUnavailable={tripUnavailable} actorBounds={actorBounds} outlets={mechanismOutlets} key={`coverage:${room.track}:${resetKey}`} onVariantState={coverage.report} physicalVisible={()=>false} {...{track:room.track,compact,lowQuality,racers,beat,clock,startedAt,durationMs,paused,reducedMotion}}/>}
         {physicalContacts && <MechanismLayer certified={certified} trip={trip} tripReady={tripReady} contactReady={contactReady} punch={punch} key={mechanismRetry} paused={paused} onLoadState={setMechanismLoad} {...{track:room.track,compact,racers,beat,clock,startedAt,durationMs,reducedMotion,lowQuality,root}}/>}
@@ -362,9 +383,9 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
         {pickerNode !== undefined && <CellPickerProjector track={room.track} compact={compact} node={pickerNode} picker={cellPicker} safeArea={hudSafeArea?.picker ?? hudSafeArea} />}
         <Suspense fallback={null}><TwistPieces {...{ room, compact, lowQuality, reducedMotion }} />{racers.filter(r => !r.eliminated || beat?.kind === 'eliminate' && beat.targets.includes(r.id)).map(racer => {
           const option = targets.racerOptions.get(racer.id);
-          return <Pawn qaTelemetry={qaTelemetry} actorBounds={actorBounds} physicalContacts={physicalContacts} certified={certified} trip={trip} sculptureReaders={sculptureReaders} punch={punch} paused={paused} clock={clock} key={racer.id} racer={racer} racers={racers} room={room} compact={compact} beat={beat} startedAt={startedAt} durationMs={durationMs} lowQuality={lowQuality} reducedMotion={reducedMotion} active={active === racer.id} onDetail={onDetail} labels={labels} onPick={option ? () => selectPawn(racer, option.id) : undefined} choiceSelected={!!option && option.id === selectedOptionId} />;
+          return <Pawn leader={leaderIds.includes(racer.id)} qaTelemetry={qaTelemetry} actorBounds={actorBounds} physicalContacts={physicalContacts} certified={certified} trip={trip} sculptureReaders={sculptureReaders} punch={punch} paused={paused} clock={clock} key={racer.id} racer={racer} racers={racers} room={room} compact={compact} beat={beat} startedAt={startedAt} durationMs={durationMs} lowQuality={lowQuality} reducedMotion={reducedMotion} active={active === racer.id} onDetail={onDetail} labels={labels} onPick={option ? () => selectPawn(racer, option.id) : undefined} choiceSelected={!!option && option.id === selectedOptionId} />;
         })}</Suspense>
-        <RaceEffects tripContact={environmentCandidate&&mechanismCandidate?{targets:new Set(mechanismActions(room.track,beat,racers).filter(a=>a.anchor.kind==='trip').flatMap(a=>a.targets)),hit:(id:string)=>actorBounds.tripHit(beat?.key??'',id)}:undefined} clock={clock} track={room.track} reversed={room.trackState?.reversed} {...{ beat, racers, compact, startedAt, durationMs, reducedMotion, lowQuality }} />
+        <RaceEffects venueProps={carnival.props} tripContact={environmentCandidate&&mechanismCandidate?{targets:new Set(mechanismActions(room.track,beat,racers).filter(a=>a.anchor.kind==='trip').flatMap(a=>a.targets)),hit:(id:string)=>actorBounds.tripHit(beat?.key??'',id)}:undefined} clock={clock} track={room.track} reversed={room.trackState?.reversed} {...{ beat, racers, compact, startedAt, durationMs, reducedMotion, lowQuality }} />
         <FocusNodeProjector track={room.track} compact={compact} nodes={focusNodes} labels={nodeLabels} root={root}/>
         <PortalLabelProjector track={room.track} compact={compact} labels={portalLabels} root={root}/>
         <ScoreProjector track={room.track} beat={beat} racers={racers} compact={compact} label={scoreLabel} />
@@ -442,13 +463,21 @@ function PerformanceProbe({ root }: { root: React.RefObject<HTMLElement | null> 
   }, [gl, scene, root]);
   return null;
 }
-function Pawn({ qaTelemetry,actorBounds,physicalContacts,certified,trip,sculptureReaders,punch,paused, clock, racer, racers, room, compact, beat, startedAt, durationMs, lowQuality, reducedMotion, active, onDetail, labels, onPick, choiceSelected }: { qaTelemetry: boolean; actorBounds:MechanismActorBounds;physicalContacts:boolean;certified:CertifiedTripController;trip:TripController;sculptureReaders:React.RefObject<Map<string,()=>boolean>>;punch:PunchController;paused: boolean; clock: PresentationClock; racer: Racer; racers: Racer[]; room: RoomView; compact: boolean; beat?: PresentationBeat; startedAt: number; durationMs: number; lowQuality: boolean; reducedMotion: boolean; active: boolean; onDetail: (id: string, racerId?: string) => void; labels: React.RefObject<Map<string, HTMLSpanElement>>; onPick?: () => void; choiceSelected: boolean }) {
+function Pawn({ leader, qaTelemetry,actorBounds,physicalContacts,certified,trip,sculptureReaders,punch,paused, clock, racer, racers, room, compact, beat, startedAt, durationMs, lowQuality, reducedMotion, active, onDetail, labels, onPick, choiceSelected }: { leader: boolean; qaTelemetry: boolean; actorBounds:MechanismActorBounds;physicalContacts:boolean;certified:CertifiedTripController;trip:TripController;sculptureReaders:React.RefObject<Map<string,()=>boolean>>;punch:PunchController;paused: boolean; clock: PresentationClock; racer: Racer; racers: Racer[]; room: RoomView; compact: boolean; beat?: PresentationBeat; startedAt: number; durationMs: number; lowQuality: boolean; reducedMotion: boolean; active: boolean; onDetail: (id: string, racerId?: string) => void; labels: React.RefObject<Map<string, HTMLSpanElement>>; onPick?: () => void; choiceSelected: boolean }) {
   const root = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null);
   const protectedGeometry=certified.geometry(racer.id);
   // Keep the audited sculpture geometry through its supported down/recover pose.
   // Quality changes still apply to the rest of the scene.
   const modelQuality=protectedGeometry?.lowQuality??lowQuality;
   const certifiedBind=physicalContacts&&(certifiedTripMount(room.track,racer.position)||needsCertifiedBind(room.track,racer,beat,lowQuality)||certified.protects(racer.id));
+  // Keep the presentation transform outside the entire captured body subtree.
+  // Reset before the first sweep/certificate frame, even if a beat was skipped.
+  const comic = useRef<THREE.Group>(null);
+  useLayoutEffect(() => {
+    if (!comic.current) return;
+    comic.current.scale.setScalar(1);
+    comic.current.rotation.z = 0;
+  }, [beat?.key, certifiedBind, reducedMotion]);
   const captureKey=useRef('');
   const captureGeneration=useRef(0);
   useEffect(()=>{captureKey.current='';captureGeneration.current++;return()=>{captureGeneration.current++;captureKey.current='';certified.actors.delete(racer.id);};},[certified,racer.id]);
@@ -512,6 +541,14 @@ function Pawn({ qaTelemetry,actorBounds,physicalContacts,certified,trip,sculptur
     if (beat?.targets.includes(racer.id) && beat.kind === 'eliminate') scale *= 1 - ease(t);
     root.current.position.set(x, y, z); root.current.scale.setScalar(Math.max(.01, scale)); body.current.rotation.set(tilt, swing+(compact&&punch.protects(racer.id)?-Math.PI/2:0), 0); body.current.position.y = fall?.lift ?? 0;
     const certifiedFall=certified.fall(racer.id,beat,t);if(certifiedFall){body.current.quaternion.copy(certifiedFall.quaternion);body.current.position.y=certifiedFall.lift;}
+    if (comic.current) {
+      const free = !certifiedBind && !reducedMotion && !mechanismTarget && !warpBind
+        && !trip.protects(racer.id) && !punch.protects(racer.id) && !certifiedFall;
+      const kind = fallPhase === 'trip' ? 'trip' : motion && !fallPhase ? beat?.kind : undefined;
+      const pose = evaluatePawnComicSquash(free ? kind : undefined, t, reducedMotion);
+      comic.current.scale.set(pose.scaleX, pose.scaleY, pose.scaleZ);
+      comic.current.rotation.z = pose.wobbleZ;
+    }
     const fading=!!motion&&mechanismsEnabled()&&beat?.kind==='warp'&&beat.cause==='track-whirl'&&warpNeedsOpacity(warpMode,reducedMotion);
     if(fading)opacity.apply(root.current,warpTransitionOpacity(warpMode,t));else opacity.restore();
     const label = labels.current.get(racer.id);
@@ -527,7 +564,10 @@ function Pawn({ qaTelemetry,actorBounds,physicalContacts,certified,trip,sculptur
   }}>
     <PawnContact />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .018, 0]}><ringGeometry args={[.31, active ? .43 : .38, 24]} /><meshBasicMaterial color={active ? '#ffda27' : color} side={THREE.DoubleSide} /></mesh>
-    <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || fallPhase === 'recover')} animation={animation} /></group>
+    {leader && <LeaderCrown paused={paused} reducedMotion={reducedMotion} />}
+    <group ref={comic} raycast={() => {}}>
+      <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || fallPhase === 'recover')} animation={animation} /></group>
+    </group>
     {active && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .023, 0]}><ringGeometry args={[.46, .49, 32]} /><meshBasicMaterial color="#fff8da" side={THREE.DoubleSide} /></mesh>}
     {onPick && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .03, 0]} renderOrder={11}><ringGeometry args={[0.45, 0.56, 32]} /><meshBasicMaterial color="#254de4" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}
     {onPick && choiceSelected && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .032, 0]} renderOrder={11}><ringGeometry args={[0.58, 0.68, 32]} /><meshBasicMaterial color="#ffda27" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}

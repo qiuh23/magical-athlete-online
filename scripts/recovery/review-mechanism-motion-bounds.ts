@@ -13,9 +13,7 @@ const {fullCoveragePlacements,createDisplayMechanism,DISPLAY_URLS}=await import(
 const {TRACKS}=await import('../../src/shared/tracks.js');
 const {boardPoint,trackNodeIds}=await import('../../src/client/scene/math.js');
 const {CHARACTERS}=await import('../../src/shared/characters.js');
-const {SECOND_WIND_CHARACTERS}=await import('../../src/shared/second-wind.js');
-const {WURSTII_CHARACTERS}=await import('../../src/shared/wurstii.js');
-const {expansionModels}=await import('../../src/client/scene/expansion-models.js');
+const {characterModelUrl}=await import('../../src/client/scene/expansion-models.js');
 const {cloneToyModel}=await import('../../src/client/scene/toy-model-instance.js');
 const inputs:Record<string,string>={},hash=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex');
 for(const path of ['scripts/recovery/review-mechanism-motion-bounds.ts','src/client/scene/environment/full-coverage.ts','src/client/scene/mechanisms/models.ts','src/client/scene/mechanisms/placements.ts','src/client/scene/math.ts','src/client/scene/toy-model-instance.ts'])inputs[path]=hash(path);
@@ -61,7 +59,7 @@ const asset=await load(DISPLAY_URLS[placement.variant]),device=createDisplayMech
 const actors=[];
 for(const character of [...CHARACTERS,{id:'bite-mark-were'},{id:'hog-knight-mounted'}]){
  const id=character.id.replace('-mounted',''),mounted=character.id.endsWith('-mounted');
- const url=SECOND_WIND_CHARACTERS.some(c=>c.id===id)||id==='bite-mark-were'?`/models/second-wind/${id}.glb`:WURSTII_CHARACTERS.some(c=>c.id===id)?`/models/wurstii/${id}.glb`:id==='banana'?'/models/banana/banana.glb':expansionModels[id]??'/models/toy-racers.glb';
+ const url=characterModelUrl(id,false);
  const a=await load(url),source=a.scene.getObjectByName(`toy_${id}`);if(!source)throw Error(`Missing original sculpture: ${id}`);
  const root=new Group(),holder=new Group();root.position.fromArray(boardPoint(23,false,'wild'));root.position.y+=.005;
  holder.position.set(0,.164+(mounted?.34:0),mounted?-.07:0);holder.scale.setScalar(mounted?.7:1);holder.add(cloneToyModel(source,false));root.add(holder);

@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'public' / 'models'
+OUTPUT = ROOT / 'tmp/legacy-originals'
 OUTPUT.mkdir(parents=True, exist_ok=True)
 QA = ROOT / 'docs' / 'evidence' / 'blender'
 QA.mkdir(parents=True, exist_ok=True)
@@ -13,10 +13,10 @@ QA.mkdir(parents=True, exist_ok=True)
 only=next((arg.split('=',1)[1] for arg in sys.argv if arg.startswith('--only=')),None)
 if only is None:
     import subprocess
-    source_manifest=json.loads((OUTPUT/'toy-racers.manifest.json').read_text())
+    source_manifest=json.loads((OUTPUT/'base.manifest.json').read_text())
     for model in source_manifest['models']:
         part=ROOT/'tmp/economy-mouth-parts'/(model['id']+'.glb')
-        if part.exists() and part.with_suffix('.json').exists() and part.stat().st_mtime>(ROOT/'assets/blender/toy-racers.blend').stat().st_mtime:continue
+        if part.exists() and part.with_suffix('.json').exists() and part.stat().st_mtime>(OUTPUT/'toy-racers.blend').stat().st_mtime:continue
         for attempt in range(3):
             result=subprocess.run([bpy.app.binary_path,'--background','--threads','1','--python-exit-code','1','--python',__file__,'--','--only='+model['id']])
             if result.returncode==0:break
@@ -36,14 +36,14 @@ if only is None:
             if key not in palette:palette[key]=slot.material
             slot.material=palette[key]
     bpy.context.view_layer.update();bpy.ops.object.select_all(action='SELECT')
-    path=OUTPUT/'toy-racers-economy.glb'
+    path=OUTPUT/'base-economy.glb'
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,export_yup=True,export_apply=True,export_animations=False,export_extras=True,export_texcoords=False,export_tangents=False,export_meshopt_compression_enable=True,export_meshopt_extension='EXT_meshopt_compression')
-    shutil.copyfile(path,ROOT/'tmp/toy-racers-economy-base.glb')
-    manifest=dict(version=1,units='metres',up='+Y',forward='+Z',pivot='ground-centre',generator='Blender '+bpy.app.version_string,source='assets/blender/toy-racers.blend',collapseRatio=.36,models=statistics,totalTriangles=sum(row['triangles'] for row in statistics),bytes=path.stat().st_size,optimizedBytes=path.stat().st_size,compression='EXT_meshopt_compression',materialCount=10,textureCount=0)
-    (OUTPUT/'toy-racers-economy.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    shutil.copyfile(path,ROOT/'tmp/legacy-originals/unrigged-economy.glb')
+    manifest=dict(version=1,units='metres',up='+Y',forward='+Z',pivot='ground-centre',generator='Blender '+bpy.app.version_string,source='tmp/legacy-originals/toy-racers.blend',collapseRatio=.36,models=statistics,totalTriangles=sum(row['triangles'] for row in statistics),bytes=path.stat().st_size,optimizedBytes=path.stat().st_size,compression='EXT_meshopt_compression',materialCount=10,textureCount=0)
+    (OUTPUT/'base-economy.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     print('LOD_ISOLATED_COMPLETE',len(statistics),flush=True)
     raise SystemExit(0)
-bpy.ops.wm.open_mainfile(filepath=str(ROOT / 'assets/blender/toy-racers.blend'))
+bpy.ops.wm.open_mainfile(filepath=str(OUTPUT / 'toy-racers.blend'))
 scene = bpy.context.scene
 
 # Decimation must operate on plain geometry. Carrying the high-tier armature
@@ -121,19 +121,19 @@ for high in high_roots:
     print('LOD', id, before_triangles, '->', after, 'protected', small_parts, flush=True)
 
 select([o for root in low_roots for o in [root,*root.children]])
-path = OUTPUT / 'toy-racers-economy.glb'
+path = OUTPUT / 'base-economy.glb'
 if only:
     path=ROOT/'tmp/economy-mouth-parts'/(only+'.glb');path.parent.mkdir(exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', use_selection=True, export_yup=True,
                           export_apply=True, export_animations=False, export_extras=True, export_texcoords=False,
                           export_tangents=False, export_meshopt_compression_enable=True, export_meshopt_extension='EXT_meshopt_compression')
 (ROOT / 'tmp').mkdir(exist_ok=True)
-if not only:shutil.copyfile(path, ROOT / 'tmp/toy-racers-economy-base.glb')
+if not only:shutil.copyfile(path, ROOT / 'tmp/legacy-originals/unrigged-economy.glb')
 manifest = dict(version=1, units='metres', up='+Y', forward='+Z', pivot='ground-centre', generator='Blender ' + bpy.app.version_string,
-                source='assets/blender/toy-racers.blend', collapseRatio=.36, models=statistics,
+                source='tmp/legacy-originals/toy-racers.blend', collapseRatio=.36, models=statistics,
                 totalTriangles=sum(s['triangles'] for s in statistics), bytes=path.stat().st_size, optimizedBytes=path.stat().st_size,
                 compression='EXT_meshopt_compression', materialCount=10, textureCount=0)
-(path.with_suffix('.json') if only else OUTPUT/'toy-racers-economy.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
+(path.with_suffix('.json') if only else OUTPUT/'base-economy.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
 
 if '--render' in sys.argv:
     for obj in scene.objects:

@@ -10,13 +10,14 @@ import { showcaseFitDistance, showcaseFraming, type ShowcaseLayout } from '../sr
 const classic = SHOWCASE_SQUADS[0];
 const frameAt = (seconds: number) => evaluateHomeShowcase(seconds, classic);
 
-test('six curated squads cycle through the entire base box and economy GLB exactly once', () => {
-  const manifest = JSON.parse(readFileSync(new URL('../public/models/toy-racers-economy.manifest.json', import.meta.url), 'utf8'));
+test('six curated squads cycle through the entire base box and standalone economy models exactly once', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../public/models/original/manifest.json', import.meta.url), 'utf8'));
   const ids = new Set(SHOWCASE_ROSTER.map(card => card.id));
   assert.equal(ids.size, 36);
   assert.deepEqual(ids, new Set(ORIGINAL_CHARACTERS.map(card => card.id)));
   assert.deepEqual(ids, new Set(manifest.models.map((model: { id: string }) => model.id)));
   assert.deepEqual(classic, ['centaur', 'banana', 'blimp', 'alchemist', 'baba-yaga', 'cheerleader']);
+  for (const model of manifest.models) assert.equal(model.economy.url, '/models/original/' + model.id + '-economy.glb');
   const seen = new Set<string>();
   let index = 0;
   for (let turn = 0; turn < SHOWCASE_SQUADS.length; turn++) {

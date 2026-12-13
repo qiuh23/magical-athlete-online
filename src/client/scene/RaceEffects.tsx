@@ -1,10 +1,12 @@
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Billboard } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { DoubleSide, Group, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Path, Shape, Vector2 } from 'three';
-import type { TrackId } from '../../shared/tracks.js';
+import { Color, DoubleSide, Group, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Path, Shape, Vector2 } from 'three';
+import { TRACKS, type TrackId } from '../../shared/tracks.js';
 import type { Racer } from '../../shared/types.js';
 import type { PresentationBeat } from '../presentation.js';
+import { displayTripFallProgress, pawnFallPose } from './pawn-fall.js';
+import type { VenueProp } from './carnival/venue-layout.js';
 import { pawnOccupancy } from './camera.js';
 import { boardPoint, trackMovementDistance } from './math.js';
 import { wallPresentationClock, type PresentationClock } from '../presentation-clock.js';
@@ -84,13 +86,176 @@ function PathArrow({ clock, track, reversed, mark, compact, startedAt, durationM
   return <group ref={root} position={[point[0], point[1] + .016, point[2]]} rotation={[0, Math.atan2(point[0] - previous[0], point[2] - previous[2]), 0]}><mesh rotation={[Math.PI / 2, 0, 0]}><shapeGeometry args={[shape]} /><meshBasicMaterial ref={material} color={trackMovementDistance(track, [mark.previous, mark.position], reversed) < 0 ? '#f56650' : '#43bca0'} transparent depthWrite={false} side={DoubleSide} toneMapped={false} /></mesh></group>;
 }
 
-export interface RaceEffectsProps { tripContact?:{targets:ReadonlySet<string>;hit:(id:string)=>number|undefined};clock?: PresentationClock; track?: TrackId; reversed?: boolean; beat?: PresentationBeat; racers: Racer[]; compact: boolean; startedAt: number; durationMs: number; reducedMotion: boolean; lowQuality?: boolean }
+type EffectTime = { clock: PresentationClock; startedAt: number; durationMs: number };
+const beatTime = ({ clock, startedAt, durationMs }: EffectTime) => MathUtils.clamp((clock.now() - startedAt) / Math.max(1, durationMs), 0, 1);
+const ignorePointer = () => {};
+const paperColors = ['#f44735', '#ffda27', '#254de4', '#59b898', '#f6a8d0'].map(c => new Color(c));
+const gold = new Color('#ffcf24'), coral = new Color('#ff543b');
+
+function FinishConfettiBurst({ track, reversed, compact, lowQuality, venueProps, ...time }: EffectTime & {
+  track: TrackId; reversed: boolean; compact: boolean; lowQuality: boolean; venueProps?: readonly VenueProp[];
+}) {
+  const mesh = useRef<InstancedMesh>(null);
+  const dummy = useMemo(() => new Object3D(), []);
+  const count = lowQuality ? 20 : compact ? 36 : 72;
+  const pieces = useMemo(() => {
+    const [x, y, z] = boardPoint(reversed ? 0 : TRACKS[track].finish, compact, track);
+    const cannons = venueProps?.filter(p => p.name === 'prop_confetti_cannon');
+    return Array.from({ length: count }, (_, i) => {
+      const side = i % 2, sign = side ? 1 : -1;
+      const cannon = cannons?.[side];
+      // The authored bell is .32 forward and .62 high in prop space.
+      const startX = cannon ? cannon.position[0] + Math.sin(cannon.yaw) * .32 * cannon.size : x + (compact ? 0 : sign * 1.9);
+      const startZ = cannon ? cannon.position[2] + Math.cos(cannon.yaw) * .32 * cannon.size : z + (compact ? sign * 1.9 : 0);
+      const startY = cannon ? cannon.position[1] + .62 * cannon.size : y + .45;
+      return { startX, startY, startZ, dx: x - startX + 1.55 * Math.sin(i * 13.7), dz: z - startZ + 1.3 * Math.cos(i * 7.1),
+        dy: y + .08 - startY, height: 2.5 + (i * .73 % 1) * 1.9, delay: (i * .37 % 1) * .12 };
+    });
+  }, [track, reversed, compact, count, venueProps]);
+  useLayoutEffect(() => {
+    const batch = mesh.current!;
+    pieces.forEach((_, i) => batch.setColorAt(i, paperColors[i % paperColors.length]));
+    batch.instanceColor!.needsUpdate = true;
+  }, [pieces]);
+  useFrame(() => {
+    const batch = mesh.current!, t = beatTime(time);
+    batch.visible = t > 0 && t < 1;
+    if (!batch.visible) return;
+    pieces.forEach(({ startX, startY, startZ, dx, dy, dz, height, delay }, i) => {
+      const u = Math.max(0, (t - delay) / (1 - delay));
+      const arc = 4 * u * (1 - u), drift = u * (1.7 - .7 * u);
+      dummy.position.set(startX + dx * drift + .19 * arc * Math.sin(i + 14 * u),
+        startY + dy * u + arc * height, startZ + dz * drift + .18 * arc * Math.cos(i + 11 * u));
+      dummy.rotation.set(i + u * 9, i * 2 + u * 7, i + u * (i % 2 ? 13 : -13));
+      dummy.scale.setScalar(Math.min(1, u * 18, (1 - u) * 7));
+      dummy.updateMatrix();
+      batch.setMatrixAt(i, dummy.matrix);
+    });
+    batch.instanceMatrix.needsUpdate = true;
+  });
+  return <instancedMesh ref={mesh} raycast={ignorePointer} args={[undefined, undefined, count]} frustumCulled={false}>
+    <boxGeometry args={[.17, .018, .078]} /><meshBasicMaterial toneMapped={false} />
+  </instancedMesh>;
+}
+
+function effectAnchor(racer: Racer, racers: Racer[], track: TrackId, compact: boolean) {
+  const [x, y, z] = boardPoint(racer.position, compact, track);
+  const offset = pawnOccupancy(racer, racers, racer.position, compact, track);
+  return { id: racer.id, x: x + offset.x, y, z: z + offset.z, scale: offset.scale };
+}
+type Anchors = { anchors: ReturnType<typeof effectAnchor>[] };
+
+function LandingDustPuffs({ anchors, ...time }: EffectTime & Anchors) {
+  const mesh = useRef<InstancedMesh>(null);
+  const dummy = useMemo(() => new Object3D(), []);
+  useFrame(() => {
+    const batch = mesh.current!, t = beatTime(time);
+    batch.visible = t > .68 && t < 1;
+    const u = (t - .68) / .32;
+    if (!batch.visible) return;
+    anchors.forEach(({ x, y, z, scale }, index) => {
+      const radius = scale * (.32 + .38 * u);
+      for (let i = 0; i < 6; i++) {
+        const angle = i * Math.PI / 3 + index;
+        const size = scale * (.11 + .024 * (i % 2)) * Math.sin(Math.PI * u) ** 2;
+        dummy.position.set(x + radius * Math.cos(angle), y + .025 + size * .75, z + radius * Math.sin(angle));
+        dummy.scale.set(size, size * .77, size);
+        dummy.updateMatrix();
+        batch.setMatrixAt(index * 6 + i, dummy.matrix);
+      }
+    });
+    batch.instanceMatrix.needsUpdate = true;
+  });
+  return <instancedMesh ref={mesh} raycast={ignorePointer} args={[undefined, undefined, anchors.length * 6]} frustumCulled={false}>
+    <sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#fff2d5" roughness={.94} />
+  </instancedMesh>;
+}
+
+function DizzyStarRing({ anchors, tripContact, lowQuality, ...time }: EffectTime & Anchors & Pick<RaceEffectsProps, 'tripContact' | 'lowQuality'>) {
+  const mesh = useRef<InstancedMesh>(null);
+  const dummy = useMemo(() => new Object3D(), []);
+  const star = useMemo(() => glyph('finish')[0], []);
+  const bevel = useMemo(() => ({ depth: .07, bevelEnabled: !lowQuality, bevelThickness: .016, bevelSize: .014, bevelSegments: 1 }), [lowQuality]);
+  const rays = lowQuality ? 6 : 12;
+  useFrame(({ camera }) => {
+    const batch = mesh.current!, raw = beatTime(time);
+    let count = 0;
+    const stamp = (color: Color) => {
+      dummy.updateMatrix();
+      batch.setMatrixAt(count, dummy.matrix);
+      batch.setColorAt(count++, color);
+    };
+    for (const { id, x, y, z, scale } of anchors) {
+      const contact = tripContact?.targets.has(id);
+      const hit = contact ? tripContact?.hit(id) : 0;
+      if (hit === undefined || !Number.isFinite(hit) || raw < hit || raw >= 1) continue;
+      const t = (raw - hit) / (1 - hit);
+      const fall = pawnFallPose(contact ? displayTripFallProgress(raw, hit) : raw, 'trip');
+      const headY = y + scale * (fall.lift + .94 * Math.cos(fall.tilt) + .36);
+      const headZ = z + scale * .86 * Math.sin(fall.tilt);
+      for (let i = 0; i < 3; i++) {
+        const angle = 2 * Math.PI * (i / 3 + t * 1.25);
+        dummy.position.set(x + .44 * scale * Math.cos(angle),
+          headY + scale * (.105 * Math.cos(angle) + .045 * Math.sin(angle * 2 + 9 * t)),
+          headZ + .35 * scale * Math.sin(angle));
+        dummy.quaternion.copy(camera.quaternion);
+        dummy.rotateZ(.32 * Math.sin(angle * 2));
+        dummy.scale.setScalar(.48 * scale * Math.min(1, t * 10, (1 - t) * 6));
+        stamp(gold);
+      }
+      // Stretch the same beveled stars into sharp radial flashes in this batch.
+      if (t < .32) for (let i = 0; i < rays; i++) {
+        const u = t / .32, angle = 2 * Math.PI * i / rays, radius = scale * (.38 + .44 * u);
+        dummy.position.set(x + radius * Math.sin(angle), y + scale * .27, z + radius * Math.cos(angle));
+        dummy.rotation.set(Math.PI / 2, angle, 0, 'YXZ');
+        dummy.scale.set(.14, .88, .6).multiplyScalar(scale * (1 - u * u));
+        stamp(i % 2 ? coral : gold);
+      }
+    }
+    batch.visible = count > 0;
+    batch.count = count;
+    if (count) {
+      batch.instanceMatrix.needsUpdate = true;
+      batch.instanceColor!.needsUpdate = true;
+    }
+  });
+  return <instancedMesh ref={mesh} raycast={ignorePointer} args={[undefined, undefined, anchors.length * (3 + rays)]} frustumCulled={false}>
+    <extrudeGeometry args={[star, bevel]} />
+    <meshStandardMaterial roughness={.35} emissive="#6a3800" emissiveIntensity={.32} />
+  </instancedMesh>;
+}
+
+export interface RaceEffectsProps {
+  venueProps?: readonly VenueProp[];
+  tripContact?: { targets: ReadonlySet<string>; hit: (id: string) => number | undefined };
+  clock?: PresentationClock;
+  track?: TrackId;
+  reversed?: boolean;
+  beat?: PresentationBeat;
+  racers: Racer[];
+  compact: boolean;
+  startedAt: number;
+  durationMs: number;
+  reducedMotion: boolean;
+  lowQuality?: boolean;
+}
 
 /** Transient scene accents never alter confirmed playback or game timing. */
-export function RaceEffects({ tripContact, clock = wallPresentationClock, track = 'mild', reversed = false, beat, racers, compact, startedAt, durationMs, reducedMotion, lowQuality = false }: RaceEffectsProps) {
+export function RaceEffects({ venueProps, tripContact, clock = wallPresentationClock, track = 'mild', reversed = false, beat, racers, compact, startedAt, durationMs, reducedMotion, lowQuality = false }: RaceEffectsProps) {
   const descriptors = useMemo(() => raceEffectDescriptors(beat, racers), [beat, racers]);
   const destinations = useMemo(() => racers.map(racer => ({ ...racer, position: beat?.motions.find(motion => motion.racerId === racer.id)?.to ?? racer.position })), [beat, racers]);
+  const arrivals = useMemo(() => reducedMotion || lowQuality ? [] : destinations
+    .filter(r => !r.eliminated && beat?.motions.some(m => m.racerId === r.id && m.from !== m.to))
+    .map(r => effectAnchor(r, destinations, track, compact)), [destinations, beat, track, compact, reducedMotion, lowQuality]);
+  const trips = useMemo(() => reducedMotion ? [] : descriptors.markers.filter(m => m.kind === 'trip')
+    .map(m => effectAnchor(racers.find(r => r.id === m.racerId)!, racers, track, compact)),
+    [descriptors, racers, track, compact, reducedMotion]);
+  const finish = beat?.kind === 'finish' || beat?.events.some(e => e.type === 'finish');
+  const time = { clock, startedAt, durationMs };
   return <group name="confirmed-race-effects">
+    {finish && !reducedMotion && <FinishConfettiBurst {...time} {...{ venueProps, track, compact, reversed, lowQuality }} />}
+    {arrivals.length > 0 && <LandingDustPuffs {...time} anchors={arrivals} />}
+    {trips.length > 0 && <DizzyStarRing {...time} anchors={trips} {...{ tripContact, lowQuality }} />}
     {descriptors.markers.map(marker => <Marker key={`${beat?.key}:${marker.racerId}:${marker.endpoint ?? 'status'}`} tripContact={tripContact} marker={marker} racers={marker.endpoint === 'arrival' ? destinations : racers} {...{ clock, track, compact, startedAt, durationMs, reducedMotion, lowQuality }} />)}
     {descriptors.path.map((mark, index) => <PathArrow key={`${beat?.key}:${index}`} mark={mark} {...{ clock, track, reversed, compact, startedAt, durationMs, reducedMotion }} />)}
   </group>;

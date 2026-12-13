@@ -4,7 +4,7 @@ import {TRACKS} from '../../../shared/tracks.js';
 import {nextTrackNodes} from '../../../shared/track-topology.js';
 import {boardPoint,trackNodeIds} from '../math.js';
 import {TILE_LABEL_ATLAS_COLUMNS,tileLabelAtlasCell,tileLabelTexture} from '../tile-art.js';
-const themes={normal:['#dfcfad','#566d64'],punch:['#b5dbc5','#175d4b'],back:['#d7b9e5','#68398b'],trip:['#efb09b','#8c3329'],gain:['#f4da82','#725417'],loss:['#d3b8cd','#6e345c'],warp:['#c0ded7','#359e9a']} as const;
+const themes={normal:['#f6e1b7','#386961'],punch:['#b5dbc5','#175d4b'],back:['#d7b9e5','#68398b'],trip:['#efb09b','#8c3329'],gain:['#f4da82','#725417'],loss:['#d3b8cd','#6e345c'],warp:['#c0ded7','#359e9a']} as const;
 const pairColors=['#329bc2','#aa77b9','#dc8c54','#62a15e','#c97498','#718aca'];
 export function tileTheme(s?:TrackSpace,node=0){const key=!s?'normal':s.kind==='arrow'?(s.move??1)<0?'back':'punch':s.kind==='star'?(s.points??1)<0?'loss':'gain':s.kind;return{key,face:themes[key][0],rim:s?.kind==='warp'?pairColors[[3,7,10,18,20,24].indexOf(Math.min(node,s.to??node))]??themes.warp[1]:themes[key][1]};}
 export function tileCaption(s?:TrackSpace){return !s?'':s.kind==='arrow'?`${(s.move??1)>0?'+':''}${s.move??1}`:s.kind==='star'?`${(s.points??1)>0?'+':''}${s.points??1}`:s.kind==='warp'?`↔ ${s.to}`:'!';}

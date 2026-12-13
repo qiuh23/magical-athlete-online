@@ -2,6 +2,8 @@ import './asset-loading.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Color, Group, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, PerspectiveCamera, Vector3 } from 'three';
+import { CarnivalVenueEnhancements } from './carnival/CarnivalVenueEnhancements.js';
+import { LeaderCrown } from './carnival/LeaderCrown.js';
 import { DioramaStadium } from './DioramaStadium.js';
 import { validateSceneAssemblyContract } from './environment/map-assembly.js';
 import { StudioLightingV7 } from './StudioLightingV7.js';
@@ -72,9 +74,23 @@ function FinishConfetti({ time, frame }: { time: RefObject<number>; frame: RefOb
     }
     target.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={mesh} args={[undefined, undefined, particleCount]} position={finish} visible={false} frustumCulled={false}>
+  return <instancedMesh raycast={()=>{}} ref={mesh} args={[undefined, undefined, particleCount]} position={finish} visible={false} frustumCulled={false}>
     <boxGeometry args={[.12, .035, .07]} /><meshBasicMaterial toneMapped={false} />
   </instancedMesh>;
+}
+
+// One upright crown follows the sampled leader without re-rendering the squad.
+function ShowcaseCrown({ frame, paused, reduceMotion }: Pick<Props, 'paused' | 'reduceMotion'> & { frame: RefObject<Frame> }) {
+  const anchor = useRef<Group>(null);
+  useFrame(() => {
+    const runner = frame.current.racers.find(r => r.leading);
+    if (!anchor.current) return;
+    anchor.current.visible = !!runner && runner.tileProgress >= 1;
+    if (runner) anchor.current.position.fromArray(runner.position);
+  });
+  return <group ref={anchor} visible={false} raycast={() => {}}>
+    <LeaderCrown paused={paused} reducedMotion={reduceMotion} />
+  </group>;
 }
 
 function Runner({ index, frame, dragged, characterId, paused, reduceMotion, lowQuality, hovered, onDetail, onHover }: Pick<Props, 'paused' | 'reduceMotion' | 'lowQuality' | 'hovered' | 'onDetail' | 'onHover'> & {
@@ -236,9 +252,14 @@ function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
     camera.lookAt(target);
   }, -1);
 
+  const compact = layout === 'compact';
   return <>
+    {(homeAssembly.stadiumBuilder === 'diorama' || homeAssembly.fallbackStadium === 'diorama') && <DioramaStadium environmentReady={false} compact={false} labelCompact={compact} paused={paused} reducedMotion={reduceMotion} celebrating={frame} track={homeTrack} lowQuality={props.lowQuality} racers={[]} showTallDecor={true} />}
+    <CarnivalVenueEnhancements track="mild" mode="home" compact={compact} lowQuality={props.lowQuality}
+      paused={paused} reducedMotion={reduceMotion} celebrating={frame}/>
+    <ShowcaseCrown {...{ frame, paused, reduceMotion }} />
     {squad.map((id, index) => <Runner key={id} {...props} characterId={id} index={index} frame={frame} dragged={dragged} />)}
-    {!reduceMotion && <FinishConfetti time={time} frame={frame} />}
+    {!reduceMotion && !props.lowQuality && !paused && <FinishConfetti time={time} frame={frame} />}
   </>;
 }
 
@@ -252,7 +273,6 @@ export default function HomeStage3D(props: Props) {
     gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }}
     frameloop={paused || reduceMotion ? 'demand' : 'always'} camera={{ fov: compact ? 42 : 34, near: .2, far: 160 }}>
     {homeAssembly.lightingRig === 'studio-day' && <StudioLightingV7 compact={compact} lowQuality={lowQuality} mode="day" stadiumLights={false} boardExtent={extent} />}
-    {(homeAssembly.stadiumBuilder === 'diorama' || homeAssembly.fallbackStadium === 'diorama') && <DioramaStadium environmentReady={false} compact={false} labelCompact={compact} track={homeTrack} lowQuality={lowQuality} racers={[]} showTallDecor={true} />}
     <Performance {...props} reduceMotion={reduceMotion} layout={layout} />
   </Canvas>;
 }

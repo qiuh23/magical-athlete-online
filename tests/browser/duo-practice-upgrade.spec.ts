@@ -1,3 +1,4 @@
+import { modelPaths } from './model-paths.js';
 import { setCameraView } from './camera-controls.js';
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -259,6 +260,9 @@ test('loaded Blender figures and smooth corner movement render in desktop and mo
   test.setTimeout(120_000);
   for (const mobile of [false, true]) {
     const pair = await setup(browser, mobile, false, mobile), page = pair.host;
+    const racerIds = ['gunk', 'hare', 'coach', 'rocket-scientist'];
+    const expectedModels = racerIds.map(id => '/models/original/' + id + (mobile ? '-economy' : '') + '.glb');
+    const paths = modelPaths(...expectedModels);
     const modelRequests: string[] = [], modelResponses: { path: string; status: number }[] = [];
     page.on('request', request => { const path = new URL(request.url()).pathname; if (path.endsWith('.glb')) modelRequests.push(path); });
     page.on('response', response => { const path = new URL(response.url()).pathname; if (path.endsWith('.glb')) modelResponses.push({ path, status: response.status() }); });
@@ -268,16 +272,17 @@ test('loaded Blender figures and smooth corner movement render in desktop and mo
         const game: GameState = {
           phase: 'race', round: 1, track: 'mild', players: room.game.players, deck: [], discard: [], turn: 0, turnCount: 0,
           currentRacerId: 'model-0', baseTurnOrder: [0, 1, 2, 3].map(index => `model-${index}`),
-          racers: ['gunk', 'hare', 'coach', 'rocket-scientist'].map((characterId, index) => ({ id: `model-${index}`, playerId: pair.ids[Math.floor(index / 2)]!, characterId, position: [10, 22, 24, 20][index]!, tripped: false, finished: false, eliminated: false, flags: {} })),
+          racers: racerIds.map((characterId, index) => ({ id: `model-${index}`, playerId: pair.ids[Math.floor(index / 2)]!, characterId, position: [10, 22, 24, 20][index]!, tripped: false, finished: false, eliminated: false, flags: {} })),
           queue: [{ kind: 'beginTurn', racerId: 'model-0' }], logs: [], results: [], flags: { testDice: [6] }, rngState: 1234, randomLog: [],
         };
         resolveTasks(game); game.logs.forEach(event => { event.id += previous; }); room.game = game;
       });
       const board = page.getByTestId('board-3d'), device = mobile ? 'mobile' : 'desktop';
       await expect(board).toHaveAttribute('data-loaded-models', '4'); await expect(board).toHaveAttribute('data-model-fallbacks', '0');
-      const expectedModel = mobile ? '/models/toy-racers-economy.glb' : '/models/toy-racers.glb';
-      await expect.poll(() => modelResponses.some(response => response.path === expectedModel && response.status === 200)).toBe(true);
-      expect(modelRequests.length).toBeGreaterThan(0); expect(modelRequests.every(path => path === expectedModel)).toBe(true);
+      await expect.poll(() => expectedModels.every(model =>
+        modelResponses.some(response => paths.get(response.path) === model && response.status === 200)
+      )).toBe(true);
+      expect(new Set(modelRequests.map(path => paths.get(path)))).toEqual(new Set(expectedModels));
       await expect(board).toHaveAttribute('data-camera-state', 'self');
       await page.screenshot({ path: `${output}/blender-game-${device}.png` });
       await page.evaluate(() => {

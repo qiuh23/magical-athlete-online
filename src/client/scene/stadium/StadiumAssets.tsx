@@ -1,3 +1,4 @@
+import { cheering, crowdTime, spectatorWave, type CrowdMotion } from '../carnival/spectators.js';
 import { Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
@@ -30,9 +31,9 @@ export function StadiumModel({ source, position = [0, 0, 0], rotationY = 0, surf
 }
 
 /** Repeated rails/flags share draws by source primitive, not one draw per prop. */
-export function StadiumDecor({ models, showTallDecor, infieldOnly=false }: { models: StadiumModels; showTallDecor: boolean; infieldOnly?:boolean }) {
+export function StadiumDecor({ models, showTallDecor, infieldOnly=false, ...motion }: CrowdMotion & { models: StadiumModels; showTallDecor: boolean; infieldOnly?:boolean }) {
   return <>{decorGroups.filter(([name])=>!infieldOnly||!['athlete_rail_corner','athlete_rail_straight','athlete_pennant'].includes(name)).map(([name, placements]) => TALL_DECOR.has(name) && !showTallDecor ? null
-    : <InstancedDecor key={name} source={models[name]} placements={placements} mechanismCandidate={infieldOnly}/>)}</>;
+    : <InstancedDecor key={name} source={models[name]} placements={placements} mechanismCandidate={infieldOnly} {...motion}/>)}</>;
 }
 const byAsset = new Map<StadiumAssetName, typeof STADIUM_PLACEMENTS>();
 for (const placement of STADIUM_PLACEMENTS) {
@@ -40,7 +41,7 @@ for (const placement of STADIUM_PLACEMENTS) {
   const placements = byAsset.get(name) ?? []; placements.push(placement); byAsset.set(name, placements);
 }
 const decorGroups = [...byAsset];
-function InstancedDecor({ source, placements,mechanismCandidate=false }: { source: Group; placements: typeof STADIUM_PLACEMENTS;mechanismCandidate?:boolean }) {
+function InstancedDecor({ source, placements,mechanismCandidate=false, ...motion }: CrowdMotion & { source: Group; placements: typeof STADIUM_PLACEMENTS;mechanismCandidate?:boolean }) {
   const group = useMemo(() => {
     const result = new GroupObject(); result.name = placements[0]!.asset.replace('.glb', '');
     source.updateMatrixWorld(true);
@@ -61,6 +62,10 @@ function InstancedDecor({ source, placements,mechanismCandidate=false }: { sourc
     });
     return result;
   }, [source, placements,mechanismCandidate]);
+  const wave = useMemo(() => group.name==='athlete_spectators_strip'
+    ? spectatorWave(group.children.filter((m):m is InstancedMesh=>m instanceof InstancedMesh), placements.map(p=>new Matrix4().makeRotationY(p.rotationY).setPosition(...stadiumDecorPosition(p,mechanismCandidate))))
+    : undefined, [group,placements,mechanismCandidate]);
+  useFrame(({clock,frameloop})=>wave?.(crowdTime(motion,frameloop,clock.elapsedTime),cheering(motion)));
   useEffect(() => () => { group.traverse(node => { if (node instanceof InstancedMesh) node.dispose(); }); }, [group]);
   return <primitive object={group} dispose={null} />;
 }

@@ -14,7 +14,7 @@ const reviewed = new Set<string>();
 const pages: string[] = [];
 const records: { id: string; name: string; pack: string; preview: string; recognition: string }[] = [];
 for (const pack of ['original', 'second-wind', 'extra-mile', 'leaf', 'wurstii']) {
-  const path = pack === 'original' ? 'public/models/toy-racers.manifest.json' : `public/models/${pack}/manifest.json`;
+  const path = `public/models/${pack}/manifest.json`;
   const manifest = JSON.parse(await readFile(path, 'utf8'));
   const models = manifest.models.filter((model: { id: string }) => CHARACTERS.some(character => character.id === model.id));
   for (let start = 0; start < models.length; start += 12) {

@@ -22,11 +22,11 @@ function close(actual:Vector3,expected:Vector3,label:string){assert.ok(actual.di
 
 test('real coach move GLBs target evaluated skin bounds through animation, crowd scale and down transforms',async()=>{
  for(const quality of ['','-economy']){
-  const bytes=readFileSync(`public/models/toy-racers${quality}.glb`);
+  const bytes=readFileSync(`public/models/original/coach${quality}.glb`);
   const asset=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
   const model=clone(asset.scene.getObjectByName('toy_coach')!),root=new Group(),body=new Group();root.add(body);body.add(model);model.position.y+=.164;
   const mesh=model.getObjectByName('coach_sculpt');assert.ok(mesh instanceof SkinnedMesh,'test must exercise a real skinned mesh');
-  const clip=asset.animations.find(c=>c.name==='coach-move');assert.ok(clip);
+  const clip=asset.animations.find(c=>c.name==='move');assert.ok(clip);
   const mixer=new AnimationMixer(model);mixer.clipAction(clip).play();
   const tracker=new MechanismActorBounds(),unbind=tracker.bind('coach',body);let bindPoseError=0;
   // Quarter turns preserve axis-aligned bounds exactly, while covering compact

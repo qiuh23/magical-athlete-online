@@ -1,11 +1,51 @@
-import fs from 'node:fs/promises';import{createHash}from'node:crypto';import {Box3,Vector3,Mesh,SkinnedMesh}from'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';
-const generator=JSON.parse(await fs.readFile('tmp/sculpt-stage/banana.json','utf8')).generator;
-const fullTriangles=new Map<string,number>();
-const ids=JSON.parse(await fs.readFile('docs/sculpt-20261024/coverage.json','utf8')).rows.filter((r:any)=>r.edition==='original').map((r:any)=>r.id);
-for(const quality of ['','-economy']){
-const path=`public/models/toy-racers${quality}.glb`,bytes=await fs.readFile(path),g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');const mp=`public/models/toy-racers${quality}.manifest.json`,m=JSON.parse(await fs.readFile(mp,'utf8'));let total=0;const materials=new Set();g.scene.traverse(o=>{if(o instanceof Mesh)for(const m of(Array.isArray(o.material)?o.material:[o.material]))materials.add(m)});
-for(const row of m.models){const root=g.scene.getObjectByName(`toy_${row.id}`)!;let tri=0,draws=0,bones=0;root.traverse(o=>{if(o instanceof Mesh){tri+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;draws++}if(o instanceof SkinnedMesh)bones=o.skeleton.bones.length});const box=new Box3().setFromObject(root,true);total+=tri;if(!quality)fullTriangles.set(row.id,tri);else{row.sourceTriangles=fullTriangles.get(row.id);delete row.canonicalBoundsScale;delete row.protectedSmallComponents;}Object.assign(row,{triangles:tri,draws,bones,bounds:box.getSize(new Vector3()).toArray(),pivotY:box.min.y});if(ids.includes(row.id)){const reference=JSON.parse(await fs.readFile(`tmp/sculpt-stage/${row.id}.json`,'utf8'));Object.assign(row,{sculptVersion:'phase6-20261202',assetVersion:'phase6-20261202',generator:reference.generator,referenceBasis:reference.sourceReference,recognition:reference.sourceReference,sculptStatus:'completed-local-validation',avatar:`/avatars/original/${row.id}.svg`,avatarStyle:'flat-cartoon-svg'})}}
-if(quality)delete m.collapseRatio;
-m.sourceSha256=createHash('sha256').update(await fs.readFile('assets/blender/toy-racers.blend')).digest('hex');
-Object.assign(m,{generator,assetVersion:'phase6-20261202',glbSha256:createHash('sha256').update(bytes).digest('hex'),materialCount:materials.size,textureCount:0,bytes:bytes.length,optimizedBytes:bytes.length,totalTriangles:total,compression:'EXT_meshopt_compression; fixed world-unit SNORM16 positions, no per-mesh transform; normals10bit, vertex colours8bit'});await fs.writeFile(mp,JSON.stringify(m,null,2));console.log(mp,total,bytes.length)
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { Box3, SkinnedMesh, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const version = 'phase6-20261202';
+export const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+
+export async function measure(id: string, file: string, bytes: Buffer<ArrayBuffer>) {
+  const { scene, animations, parser } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
+  assert.deepEqual(scene.children.map(o => o.name), ['toy_' + id]);
+  const root = scene.children[0]!;
+  const mesh = root.getObjectByProperty('isSkinnedMesh', true);
+  assert.ok(mesh instanceof SkinnedMesh);
+  assert.equal(parser.json.meshes.length, 1);
+  assert.equal(parser.json.meshes[0].primitives.length, 1);
+  const position = parser.json.accessors[parser.json.meshes[0].primitives[0].attributes.POSITION];
+  assert.ok(position.normalized && position.componentType === 5122, file);
+  assert.deepEqual(root.position.toArray(), [0, 0, 0]);
+  assert.deepEqual(root.scale.toArray(), [1, 1, 1]);
+  const box = new Box3().setFromObject(root, true);
+  const size = box.getSize(new Vector3());
+  assert.ok(Math.abs(box.min.y) < .001 && size.x <= .601 && size.z <= .601, file);
+  return {
+    url: '/models/original/' + file, bytes: bytes.length, glbSha256: sha256(bytes),
+    triangles: mesh.geometry.index!.count / 3, draws: 1, bones: mesh.skeleton.bones.length,
+    bounds: size.toArray(), pivotY: box.min.y, animations: animations.map(a => a.name),
+  };
+}
+
+type Tier = Awaited<ReturnType<typeof measure>>;
+export async function writeManifest(folder: string, rows: (Tier & { generator: string; economy: Tier })[]) {
+  const source = 'assets/blender/toy-racers.blend';
+  const models = rows.map(row => ({ ...row, sculptVersion: version, assetVersion: version }));
+  const manifest = {
+    version: 2, edition: 'original', generator: models[0]!.generator,
+    source, sourceSha256: sha256(await readFile(source)), assetVersion: version,
+    units: 'metres', up: '+Y', forward: '+Z', pivot: 'ground-centre', skeletalAnimation: true,
+    compression: 'EXT_meshopt_compression, KHR_mesh_quantization, fixed world-unit SNORM16 positions',
+    totalBytes: models.reduce((sum, m) => sum + m.bytes, 0),
+    totalTriangles: models.reduce((sum, m) => sum + m.triangles, 0),
+    totalEconomyBytes: models.reduce((sum, m) => sum + m.economy.bytes, 0),
+    totalEconomyTriangles: models.reduce((sum, m) => sum + m.economy.triangles, 0),
+    models,
+  };
+  await writeFile(folder + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+  console.log(folder, models.length, manifest.totalBytes, manifest.totalEconomyBytes);
 }

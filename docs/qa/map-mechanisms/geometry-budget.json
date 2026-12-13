@@ -4,38 +4,38 @@
     "punch": {
       "triangles": 7784,
       "meshDraws": 14,
-      "bytes": 380660
+      "bytes": 247504
     },
     "trip": {
       "triangles": 2116,
       "meshDraws": 9,
-      "bytes": 108676
+      "bytes": 71416
     },
     "gain": {
       "triangles": 2852,
       "meshDraws": 17,
-      "bytes": 185552
+      "bytes": 127108
     },
     "loss": {
       "triangles": 2248,
       "meshDraws": 10,
-      "bytes": 136796
+      "bytes": 86884
     },
     "warp": {
       "triangles": 3804,
       "meshDraws": 19,
-      "bytes": 226048
+      "bytes": 148016
     }
   },
   "pad": {
-    "triangles": 6812,
+    "triangles": 1096,
     "meshDraws": 5,
-    "bytes": 377420
+    "bytes": 43240
   },
   "economyPad": {
-    "triangles": 4712,
+    "triangles": 700,
     "meshDraws": 5,
-    "bytes": 303488
+    "bytes": 29488
   },
   "reports": [
     {
@@ -52,7 +52,7 @@
         "trip": 3,
         "punch": 5
       },
-      "padTriangles": 211172,
+      "padTriangles": 33976,
       "structuralTriangles": 5824,
       "markTriangles": 82,
       "hardwareIdleTriangles": 41072,
@@ -79,16 +79,16 @@
       "qualities": [
         {
           "quality": "full",
-          "visualPadTriangles": 211172,
-          "candidateSceneTriangles": 287016,
+          "visualPadTriangles": 33976,
+          "candidateSceneTriangles": 109820,
           "candidateSceneDraws": 124,
-          "candidateOneLightShadowTriangles": 286928,
+          "candidateOneLightShadowTriangles": 109732,
           "sceneryTriangles": 18960
         },
         {
           "quality": "economy",
-          "visualPadTriangles": 146072,
-          "candidateSceneTriangles": 220876,
+          "visualPadTriangles": 21700,
+          "candidateSceneTriangles": 96504,
           "candidateSceneDraws": 124,
           "candidateOneLightShadowTriangles": 18040,
           "sceneryTriangles": 17920
@@ -105,7 +105,7 @@
         "loss": 4,
         "punch": 1
       },
-      "padTriangles": 211172,
+      "padTriangles": 33976,
       "structuralTriangles": 5860,
       "markTriangles": 88,
       "hardwareIdleTriangles": 37384,
@@ -137,16 +137,16 @@
       "qualities": [
         {
           "quality": "full",
-          "visualPadTriangles": 211172,
-          "candidateSceneTriangles": 280286,
+          "visualPadTriangles": 33976,
+          "candidateSceneTriangles": 103090,
           "candidateSceneDraws": 114,
-          "candidateOneLightShadowTriangles": 280192,
+          "candidateOneLightShadowTriangles": 102996,
           "sceneryTriangles": 25776
         },
         {
           "quality": "economy",
-          "visualPadTriangles": 146072,
-          "candidateSceneTriangles": 211362,
+          "visualPadTriangles": 21700,
+          "candidateSceneTriangles": 86990,
           "candidateSceneDraws": 114,
           "candidateOneLightShadowTriangles": 22108,
           "sceneryTriangles": 21952
@@ -162,7 +162,7 @@
         "trip": 8,
         "punch": 7
       },
-      "padTriangles": 401908,
+      "padTriangles": 64664,
       "structuralTriangles": 11120,
       "markTriangles": 156,
       "hardwareIdleTriangles": 82824,
@@ -189,16 +189,16 @@
       "qualities": [
         {
           "quality": "full",
-          "visualPadTriangles": 401908,
-          "candidateSceneTriangles": 534502,
+          "visualPadTriangles": 64664,
+          "candidateSceneTriangles": 197258,
           "candidateSceneDraws": 140,
-          "candidateOneLightShadowTriangles": 534340,
+          "candidateOneLightShadowTriangles": 197096,
           "sceneryTriangles": 38488
         },
         {
           "quality": "economy",
-          "visualPadTriangles": 278008,
-          "candidateSceneTriangles": 405722,
+          "visualPadTriangles": 41300,
+          "candidateSceneTriangles": 169014,
           "candidateSceneDraws": 140,
           "candidateOneLightShadowTriangles": 33836,
           "sceneryTriangles": 33608
@@ -222,7 +222,7 @@
       "counts": {
         "warp": 12
       },
-      "padTriangles": 211172,
+      "padTriangles": 33976,
       "structuralTriangles": 5848,
       "markTriangles": 86,
       "hardwareIdleTriangles": 45648,
@@ -239,16 +239,16 @@
       "qualities": [
         {
           "quality": "full",
-          "visualPadTriangles": 211172,
-          "candidateSceneTriangles": 281720,
+          "visualPadTriangles": 33976,
+          "candidateSceneTriangles": 104524,
           "candidateSceneDraws": 82,
-          "candidateOneLightShadowTriangles": 281628,
+          "candidateOneLightShadowTriangles": 104432,
           "sceneryTriangles": 18960
         },
         {
           "quality": "economy",
-          "visualPadTriangles": 146072,
-          "candidateSceneTriangles": 215580,
+          "visualPadTriangles": 21700,
+          "candidateSceneTriangles": 91208,
           "candidateSceneDraws": 82,
           "candidateOneLightShadowTriangles": 18064,
           "sceneryTriangles": 17920

@@ -4,8 +4,8 @@
   "sources": [
     {
       "id": "alchemist",
-      "editableParts": 24,
-      "gameMeshes": 6,
+      "editableParts": 46,
+      "gameMeshes": 9,
       "bones": 5,
       "boundaryEdges": 0,
       "looseEdges": 0,
@@ -14,36 +14,36 @@
         {
           "part": "GEO-alchemist-eye-white-6",
           "kind": "eye",
-          "nearestGap": 0.0003614660236053169,
-          "furthestGap": 0.014967496506869793,
+          "nearestGap": 9.29835150600411e-05,
+          "furthestGap": 0.01660742796957493,
           "sampleCount": 146
         },
         {
           "part": "GEO-alchemist-eye-white-8",
           "kind": "eye",
-          "nearestGap": 0.00035100270179100335,
-          "furthestGap": 0.014989247545599937,
+          "nearestGap": 0.00012370727199595422,
+          "furthestGap": 0.016621271148324013,
           "sampleCount": 146
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/alchemist.glb",
+      "glbSha256": "fa462cd4be94b44df6172a5c57457b524437c8f53a3261a3ce532a1254cd37b5"
     },
     {
       "id": "baba-yaga",
-      "editableParts": 19,
-      "gameMeshes": 7,
+      "editableParts": 64,
+      "gameMeshes": 10,
       "bones": 5,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/baba-yaga.glb",
+      "glbSha256": "a66317d6bb0ff5bdb0dc92265d1d4fcc9aeb0e6fdd212ede56c2ef812af04c13"
     },
     {
       "id": "banana",
@@ -686,9 +686,9 @@
         ]
       },
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/banana.glb",
+      "glbSha256": "f9e552938be591df3cd3073d82226ebf7c230cd23b872e5f01157321ff922488"
     },
     {
       "id": "blimp",
@@ -722,135 +722,13 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/blimp.glb",
+      "glbSha256": "6bcd170d5bf9becc163c3a125edf37827d74e0116ee74ed3e119e2f111893641"
     },
     {
       "id": "centaur",
-      "editableParts": 22,
-      "gameMeshes": 4,
-      "bones": 5,
-      "boundaryEdges": 0,
-      "looseEdges": 0,
-      "reopened": true,
-      "faceAttachmentProbes": [
-        {
-          "part": "GEO-centaur-eye-white-32",
-          "kind": "eye",
-          "nearestGap": 0.0001125125854741782,
-          "furthestGap": 0.014674526639282703,
-          "sampleCount": 146
-        },
-        {
-          "part": "GEO-centaur-eye-white-34",
-          "kind": "eye",
-          "nearestGap": 7.01588942320086e-05,
-          "furthestGap": 0.014670774340629578,
-          "sampleCount": 146
-        }
-      ],
-      "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
-    },
-    {
-      "id": "cheerleader",
-      "editableParts": 35,
-      "gameMeshes": 6,
-      "bones": 5,
-      "boundaryEdges": 0,
-      "looseEdges": 0,
-      "reopened": true,
-      "faceAttachmentProbes": [
-        {
-          "part": "GEO-cheerleader-eye-white-129",
-          "kind": "eye",
-          "nearestGap": 0.00033966105547733605,
-          "furthestGap": 0.01942715235054493,
-          "sampleCount": 86
-        },
-        {
-          "part": "GEO-cheerleader-eye-white-131",
-          "kind": "eye",
-          "nearestGap": 0.00034678468364290893,
-          "furthestGap": 0.019427046179771423,
-          "sampleCount": 86
-        },
-        {
-          "part": "GEO-cheerleader-open-cheer-smile-134",
-          "kind": "mouth",
-          "nearestGap": 0.00046029212535358965,
-          "furthestGap": 0.014753395691514015,
-          "sampleCount": 86
-        }
-      ],
-      "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
-    },
-    {
-      "id": "coach",
-      "editableParts": 37,
-      "gameMeshes": 6,
-      "bones": 7,
-      "boundaryEdges": 0,
-      "looseEdges": 0,
-      "reopened": true,
-      "faceAttachmentProbes": [
-        {
-          "part": "GEO-coach-eye-white-166",
-          "kind": "eye",
-          "nearestGap": 0.00016419432358816266,
-          "furthestGap": 0.02440500259399414,
-          "sampleCount": 86
-        },
-        {
-          "part": "GEO-coach-eye-white-168",
-          "kind": "eye",
-          "nearestGap": 0.00013514542661141604,
-          "furthestGap": 0.02766508422791958,
-          "sampleCount": 86
-        },
-        {
-          "part": "GEO-coach-grin-tooth-173",
-          "kind": "mouth",
-          "nearestGap": 0.0024817772209644318,
-          "furthestGap": 0.01904970593750477,
-          "sampleCount": 8
-        },
-        {
-          "part": "GEO-coach-grin-tooth-174",
-          "kind": "mouth",
-          "nearestGap": 0.00030936606344766915,
-          "furthestGap": 0.024533621966838837,
-          "sampleCount": 8
-        },
-        {
-          "part": "GEO-coach-grin-tooth-175",
-          "kind": "mouth",
-          "nearestGap": 0.0003524427302181721,
-          "furthestGap": 0.02479933388531208,
-          "sampleCount": 8
-        },
-        {
-          "part": "GEO-coach-lizard-grin-172",
-          "kind": "mouth",
-          "nearestGap": 4.253139195498079e-05,
-          "furthestGap": 0.018276195973157883,
-          "sampleCount": 120
-        }
-      ],
-      "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
-    },
-    {
-      "id": "copycat",
-      "editableParts": 46,
+      "editableParts": 53,
       "gameMeshes": 7,
       "bones": 5,
       "boundaryEdges": 0,
@@ -858,52 +736,181 @@
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-copycat-cat-smile-195",
-          "kind": "mouth",
-          "nearestGap": 0.0006089371163398027,
-          "furthestGap": 0.017975933849811554,
-          "sampleCount": 120
-        },
-        {
-          "part": "GEO-copycat-cat-smile-218",
-          "kind": "mouth",
-          "nearestGap": 0.0006078212172724307,
-          "furthestGap": 0.017792677506804466,
-          "sampleCount": 120
-        },
-        {
-          "part": "GEO-copycat-eye-white-187",
+          "part": "GEO-centaur-eye-white-123",
           "kind": "eye",
-          "nearestGap": 0.00023047103604767472,
-          "furthestGap": 0.016778450459241867,
+          "nearestGap": 0.0001125125854741782,
+          "furthestGap": 0.014674526639282703,
           "sampleCount": 146
         },
         {
-          "part": "GEO-copycat-eye-white-191",
+          "part": "GEO-centaur-eye-white-125",
           "kind": "eye",
-          "nearestGap": 0.000230164107051678,
-          "furthestGap": 0.01682601496577263,
-          "sampleCount": 146
-        },
-        {
-          "part": "GEO-copycat-eye-white-210",
-          "kind": "eye",
-          "nearestGap": 0.00022992401500232518,
-          "furthestGap": 0.01669839583337307,
-          "sampleCount": 146
-        },
-        {
-          "part": "GEO-copycat-eye-white-214",
-          "kind": "eye",
-          "nearestGap": 0.0002300083579029888,
-          "furthestGap": 0.016746193170547485,
+          "nearestGap": 7.01588942320086e-05,
+          "furthestGap": 0.014670774340629578,
           "sampleCount": 146
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/centaur.glb",
+      "glbSha256": "eac7d2805fa979bad4c09eea9643b7563d93b40c433605d79ab59988c7a95a60"
+    },
+    {
+      "id": "cheerleader",
+      "editableParts": 57,
+      "gameMeshes": 9,
+      "bones": 5,
+      "boundaryEdges": 0,
+      "looseEdges": 0,
+      "reopened": true,
+      "faceAttachmentProbes": [
+        {
+          "part": "GEO-cheerleader-eye-white-185",
+          "kind": "eye",
+          "nearestGap": 0.00033966105547733605,
+          "furthestGap": 0.01942715235054493,
+          "sampleCount": 86
+        },
+        {
+          "part": "GEO-cheerleader-eye-white-187",
+          "kind": "eye",
+          "nearestGap": 0.00034678468364290893,
+          "furthestGap": 0.019427046179771423,
+          "sampleCount": 86
+        },
+        {
+          "part": "GEO-cheerleader-open-cheer-smile-190",
+          "kind": "mouth",
+          "nearestGap": 0.00046029212535358965,
+          "furthestGap": 0.014753395691514015,
+          "sampleCount": 86
+        }
+      ],
+      "source": "assets/blender/toy-racers.blend",
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/cheerleader.glb",
+      "glbSha256": "ca0b13014b7d557745d9f8733d5ca8118514a3e66161a517bf9fdcbd698059de"
+    },
+    {
+      "id": "coach",
+      "editableParts": 56,
+      "gameMeshes": 8,
+      "bones": 7,
+      "boundaryEdges": 0,
+      "looseEdges": 0,
+      "reopened": true,
+      "faceAttachmentProbes": [
+        {
+          "part": "GEO-coach-eye-white-244",
+          "kind": "eye",
+          "nearestGap": 2.1983805709169246e-05,
+          "furthestGap": 0.042528003454208374,
+          "sampleCount": 86
+        },
+        {
+          "part": "GEO-coach-eye-white-246",
+          "kind": "eye",
+          "nearestGap": 0.0009073006804101169,
+          "furthestGap": 0.04565112292766571,
+          "sampleCount": 86
+        },
+        {
+          "part": "GEO-coach-grin-tooth-251",
+          "kind": "mouth",
+          "nearestGap": 0.0024792985059320927,
+          "furthestGap": 0.019030900672078133,
+          "sampleCount": 8
+        },
+        {
+          "part": "GEO-coach-grin-tooth-252",
+          "kind": "mouth",
+          "nearestGap": 0.0003091044200118631,
+          "furthestGap": 0.02450932376086712,
+          "sampleCount": 8
+        },
+        {
+          "part": "GEO-coach-grin-tooth-253",
+          "kind": "mouth",
+          "nearestGap": 0.0003521210455801338,
+          "furthestGap": 0.02477486990392208,
+          "sampleCount": 8
+        },
+        {
+          "part": "GEO-coach-lizard-grin-250",
+          "kind": "mouth",
+          "nearestGap": 4.2514522647252306e-05,
+          "furthestGap": 0.01825810968875885,
+          "sampleCount": 120
+        },
+        {
+          "part": "GEO-coach-whistle-mouthpiece-266",
+          "kind": "mouth",
+          "nearestGap": 0.04284068942070007,
+          "furthestGap": 0.08564331382513046,
+          "sampleCount": 8
+        }
+      ],
+      "source": "assets/blender/toy-racers.blend",
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/coach.glb",
+      "glbSha256": "6932d27c45d42207b9a845ae8633dbef2d8a7cfade195ea5418d01217117dd54"
+    },
+    {
+      "id": "copycat",
+      "editableParts": 70,
+      "gameMeshes": 8,
+      "bones": 5,
+      "boundaryEdges": 0,
+      "looseEdges": 0,
+      "reopened": true,
+      "faceAttachmentProbes": [
+        {
+          "part": "GEO-copycat-cat-smile-292",
+          "kind": "mouth",
+          "nearestGap": 4.6033132093725726e-05,
+          "furthestGap": 0.012947172857820988,
+          "sampleCount": 120
+        },
+        {
+          "part": "GEO-copycat-cat-smile-315",
+          "kind": "mouth",
+          "nearestGap": 4.598105442710221e-05,
+          "furthestGap": 0.012731772847473621,
+          "sampleCount": 120
+        },
+        {
+          "part": "GEO-copycat-eye-white-284",
+          "kind": "eye",
+          "nearestGap": 0.00022875970171298832,
+          "furthestGap": 0.016653383150696754,
+          "sampleCount": 146
+        },
+        {
+          "part": "GEO-copycat-eye-white-288",
+          "kind": "eye",
+          "nearestGap": 0.00022844472550787032,
+          "furthestGap": 0.016700604930520058,
+          "sampleCount": 146
+        },
+        {
+          "part": "GEO-copycat-eye-white-307",
+          "kind": "eye",
+          "nearestGap": 0.0002282052591908723,
+          "furthestGap": 0.016573913395404816,
+          "sampleCount": 146
+        },
+        {
+          "part": "GEO-copycat-eye-white-311",
+          "kind": "eye",
+          "nearestGap": 0.00022829571389593184,
+          "furthestGap": 0.01662137173116207,
+          "sampleCount": 146
+        }
+      ],
+      "source": "assets/blender/toy-racers.blend",
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/copycat.glb",
+      "glbSha256": "b5099cf9b21c2ffb5abb5bd14666e51aed268d1a94a4da6411bca2394b595903"
     },
     {
       "id": "dicemonger",
@@ -937,9 +944,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/dicemonger.glb",
+      "glbSha256": "81141298e60525b12ee0a12375064b737a56600382b7141571ebec180756b91a"
     },
     {
       "id": "duelist",
@@ -966,9 +973,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/duelist.glb",
+      "glbSha256": "96fa0621b7b245b8f1e9ad50260d4945844d758d51e90fdffeb83664028ba1c9"
     },
     {
       "id": "egg",
@@ -1009,9 +1016,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/egg.glb",
+      "glbSha256": "b5dff9236a1cbd839d5ddbe08f3578d7da9a2352a02b0c866c7cf991349484e2"
     },
     {
       "id": "flip-flop",
@@ -1023,9 +1030,9 @@
       "reopened": true,
       "faceAttachmentProbes": [],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/flip-flop.glb",
+      "glbSha256": "8f2e11ff08fc36cf2fb20d718c2b43ae3729df876490599d0db4f2e6800b1d80"
     },
     {
       "id": "genius",
@@ -1059,49 +1066,71 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/genius.glb",
+      "glbSha256": "c75150afffa7abc6cdf4b9ec26dab475de1082e2163def34a93f7b9320c23f29"
     },
     {
       "id": "gunk",
-      "editableParts": 12,
-      "gameMeshes": 5,
+      "editableParts": 45,
+      "gameMeshes": 6,
       "bones": 5,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
-      "faceAttachmentProbes": [],
+      "faceAttachmentProbes": [
+        {
+          "part": "GEO-gunk-eye-white-357",
+          "kind": "eye",
+          "nearestGap": 0.07419876754283905,
+          "furthestGap": 0.11014647781848907,
+          "sampleCount": 146
+        },
+        {
+          "part": "GEO-gunk-eye-white-359",
+          "kind": "eye",
+          "nearestGap": 0.04928718879818916,
+          "furthestGap": 0.08190270513296127,
+          "sampleCount": 146
+        },
+        {
+          "part": "GEO-gunk-slack-smile-363",
+          "kind": "mouth",
+          "nearestGap": 0.059895455837249756,
+          "furthestGap": 0.1027238517999649,
+          "sampleCount": 120
+        }
+      ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/gunk.glb",
+      "glbSha256": "8f964c99cdada2057711a06a72af089a816ee075fd1ba565c5d1f69f11d38b0a"
     },
     {
       "id": "hare",
-      "editableParts": 22,
-      "gameMeshes": 6,
+      "editableParts": 42,
+      "gameMeshes": 7,
       "bones": 7,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-hare-eye-white-171",
+          "part": "GEO-hare-eye-white-414",
           "kind": "eye",
           "nearestGap": 0.00023933201737236232,
-          "furthestGap": 0.03167290985584259,
+          "furthestGap": 0.03077130764722824,
           "sampleCount": 86
         },
         {
-          "part": "GEO-hare-eye-white-173",
+          "part": "GEO-hare-eye-white-416",
           "kind": "eye",
           "nearestGap": 0.0003266902349423617,
-          "furthestGap": 0.031618110835552216,
+          "furthestGap": 0.03067738004028797,
           "sampleCount": 86
         },
         {
-          "part": "GEO-hare-sculpted-mouth-176",
+          "part": "GEO-hare-sculpted-mouth-419",
           "kind": "mouth",
           "nearestGap": 0.0008127419860102236,
           "furthestGap": 0.0147248525172472,
@@ -1109,9 +1138,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/hare.glb",
+      "glbSha256": "51b819205ffd034793afcd23ab5cfab72d00fe004400da674de1bd64665c97b8"
     },
     {
       "id": "heckler",
@@ -1138,9 +1167,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/heckler.glb",
+      "glbSha256": "12916925161558b94a8996e5bcb808195e4bb74e612e6dc79f3b45dac5b91a23"
     },
     {
       "id": "huge-baby",
@@ -1167,9 +1196,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/huge-baby.glb",
+      "glbSha256": "bb60f0223a159f599efe8f52916c93d0c6bbb2db24f84f599c1fe2624301eaf6"
     },
     {
       "id": "hypnotist",
@@ -1189,9 +1218,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/hypnotist.glb",
+      "glbSha256": "a94d3fd225dc3987b99cf1346116484f722ee6dc97bae533537585a9ce1cabf2"
     },
     {
       "id": "inchworm",
@@ -1218,9 +1247,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/inchworm.glb",
+      "glbSha256": "c1422ecf5bc19e89aea85bfdf97cbdf7279c22b59a637eeb772a2735402f2003"
     },
     {
       "id": "lackey",
@@ -1232,9 +1261,9 @@
       "reopened": true,
       "faceAttachmentProbes": [],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/lackey.glb",
+      "glbSha256": "cbb916a715fd130a00e7599eb32b026598fe36ee9a6500a798200834b82bfa47"
     },
     {
       "id": "leaptoad",
@@ -1254,9 +1283,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/leaptoad.glb",
+      "glbSha256": "ca9cb74594f858281afda319fd9bb37d749056d8d13e0d8312b7a745875cc6af"
     },
     {
       "id": "legs",
@@ -1283,9 +1312,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/legs.glb",
+      "glbSha256": "808efd7b6d17a51f40b73e438af22c6ced170ff72136c2b7b78ea229ebbb0ba9"
     },
     {
       "id": "lovable-loser",
@@ -1297,38 +1326,38 @@
       "reopened": true,
       "faceAttachmentProbes": [],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/lovable-loser.glb",
+      "glbSha256": "6546d1a687c89504438256db7886a8a1122c7a753d59c253f4e30c3d85eef995"
     },
     {
       "id": "magician",
-      "editableParts": 26,
-      "gameMeshes": 7,
+      "editableParts": 39,
+      "gameMeshes": 8,
       "bones": 5,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
       "faceAttachmentProbes": [
         {
-          "part": "GEO-magician-eye-white-135",
+          "part": "GEO-magician-eye-white-456",
           "kind": "eye",
-          "nearestGap": 5.795535253128037e-05,
-          "furthestGap": 0.013578861951828003,
+          "nearestGap": 5.49698161194101e-05,
+          "furthestGap": 0.012880309484899044,
           "sampleCount": 146
         },
         {
-          "part": "GEO-magician-eye-white-137",
+          "part": "GEO-magician-eye-white-458",
           "kind": "eye",
-          "nearestGap": 2.3964686988620088e-05,
-          "furthestGap": 0.01355840265750885,
+          "nearestGap": 2.2728225303580984e-05,
+          "furthestGap": 0.012860889546573162,
           "sampleCount": 146
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/magician.glb",
+      "glbSha256": "f32cb85fa55f2fef19bba897de08fc3ee668292bb039874914cf3920709abe5f"
     },
     {
       "id": "mastermind",
@@ -1355,9 +1384,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/mastermind.glb",
+      "glbSha256": "c00253bd5b014ce286f0bec21411a9b0af2b5f160d14c1e02c8178efb8def34d"
     },
     {
       "id": "mouth",
@@ -1369,9 +1398,9 @@
       "reopened": true,
       "faceAttachmentProbes": [],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/mouth.glb",
+      "glbSha256": "d4aad11c4ef5276a2c7b7e3fe09c2259620288e6ea3acf96171086be9309a971"
     },
     {
       "id": "party-animal",
@@ -1398,23 +1427,31 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/party-animal.glb",
+      "glbSha256": "03c82edd8e892bbe771a34156452b2d943f861563c070968716d0f255af166b9"
     },
     {
       "id": "rocket-scientist",
-      "editableParts": 19,
-      "gameMeshes": 5,
+      "editableParts": 52,
+      "gameMeshes": 9,
       "bones": 5,
       "boundaryEdges": 0,
       "looseEdges": 0,
       "reopened": true,
-      "faceAttachmentProbes": [],
+      "faceAttachmentProbes": [
+        {
+          "part": "GEO-rocket-scientist-sculpted-mouth-504",
+          "kind": "mouth",
+          "nearestGap": 0.0009585985681042075,
+          "furthestGap": 0.01546116266399622,
+          "sampleCount": 120
+        }
+      ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/rocket-scientist.glb",
+      "glbSha256": "91384a7deae9b54abc1604446dff521be93d3040da48305548c3cda3303339a2"
     },
     {
       "id": "romantic",
@@ -1448,9 +1485,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/romantic.glb",
+      "glbSha256": "d21b47c1ab41a5c3aab1f974bff6667fd6605c7fe0d98f7855336cb4932e9d70"
     },
     {
       "id": "scoocher",
@@ -1477,9 +1514,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/scoocher.glb",
+      "glbSha256": "59698fddd3b0a19920178143dbd5a337afa0f8003904323809a22b03032c8a1e"
     },
     {
       "id": "sisyphus",
@@ -1513,9 +1550,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/sisyphus.glb",
+      "glbSha256": "4c0cd642953504aaf59709564a420c877f061dc7475e84485f4f0fa14725ac16"
     },
     {
       "id": "skipper",
@@ -1542,9 +1579,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/skipper.glb",
+      "glbSha256": "6af18cc0bb897166c42c6b79734094986f437f032da2d3b47320eeac6033288a"
     },
     {
       "id": "stickler",
@@ -1571,9 +1608,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/stickler.glb",
+      "glbSha256": "1df1374faa76243c5cae7c5b9aef2368db454e80aa2a50834d049c143ae5c51b"
     },
     {
       "id": "suckerfish",
@@ -1585,9 +1622,9 @@
       "reopened": true,
       "faceAttachmentProbes": [],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/suckerfish.glb",
+      "glbSha256": "7b1aacb38ceef2fd574b7d8a57e3348b26693ed11a60c2036ce6210daa5eadd6"
     },
     {
       "id": "third-wheel",
@@ -1614,9 +1651,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/third-wheel.glb",
+      "glbSha256": "a5e27cc0df1d88bb46442df2c814ccdb82634559d0e86e9070bc81aed0ff5f99"
     },
     {
       "id": "twin",
@@ -1657,9 +1694,9 @@
         }
       ],
       "source": "assets/blender/toy-racers.blend",
-      "sourceSha256": "bc55207810c23240d1e320339d90efb69df79aa8ce12cc9cd94d1abd0a959551",
-      "glb": "public/models/toy-racers.glb",
-      "glbSha256": "684cf2f16c673e3df6fb1c67587d5fe6b712c5d16c20e8008a833bcd7f04525f"
+      "sourceSha256": "7af8431cc8609331d803db8a850c2d2512c52e41982d49dcb43fb93e5e982d5c",
+      "glb": "public/models/original/twin.glb",
+      "glbSha256": "8a547efd4ed51e2ee729b78cc77a4bddb2d237e0d37d6116a5e506204a75d477"
     },
     {
       "id": "bite-mark",

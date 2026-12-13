@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { useGLTF } from '@react-three/drei';
-import { upcomingTrack, schedulePreload } from '../src/client/racetrack-preload.js';
-import { racetrackAssetGroups, preloadRacetrackGroup } from '../src/client/scene/preload-racetrack-assets.js';
+import type { RoomView } from '../src/shared/types.js';
+import { CHARACTER_IDS } from '../src/shared/characters.js';
+import { characterModelUrl } from '../src/client/scene/expansion-models.js';
+import { canPreload, upcomingRacers, upcomingTrack, schedulePreload } from '../src/client/racetrack-preload.js';
+import { racetrackAssetGroups, racerPreloadUrls, preloadRacetrackGroup } from '../src/client/scene/preload-racetrack-assets.js';
 import { createMatchPlan, presetCompetition } from '../src/shared/competition.js';
 import { COMMON_ASSETS, environmentUrl, isNaturalMap, mapEnvironmentAssets } from '../src/client/scene/environment/layout.js';
 import { FLOODLIGHT_ASSETS, floodlightUrl } from '../src/client/scene/environment/floodlights.js';
@@ -92,4 +95,92 @@ test('browser scheduling waits for idle time, rechecks visibility, and cancels c
     timers.shift()!();callbacks.shift()!({timeRemaining:()=>50});assert.equal(runs,1);stop();
     const stopBefore=browserIdle(()=>runs++);timers.shift()!();stopBefore();callbacks.shift()!({timeRemaining:()=>50});assert.equal(runs,1);assert.ok(cancelled.length);
   } finally {for(const [key,descriptor]of descriptors)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}
+});
+
+test('room preparation warms only known racers, never the market, hidden hands or prior race', () => {
+  const player = { name: 'A', color: '#fff', connected: true, ready: true, score: 0, used: [] };
+  const room: RoomView = {
+    code: 'ROOM', version: 1, selfId: 'a', hostId: 'a', maxPlayers: 2, timeoutSeconds: 0, deadline: null,
+    phase: 'draft', round: 1, track: 'wild', racers: [], results: [], logs: [], rulesStatus: '',
+    draft: { market: CHARACTER_IDS, order: [], batch: 0, cursor: 0 },
+    players: [
+      { ...player, id: 'a', seat: 0, selected: false, handCount: 0, hand: [], selection: [] },
+      { ...player, id: 'b', seat: 1, selected: true, handCount: 8 },
+    ],
+  };
+  assert.deepEqual(upcomingRacers(null), []);
+  assert.deepEqual(upcomingRacers(room), []);
+  room.players[0]!.hand = ['coach', 'hare'];
+  assert.deepEqual(upcomingRacers(room), ['coach', 'hare']);
+  room.players[0]!.hand = [...CHARACTER_IDS];
+  assert.deepEqual(upcomingRacers(room), []);
+  room.phase = 'selection';
+  room.round = 2;
+  room.players[0]!.selection = ['banana', 'bite-mark'];
+  room.results = [{round: 1, placements: [{racerId:'old', playerId:'a', characterId:'hare', rank:1, points:2}]}];
+  room.racers = Object.entries({
+    old: 'hare', 'b:1:0': 'coach', 'a:1:extra:2': 'blimp', 'a:2:0': 'banana', 'b:2:0': 'hog-knight',
+  }).map(([id, characterId]) => ({
+    id, playerId: 'a', characterId, position: 0, tripped: false, finished: false, eliminated: false, flags: {},
+  }));
+  assert.deepEqual(upcomingRacers(room), ['banana', 'hog-knight', 'bite-mark']);
+  assert.equal(upcomingTrack(room), null, 'characters can warm without an opt-in map or frozen plan');
+  for (const phase of ['lobby', 'race', 'results', 'finished', 'paused'] as const) {
+    assert.deepEqual(upcomingRacers({ ...room, phase }), []);
+  }
+});
+
+test('only unique scalar foreground URLs and the two applicable extra forms are queued', () => {
+  for (const low of [false, true]) {
+    const ids = ['coach', 'banana', 'bite-mark', 'hog-knight'];
+    assert.deepEqual(racerPreloadUrls([...ids, 'coach', 'unknown', 'constructor'], low),
+      [...ids, 'bite-mark-were', 'hog-knight-hog'].map(id => characterModelUrl(id, low)));
+    assert.deepEqual(racerPreloadUrls(['bite-mark', 'bite-mark-were', 'bite-mark'], low),
+      ['bite-mark', 'bite-mark-were'].map(id => characterModelUrl(id, low)));
+    assert.deepEqual(racerPreloadUrls(['coach'], low), [characterModelUrl('coach', low)]);
+    assert.deepEqual(racerPreloadUrls([], low), []);
+  }
+});
+
+test('save-data and slow connections inhibit both character and track work', () => {
+  assert.ok(canPreload(undefined) && canPreload({effectiveType:'3g'}));
+  assert.ok(!canPreload({saveData:true, effectiveType:'4g'}));
+  assert.ok(!canPreload({effectiveType:'2g'}) && !canPreload({effectiveType:'slow-2g'}));
+});
+
+test('Drei reuses preloaded scalar character keys and loads no unrelated originals', async () => {
+  const urls = racerPreloadUrls(['coach', 'hare', 'coach'], true);
+  const requests: string[] = [];
+  const originalFetch = globalThis.fetch, progress = globalThis.ProgressEvent;
+  // Node's Request has no document base for resolving a relative model URL.
+  const RequestBase = globalThis.Request;
+  globalThis.Request = class extends RequestBase {
+    constructor(input: RequestInfo | URL, init?: RequestInit) {
+      super(typeof input === 'string' ? new URL(input, 'https://preload-test.invalid') : input, init);
+    }
+  };
+  if (!progress) globalThis.ProgressEvent = class extends Event {} as unknown as typeof ProgressEvent;
+  globalThis.fetch = async input => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    requests.push(url.pathname + url.search);
+    return new Response(new Uint8Array(readFileSync('public' + url.pathname)));
+  };
+  try {
+    for (const url of urls) preloadRacetrackGroup(url);
+    for (const id of ['coach', 'hare']) {
+      const url = characterModelUrl(id, true);
+      try { useGLTF(url); } catch (pending) {
+        if (pending instanceof Promise) await pending;
+        else throw pending;
+      }
+      assert.equal(useGLTF(url).scene.children[0]!.name, 'toy_' + id);
+      preloadRacetrackGroup(url);
+    }
+    assert.deepEqual(requests.sort(), [...urls].sort());
+  } finally {
+    for (const url of urls) useGLTF.clear(url);
+    globalThis.fetch = originalFetch;
+    if (!progress) Reflect.deleteProperty(globalThis, 'ProgressEvent');
+    globalThis.Request = RequestBase;
+  }
 });

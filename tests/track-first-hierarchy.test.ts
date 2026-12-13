@@ -9,11 +9,11 @@ import {trackConnections,trackNodeIds} from '../src/client/scene/math.js';
 test('track-first policy keeps a small distinctive backdrop across all seven venues',()=>{
  const previous={mild:6,wild:6,'twisty-twirl':6,'whirly-world':6,squiggle:14,boardwalks:10,bridges:27};
  for(const track of Object.keys(TRACKS)as TrackId[]){assert.ok(VENUE_TREE_SELECTION[track].length<=previous[track]/2);assert.equal(new Set(VENUE_TREE_SELECTION[track]).size,VENUE_TREE_SELECTION[track].length);}
- assert.equal(isQuietLandscapeMesh('LANDSCAPE_REFINED_reed_leaf'),false);assert.equal(isQuietLandscapeMesh('MAP_silver_ripples'),false);assert.equal(isQuietLandscapeMesh('REFINED_sheltered_water'),true);assert.equal(isQuietLandscapeMesh('REFINED_meadow'),true);
+ assert.equal(isQuietLandscapeMesh('LANDSCAPE_REFINED_reed_leaf'),true);assert.equal(isQuietLandscapeMesh('MAP_silver_ripples'),true);assert.equal(isQuietLandscapeMesh('REFINED_sheltered_water'),true);assert.equal(isQuietLandscapeMesh('REFINED_meadow'),true);
 });
 test('background paint is owned and subdued without changing cached source materials',()=>{
  const source=new MeshStandardMaterial({color:'#ef7453',roughness:.3,metalness:.7});const original=source.color.clone(),muted=mutedVenueMaterial(source)as MeshStandardMaterial;
- assert.notEqual(muted,source);assert.ok(source.color.equals(original));assert.ok(!muted.color.equals(original));assert.ok(muted.roughness>=.86&&muted.metalness<=.12);source.dispose();muted.dispose();
+ assert.notEqual(muted,source);assert.ok(source.color.equals(original));assert.ok(!muted.color.equals(original));assert.ok(muted.color.equals(original.clone().lerp(new Color('#f4ebd6'),.14).multiplyScalar(.95)));assert.equal(muted.roughness,.50);assert.equal(muted.metalness,.35);source.roughness=1;const matte=mutedVenueMaterial(source)as MeshStandardMaterial;assert.equal(matte.roughness,.84);matte.dispose();assert.equal(source.roughness,1);source.dispose();muted.dispose();
 });
 test('surface signs distinguish movement from points and hazards without relying on color',()=>{
  assert.equal(tileEffectLabel({kind:'arrow',move:3}),'前进 +3');assert.equal(tileEffectLabel({kind:'arrow',move:-2}),'后退 -2');assert.equal(tileEffectLabel({kind:'star',points:1}),'得分 +1');assert.equal(tileEffectLabel({kind:'star',points:-2}),'扣分 -2');assert.equal(tileEffectLabel({kind:'trip'}),'绊倒');assert.equal(tileEffectLabel({kind:'warp',to:7}),'↔ 7');

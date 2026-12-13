@@ -9,8 +9,8 @@ from pathlib import Path
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'public' / 'models'
-SOURCE = ROOT / 'assets' / 'blender'
+# Legacy Blender 5.2 intermediates. Use sculpt/rebuild.sh for shipping assets.
+OUT = SOURCE = ROOT / 'tmp/legacy-originals'
 QA = ROOT / 'docs' / 'evidence' / 'blender'
 for path in (OUT, SOURCE, QA): path.mkdir(parents=True, exist_ok=True)
 data = json.loads((ROOT / 'tmp' / 'blender-source.json').read_text(encoding='utf8'))
@@ -249,12 +249,12 @@ for design in designed:
 
 manifest = dict(version=2, generator='Blender ' + bpy.app.version_string, units='metres', up='+Y', forward='+Z', pivot='ground-centre', models=stats, totalTriangles=sum(s['triangles'] for s in stats), materialCount=len(materials), textureCount=0)
 select([o for root in roots for o in [root, *root.children]])
-path = ROOT / 'tmp' / 'toy-racers.samples.glb' if SAMPLES else OUT / 'toy-racers.glb'
+path = ROOT / 'tmp' / 'toy-racers.samples.glb' if SAMPLES else OUT / 'base.glb'
 bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', use_selection=True, export_yup=True, export_apply=True, export_animations=False, export_extras=True, export_texcoords=False, export_tangents=False, export_meshopt_compression_enable=True, export_meshopt_extension='EXT_meshopt_compression')
 manifest['bytes'] = path.stat().st_size
 manifest['optimizedBytes'] = path.stat().st_size
 manifest['compression'] = 'EXT_meshopt_compression'
-manifest_path = ROOT / 'tmp' / 'toy-racers.samples.manifest.json' if SAMPLES else OUT / 'toy-racers.manifest.json'
+manifest_path = ROOT / 'tmp' / 'toy-racers.samples.manifest.json' if SAMPLES else OUT / 'base.manifest.json'
 manifest_path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf8')
 blend_path = ROOT / 'tmp' / 'toy-racers.samples.blend' if SAMPLES else SOURCE / 'toy-racers.blend'
 bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)

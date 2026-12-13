@@ -69,7 +69,8 @@ if catalog:
  for previous in audit['sources']:
   if previous['id']not in fresh:continue
   row=fresh[previous['id']];row.pop('sourceSha256')
-  previous.update(row,source='assets/blender/toy-racers.blend',sourceSha256=hashlib.sha256(p.read_bytes()).hexdigest(),glb='public/models/toy-racers.glb',glbSha256=hashlib.sha256((ROOT/'public/models/toy-racers.glb').read_bytes()).hexdigest())
+  glb=f"public/models/original/{row['id']}.glb"
+  previous.update(row,source='assets/blender/toy-racers.blend',sourceSha256=hashlib.sha256(p.read_bytes()).hexdigest(),glb=glb,glbSha256=hashlib.sha256((ROOT/glb).read_bytes()).hexdigest())
   # These records now attest the reopened catalog, not an old staging file.
   previous.pop('stageSourceSha256',None)
  audit['passed']=all(r['boundaryEdges']==0 and r['looseEdges']==0 for r in audit['sources'])

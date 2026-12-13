@@ -23,7 +23,13 @@ test('historical r1 evidence retains original actor/scene/self identity without 
  assert.equal(R1_EVIDENCE.fixtures.length,12);assert.equal(R1_SCENE_HASH,proof.sceneHash);
  assert.equal(createHash('sha256').update(JSON.stringify(proof.inputs)).digest('hex'),proof.sceneHash);
  for(const[p,expected]of Object.entries(proof.proofSHA256))assert.equal(sha(`docs/qa/punch-r1-contact/${p}`),expected,p);
- for(const[p,expected]of Object.entries(proof.auditScriptSHA256))assert.equal(sha(`scripts/recovery/punch-r1/${p}`),expected,p);
+ // The report pins the pre-split scripts as well as the historical meshes.
+ for (const [p, expected] of Object.entries(proof.auditScriptSHA256)) {
+  const path = ['contact.ts', 'world.ts', 'finalize.ts'].includes(p)
+    ? 'docs/qa/punch-r1-contact/pre-a1/' + p + '.txt'
+    : 'scripts/recovery/punch-r1/' + p;
+  assert.equal(sha(path), expected, p);
+ }
  assert.equal(sha(`${sceneRoot}/scripts/recovery/scene-collision.ts`),proof.collisionKernelSHA256);
  assert.equal(proof.summary.positiveFixtures,12);assert.equal(proof.summary.actorPoseSamples,4812);assert.equal(proof.summary.unexpectedHardPairs,0);assert.ok(proof.summary.maximumDirectionalSoftClearanceM<=.02);
  assert.deepEqual([...new Set(R1_EVIDENCE.fixtures.map(f=>f.node))],[23,24]);

@@ -8,7 +8,7 @@ import { getMapAssembly } from './map-assembly.js';
 export type EnvironmentModels = Record<string, Group>;
 export type EnvironmentTree = { name: string; box: Box3; matrix: Matrix4 };
 export type EnvironmentTreeBatch = { mesh: InstancedMesh; entries: EnvironmentTree[] };
-export type EnvironmentGeometry = { root: Group; trees: EnvironmentTree[]; batches: EnvironmentTreeBatch[]; signs: {mesh:Mesh<PlaneGeometry,MeshBasicMaterial>;finish:boolean}[]; dispose: () => void };
+export type EnvironmentGeometry = { wave: ReturnType<typeof buildStadiumSeating>['wave']; root: Group; trees: EnvironmentTree[]; batches: EnvironmentTreeBatch[]; signs: {mesh:Mesh<PlaneGeometry,MeshBasicMaterial>;finish:boolean}[]; dispose: () => void };
 const noRaycast = () => {};
 
 /** Weld split normal/material vertices, then select rigid connected components. */
@@ -126,7 +126,7 @@ export function buildEnvironmentGeometry(track: TrackId, models: EnvironmentMode
     root.updateMatrixWorld(true);
   } catch (error) { seating?.dispose(); batches.forEach(b => b.mesh.dispose()); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); throw error; }
   let disposed = false;
-  return { root, trees, batches, signs, dispose() { if (disposed) return; disposed = true; seating?.dispose(); batches.forEach(b => b.mesh.dispose()); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); } };
+  return { root, trees, batches, signs, wave:seating.wave, dispose() { if (disposed) return; disposed = true; seating?.dispose(); batches.forEach(b => b.mesh.dispose()); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); } };
 }
 
 /** Repack visible instances and lower count, rather than zero-scale matrices

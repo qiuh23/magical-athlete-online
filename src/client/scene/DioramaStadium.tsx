@@ -9,6 +9,7 @@ import type { PresentationBeat } from '../presentation.js';
 import { BOARD_CENTER_SPAN, boardPoint, TILE } from './math.js';
 import { buildTileOverlay, drawSpecialTile, specialTileTexture, tileLabelTexture } from './tile-art.js';
 import { tileLabelAtlasCellSize } from './environment/tile-finish.js';
+import { cheering, crowdPose, crowdTime, type CrowdMotion } from './carnival/spectators.js';
 import { CarnivalDetails } from './CarnivalDetails.js';
 import { TopologyStadium } from './TopologyStadium.js';
 import { getMapAssembly } from './environment/map-assembly.js';
@@ -277,23 +278,29 @@ function Podium({ kit }: { kit: Kit }) {
   </group>;
 }
 
-function Bleachers({ kit, lowQuality }: { kit: Kit; lowQuality: boolean }) {
+function Bleachers({ kit, lowQuality, motion }: { kit: Kit; lowQuality: boolean; motion:CrowdMotion }) {
+  const crowd = useRef<THREE.Group>(null);
+  useFrame(({clock,frameloop})=>{
+    const pose = crowdPose(crowdTime(motion,frameloop,clock.elapsedTime),cheering(motion),0);
+    crowd.current!.position.y = pose.hop;
+    crowd.current!.rotation.z = pose.tilt;
+  });
   return <group position={[2.4, .15, -.05]}>
     <Box kit={kit} position={[0, .12, 0]} scale={[5.5, .24, 1.5]} material={kit.dark} />
     <Box kit={kit} position={[0, .33, -.3]} scale={[5.1, .24, .86]} material={kit.plastic} />
     <Box kit={kit} position={[0, .55, -.59]} scale={[5.1, .24, .3]} material={kit.mint} />
-    {Array.from({ length: lowQuality ? 5 : 9 }, (_, i) => <group key={i} position={[(i - (lowQuality ? 2 : 4)) * (lowQuality ? .94 : .52), .49, i % 2 ? -.48 : .28]}>
+    <group ref={crowd}>{Array.from({ length: lowQuality ? 5 : 9 }, (_, i) => <group key={i} position={[(i - (lowQuality ? 2 : 4)) * (lowQuality ? .94 : .52), .49, i % 2 ? -.48 : .28]}>
       <mesh geometry={kit.sphere} material={i % 3 === 0 ? kit.coral : i % 3 === 1 ? kit.gold : kit.mint} scale={[.15, .22, .15]} position={[0, .13, 0]} dispose={null} />
       <mesh geometry={kit.sphere} material={kit.plastic} scale={.13} position={[0, .43, 0]} dispose={null} />
-    </group>)}
+    </group>)}</group>
     <Sign text="胡闹运动会" position={[0, 1.27, -.62]} width={3.1} kit={kit} />
     {[-2, 2].map(x => <Cylinder key={x} kit={kit} position={[x, .77, -.62]} scale={[.035, 1.5, .035]} />)}
   </group>;
 }
 
-function CourseDetails({ kit, lowQuality }: { kit: Kit; lowQuality: boolean }) {
+function CourseDetails({ kit, lowQuality, motion }: { kit: Kit; lowQuality: boolean; motion:CrowdMotion }) {
   return <group>
-    <Podium kit={kit} /><Bleachers kit={kit} lowQuality={lowQuality} />
+    <Podium kit={kit} /><Bleachers kit={kit} lowQuality={lowQuality} motion={motion} />
     {/* Discrete verge markings guide the two bends without occupying cells. */}
     {[12, 15].map(index => { const p = boardPoint(index, false); return <group key={index} position={[p[0] + 1.39, .15, p[2]]}>
       <Box kit={kit} position={[0, .09, 0]} scale={[.25, .18, 1.85]} material={kit.plastic} />
@@ -343,13 +350,13 @@ function LawnDetails({lowQuality,kit}:{lowQuality:boolean;kit:Kit}) {
   </group>;
 }
 
-export function DioramaStadium({ compact, labelCompact, track, reversed = false, lowQuality, beat, racers, showTallDecor = false, environmentReady = false }: { compact: boolean; labelCompact?: boolean; track: RoomView['track']; reversed?: boolean; lowQuality: boolean; beat?: PresentationBeat; racers: Racer[]; showTallDecor?: boolean; environmentReady?:boolean }) {
+export function DioramaStadium({ compact, labelCompact, track, reversed = false, lowQuality, beat, racers, showTallDecor = false, environmentReady = false, ...motion }: CrowdMotion & { compact: boolean; labelCompact?: boolean; track: RoomView['track']; reversed?: boolean; lowQuality: boolean; beat?: PresentationBeat; racers: Racer[]; showTallDecor?: boolean; environmentReady?:boolean }) {
   const triggered = new Set(beat?.motions.map(motion => motion.to) ?? []);
   if (beat && ['score', 'trip'].includes(beat.kind)) for (const racer of racers) if (beat.targets.includes(racer.id) || beat.source === racer.id) triggered.add(racer.position);
   if (getMapAssembly(track).sceneContract.stadiumBuilder === 'topology') return <TopologyStadium {...{ track, compact, labelCompact, triggered, lowQuality, environmentReady }} />;
-  return <ClassicDiorama {...{compact,labelCompact,track,reversed,lowQuality,triggered,showTallDecor,environmentReady}}/>;
+  return <ClassicDiorama {...{compact,labelCompact,track,reversed,lowQuality,triggered,showTallDecor,environmentReady,motion:{beat,...motion}}}/>;
 }
-function ClassicDiorama({compact,labelCompact,track,reversed,lowQuality,triggered,showTallDecor,environmentReady}:{compact:boolean;labelCompact?:boolean;track:RoomView['track'];reversed:boolean;lowQuality:boolean;triggered:Set<number>;showTallDecor:boolean;environmentReady:boolean}) {
+function ClassicDiorama({compact,labelCompact,track,reversed,lowQuality,triggered,showTallDecor,environmentReady,motion}:{motion:CrowdMotion;compact:boolean;labelCompact?:boolean;track:RoomView['track'];reversed:boolean;lowQuality:boolean;triggered:Set<number>;showTallDecor:boolean;environmentReady:boolean}) {
   const kit=useKit(lowQuality,track==='mild');
   return <group rotation={[0, compact ? -Math.PI / 2 : 0, 0]}>
     <mesh rotation={[-Math.PI/2,0,0]} position={[.12,-.923,0]}><planeGeometry args={[WIDTH*1.07,DEPTH*1.21]}/><meshBasicMaterial map={kit.baseContact} transparent depthWrite={false} toneMapped={false}/></mesh>
@@ -359,21 +366,21 @@ function ClassicDiorama({compact,labelCompact,track,reversed,lowQuality,triggere
     <Box kit={kit} position={[0, .11, 0]} scale={[WIDTH - .55, .08, DEPTH-.55]} material={kit.turf} shadow={false} />
     <mesh geometry={kit.course} material={kit.dark} position={[0,.19,0]} receiveShadow castShadow dispose={null}/>
     {isClassicStadium(track) && !lowQuality
-      ? <StadiumAssets fallback={<ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady}} />}>
-          {models => <ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,models}} />}
+      ? <StadiumAssets fallback={<ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion}} />}>
+          {models => <ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion,models}} />}
         </StadiumAssets>
-      : <ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady}} />}
+      : <ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion}} />}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.925, 0]} receiveShadow><planeGeometry args={isClassicStadium(track) ? [WIDTH, DEPTH] : [240, 240]} /><meshStandardMaterial color="#e3dcca" roughness={1} /></mesh>
   </group>;
 }
 
 
-function ClassicContents({kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,models}: {
-  kit:Kit; track:RoomView['track']; reversed:boolean; lowQuality:boolean; compact:boolean; labelCompact?:boolean; triggered:Set<number>; showTallDecor:boolean; environmentReady:boolean; models?:StadiumModels;
+function ClassicContents({kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion,models}: {
+  motion:CrowdMotion; kit:Kit; track:RoomView['track']; reversed:boolean; lowQuality:boolean; compact:boolean; labelCompact?:boolean; triggered:Set<number>; showTallDecor:boolean; environmentReady:boolean; models?:StadiumModels;
 }) {
   return <>
     {environmentReady ? null : models ? <>
-      <StadiumDecor models={models} showTallDecor={showTallDecor}/>
+      <StadiumDecor models={models} showTallDecor={showTallDecor} {...motion}/>
       {[false,true].map(finish => {
         const point=boardPoint(finish?30:0,false), isFinish=finish!==reversed;
         const position:[number,number,number]=[point[0]-(finish?0:START_EXTENSION/2),-.12,point[2]-1.52];
@@ -388,7 +395,7 @@ function ClassicContents({kit,track,reversed,lowQuality,compact,labelCompact,tri
         <Box kit={kit} position={[2.4,.154,-.05]} scale={[6.15,.022,2.08]} material={kit.turfShade} shadow={false}/>
       </>}
       <LawnDetails lowQuality={lowQuality} kit={kit}/>
-      <Gate kit={kit} reversed={reversed}/><Gate finish kit={kit} reversed={reversed}/><CourseDetails kit={kit} lowQuality={lowQuality}/>
+      <Gate kit={kit} reversed={reversed}/><Gate finish kit={kit} reversed={reversed}/><CourseDetails kit={kit} lowQuality={lowQuality} motion={motion}/>
     </>}
     {track==='twisty-twirl' && <CarnivalDetails lowQuality={lowQuality} reversed={reversed}/>}
     {Array.from({length:31},(_,index)=><DioramaTile key={index} {...{index,track,reversed,kit,lowQuality,models}} triggered={triggered.has(index)} hideLabel />)}

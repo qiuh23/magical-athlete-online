@@ -1,3 +1,4 @@
+import { modelPaths } from './model-paths.js';
 import { setCameraView } from './camera-controls.js';
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createApplication } from '../../src/server/index.js';
@@ -39,12 +40,15 @@ async function quality(page:Page,low:boolean){
   await expect(page.getByTestId('board-3d')).toHaveAttribute('data-quality',low?'economy':'studio');
 }
 
+const highPaths = modelPaths('/models/original/coach.glb', '/models/banana/banana.glb');
+const economyPaths = modelPaths('/models/original/coach-economy.glb', '/models/banana/banana-economy.glb');
+
 test('economy model fetch failure keeps the game usable and automatically retries its own asset',async({browser})=>{
   test.setTimeout(45_000);
   const env=await fixture(browser,true);let requests=0,release!:()=>void;
   const retryGate=new Promise<void>(resolve=>{release=resolve;});
   try{
-    await env.page.route(/\/models\/(?:toy-racers-economy|banana\/banana-economy)\.glb(?:\?|$)/,async route=>{
+    await env.page.route(url => economyPaths.has(url.pathname),async route=>{
       requests++;if(requests===1){await route.abort('failed');return;}await retryGate;await route.continue();
     });
     await env.open();const board=env.page.getByTestId('board-3d');
@@ -62,8 +66,8 @@ test('a failed detailed asset does not poison economy quality and can recover wh
   try{
     // Banana is independently routed: block both real high-quality resources,
     // otherwise one healthy banana is correctly not a fallback after a toggle.
-    await env.page.route(/\/models\/(?:toy-racers|banana\/banana)\.glb(?:\?|$)/,async route=>{highRequests++;if(!allowHigh){await route.abort('failed');return;}await route.continue();});
-    await env.page.route(/\/models\/(?:toy-racers-economy|banana\/banana-economy)\.glb(?:\?|$)/,async route=>{economyRequests++;await route.continue();});
+    await env.page.route(url => highPaths.has(url.pathname),async route=>{highRequests++;if(!allowHigh){await route.abort('failed');return;}await route.continue();});
+    await env.page.route(url => economyPaths.has(url.pathname),async route=>{economyRequests++;await route.continue();});
     await env.open();const board=env.page.getByTestId('board-3d');await expect(board).toHaveAttribute('data-model-fallbacks','2');
     await expect.poll(()=>highRequests).toBeGreaterThanOrEqual(2);
     await quality(env.page,true);await loaded(env.page);expect(economyRequests).toBeGreaterThanOrEqual(2);

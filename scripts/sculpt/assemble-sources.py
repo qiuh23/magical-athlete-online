@@ -1,7 +1,7 @@
 """Create the Second Wind source catalog from the exact rebuilt individual sources."""
 import bpy,json,sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2];original='--original' in sys.argv;m=json.loads((ROOT/('public/models/toy-racers.manifest.json'if original else'public/models/second-wind/manifest.json')).read_text());bpy.ops.wm.read_factory_settings(use_empty=True)
+ROOT=Path(__file__).resolve().parents[2];original='--original' in sys.argv;m=json.loads((ROOT/('public/models/original/manifest.json'if original else'public/models/second-wind/manifest.json')).read_text());bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 bpy.context.preferences.filepaths.file_preview_type='NONE'
 for row in m['models']+m.get('variants',[]):

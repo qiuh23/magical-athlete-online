@@ -51,7 +51,7 @@ function referencePose(source: Object3D, clip: AnimationClip, progress: number) 
   return result;
 }
 const shippingActors = [
-  ['toy-racers', 'coach'], ['toy-racers-economy', 'coach'],
+  ['original/coach', 'coach'], ['original/coach-economy', 'coach'],
   ['banana/banana', 'banana'], ['banana/banana-economy', 'banana'],
   ['wurstii/wurstii-magikarp', 'wurstii-magikarp'],
   ['leaf/leaf-triangle-man', 'leaf-triangle-man'],

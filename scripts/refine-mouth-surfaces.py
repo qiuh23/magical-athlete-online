@@ -144,10 +144,12 @@ for spec,pack in independent:
     single=path.with_suffix('.json')
     if single.exists():single.write_text(json.dumps(row,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 if base:
-    path=ROOT/'assets/blender/toy-racers.blend';bpy.ops.wm.open_mainfile(filepath=str(path));bpy.context.preferences.filepaths.save_version=0
+    # Legacy repairs produce intermediate meshes without the final sculpt attributes.
+    scratch=ROOT/'tmp/legacy-originals'
+    path=scratch/'toy-racers.blend';bpy.ops.wm.open_mainfile(filepath=str(path));bpy.context.preferences.filepaths.save_version=0
     for spec,pack in base:repair(bpy.data.objects['EDIT-'+spec['id']],bpy.data.objects['toy_'+spec['id']],spec)
-    roots=[obj for obj in bpy.context.scene.objects if obj.name.startswith('toy_') and obj.type=='EMPTY'];target=ROOT/'public/models/toy-racers.glb';export(target,roots);save(path)
-    manifest_path=ROOT/'public/models/toy-racers.manifest.json';manifest=json.loads(manifest_path.read_text());manifest['bytes']=manifest['optimizedBytes']=target.stat().st_size
+    roots=[obj for obj in bpy.context.scene.objects if obj.name.startswith('toy_') and obj.type=='EMPTY'];target=scratch/'base.glb';export(target,roots);save(path)
+    manifest_path=scratch/'base.manifest.json';manifest=json.loads(manifest_path.read_text());manifest['bytes']=manifest['optimizedBytes']=target.stat().st_size
     for spec,pack in base:
         row=next(row for row in manifest['models'] if row['id']==spec['id']);metadata(bpy.data.objects['toy_'+spec['id']],target,row);row.pop('bytes',None)
     manifest['totalTriangles']=sum(row['triangles'] for row in manifest['models']);manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')

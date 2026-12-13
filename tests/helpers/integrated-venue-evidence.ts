@@ -95,13 +95,14 @@ const retiredMotionInputs=new Set([
  'tests/helpers/integrated-venue-evidence.ts',
 ]);
 // Keep the pre-Phase 6 actor GLBs that the venue and contact proofs measured.
+export const historicalCoachAsset = 'tests/fixtures/integrated-venue-pre-phase6/toy-racers.glb';
 export const historicalRacerAssets: Record<string, string> = {
  'public/models/banana/banana.glb':'tests/fixtures/integrated-venue-pre-phase6/banana.glb',
  'public/models/banana/banana-economy.glb':'tests/fixtures/integrated-venue-pre-phase6/banana-economy.glb',
  'public/models/leaf/leaf-race-car.glb':'tests/fixtures/integrated-venue-pre-phase6/leaf-race-car.glb',
  'public/models/second-wind/bite-mark-were.glb':'tests/fixtures/integrated-venue-pre-phase6/bite-mark-were.glb',
  'public/models/second-wind/hog-knight-hog.glb':'tests/fixtures/integrated-venue-pre-phase6/hog-knight-hog.glb',
- 'public/models/toy-racers.glb':'tests/fixtures/integrated-venue-pre-phase6/toy-racers.glb',
+ 'public/models/toy-racers.glb':historicalCoachAsset,
  'public/models/wurstii/wurstii-frogger.glb':'tests/fixtures/integrated-venue-pre-phase6/wurstii-frogger.glb',
 };
 

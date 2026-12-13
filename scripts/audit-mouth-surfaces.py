@@ -40,7 +40,7 @@ for row in spec['targets']:
  assert matched>=8,(id,'shipping mouth no longer agrees with editable source',matched)
  eyes=len([o for o in edit.children if '-eye-white-' in o.name])
  if id=='extra-mile-thief':assert eyes==2,eyes
- glb=ROOT/'public/models'/pack/f'{id}.glb' if pack!='base' else ROOT/'public/models/toy-racers.glb'
+ glb=ROOT/'public/models'/pack/f'{id}.glb' if pack!='base' else ROOT/'public/models/original'/f'{id}.glb'
  records.append({'id':id,'source':str(source.relative_to(ROOT)).replace('\\','/'),'sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'glbSha256':hashlib.sha256(glb.read_bytes()).hexdigest(),'mouth':mouth.name,'hosts':list(dict.fromkeys(o.name for o in hosts)),'minCentrelineGap':round(min(gaps),8),'maxCentrelineGap':round(max(gaps),8),'sourceVertices':len(points),'matchedShippingVertices':matched,'eyePairs':eyes/2})
  print('MOUTH_SURFACE_PASSED',id,matched,flush=True)
 out=ROOT/'docs/evidence/refinement-20261022/mouth-surface-repair.json';out.write_text(json.dumps({'version':spec['version'],'passed':True,'targetGap':spec['gap'],'models':records},indent=2)+'\n')

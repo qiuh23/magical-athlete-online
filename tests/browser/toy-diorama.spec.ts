@@ -1,3 +1,4 @@
+import { modelPaths } from './model-paths.js';
 import { setCameraView } from './camera-controls.js';
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -322,7 +323,8 @@ test('a failed GLB fetch preserves the running scene and retries into the real c
   const retryGate = new Promise<void>(resolve => { releaseRetry = resolve; });
   let requests = 0;
   try {
-    await room.host.route('**/models/toy-racers.glb*', async route => {
+    const coach = modelPaths('/models/original/coach.glb');
+    await room.host.route(url => coach.has(url.pathname), async route => {
       requests++;
       if (requests === 1) { await route.abort('failed'); return; }
       // Hold the subsequent successful request only until the real fallback
@@ -335,7 +337,7 @@ test('a failed GLB fetch preserves the running scene and retries into the real c
     const board = room.host.getByTestId('board-3d');
     await expect(board.locator('.board-webgl canvas')).toBeVisible();
     await expect(room.host.getByText('3D 场景暂时无法显示', { exact: true })).toHaveCount(0);
-    expect(await room.host.evaluate(() => window.__ART_QA_SCENE__!.stats().loadedModels)).toBe(0);
+    await expect.poll(() => room.host.evaluate(() => window.__ART_QA_SCENE__!.stats().loadedModels)).toBe(1);
     await setCameraView(room.host, '总览');
     await expect(board).toHaveAttribute('data-camera-state', 'overview');
     await room.host.getByRole('button', { name: '恢复默认视角', exact: true }).click();

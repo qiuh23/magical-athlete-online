@@ -59,8 +59,8 @@ test('geometry feedback is read-only, ignores hidden branches, and safely handle
 test('first-frame distant skinned actors match the renderer matrix update order before any rendered frame',async()=>{
  const {readFileSync}=await import('node:fs'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'),{cloneToyModel}=await import('../src/client/scene/toy-model-instance.js');
  const {Matrix4,Quaternion}=await import('three'),{MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js');
- const bytes=readFileSync('public/models/toy-racers.glb'),asset=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
  for(const id of ['coach','blimp','centaur']){
+  const bytes=readFileSync('public/models/original/'+id+'.glb'),asset=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
   const scene=new Group(),root=new Group(),body=new Group(),sculpture=cloneToyModel(asset.scene.getObjectByName(`toy_${id}`)!,true);sculpture.userData.sculptureState='ready';body.add(sculpture);root.add(body);scene.add(root);
   root.position.set(31,2.4,-23);root.rotation.y=Math.PI/2;root.scale.setScalar(.95);
   const world=new Matrix4().compose(root.position,new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI/2),root.scale),actors=new MechanismActorBounds();actors.bind(id,body);

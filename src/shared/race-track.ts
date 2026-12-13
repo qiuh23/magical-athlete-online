@@ -9,7 +9,7 @@ export const firstCorner = (s: GameState) => s.flags.twistReversed ? TRACKS[s.tr
 export const secondCorner = (s: GameState) => s.flags.twistReversed ? TRACKS[s.track].firstCorner : TRACKS[s.track].secondCorner;
 export const positionAt = (s: GameState, progress: number) => s.flags.twistReversed ? TRACKS[s.track].finish - progress : progress;
 /** Ranking is the author's distance diagram, never a branch's storage ID. */
-export function progress(s: GameState, value: number | Racer): number {
+export function progress(s: Pick<GameState, 'track' | 'flags'>, value: number | Racer): number {
   const position = typeof value === 'number' ? value : value.position;
   const track = TRACKS[s.track];
   return s.flags.twistReversed ? track.finish - position : track.remaining ? track.finish - track.remaining[position]! : position;

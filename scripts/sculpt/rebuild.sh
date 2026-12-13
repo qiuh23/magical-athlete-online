@@ -59,15 +59,12 @@ done
 (( failed == 0 ))
 
 read -r -a all <<< "$(ids_for_pack all)"
-read -r -a original <<< "$(ids_for_pack original)"
 "$SCULPT_NODE" scripts/sculpt/verify-samples.mjs --visible-motion --report="$stage/phase6-verification.json" "${all[@]}"
 "$SCULPT_NODE" --import tsx scripts/sculpt/validate-stage.ts "${all[@]}"
-"$SCULPT_NODE" scripts/sculpt/assemble-originals.mjs --finalized "${original[@]}"
 blend assemble-sources --original
 blend assemble-sources
-"$SCULPT_NODE" --import tsx scripts/sculpt/measure-shipping.ts
-cp "$stage/banana.blend" assets/blender/banana.blend
-cp "$stage/banana.glb" "$stage/banana-economy.glb" public/models/banana/
+"$SCULPT_NODE" --import tsx scripts/sculpt/publish-originals.mjs
+"$SCULPT_NODE" scripts/sculpt/extract-banana.mjs
 "$SCULPT_NODE" --import tsx scripts/sculpt/update-banana.ts
 python3 scripts/sculpt/install-all.py "$stage/phase6-verification.json" docs/sculpt-20261024/stage-validation.json
 "$SCULPT_NODE" --import tsx scripts/export-avatars.ts

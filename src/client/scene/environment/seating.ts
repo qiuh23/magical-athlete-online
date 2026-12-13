@@ -1,3 +1,4 @@
+import { spectatorWave } from '../carnival/spectators.js';
 import { Box3, BufferGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -107,11 +108,13 @@ export function buildStadiumSeating(track: TrackId, models: EnvironmentModels, o
   }
   // Keep the infield open turf: no bank, repeated benches, planters or pavers.
   batch('bleachers',plan.bays.map(b=>place(b.x,b.floor,b.z,b.yaw)));
-  batch('spectators',plan.bays.map(b=>place(b.x,b.floor,b.z,b.yaw)));
+  const pivots=plan.bays.map(b=>place(b.x,b.floor,b.z,b.yaw));
+  batch('spectators',pivots);
+  const wave=spectatorWave(instances.filter(mesh=>mesh.name.startsWith('seating:spectators:')),pivots);
   const high=plan.bays.filter(b=>b.floor>.5);
   if(high.length)batch('grandstand_rostrum',high.map(b=>place(b.x,0,b.z,b.yaw).multiply(new Matrix4().makeTranslation(-2.4,0,.05))));
   for(const [paint,parts]of buckets){const geometry=mergeGeometries(parts,false)!;parts.forEach(p=>p.dispose());owned.push(geometry);const material=new MeshStandardMaterial({color:paints[paint],roughness:paint==='gold'?.65:.88});materials.push(material);const mesh=mark(new Mesh(geometry,material),'seating-support');mesh.name=`seating-joinery:${paint}`;root.add(mesh);}
   unit.dispose();root.updateMatrixWorld(true);
   let disposed=false;
-  return {root,plan,bounds:new Box3().setFromObject(root,true),dispose(){if(disposed)return;disposed=true;instances.forEach(m=>m.dispose());owned.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+  return {root,plan,wave,bounds:new Box3().setFromObject(root,true),dispose(){if(disposed)return;disposed=true;instances.forEach(m=>m.dispose());owned.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }

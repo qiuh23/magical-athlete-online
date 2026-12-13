@@ -205,16 +205,17 @@ for (const [id, build] of Object.entries(builders)) {
   manifest.models.push({ id, node: mergedRoot.name, triangles, draws: mergedRoot.children.length, bounds: exportedSize.toArray().map(v => Number(v.toFixed(4))), pivotY: 0 });
 }
 
-const output = fileURLToPath(new URL('../public/models/', import.meta.url)); await mkdir(output, { recursive: true });
+// Unrigged prototype only. scripts/sculpt/rebuild.sh publishes the shipping models.
+const output = fileURLToPath(new URL('../tmp/legacy-originals/', import.meta.url)); await mkdir(output, { recursive: true });
 const binary = await new GLTFExporter().parseAsync(scene, { binary: true, onlyVisible: true });
-await writeFile(`${output}/toy-racers.glb`, Buffer.from(binary));
+await writeFile(`${output}/prototype.glb`, Buffer.from(binary));
 manifest.bytes = binary.byteLength; manifest.totalTriangles = manifest.models.reduce((n, model) => n + model.triangles, 0);
 const optimizer = process.argv[process.argv.indexOf('--optimizer') + 1];
 if (process.argv.includes('--optimizer')) {
   if (!optimizer || optimizer.startsWith('--')) throw new Error('--optimizer requires the absolute path to @gltf-transform/cli/bin/cli.js');
-  for (const command of ['dedup', 'prune', 'meshopt']) execFileSync(process.execPath, [optimizer, command, `${output}/toy-racers.glb`, `${output}/toy-racers.glb`], { stdio: 'inherit' });
-  execFileSync(process.execPath, [optimizer, 'validate', `${output}/toy-racers.glb`], { stdio: 'inherit' });
-  manifest.optimizedBytes = (await stat(`${output}/toy-racers.glb`)).size; manifest.compression = 'EXT_meshopt_compression';
+  for (const command of ['dedup', 'prune', 'meshopt']) execFileSync(process.execPath, [optimizer, command, `${output}/prototype.glb`, `${output}/prototype.glb`], { stdio: 'inherit' });
+  execFileSync(process.execPath, [optimizer, 'validate', `${output}/prototype.glb`], { stdio: 'inherit' });
+  manifest.optimizedBytes = (await stat(`${output}/prototype.glb`)).size; manifest.compression = 'EXT_meshopt_compression';
 }
-await writeFile(`${output}/toy-racers.manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
+await writeFile(`${output}/prototype.manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
 console.log(`Exported ${manifest.models.length} toy models, ${manifest.totalTriangles} triangles, ${((manifest.optimizedBytes ?? manifest.bytes) / 1024).toFixed(1)} KiB. Ground pivots / dimensions valid.`);

@@ -1,3 +1,4 @@
+import { cheering, crowdTime, type CrowdMotion } from '../carnival/spectators.js';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -8,7 +9,7 @@ import { COMMON_ASSETS, environmentUrl, mapEnvironmentAssets } from './layout.js
 import { buildEnvironmentGeometry, setEnvironmentTreeVisibility, type EnvironmentGeometry, type EnvironmentModels } from './runtime.js';
 import { environmentTreeVisibility } from './visibility.js';
 
-type Props = { track: TrackId; compact: boolean; lowQuality: boolean; reversed?:boolean; onFailure: () => void; onReady: () => void };
+type Props = CrowdMotion & { track: TrackId; compact: boolean; lowQuality: boolean; reversed?:boolean; onFailure: () => void; onReady: () => void };
 const COMMON_URLS = COMMON_ASSETS.map(environmentUrl);
 export function clearEnvironmentCache(track: TrackId) {
   // useGLTF(array) is one cache entry, not one entry for each URL.
@@ -26,7 +27,7 @@ class EnvironmentBoundary extends Component<{ children: ReactNode; onFailure: ()
 export function ApprovedEnvironment(props: Props) {
   return <EnvironmentBoundary onFailure={props.onFailure}><Suspense fallback={null}><EnvironmentAssets {...props} /></Suspense></EnvironmentBoundary>;
 }
-function EnvironmentAssets({ track, compact, lowQuality, reversed=false, onReady, onFailure }: Props) {
+function EnvironmentAssets({ track, compact, lowQuality, reversed=false, onReady, onFailure, ...motion }: Props) {
   const names = useMemo(() => mapEnvironmentAssets(track), [track]);
   // Two fixed hooks: common resources survive map switches, map assets are lazy.
   const common = useGLTF(COMMON_URLS), mapParts = useGLTF(names.map(environmentUrl));
@@ -54,7 +55,8 @@ function EnvironmentAssets({ track, compact, lowQuality, reversed=false, onReady
   const visibility = useMemo(() => environmentTreeVisibility(track, options, compact), [track, options, compact]);
   const previousCamera = useRef<Matrix4 | undefined>(undefined), previousKit = useRef<EnvironmentGeometry | undefined>(undefined);
   useEffect(() => { previousCamera.current = undefined; }, [visibility]);
-  useFrame(() => {
+  useFrame(({clock,frameloop}) => {
+    kit?.wave(crowdTime(motion,frameloop,clock.elapsedTime),cheering(motion));
     if (!kit || (previousKit.current === kit && previousCamera.current?.equals(camera.matrixWorld))) return;
     previousKit.current = kit; previousCamera.current = camera.matrixWorld.clone();
     setEnvironmentTreeVisibility(kit, visibility(camera, kit.trees));

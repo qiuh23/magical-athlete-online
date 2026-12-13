@@ -1,6 +1,6 @@
 # 3D assets and runtime budgets
 
-The shipping inventory under `public/models/` contains **177 glTF 2.0 GLBs totaling 15,182,784 bytes (14.48 MiB)**, down from 20,579,904 bytes before Phase 2A. All 177 declare `EXT_meshopt_compression`. Of these, 132 declare `KHR_mesh_quantization`, including all 121 pre-existing character GLBs. Character GLBs contain skinned meshes and bone clips, with no embedded or external images. Whirly World contains one embedded track atlas. The inventory includes alternate forms, quality variants and venue pieces that load only on the relevant courses.
+The shipping inventory under `public/models/` contains 364 GLBs totaling 20,112,916 bytes. All use Meshopt and 319 require mesh quantization. The inventory includes alternate forms, both quality levels and venue pieces used only on specific courses.
 
 ## Character contract
 
@@ -12,21 +12,21 @@ The shipping inventory under `public/models/` contains **177 glTF 2.0 GLBs total
 
 | Character asset | Bytes | Triangles | Skinning and clips |
 | --- | ---: | ---: | --- |
-| [Original Full](../public/models/toy-racers.manifest.json) | 1,962,520 (1.87 MiB) | 202,868 total, 2,024–9,296 per racer | 36 roots and skins, 185 bones, 180 clips, 1 material |
-| [Original Economy](../public/models/toy-racers-economy.manifest.json) | 1,082,256 (1.03 MiB) | 76,200 total, 2,024–2,120 per racer | 36 roots and skins, 185 bones, 180 clips, 2 materials |
-| [Banana Full](../public/models/banana/manifest.json) | 44,512 | 3,400 | 1 skin, 5 bones, 5 clips |
-| [Banana Economy](../public/models/banana/manifest.json) | 38,272 | 2,120 | 1 skin, 5 bones, 5 clips |
+| [Original Full](../public/models/original/manifest.json) | 1,692,400 | 137,878 total, 2,024–3,948 per racer | 36 files, 185 bones, 180 clips |
+| [Original Economy](../public/models/original/manifest.json) | 1,211,244 | 70,901 total, 1,044–2,040 per racer | 36 files, 185 bones, 180 clips |
+| [Banana Full](../public/models/banana/manifest.json) | 41,952 | 3,744 | 1 skin, 5 bones, 5 clips |
+| [Banana Economy](../public/models/banana/manifest.json) | 32,116 | 1,930 | 1 skin, 5 bones, 5 clips |
 
-The Original variants have one mesh primitive per racer and 5–7 bones per skin. Economy preserves the same 36 roots and clips. The table uses GLB file sizes and counts from the embedded glTF JSON.
+Original files use bare clip names. Banana retains its separate runtime override and prefixed clips. Room preparation queues each visible racer as a single Drei cache key, including applicable alternate forms. It ignores draft markets, previous rounds and hidden selections. Save-Data and 2G connections disable preparation.
 
-| Expansion | GLBs | Total bytes | Total triangles | Per GLB |
-| --- | ---: | ---: | ---: | --- |
-| [Wurstii](../public/models/wurstii/manifest.json) | 30 | 1,669,556 | 140,190 | 1,942–7,560 triangles, 5 bones |
-| [Extra Mile](../public/models/extra-mile/manifest.json) | 31 | 1,587,884 | 155,324 | 2,668–7,514 triangles, 5 bones |
-| [Leaf](../public/models/leaf/manifest.json) | 18 | 908,024 | 83,434 | 2,600–6,898 triangles, 5–9 bones |
-| [Second Wind](../public/models/second-wind/manifest.json) | 38 | 2,227,916 | 206,844 | 1,974–7,794 triangles, 5–13 bones |
+| Expansion | Forms | Full bytes | Economy bytes | Full triangles | Economy triangles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Wurstii](../public/models/wurstii/manifest.json) | 30 | 1,658,968 | 1,238,040 | 143,728 | 74,004 |
+| [Extra Mile](../public/models/extra-mile/manifest.json) | 31 | 1,716,912 | 1,244,868 | 169,914 | 87,202 |
+| [Leaf](../public/models/leaf/manifest.json) | 18 | 1,014,300 | 732,652 | 98,392 | 50,592 |
+| [Second Wind](../public/models/second-wind/manifest.json) | 38 | 2,242,516 | 1,625,104 | 207,344 | 106,701 |
 
-Second Wind’s count includes `bite-mark-were.glb` and `hog-knight-hog.glb`. Across all character variants, 121 GLBs contain 191 skins, 993 bones and 955 clips.
+Second Wind includes the were form and hog mount. Across all character variants, 308 GLBs contain 308 skins, 1,606 bones and 1,540 clips.
 
 ## Venue and mechanism assets
 
@@ -62,6 +62,6 @@ The venue light budget is eight fixtures, eight local spotlights and two shadow 
 
 ## Source and validation
 
-The 36 Original sculpts are authored in `assets/blender/toy-racers.blend`. The Blender workflow uses `scripts/generate-3d-assets.mjs --blender-source`, `scripts/refine-blender-models.py` and `scripts/export-blender-economy.py`. See [Blender refinement and review](./blender-models.md). The legacy primitive generator produces a separate comparison export.
+The 36 Original sculpts share the editable source `assets/blender/toy-racers.blend`. The Blender 5.3 pipeline in `scripts/sculpt/rebuild.sh` validates staged files and runs `node --import tsx scripts/sculpt/publish-originals.mjs` to publish both tiers. To migrate a Phase 6 archive, add `--from-bundles DIR` with both GLBs and their matching manifests. This path uses Meshopt from the sculpt dependencies or the pnpm workspace. The older Blender 5.2 prototype tools write scratch originals under `tmp/legacy-originals/`.
 
 Three.js loads the GLBs through Drei’s `useGLTF` with its bundled Meshopt decoder. The site CSP allows `'wasm-unsafe-eval'` in `script-src` for decoder initialization. The asset tests decode the shipping GLBs and check character pivots, rig playback, static bind-pose geometry and Phase 2A asset equivalence.

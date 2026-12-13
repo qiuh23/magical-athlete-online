@@ -7,33 +7,231 @@ def brow_on(host,x,y,width,color='ink',slant=0):
  coords=[(x-width,y+slant),(x,y),(x+width,y-slant)]
  return L(color,[(px,py,front_at(host,px,py)+.006)for px,py in coords],.006,'fitted-expression-brow')
 def beard(color,pts,r=.04):return L(color,pts,r,'sculpted-lock',taper=[1,.9,.03])
+
+
+# Extend the four sample sculpts after their base geometry is complete, while
+# parts are still editable and before the shared rig and LOD passes.
+def hero_parts(role):
+ prefix='GEO-'+current['id']+'-'+role
+ return [o for o in current['root'].children if o.name==prefix or o.name.startswith(prefix+'-')]
+
+def offset_parts(role,dx=0,dy=0,dz=0):
+ for part in hero_parts(role):
+  part.data.transform(Matrix.Translation((dx,-dz,dy)))
+
+def pupil_glints():
+ bpy.context.view_layer.update()
+ # Read the baked extents so the taller of the two cats gets the same gaze.
+ for part in hero_parts('eye-pupil')+hero_parts('goggle-pupil'):
+  low,high=Vector(part.bound_box[0]),Vector(part.bound_box[6])
+  x,z,y=(low+high)*.5
+  r=(high.x-low.x)*.265
+  gloss(O('paper',(x-r*.43,y+r*.91,-low.y-r*.17),(r,r,r*.72),'eye-catchlight'))
+
+def race_hare():
+ reference=hare()
+ for part in hero_parts('soft-inner-ear'):
+  part.data.materials[0]=MATS['pink']
+ for d in (-1,1):
+  matte(L('pink',[(d*.078,.803,-.013),(d*.115,.886,-.046),(d*.181,.988,-.081),
+                  (d*.241,1.044,-.125)],.027,'ear-pink-bevel',taper=[.32,1,.8,.04]))
+  satin(L('paper',[(d*.091,.84,-.016),(d*.13,.911,-.029),(d*.188,.996,-.065)],
+          .006,'ear-inlay',taper=[.08,1,.08]))
+  x=d*.11
+  gloss(O('paper',(x,.032,.154),(.068,.03,.051),'rubber-toe-cap'))
+  matte(L('red',[(x-.073,.037,.146),(x,.065,.145),(x+.073,.037,.146)],.012,'track-stripe'))
+  gloss(O('blue',(x,.016,.082),(.081,.015,.128),'track-sole'))
+ matte(loft('red',[(0,.762,-.009,.132,.106),(0,.787,-.015,.126,.097),
+                   (0,.806,-.022,.119,.088)],'race-headband',20))
+ matte(L('paper',[(-.117,.779,.028),(-.074,.782,.069),(0,.783,.088),(.074,.782,.069),(.117,.779,.028)],.006,'band-piping'))
+ satin(O('red',(-.118,.783,-.042),(.038,.031,.041),'band-knot'))
+ for y,z in ((.719,-.115),(.786,-.174)):
+  matte(fin('red',[(-.118,.797,-.04),(-.215,y+.045,z),(-.263,y+.031,z),
+                   (-.245,y+.012,z),(-.258,y-.009,z),(-.18,y,z+.028),(-.117,.763,-.04)],
+            'flying-headband-tail',.018))
+ matte(B('blue',(0,.35,.112),(.188,.173,.039),'bib-binding'))
+ matte(B('paper',(0,.35,.131),(.168,.153,.022),'race-bib'),detail=True)
+ gloss(fin('red',[(-.048,.403,.143),(.043,.403,.143),(.043,.38,.143),(-.009,.293,.143),
+                  (-.041,.293,.143),(.011,.378,.143),(-.048,.378,.143)],'number-seven',.012))
+ pupil_glints()
+ return reference
+
+def varsity_coach():
+ reference=coach()
+ for part in hero_parts('lizard-abdomen'):
+  for v in part.data.vertices:
+   if v.co.z>.18:v.co.y*=.83
+
+ # Tilt the bill upward, opening a sightline to both eyes.
+ for part in hero_parts('curved-visor'):
+  for v in part.data.vertices:v.co.z+=.028-.14*v.co.y
+ offset_parts('soft-baseball-cap',dy=.014)
+ # Project trim onto the rounded surface, retaining enough depth for LOD.
+ for role,host,depth in [('jacket-button','tailored-varsity-jacket',1.75),
+                         ('nostril','integrated-head-snout',1.5)]:
+  for part in hero_parts(role):
+   center=sum((v.co for v in part.data.vertices),Vector())/len(part.data.vertices)
+   z=front_at(hero_parts(host)[0],center.x,center.z)
+   for v in part.data.vertices:v.co.y=(v.co.y-center.y)*depth-z
+ for part in hero_parts('belly-fold'):
+  for v in part.data.vertices:v.co.y+=.009+(v.co.z-.23)*.032
+ # Give the pupils room above the snout.
+ for role in ('eye-white','eye-pupil'):
+  offset_parts(role,dy=.008,dz=.018)
+ for x in (-.055,.035):
+  satin(O('green',(x,.762,.076),(.04,.044,.026),'eye-socket'))
+ for d in (-1,1):
+  matte(fin('red',[(d*.106,.528,.061),(d*.079,.47,.089),(d*.096,.452,.084),
+                   (d*.047,.412,.111),(d*.052,.485,.102)],'folded-lapel',.022))
+  satin(L('ink',[(d*.082,.534,.055),(d*.061,.451,.115),(0,.342,.14)],.008,'lanyard'))
+ gloss(O('yellow',(.007,.324,.149),(.035,.032,.028),'brass-whistle'))
+ gloss(B('yellow',(.039,.338,.154),(.068,.023,.033),'whistle-mouthpiece'))
+ matte(B('ink',(.033,.341,.169),(.014,.014,.012),'whistle-slot'))
+ gloss(O('orange',(.007,.323,.174),(.017,.017,.006),'whistle-inset'))
+ gloss(L('paper',[(-.103,.843,.128),(-.063,.849,.184),(.035,.85,.207),
+                  (.132,.849,.184),(.172,.843,.128)],.009,'visor-edge'))
+ gloss(O('paper',(-.014,.864,.069),(.042,.035,.013),'cap-medallion'))
+ gloss(star('red',(-.014,.864,.081),.029,'varsity-star'))
+ x=-.229
+ gloss(O('ink',(x,.419,.163),(.046,.053,.023),'stopwatch-case'))
+ gloss(O('yellow',(x,.419,.182),(.039,.043,.011),'stopwatch-rim'))
+ gloss(O('paper',(x,.419,.19),(.031,.034,.009),'stopwatch-dial'))
+ gloss(L('red',[(x-.012,.439,.197),(x,.419,.201),(x+.018,.419,.197)],.005,'stopwatch-hand'))
+ pupil_glints()
+ return reference
+
+def bubble_gunk():
+ reference=gunk()
+ offset_parts('sleepy-left-lid',dz=-.006)
+ bpy.context.view_layer.update()
+ for part in hero_parts('slime-bubble'):
+  if part.bound_box[0][1]>0:
+   part.data.transform(Matrix.Translation((-.059,.039,.013)))
+
+ # An opaque shell with a pale inner dome and a tiny reflection reads as
+ # wet, clear gel without requiring a transparent second draw.
+ for x,y,z,r in [(-.148,.074,.097,.057),(.18,.069,.062,.047),(-.067,.25,.042,.040),
+                 (.168,.465,.026,.042),(.124,.598,.012,.048),(.069,.607,.022,.024)]:
+  gloss(O('green',(x,y,z),r,'gel-shell'))
+  gloss(O('aqua',(x,y+r*.24,z+r*.39),(.8*r,.78*r,.72*r),'gel-dome'))
+  gloss(O('paper',(x-r*.26,y+r*.61,z+r*.92),r*.21,'gel-glint'))
+ for d in (-1,1):
+  x=.061+d*.033
+  matte(L('green',[(x-d*.029,.561,.081),(x,.575,.082),(x+d*.036,.553,.049)],
+          .014,'sleepy-brow',taper=[.72,1,.3]))
+ for x,z,r in [(-.218,.129,.068),(-.09,.197,.078),(.044,.209,.064),(.154,.164,.075),(.226,.06,.055)]:
+  gloss(O('green',(x,.028,z),(r,.027,r*.95),'puddle-rim'))
+  satin(O('olive',(x,.05,z-.016),(r*.94,.03,r*.82),'drip-lip'))
+ gloss(L('green',[(-.075,.189,.043),(-.094,.119,.083),(-.083,.06,.18)],.026,'gel-run',
+         taper=[.26,.76,1.26]))
+ pupil_glints()
+ return reference
+
+def masquerade_cats():
+ reference=copycat()
+ offset_parts('cat-smile',dz=-.006)
+ # Sink the backs of the stripe cords into the tie, keeping the raised face.
+ for stripe in hero_parts('tie-diagonal'):
+  center=sum(v.co.y for v in stripe.data.vertices)/len(stripe.data.vertices)
+  for v in stripe.data.vertices:v.co.y=center+(v.co.y-center)*1.95+.002
+ for part in hero_parts('contrasting-cat-tie'):
+  center=sum(v.co.y for v in part.data.vertices)/len(part.data.vertices)
+  for v in part.data.vertices:v.co.y=center+(v.co.y-center)*1.3
+
+ for part in hero_parts('inner-cat-ear'):
+  part.data.materials[0]=MATS['pink']
+ for d,tie in ((-1,'violet'),(1,'yellow')):
+  x,z,s=d*.171,(-.021 if d<0 else .019),(1.116 if d<0 else 1)
+  for side in (-1,1):
+   satin(O('paper',(x+side*.047,.039*s,z+.053),(.037,.024,.027),'cat-spats'))
+   matte(L('ink',[(x,.589*s,z+.077),(x+side*.047,.614*s,z+.067),
+                   (x+side*.109,.623*s,z+.028),(x+side*.08,.568*s,z+.056)],
+           .013,'masquerade-arch',taper=[.72,1,.36,.8]))
+   gloss(L(tie,[(x+side*.068,.427*s,z+.04),(x+side*.04,.389*s,z+.076),
+                 (x,.4*s,z+.081)],.009,'collar-cord'))
+  gloss(O(tie,(x,.393*s,z+.087),(.023,.025,.017),'tie-pin'))
+  satin(L('paper',[(x+d*.09,.289*s,z-.131),(x+d*.117,.36*s,z-.107),
+                   (x+d*.135,.383*s,z-.053),(x+d*.119,.362*s,z-.028)],
+          .019,'hooked-tail-tip',taper=[.73,1,.85,.38]))
+  px,py=(x-.086,.231*s) if d<0 else (x+.143,.348)
+  satin(O('paper',(px,py,z+.114),(.031,.032,.022),'mitten'))
+  gloss(O('pink',(px,py,z+.134),(.017,.015,.006),'paw-bean'))
+ pupil_glints()
+ return reference
+
+BUILDERS.update({'hare':race_hare,'coach':varsity_coach,'gunk':bubble_gunk,'copycat':masquerade_cats})
+
 def alchemist():
  for x in [-.09,.09]:sole(x,color='ink')
  loft('green',[(0,.07,0,.16,.12),(0,.20,0,.18,.13),(0,.39,0,.15,.11),(0,.51,0,.12,.09)],'wizard-robe',24)
  head=loft('pink',[(0,.45,.02,.06,.06),(0,.51,.025,.10,.08),(0,.62,0,.11,.09),(0,.68,0,.075,.06)],'wizard-face',20)
- O('pink',(.02,.56,.115),(.045,.045,.07),'bulbous-nose');eyes_on(head,.615,.038,.021)
+ O('pink',(.02,.56,.115),(.045,.045,.07),'bulbous-nose');eyes_on(head,.607,.044,.025)
  for x in [-.075,-.025,.025,.075]:beard('orange',[(x,.535,.095),(x*.9,.41,.11),(x*.4,.34,.07)],.035)
- loft('green',[(0,.64,0,.16,.13),(0,.68,0,.18,.145),(-.02,.74,0,.13,.10),(-.06,.84,-.015,.10,.075),(-.14,.91,-.02,.05,.045),(-.20,.88,-.01,.003,.005)],'folded-wizard-hat',24)
- L('green',[(-.15,.65,.06),(0,.64,.15),(.15,.66,.05)],.022,'heavy-hat-brim')
+ loft('green',[(0,.659,0,.16,.13),(0,.688,0,.18,.145),(-.02,.74,0,.13,.10),(-.06,.84,-.015,.10,.075),(-.14,.91,-.02,.05,.045),(-.20,.88,-.01,.003,.005)],'folded-wizard-hat',24)
+ L('green',[(-.15,.665,.06),(0,.663,.136),(.15,.67,.05)],.017,'heavy-hat-brim')
  for d in [-1,1]:L('green',[(d*.12,.43,0),(d*.20,.35,.05),(d*.19,.40,.16)],.046,'robe-sleeve');O('pink',(d*.19,.40,.17),(.035,.035,.03),'hand')
  # A thick small cauldron/flask is held, not used as a fake game base.
  loft('violet',[(0,.09,.21,.05,.04),(0,.14,.21,.10,.065),(0,.24,.21,.11,.07),(0,.28,.21,.095,.06)],'cauldron',20)
  L('violet',[(-.095,.28,.21),(0,.28,.28),(.095,.28,.21),(0,.28,.15),(-.095,.28,.21)],.014,'cauldron-rim')
  for d in [-1,1]:L('violet',[(d*.09,.24,.21),(d*.16,.29,.20),(d*.19,.38,.17),(d*.13,.33,.18),(d*.095,.28,.21)],.014,'held-cauldron-handle')
- L('orange',[(.19,.39,.17),(.19,.70,.15)],.018,'stirring-rod')
+ L('orange',[(.19,.39,.17),(.235,.699,.15)],.018,'stirring-rod')
+ pupil_glints()
+ matte(loft('violet',[(0,.684,0,.19,.159),(-.014,.735,0,.161,.131)],'hat-sash',24))
+ gloss(B('yellow',(-.034,.71,.148),(.078,.057,.032),'hat-buckle'))
+ matte(B('brown',(-.034,.71,.164),(.047,.03,.014),'buckle-recess'))
+ gloss(B('yellow',(-.02,.71,.17),(.033,.01,.014),'buckle-tongue'))
+ gloss(loft('orange',[(0,.253,.21,.114,.076),(0,.282,.21,.113,.077)],'brass-kettle-band',20))
+ gloss(loft('yellow',[(0,.278,.21,.117,.079),(0,.294,.21,.118,.08)],'brass-rolled-lip',20))
+ for a in (-1.22,-.61,0,.61,1.22):
+  gloss(O('yellow',(.113*math.sin(a),.266,.21+.076*math.cos(a)),.009,'kettle-rivet'))
+ gloss(O('green',(0,.294,.21),(.104,.019,.068),'potion-surface'))
+ for x,y,z,r,c in [(-.052,.317,.213,.042,'green'),(.004,.31,.238,.023,'aqua'),
+                   (.049,.33,.204,.034,'violet'),(.037,.367,.207,.018,'green')]:
+  gloss(O(c,(x,y,z),r,'potion-bubble'))
+  gloss(O('paper',(x-.29*r,y+.48*r,z+.79*r),.21*r,'potion-spark'))
  return 'Publisher card p22: green bent hat/robe, orange beard, purple/pink hands and cauldron. Complete robe back and held cauldron depth inferred.'
 def baba():
  # Tiny slanted hut on very long bent bird legs, never a generic human.
  for d in [-1,1]:
-  L('yellow',[(d*.12,.48,0),(d*.19,.27,-.03),(d*.15,.06,.055)],.023,'long-chicken-leg')
+  L('yellow',[(d*.12,.519,0),(d*.19,.27,-.03),(d*.15,.06,.055)],.023,'long-chicken-leg')
   for dx in [-.06,0,.06]:L('yellow',[(d*.15,.045,.04),(d*.15+dx,.018,.14)],.015,'chicken-toe',taper=[1,.2])
- B('paper',(0,.61,0),(.37,.30,.27),'hut-wall')
+ # Bevel loops keep the broad faces of the wall and roof from collapsing
+ # to tetrahedra when Economy apportions triangles per loose part.
+ matte(round_box('paper',(0,.61,0),(.37,.316,.28),'hut-wall',.013),detail=True)
  # Roof is a solid pitched mesh, angled ridge and orange shingles.
  vs=[(-.23,.75,-.18),(.23,.75,-.18),(.23,.75,.18),(-.23,.75,.18),(0,.91,-.18),(0,.91,.18)]
  mesh=bpy.data.meshes.new('roof');mesh.from_pydata(vs,[],[(0,1,2,3),(0,4,5,3),(4,1,2,5),(0,1,4),(3,5,2)]);mesh.update();o=bpy.data.objects.new('roof',mesh);scene.collection.objects.link(o);add(o,'orange','pitched-roof')
- for x in [-.10,.10]:B('aqua',(x,.63,.143),(.08,.10,.016),'window');L('ink',[(x-.04,.63,.156),(x+.04,.63,.156)],.004,'window-bar')
- B('brown',(0,.51,.144),(.07,.12,.02),'door');K('brown',(.12,.88,-.07),.03,.03,.16,'chimney')
- for y in [.54,.59,.69]:L('grey',[(-.18,y,.14),(.18,y,.14)],.004,'wall-cladding')
+ matte(o,detail=True)
+ bevel=o.modifiers.new('Rolled roof edge','BEVEL')
+ bevel.width=.013
+ bevel.segments=4
+ matte(round_box('brown',(0,.515,.14),(.075,.13,.036),'door',.007),detail=True)
+ K('brown',(.12,.835,-.07),.035,.035,.252,'chimney')
+ for y in [.525,.577,.689,.728]:
+  for d in (-1,1):L('cream',[(d*.043,y,.14),(d*.18,y,.14)],.006,'wall-cladding')
+ for d in (-1,1):
+  matte(B('brown',(d*.046,.523,.145),(.022,.139,.037),'door-casing'))
+  matte(B('orange',(d*.018,.517,.158),(.007,.104,.012),'panel-inlay'))
+  x=d*.111
+  matte(B('brown',(x,.632,.14),(.113,.132,.023),'window-frame'))
+  gloss(B('aqua',(x,.632,.155),(.085,.103,.013),'window-glass'))
+  for w,h in [(.089,.008),(.008,.106)]:satin(B('paper',(x,.632,.164),(w,h,.008),'window-mullion'))
+  matte(B('brown',(x,.559,.159),(.124,.034,.057),'planter'))
+  satin(O('green',(x,.579,.176),(.058,.016,.022),'window-leaves'))
+  for i in (-1,0,1):
+   gloss(O('pink' if i else 'yellow',(x+i*.036,.589+.012*(1-abs(i)),.182),.017,'flower'))
+  matte(L('brown',[(0,.9,.171),(d*.222,.749,.171)],.023,'bargeboard'))
+  for i in range(5):
+   matte(O('red',(d*(.027+.044*i),.904-.031*i,.183),(.032,.024,.026),'scalloped-shingle'))
+ matte(B('brown',(0,.588,.149),(.111,.021,.031),'door-lintel'))
+ gloss(O('yellow',(.021,.516,.161),.014,'brass-door-knob'))
+ gloss(K('yellow',(0,.928,.14),.021,.01,.118,'finial-stem'))
+ gloss(O('yellow',(0,.988,.14),.027,'weather-finial'))
+ matte(K('red',(.12,.95,-.07),.045,.045,.039,'chimney-crown'))
+ satin(L('grey',[(.12,.931,-.07),(.127,1.002,-.073),(.19,1.052,-.069),
+                 (.215,1.11,-.071),(.175,1.132,-.074),(.16,1.102,-.074)],.019,'smoke-curl',taper=[.82,1,1,.93,.73,.32]))
+ for x,y,r in [(.126,1.006,.027),(.15,1.035,.036),(.19,1.05,.03),(.205,1.076,.025)]:
+  satin(O('grey',(x,y,-.07),r,'smoke-puff'))
  return 'Publisher card p22: small orange-roofed hut on extremely long yellow chicken legs. Window, rear wall and roof thickness completed in project design.'
 def banana():
  # A swept oval section follows the peel around its lower hook. A stack of
@@ -118,6 +316,30 @@ def centaur():
  for d in [-1,1]:L('orange',[(d*.10,.54,.1),(d*.17,.46,.12),(d*.08,.44,.20)],.032,'folded-arm')
  for x in [-.07,0,.07]:beard('paper',[(x,.79,.03),(x*.9,.74,-.02),(x*.7,.60,-.03)],.032)
  L('paper',[(0,.34,-.25),(.08,.41,-.31),(.13,.26,-.32)],.043,'swept-horse-tail',taper=[.7,1.3,.1])
+ pupil_glints()
+ gloss(loft('yellow',[(0,.76,.09,.098,.078),(0,.784,.087,.09,.07)],'champion-fillet',20))
+ for d in (-1,1):
+  for i in range(3):
+   x=d*(.016+i*.029)
+   z=.155-i*i*.008
+   gloss(fin('yellow',[(x,.763,z),(x+d*.004,.807,z),(x+d*.032,.841,z-.02),
+                       (x+d*.033,.803,z-.017)],'laurel-leaf',.017))
+  for z in (-.21,.11):
+   gloss(K('yellow',(d*.13,.076,z+.022),.043,.04,.026,'hoof-cuff'))
+  # A folded saddlecloth follows the flank and ends in a brass-bound point.
+  matte(fin('blue',[(d*.132,.408,-.19),(d*.136,.408,.031),(d*.17,.29,.014),
+                    (d*.17,.235,-.076),(d*.15,.284,-.171)],'saddlecloth',.036))
+  gloss(L('yellow',[(d*.155,.292,-.175),(d*.186,.24,-.076),(d*.18,.29,.017)],.012,'saddle-braid'))
+  matte(B('brown',(d*.18,.337,-.074),(.026,.136,.039),'girth-strap'))
+  gloss(B('yellow',(d*.197,.328,-.074),(.018,.058,.069),'brass-buckle'))
+  matte(B('brown',(d*.204,.328,-.074),(.017,.03,.039),'buckle-inset'))
+ matte(O('blue',(0,.398,-.083),(.158,.048,.135),'saddle-blanket'))
+ for d in (-1,1):
+  matte(L('blue',[(d*.091,.571,.15),(d*.058,.51,.17),(0,.499,.189)],.015,'victory-ribbon'))
+  gloss(O('yellow',(d*.146,.456,.159),(.038,.021,.03),'brass-wrist-guard'))
+ gloss(O('yellow',(0,.482,.194),(.039,.042,.018),'champion-medal'))
+ gloss(star('orange',(0,.482,.211),.032,'medal-star'))
+ gloss(O('yellow',(0,.775,.168),.019,'fillet-clasp'))
  return 'Publisher card p22: orange human torso, red equine body, long white hair and tail. Four legs, hooves and rear proportions reconstructed.'
 def cheerleader():
  for x in [-.095,.095]:sole(x,color='aqua')
@@ -127,8 +349,29 @@ def cheerleader():
   for i in range(7):a=i*math.pi*2/7;L('violet',[(d*.22,.67,.01),(d*.22+math.cos(a)*.09,.73+math.sin(a)*.08,0),(d*.22+math.cos(a)*.08,.79+math.sin(a)*.05,.015)],.027,'pom-tuft',taper=[1,1,.2])
  eyes_on(body,.53,.06,.036);O('violet',(0,.45,.15),(.095,.07,.06),'huge-purple-nose')
  O('ink',(0,.31,.128),(.085,.045,.012),'open-cheer-smile')
- for x in [-.04,0,.04]:B('paper',(x,.332,.142),(.032,.025,.008),'cheer-teeth')
- for x in [-.11,-.055,0,.055,.11]:L('orange',[(x,.29,.116),(x,.23,.119)],.005,'fur-groove')
+ for x in [-.04,0,.04]:B('paper',(x,.332,.142),(.032,.026,.024),'cheer-teeth')
+ for x in (-.11,-.055,0,.055,.11):
+  L('orange',[(x,y,front_at(body,x,y)) for y in (.29,.23)],.006,'fur-groove')
+ for x in (-.095,.095):
+  satin(O('aqua',(x,.076,.003),(.051,.044,.06),'sneaker-ankle'))
+ pupil_glints()
+ matte(loft('blue',[(0,.096,0,.16,.122),(0,.135,0,.171,.128),(0,.164,0,.169,.126)],
+            'varsity-waistband',20))
+ gloss(star('yellow',(0,.135,.135),.048,'varsity-pin'))
+ for d in (-1,1):
+  satin(L('paper',[(d*.155,.227,.063),(d*.092,.195,.112),(0,.148,.134)],.014,'victory-chevron'))
+  x=d*.22
+  for i in range(3):
+   a=math.pi*(.22+.28*i)
+   dx=.105*math.cos(a)
+   satin(L('pink' if i!=1 else 'yellow',[(x,.674,.04),(x+dx,.738,.091),
+            (x+dx*1.29,.767+.071*math.sin(a),.049)],.02,'pom-ribbon',taper=[.6,1,.12]))
+  gloss(star('yellow',(x,.677,.07),.038,'pom-star'))
+  gloss(O('paper',(d*.095,.029,.097),(.056,.028,.044),'sneaker-cap'))
+  matte(L('blue',[(d*.153,.034,.074),(d*.095,.052,.117),(d*.043,.034,.072)],.01,'sneaker-trim'))
+ matte(fin('pink',[(-.083,.608,.042),(-.102,.685,.042),(0,.643,.042),(.104,.683,.042),
+                   (.086,.6,.042),(0,.62,.042)],'rally-bow',.057))
+ satin(O('yellow',(0,.627,.057),.037,'bow-knot'))
  return 'Publisher card p22: round red furry cheerleader, huge purple nose, purple pom-poms and white gloves. Back fur and lower stance inferred.'
 BUILDERS.update({'alchemist':alchemist,'baba-yaga':baba,'banana':banana,'blimp':blimp,'centaur':centaur,'cheerleader':cheerleader})
 def dicemonger():
@@ -310,16 +553,28 @@ def lovable():
 def magician():
  for x in [-.08,.08]:sole(x,color='ink')
  loft('blue',[(0,.07,0,.16,.105),(0,.21,0,.16,.115),(0,.42,0,.14,.10),(0,.49,0,.10,.07)],'magician-jacket',24)
- loft('orange',[(0,.12,.102,.075,.015),(0,.35,.10,.08,.015),(0,.47,.065,.05,.02)],'orange-waistcoat',14)
+ loft('orange',[(0,.12,.105,.075,.03),(0,.35,.105,.079,.026),(0,.418,.083,.055,.023)],'orange-waistcoat',14)
  head=loft('violet',[(0,.46,0,.07,.06),(0,.54,0,.12,.09),(0,.67,0,.14,.11),(0,.75,-.01,.10,.075)],'elephant-head',24)
  for d in [-1,1]:
-  O('violet',(d*.14,.62,-.015),(.11,.13,.035),'elephant-ear');O('pink',(d*.16,.62,.012),(.06,.085,.008),'ear-inset')
+  O('violet',(d*.14,.62,-.015),(.11,.13,.035),'elephant-ear');O('pink',(d*.16,.62,.012),(.061,.086,.019),'ear-inset')
   L('blue',[(d*.115,.40,0),(d*.20,.34,.02),(d*.22,.43,.11)],.035,'bent-sleeve');O('violet',(d*.22,.43,.12),(.033,.034,.03),'hand')
  eyes_on(head,.65,.045,.025);L('violet',[(0,.59,.10),(0,.50,.17),(.025,.42,.20),(.09,.44,.21)],.035,'curled-trunk',taper=[1.2,1,.7,.5])
- for d in [-1,1]:O('paper',(d*.035,.465,.078),(.035,.022,.01),'white-bowtie')
+ for d in (-1,1):
+  matte(fin('ink',[(d*.087,.473,.044),(d*.132,.405,.043),(d*.092,.385,.084),
+                   (d*.108,.368,.073),(d*.056,.289,.132)],'lapel',.021))
+  satin(fin('paper',[(0,.38,.138),(d*.076,.416,.127),(d*.069,.342,.134),
+                     (0,.364,.138)],'silk-bow',.026))
+ gloss(O('red',(0,.373,.145),.025,'bow-jewel'))
+ for y in (.308,.253,.198):gloss(O('yellow',(0,y,.136),.015,'jacket-button'))
  L('paper',[(-.22,.44,.12),(-.22,.75,.12)],.008,'wand');L('ink',[(-.22,.44,.12),(-.22,.68,.12)],.012,'wand-grip')
- loft('blue',[(.23,.27,.14,.07,.055),(.23,.42,.14,.065,.05),(.23,.44,.14,.095,.07)],'held-magic-hat',18);O('red',(.23,.41,.14),(.072,.015,.055),'hatband')
- B('paper',(.23,.48,.14),(.065,.065,.065),'conjured-die');O('violet',(.23,.48,.175),(.009,.009,.003),'die-pip')
+ loft('blue',[(.23,.27,.14,.07,.055),(.23,.42,.14,.065,.05),(.23,.44,.14,.095,.07)],'held-magic-hat',18);O('red',(.23,.402,.14),(.076,.025,.059),'hatband')
+ B('paper',(.23,.477,.14),(.072,.072,.072),'conjured-die');O('violet',(.23,.48,.171),(.011,.011,.009),'die-pip')
+ pupil_glints()
+ gloss(star('orange',(-.22,.761,.12),.065,'wand-corona'))
+ gloss(star('yellow',(-.22,.761,.134),.052,'wand-star'))
+ gloss(O('paper',(-.22,.761,.149),.015,'wand-spark'))
+ gloss(loft('yellow',[(.23,.428,.14,.096,.073),(.23,.443,.14,.1,.075)],'held-brim-piping',20))
+ gloss(star('yellow',(.23,.393,.198),.038,'held-hatband-star'))
  return 'Publisher card p24: purple elephant, blue jacket, orange waistcoat, white bow, wand and held blue hat/die. Back costume and trunk underside reconstructed.'
 BUILDERS.update({'hypnotist':hypnotist,'inchworm':inchworm,'lackey':lackey,'leaptoad':leaptoad,'legs':legs,'lovable-loser':lovable,'magician':magician})
 def mastermind():
@@ -366,8 +621,37 @@ def rocket_scientist():
  # Rocket remains a held prop rather than replacing the scientist's body.
  loft('red',[(.19,.02,.04,.065,.055),(.19,.13,.04,.085,.07),(.19,.51,.04,.075,.065),(.19,.66,.04,.045,.04),(.19,.72,.04,.003,.003)],'red-rocket',20)
  for y in [.45,.49]:L('ink',[(.12,y,.07),(.19,y,.108),(.26,y,.07)],.012,'rocket-check-band')
- for d in [-1,1]:L('paper',[(-.05+d*.11,.42,0),(-.05+d*.16,.33,.04),(.13,.31,.13)],.031,'holding-arm')
+ L('paper',[(.055,.42,0),(.086,.37,.066),(.13,.31,.13)],.035,'holding-arm')
+ L('paper',[(-.151,.42,0),(-.206,.33,.04),(-.19,.254,.09)],.036,'lab-sleeve')
+ satin(O('green',(-.19,.247,.097),.036,'lab-glove'))
  O('green',(.13,.31,.14),(.035,.035,.025),'rocket-grip')
+ pupil_glints()
+ face_grin(h,-.05,.548,.043,.011,corners=.016)
+ for d in (-1,1):
+  matte(fin('blue',[(-.05+d*.063,.476,.061),(-.05+d*.092,.429,.084),
+                    (-.05,.38,.116)],'lab-lapel',.038))
+ for x in (-.095,-.015):
+  z=front_at(h,x,.64)
+  gloss(O('ink',(x,.64,z-.008),(.052,.058,.021),'goggle-bezel'))
+  gloss(O('aqua',(x+.021,.659,z+.02),(.008,.014,.006),'lens-flare'))
+ matte(loft('ink',[(-.05,.202,0,.173,.126),(-.05,.242,0,.173,.128)],'utility-belt',20))
+ gloss(B('yellow',(-.05,.22,.128),(.067,.048,.024),'belt-buckle'))
+ matte(B('blue',(-.104,.336,.106),(.083,.09,.019),'lab-pocket'))
+ matte(B('paper',(-.104,.362,.115),(.086,.021,.022),'pocket-flap'))
+ gloss(star('yellow',(-.104,.321,.119),.026,'pocket-badge'))
+ for d in (-1,1):
+  x=-.05+d*.138
+  matte(B('ink',(x,.363,-.088),(.087,.17,.098),'pack-bracket'))
+  gloss(K('grey',(x,.376,-.151),.058,.058,.269,'steel-booster'))
+  gloss(K('yellow',(x,.493,-.151),.065,.065,.027,'brass-shoulder'))
+  gloss(O('red',(x,.511,-.151),(.056,.053,.056),'enamel-cap'))
+  gloss(K('yellow',(x,.263,-.151),.061,.061,.036,'brass-coupling'))
+  gloss(K('ink',(x,.205,-.151),.069,.037,.09,'booster-nozzle'))
+  gloss(K('grey',(x,.166,-.151),.074,.073,.024,'jet-rim'))
+  gloss(fin('red',[(x,.45,-.143),(x+d*.115,.292,-.143),(x+d*.115,.204,-.143),
+                   (x,.252,-.143)],'enamel-fin',.046))
+  gloss(fin('red',[(.19+d*.05,.225,.04),(.19+d*.112,.098,.04),
+                   (.19+d*.112,.026,.04),(.19+d*.04,.073,.04)],'rocket-stabilizer',.031))
  return 'Publisher card p25: green-faced scientist in white lab coat, huge goggles and swept yellow hair holding a red rocket. Grip and rocket reverse fins are project construction.'
 def romantic():
  for x in [-.08,.08]:sole(x,color='pink')

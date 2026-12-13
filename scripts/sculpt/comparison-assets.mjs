@@ -23,7 +23,7 @@ const registry = JSON.parse(await fs.readFile('scripts/sculpt/character-registry
 async function prepare() {
   const {NodeIO} = await load('@gltf-transform/core');
   const {ALL_EXTENSIONS} = await load('@gltf-transform/extensions');
-  const {dequantize, prune, unpartition} = await load('@gltf-transform/functions');
+  const {dequantize} = await load('@gltf-transform/functions');
   const {MeshoptDecoder} = await load('meshoptimizer');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder': MeshoptDecoder});
@@ -39,28 +39,9 @@ async function prepare() {
       portrait = await fs.readFile(path.join('public/avatars',entry.edition,id + '.svg'));
     }
     await sharp(Buffer.from(portrait), {density:180}).resize(210,210).extend({top:15,bottom:15,left:15,right:15,background:'#fff9eb'}).flatten({background:'#fff9eb'}).png().toFile(path.join(work,id + '-portrait.png'));
-    const bundled = installed && entry.edition === 'original' && id !== 'banana';
     const model = !installed ? path.join(stage, id + suffix + '.glb')
-      : bundled ? `public/models/toy-racers${suffix}.glb`
-        : `public/models/${id === 'banana' ? 'banana' : entry.edition}/${id}${suffix}.glb`;
+      : `public/models/${id === 'banana' ? 'banana' : entry.edition}/${id}${suffix}.glb`;
     const doc = await io.read(model);
-    if (bundled) {
-      for (const scene of doc.getRoot().listScenes()) {
-        for (const root of scene.listChildren()) {
-          if (root.getName() === 'toy_' + id) continue;
-          const nodes = [];
-          root.traverse(node => nodes.push(node));
-          for (const node of nodes.reverse()) node.dispose();
-        }
-      }
-      for (const clip of doc.getRoot().listAnimations()) {
-        if (clip.getName().startsWith(id + '-')) continue;
-        for (const channel of clip.listChannels()) channel.dispose();
-        for (const sampler of clip.listSamplers()) sampler.dispose();
-        clip.dispose();
-      }
-      await doc.transform(prune({keepAttributes:true}), unpartition());
-    }
     doc.disposeExtension('EXT_meshopt_compression');
     await doc.transform(dequantize());
     await io.write(path.join(work,id + '.glb'), doc);

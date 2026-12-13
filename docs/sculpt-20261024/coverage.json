@@ -11,9 +11,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/alchemist.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/alchemist-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -152,9 +152,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/baba-yaga.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/baba-yaga-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -297,7 +297,7 @@
       "extraQualityFiles": [
         "public/models/banana/banana-economy.glb"
       ],
-      "bundleAlias": "public/models/toy-racers.glb",
+      "bundleAlias": null,
       "baseline": {
         "triangles": 4950,
         "draws": 7,
@@ -434,9 +434,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/blimp.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/blimp-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -575,9 +575,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/centaur.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/centaur-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -716,9 +716,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/cheerleader.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/cheerleader-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -857,9 +857,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/coach.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/coach-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -998,9 +998,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/copycat.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/copycat-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -1141,9 +1141,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/dicemonger.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/dicemonger-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -1282,9 +1282,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/duelist.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/duelist-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -1423,9 +1423,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/egg.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/egg-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -1564,9 +1564,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/flip-flop.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/flip-flop-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -1705,9 +1705,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/genius.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/genius-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -1846,9 +1846,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/gunk.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/gunk-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -1987,9 +1987,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/hare.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/hare-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -2128,9 +2128,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/heckler.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/heckler-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -2269,9 +2269,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/huge-baby.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/huge-baby-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -2410,9 +2410,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/hypnotist.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/hypnotist-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -2551,9 +2551,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/inchworm.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/inchworm-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -2692,9 +2692,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/lackey.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/lackey-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -2833,9 +2833,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/leaptoad.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/leaptoad-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -2974,9 +2974,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/legs.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/legs-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -3115,9 +3115,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/lovable-loser.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/lovable-loser-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -3256,9 +3256,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/magician.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/magician-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -3397,9 +3397,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/mastermind.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/mastermind-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -3538,9 +3538,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/mouth.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/mouth-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -3679,9 +3679,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/party-animal.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/party-animal-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -3820,9 +3820,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/rocket-scientist.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/rocket-scientist-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -3961,9 +3961,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/romantic.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/romantic-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -4102,9 +4102,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/scoocher.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/scoocher-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -4243,9 +4243,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/sisyphus.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/sisyphus-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -4384,9 +4384,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/skipper.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/skipper-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -4525,9 +4525,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/stickler.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/stickler-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -4666,9 +4666,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/suckerfish.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/suckerfish-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -4807,9 +4807,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/third-wheel.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/third-wheel-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {
@@ -4948,9 +4948,9 @@
       "itemType": "character",
       "source": "assets/blender/toy-racers.blend",
       "sourceExists": true,
-      "actualLoadFile": "public/models/toy-racers.glb",
+      "actualLoadFile": "public/models/original/twin.glb",
       "extraQualityFiles": [
-        "public/models/toy-racers-economy.glb"
+        "public/models/original/twin-economy.glb"
       ],
       "bundleAlias": null,
       "baseline": {

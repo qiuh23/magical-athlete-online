@@ -5,7 +5,7 @@ import { AnimationMixer, Bone, Box3, Group, Mesh, SkinnedMesh, Vector3, type Ske
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cloneToyModel, disposeToyModel, resolveCharacterSource } from '../src/client/scene/toy-model-instance.js';
-import { CHARACTERS } from '../src/shared/characters.js';
+import { CHARACTERS, ORIGINAL_CHARACTERS } from '../src/shared/characters.js';
 
 async function load(path: string) {
   const bytes = await readFile(new URL(`../public/models/${path}.glb`, import.meta.url));
@@ -81,10 +81,10 @@ test('disposing a static instance leaves its shared geometry and materials in us
   assert.equal(disposals, 0);
 });
 
-// The bundles cover every original; every separately shipped rig also needs the
-// vertex-level check because reduced motion bypasses its skinning altogether.
+// Reduced motion bypasses skinning. Check every original vertex in both tiers.
 const modelPaths = [
-  'toy-racers', 'toy-racers-economy', 'banana/banana', 'banana/banana-economy',
+  ...ORIGINAL_CHARACTERS.flatMap(({ id }) => ['original/' + id, 'original/' + id + '-economy']),
+  'banana/banana', 'banana/banana-economy',
   ...CHARACTERS.filter(character => character.edition && character.edition !== 'original')
     .map(character => `${character.edition}/${character.id}`),
   'second-wind/bite-mark-were', 'second-wind/hog-knight-hog',

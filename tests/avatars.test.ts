@@ -94,7 +94,7 @@ test('published SVG portraits are standalone and match the live drawings and mod
     ['leaf', FAN_CHARACTERS.filter(character => character.edition === 'leaf')],
     ['wurstii', WURSTII_CHARACTERS],
   ] as const) {
-    const manifestPath = pack === 'original' ? 'toy-racers.manifest.json' : `${pack}/manifest.json`;
+    const manifestPath = `${pack}/manifest.json`;
     const manifest = JSON.parse(await readFile(new URL(`../public/models/${manifestPath}`, import.meta.url), 'utf8'));
     for (const character of characters) {
       const svg = await readFile(new URL(`../public/avatars/${pack}/${character.id}.svg`, import.meta.url), 'utf8');
