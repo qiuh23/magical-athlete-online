@@ -10,9 +10,13 @@ test('local scene selection exposes auto plus fixed real light modes; missing/in
   for(const value of [null,'','noon','Night'])assert.equal(sceneAppearance(value),'auto');
 });
 test('existing race menu passes local appearance to the real scene without a new overlay or room action', () => {
-  const app=readFileSync('src/client/App.tsx','utf8');
-  assert.match(app, /<Board3D[^>]*appearanceMode=\{appearanceMode\}/);
-  assert.match(app, /<div className="presentation-settings"><label>场景光照<select[^>]*aria-label="场景光照"/);
-  assert.match(app, /localStorage.setItem\('magical-athlete:scene-appearance', appearanceMode\)/);
-  assert.doesNotMatch(app, /act\(\{[^}]*appearanceMode/);
+  const app = readFileSync('src/client/App.tsx', 'utf8');
+  const race = readFileSync('src/client/views/RaceView.tsx', 'utf8');
+  const menu = readFileSync('src/client/chrome/RoomMenuDrawer.tsx', 'utf8');
+  const preferences = readFileSync('src/client/useUiPreferences.ts', 'utf8');
+  assert.match(race, /<Board3D[^>]*appearanceMode=\{appearanceMode\}/);
+  assert.match(menu, /<div className="presentation-settings">\s*<label>场景光照<select[^>]*aria-label="场景光照"/);
+  assert.match(preferences, /localStorage.setItem\('magical-athlete:scene-appearance', appearanceMode\)/);
+  assert.match(menu, /value=\{appearanceMode\} onChange=\{event => applySetting\(setAppearanceMode, sceneAppearance\(event.target.value\)\)\}/);
+  for (const source of [app, race, menu, preferences]) assert.doesNotMatch(source, /act\(\{[^}]*appearanceMode/);
 });

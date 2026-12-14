@@ -26,7 +26,7 @@
   .banner-score, .banner-finish { border-color: var(--ui-gold); }
   .banner-swap, .banner-warp { border-color: var(--brand-blue); }
 
-  .race-intro { position: absolute; z-index: var(--z-banner); top: max(140px, 17dvh); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--ui-surface); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); color: var(--ui-text); }
+  .race-intro { position: absolute; z-index: var(--z-banner); top: max(140px, 17vh); top: max(140px, 17dvh); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--ui-surface); border: 2px solid var(--ui-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); color: var(--ui-text); }
   .race-intro-avatar { display: block; width: 46px; height: 46px; background: var(--ui-control-hover); border-radius: var(--radius-md); overflow: hidden; }
   .race-intro-avatar svg { width: 100%; height: 100%; }
   .race-intro small { display: block; font-size: 12px; color: var(--ui-gold-text); font-weight: 800; white-space: nowrap; }
@@ -147,7 +147,7 @@
 
 @layer responsive {
   @media (max-width: 640px) {
-    .race-intro { top: max(242px, 29dvh); gap: 8px; padding: 8px; }
+    .race-intro { top: max(242px, 29vh); top: max(242px, 29dvh); gap: 8px; padding: 8px; }
     .race-intro-avatar { width: 38px; height: 38px; }
     .pawn-seat { width: 22px; height: 22px; border-width: 2px; }
     .pawn-seat.is-shared { width: 19px; height: 19px; }

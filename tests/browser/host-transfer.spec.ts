@@ -42,11 +42,14 @@ for (const [device, viewport] of [
       await menu.locator('summary').click();
       await expect(candidate).toBeVisible();
       await expect(menu.getByRole('button')).toHaveCount(1);
-      await host.locator('.lobby-invite').screenshot({ path: testInfo.outputPath('host-transfer-menu.png') });
+      await host.locator('.lobby-footer-row').screenshot({ path: testInfo.outputPath('host-transfer-menu.png') });
       const textColor = await host.locator('body').evaluate(body => getComputedStyle(body).color);
       await expect(candidate).toHaveCSS('color', textColor);
       expect(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       await candidate.click();
+      const confirmDialog = host.getByRole('dialog', { name: '转交房主？', exact: true });
+      await expect(confirmDialog).toBeVisible();
+      await confirmDialog.getByRole('button', { name: '确认转交', exact: true }).click();
       await expect.poll(() => application.rooms.get(code).hostId).toBe(members[1]!.identity.playerId);
       await expect(host.locator('.transfer-host')).toHaveCount(0);
       await guest.locator('.transfer-host summary').click();

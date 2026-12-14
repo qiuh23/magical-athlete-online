@@ -39,7 +39,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390],[1440,900]]) test(`r
     await trigger.click();await panel.getByRole('button',{name:label,exact:true}).click();await expect(panel).toHaveCount(0);
     await expect(page.getByRole('dialog',{name:label,exact:true})).toBeVisible();await page.keyboard.press('Escape');
   }
-  await trigger.click();await panel.locator('summary').filter({hasText:'更多操作'}).click();await panel.getByRole('button',{name:'返回游戏大厅',exact:true}).click();
+  await page.getByTestId('lobby-return').click();
   await expect(page.getByRole('dialog',{name:'返回游戏大厅？',exact:true})).toBeVisible();await page.getByRole('button',{name:'继续留在房间',exact:true}).click();
   await expect(page.getByTestId('board-3d')).toBeVisible();expect(new URL(page.url()).pathname).toBe(`/room/C-${code}`);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

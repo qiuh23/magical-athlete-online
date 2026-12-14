@@ -72,14 +72,14 @@
     position: absolute; z-index: var(--z-dock); pointer-events: auto;
   }
   .race-corner-tl { top: var(--family-chrome-top); left: var(--race-left); }
-  .race-corner-tr { top: var(--family-chrome-top); right: var(--race-right); display: flex; align-items: center; gap: 4px; }
+  .race-corner-tr { top: var(--family-chrome-top); right: var(--race-right); display: flex; align-items: center; gap: 8px; }
   .race-corner-tr:has(.board-minimap) { z-index: var(--z-menu); }
   .race-order-dock { left: var(--race-left); bottom: var(--race-dock-bottom); }
   .race-corner-br { right: var(--race-right); bottom: var(--race-dock-bottom); display: flex; align-items: center; gap: 8px; }
   .race-status-slot {
     position: absolute; z-index: var(--z-banner); top: var(--family-chrome-top); left: 50%; transform: translateX(-50%);
     display: flex; flex-direction: column; align-items: center; gap: 4px;
-    width: max-content; max-width: min(210px, calc(100vw - 168px)); pointer-events: none;
+    width: max-content; max-width: min(340px, calc(100vw - 260px)); pointer-events: none;
   }
 
   .immersive-race :is(.race-corner-tl, .race-status-slot, .race-corner-tr, .race-order-dock, .race-corner-br) {
@@ -94,33 +94,36 @@
 }
 
 @layer responsive {
-  @media (width > 1024px) {
-    .race-status-slot { max-width: min(280px, calc(100vw - 260px)); }
-  }
-  @media (max-width: 640px) {
-    /* Keep the status centred whenever there is room between the corner controls. */
-    .race-status-slot {
+  /* Clamp the centre to the actual safe span between variable-width tools. */
+  @media (max-width: 1024px) {
+    .race-hud-shell:not(.results-chrome-bar) .race-status-slot {
       --status-clear-left: calc(var(--race-left) + var(--race-tl-width, 38px) + 8px);
-      --status-clear-right: calc(var(--race-right) + var(--race-tr-width, 148px) + 8px);
-      --status-width: min(210px, calc(100vw - 168px), calc(100vw - var(--status-clear-left) - var(--status-clear-right)));
+      --status-clear-right: calc(var(--race-right) + var(--race-tr-width, 220px) + 8px);
+      --status-width: min(340px, calc(100vw - var(--status-clear-left) - var(--status-clear-right)));
       --status-half-width: calc(min(var(--status-width), var(--race-status-width, var(--status-width))) / 2);
       max-width: var(--status-width);
       left: clamp(calc(var(--status-clear-left) + var(--status-half-width)), 50%, calc(100vw - var(--status-clear-right) - var(--status-half-width)));
     }
   }
-  @media (max-width: 640px), (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
+  @media (max-width: 640px) and (orientation: portrait) {
+    .race-hud-shell:not(.results-chrome-bar) .race-status-slot {
+      top: calc(var(--family-chrome-top) + 46px); left: 50%;
+      max-width: min(240px, calc(100vw - var(--race-left) - var(--race-right)));
+    }
+    .race-corner-tr .board-minimap { top: calc(var(--race-status-bottom, 88px) - var(--family-chrome-top) + 8px); }
+  }
+  @media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
     body:has(> .room-community.in-race) .race-order-dock {
       left: calc(var(--race-left) + 52px);
       --order-popover-clearance: 76px;
     }
   }
   @media (max-width: 640px) and (orientation: portrait) {
-    body:has(> .room-community.in-race:is(.is-open, :has(.chat-notice-region))) .immersive-race {
+    body:has(> .room-community.in-race.is-open, > .room-community.in-race .chat-notice-region) .immersive-race:not(:has(.race-results-overlay)) {
       --race-dock-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px) + var(--race-chat-height, 44px) + 12px);
     }
   }
-  @media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
-    body:has(> .room-community.in-race.is-open) .race-order-dock { left: max(246px, env(safe-area-inset-left)); --order-popover-clearance: 258px; }
+  @media (orientation: landscape) and (max-height: 600px) {
     html[data-chat-keyboard="true"] .immersive-race { --race-dock-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px)); }
   }
 }

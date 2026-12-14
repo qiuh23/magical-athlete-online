@@ -56,10 +56,14 @@ test('Safe-Area HUD geometry computes real board viewport and drives cameraFrame
   assert.ok(roomy.zoom > tight.zoom, 'measured safe-area insets dynamically adjust camera framing');
 });
 
-test('ChoiceDock zero-displacement contract prevents landscape chat notices from shifting left', () => {
+test('landscape chat previews stay anchored to the trigger while the dock reserves their rail', () => {
   const dockCss = readFileSync(new URL('../src/client/choice-dock.css', import.meta.url), 'utf8');
   assert.doesNotMatch(dockCss, /left:\s*250px/);
-  assert.doesNotMatch(dockCss, /chat-notice-region/);
+  assert.match(dockCss, /@media \(width > 640px\) and \(max-width: 1024px\), \(orientation: landscape\) and \(max-height: 600px\)\s*\{\s*body:has\(> \.room-community\.in-race\.is-open, > \.room-community\.in-race \.chat-notice-region\) \.immersive-race \.floating-choice\.race-choice-dock\s*\{[^}]*left: calc\(var\(--chat-side\) \+ var\(--chat-width\) \+ 8px\)/);
+  assert.doesNotMatch(dockCss, /body(?:\:has\([^\n]+\))?\s*>\s*\.room-community[^{}]*\{/);
+  const communityCss = readFileSync(new URL('../src/client/community.css', import.meta.url), 'utf8');
+  assert.match(communityCss, /body > \.room-community\.in-race \{ left: var\(--chat-side\); right: auto; \}/);
+  assert.match(communityCss, /body > \.room-community\.in-race :is\(\.room-chat, \.chat-notice-region\) \{ left: 0; right: auto; \}/);
   const chatTsx = readFileSync(new URL('../src/client/RoomChat.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(chatTsx, /useRaceHudGeometry/, 'RoomChat must not duplicate HUD geometry measurement');
   assert.match(chatTsx, /suppressNotices/);
@@ -154,19 +158,25 @@ test('character timing tags cover all characters and filterRoundCategoryEvents m
 });
 
 test('Lobby pre-selects configured threePlayerMode and Results guards unsaved rematch drafts', () => {
-  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(app, /setThreePlayerMode\(undefined\)/, '3-player start must pre-select configured mode rather than clearing it');
-  assert.match(app, /下一局设置尚未保存/);
-  assert.match(app, /保存新设置并重开/);
-  assert.match(app, /沿用已保存设置重开/);
-  assert.match(app, /resultsVisible \? <div className="race-results-overlay">/);
-  assert.match(app, /className="result-row-totals"/);
-  assert.match(app, /<details className="score-audit" name="result-details"><summary>查看明细<\/summary>.*renderBreakdownRow/);
-  assert.match(app, /threePlayers \? \{ type: 'start', threePlayerMode \}/);
-  assert.doesNotMatch(app, /确认三人玩法/);
-  assert.match(app, /className="sticky-action single-selection-action"/);
-  assert.doesNotMatch(app, /card-timing-badge/);
-  assert.doesNotMatch(app, /className="lobby-invite"/, 'duplicate lobby invite sidebar must be removed');
+  const lobby = readFileSync(new URL('../src/client/views/LobbyView.tsx', import.meta.url), 'utf8');
+  const results = readFileSync(new URL('../src/client/views/ResultsView.tsx', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/client/chrome/RoomShell.tsx', import.meta.url), 'utf8');
+  const selection = readFileSync(new URL('../src/client/views/SelectionViews.tsx', import.meta.url), 'utf8');
+  assert.match(lobby, /const preferred = room\.config\?\.threePlayerMode \?\? 'single'/);
+  assert.match(lobby, /useState<ThreePlayerMode>\(preferred\)/);
+  assert.match(lobby, /setThreePlayerMode\(preferred\), \[room\.code, isHost, room\.players\.length, preferred\]/);
+  assert.doesNotMatch(lobby, /setThreePlayerMode\(undefined\)|确认三人玩法|className="lobby-invite"/);
+  assert.match(lobby, /threePlayers \? \{ type: 'start', threePlayerMode \}/);
+  assert.match(results, /if \(configDraft\?\.dirty\) \{ setRematchConfirmOpen\(true\); return; \}\s*void act\(\{ type: 'rematch' \}\)/);
+  assert.match(results, /rematchConfirmOpen && finished && !room\.continuation && <Modal/);
+  assert.match(results, /下一局设置尚未保存/);
+  assert.match(results, /onClick=\{saveAndRematch\}>保存新设置并重开/);
+  assert.match(results, /onClick=\{rematchOnly\}>沿用已保存设置重开/);
+  assert.match(shell, /vm\.resultsVisible && <>[\s\S]*?<div className="race-results-overlay">\s*\{props\.results\}/);
+  assert.match(results, /className="result-row-totals"/);
+  assert.match(results, /<details className="score-audit" name="result-details"><summary>查看明细<\/summary>.*renderBreakdownRow/);
+  assert.match(selection, /className="sticky-action single-selection-action"/);
+  assert.doesNotMatch(selection, /card-timing-badge/);
 });
 
 test('multi-hop ownership transfers credit/rewind the exact beneficiary and earlier rounds never leak current round logs', () => {
@@ -224,5 +234,7 @@ test('CSS regression guards: tiered modal flex layout, practice tray flex basis,
   assert.match(resultsCss, /\.result-racer > button \{[^}]*min-width: var\(--ui-touch-size\); min-height: var\(--ui-touch-size\)/);
   assert.doesNotMatch(resultsCss, /\.result-racer > button \{ width: (?:24|28)px/);
   const communityCss = readFileSync(new URL('../src/client/community.css', import.meta.url), 'utf8');
-  assert.match(communityCss, /body:has\(\.race-choice-dock\) > \.room-community\.in-race\.is-open \{ width: 180px;/);
+  assert.match(communityCss, /@media \(orientation: landscape\) and \(max-height: 600px\)\s*\{[^@]*?body:has\(> \.room-community\.in-race\):has\(\.race-choice-dock\) \{ --chat-width: 180px; \}/);
+  assert.match(communityCss, /\.room-community\.in-race\.is-open \.room-chat\s*\{[^}]*width: var\(--chat-width\)/);
+  assert.match(communityCss, /body > \.room-community\.in-race \.chat-notice-region\s*\{[^}]*width: var\(--chat-width\)/);
 });

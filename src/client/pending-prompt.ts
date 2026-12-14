@@ -52,7 +52,7 @@ export function pendingStatusPillText(room: RoomView): string | undefined {
   const action = pendingActionLabel(prompt.kind);
   if (prompt.playerId === room.selfId && room.role !== 'spectator') return `你来选 · ${action}`;
   const player = room.players.find(value => value.id === prompt.playerId);
-  return `等 ${player ? `${player.seat + 1} 号` : '选手'}${action}`;
+  return `等 ${player ? `${player.seat + 1} 号` : '选手'}${prompt.kind === 'cheerleader' ? '助威' : action}`;
 }
 /** Only public identity, kind and racer data. Private titles/options stay private. */
 export function pendingPrompt(room:RoomView):string|undefined {

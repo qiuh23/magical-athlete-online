@@ -43,8 +43,8 @@
 
   .stage-skill-shortcuts { position: relative; z-index: var(--z-dock); align-self: center; }
   .stage-skill-shortcut { position: absolute; width: 1px; height: 1px; border: 0; padding: 0; clip-path: inset(50%); }
-  .stage-skill-shortcut:focus-visible { position: relative; display: block; width: auto; height: auto; margin: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--paper); color: var(--ui-text); clip-path: none; }
-  .stage-skill-shortcut:focus-visible::after { content: attr(aria-label); }
+  .stage-skill-shortcut:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; position: relative; display: block; width: auto; height: auto; margin: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--paper); color: var(--ui-text); clip-path: none; }
+  .stage-skill-shortcut::after { content: attr(aria-label); }
 
   @keyframes stage-racer-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   .home .carnival-stage .hero-art.stage-racers { position: relative; z-index: var(--z-sticky); flex: 1 1 auto; min-height: 0; width: min(1024px, 100%); align-self: center; margin: 0 auto var(--dock-clearance); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 8px; padding: 8px 0 4px; isolation: isolate; }
@@ -85,8 +85,8 @@
   .home-dock-tile strong { font-size: 14px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
   .home-dock-tile:hover:not(:disabled) { background: var(--ui-control-hover); transform: translateY(-1px); }
   .home-dock-tile:active:not(:disabled), #create-tab.home-dock-primary:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
-  #create-tab.home-dock-primary { background: var(--brand-red); color: var(--paper); border: 2px solid var(--ui-text); box-shadow: var(--shadow-hard); }
-  #create-tab.home-dock-primary:hover:not(:disabled) { background: var(--brand-red); color: var(--paper); filter: brightness(1.04); transform: translateY(-1px); box-shadow: var(--shadow-hard); }
+  #create-tab.home-dock-primary { background: var(--ui-primary); color: var(--paper); border: 2px solid var(--ui-text); box-shadow: var(--shadow-hard); }
+  #create-tab.home-dock-primary:hover:not(:disabled) { background: var(--ui-primary); color: var(--paper); filter: brightness(1.04); transform: translateY(-1px); box-shadow: var(--shadow-hard); }
   #create-tab.home-dock-primary:disabled, .home-dock-tile:disabled { opacity: .6; background: var(--ui-control); color: var(--ui-text-muted); border-color: var(--ui-border); box-shadow: none; }
 
   .home-meta-strip { max-width: 100%; padding: 0 12px; border: 1.5px solid var(--ui-control-border); border-radius: var(--radius-pill); background: var(--ui-surface); box-shadow: var(--shadow-1); overflow-x: auto; display: flex; align-items: center; justify-content: safe center; white-space: nowrap; gap: 4px; min-height: var(--ui-touch-size); }

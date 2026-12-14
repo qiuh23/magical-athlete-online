@@ -5,7 +5,7 @@ import type { ChatSend, RoomView } from '../shared/types.js';
 import { prepareChatSubmission, settleChatSubmission } from './chat-draft.js';
 import type { RoomConnection } from './network.js';
 import type { CommunityState } from './community.js';
-import { CHAT_NOTICE_CONFIG, ChatNoticeBubble, advanceChatNotices, appendChatNotices, type ChatNotice } from './chat-notices.js';
+import { CHAT_NOTICE_CONFIG, ChatNoticeBubble, advanceChatNotices, appendChatNotices, pauseChatNotices, resumeChatNotices, type ChatNotice } from './chat-notices.js';
 import { STATIONMASTER_CONTACT } from '../shared/security.js';
 import { Icon } from './Icons.js';
 
@@ -15,10 +15,13 @@ export function RoomChat({ room, community, connection, immersive, suppressNotic
   const [seen, setSeen] = useState(() => { try { return Number(sessionStorage.getItem(readKey)) || community.latestId; } catch { return community.latestId; } });
   const [newBelow, setNewBelow] = useState(false);
   const [notices,setNotices]=useState<ChatNotice[]>([]);
-  const [noticeLimit,setNoticeLimit]=useState(() => matchMedia(`(max-width:${CHAT_NOTICE_CONFIG.mobileBreakpoint}px)`).matches ? CHAT_NOTICE_CONFIG.mobileLimit : CHAT_NOTICE_CONFIG.desktopLimit);
-  const noticeRegion=useRef<HTMLDivElement>(null),noticeRects=useRef(new Map<string,DOMRect>());
+  const [hovering, setHovering] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(() => document.hidden);
+  const paused = hovering || focused || hidden;
   const portal = useRef<HTMLElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null), wasOpen = useRef(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const noticed=useRef(community.liveRevision??0);
   // One coalesced preview stays next to the trigger; all messages remain in history.
   const noticedMessage=useRef(community.liveMessages?.at(-1)?.id??0);
@@ -31,42 +34,59 @@ export function RoomChat({ room, community, connection, immersive, suppressNotic
   const unread = community.messages.filter(message => message.id > seen && message.senderId !== room.selfId).length;
   const markRead = () => { setSeen(community.latestId); try { sessionStorage.setItem(readKey, String(community.latestId)); } catch { /* Optional read marker. */ } };
   const scrollBottom = () => { if (list.current) list.current.scrollTop = list.current.scrollHeight; bottom.current = true; setNewBelow(false); markRead(); };
-  useEffect(() => { if (!open && wasOpen.current) toggle.current?.focus(); wasOpen.current = open; }, [open]);
+  const closeChat = () => {
+    setOpen(false);
+    toggle.current?.focus({ preventScroll: true });
+  };
+  useLayoutEffect(() => {
+    if (open) panel.current?.focus({ preventScroll: true });
+  }, [open]);
   useLayoutEffect(() => {
     if (!immersive) return;
     const root = document.documentElement;
     root.dataset.raceChatOpen = String(open);
     return () => { delete root.dataset.raceChatOpen; };
   }, [immersive, open]);
-  useEffect(()=>{
-    const revision=community.liveRevision??0;
-    if(open||!community.connected||suppressNotices)setNotices([]);
-    else if(revision>noticed.current){const fresh=(community.liveMessages??[]).filter(message=>message.id>noticedMessage.current);setNotices(previous=>appendChatNotices(previous,fresh,room.selfId,Date.now(),noticeLimit));}
-    noticed.current=revision;
-    noticedMessage.current=community.liveMessages?.at(-1)?.id??noticedMessage.current;
-  },[community.liveRevision,community.connected,open,suppressNotices,room.selfId,noticeLimit]);
-  useEffect(()=>{
-    if(!notices.length)return;
-    const next=Math.min(...notices.map(notice=>notice.expiresAt+(notice.leaving?CHAT_NOTICE_CONFIG.exitMs:0)));
-    const timer=setTimeout(()=>setNotices(current=>advanceChatNotices(current,Date.now(),noticeLimit)),Math.max(0,next-Date.now()));
-    return ()=>clearTimeout(timer);
-  },[notices,noticeLimit]);
-  useEffect(()=>{
-    const media=matchMedia(`(max-width:${CHAT_NOTICE_CONFIG.mobileBreakpoint}px)`);
-    const resize=()=>{const limit=media.matches?CHAT_NOTICE_CONFIG.mobileLimit:CHAT_NOTICE_CONFIG.desktopLimit;setNoticeLimit(limit);setNotices(current=>advanceChatNotices(current,Date.now(),limit));};
-    media.addEventListener('change',resize);return()=>media.removeEventListener('change',resize);
-  },[]);
-  useLayoutEffect(()=>{
-    const next=new Map<string,DOMRect>();
-    for(const element of noticeRegion.current?.querySelectorAll<HTMLElement>('[data-message-id]')??[]){
-      const id=element.dataset.messageId!,rect=element.getBoundingClientRect(),before=noticeRects.current.get(id);next.set(id,rect);
-      if(before && before.top!==rect.top && !element.classList.contains('is-leaving') && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion!=='reduce'){
-        for(const animation of element.getAnimations())animation.cancel();
-        element.animate([{transform:`translateY(${before.top-rect.top}px)`},{transform:'translateY(0)'}],{duration:CHAT_NOTICE_CONFIG.stackMs,easing:'ease-out'});
-      }
+  useEffect(() => {
+    const update = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+  useEffect(() => {
+    const revision = community.liveRevision ?? 0;
+    if (open || !community.connected || suppressNotices) setNotices([]);
+    else if (revision > noticed.current) {
+      const fresh = (community.liveMessages ?? []).filter(message => message.id > noticedMessage.current && !message.hidden);
+      const now = Date.now();
+      setNotices(previous => {
+        const next = appendChatNotices(previous, fresh, room.selfId, now, 1);
+        return paused ? pauseChatNotices(next, now) : next;
+      });
     }
-    noticeRects.current=next;
-  },[notices]);
+    noticed.current = revision;
+    noticedMessage.current = community.liveMessages?.at(-1)?.id ?? noticedMessage.current;
+  }, [community.liveRevision, community.liveMessages, community.connected, open, suppressNotices, room.selfId, paused]);
+  useLayoutEffect(() => {
+    const now = Date.now();
+    setNotices(current => paused ? pauseChatNotices(current, now) : resumeChatNotices(current, now));
+  }, [paused]);
+  const notice = notices[0];
+  const message = community.messages.find(value => value.id === notice?.message.id) ?? notice?.message;
+  const showPreview = !open && !suppressNotices && community.connected && !!notice && !!message && !message.hidden;
+  useEffect(() => {
+    if (showPreview) return;
+    setHovering(false);
+    setFocused(false);
+  }, [showPreview]);
+  useEffect(() => {
+    if (!notice || notice.remainingMs !== undefined) return;
+    const next = notice.expiresAt + (notice.leaving ? CHAT_NOTICE_CONFIG.exitMs : 0);
+    const timer = setTimeout(() => {
+      const now = Date.now();
+      setNotices(current => advanceChatNotices(current, now, 1));
+    }, Math.max(0, next - Date.now()));
+    return () => clearTimeout(timer);
+  }, [notice]);
   useLayoutEffect(() => {
     if (!open) return;
     if (initial.current || bottom.current) { scrollBottom(); initial.current = false; }
@@ -121,11 +141,20 @@ export function RoomChat({ room, community, connection, immersive, suppressNotic
   };
   // A viewport overlay must not inherit any ancestor's transform/containment:
   // those turn fixed coordinates into page-local coordinates during scenes.
-  return createPortal(<aside ref={portal} className={`room-community ${immersive ? 'in-race' : ''} ${open ? 'is-open' : ''}`} data-testid="room-community" onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') setOpen(false); }}>
-    {!open&&!suppressNotices&&notices.length>0&&<div ref={noticeRegion} className="chat-notice-region" aria-live="polite" aria-relevant="additions" aria-label="新聊天消息">{notices.filter(notice=>!community.messages.find(message=>message.id===notice.message.id)?.hidden).slice(-1).map(notice=>{const current=community.messages.find(message=>message.id===notice.message.id);return <ChatNoticeBubble key={notice.message.id} notice={current?{...notice,message:current}:notice} onOpen={()=>setOpen(true)} />;})}</div>}
-    {!open && <button ref={toggle} type="button" className="chat-toggle" title="房间聊天" aria-label={`房间聊天${unread ? `，${unread} 条未读` : ''}`} aria-expanded={false} aria-controls="room-chat-panel" onClick={() => setOpen(true)}><Icon kind="chat" size={25} />{unread > 0 && <b className="chat-unread" aria-hidden="true">{unread > 99 ? '99+' : unread}</b>}</button>}
-    {open && <section className="room-chat" id="room-chat-panel" aria-label="房间聊天" data-testid="room-chat">
-      <header><div><strong>房间聊天</strong><small>{community.connected ? '在线' : '连接中…'}</small></div><button type="button" aria-label="收起聊天" onClick={() => setOpen(false)}><Icon kind="close" /></button></header>
+  return createPortal(<aside ref={portal} className={`room-community ${immersive ? 'in-race' : ''} ${open ? 'is-open' : ''}`} data-testid="room-community" data-chat-open={open ? 'true' : 'false'} onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape' && open) closeChat(); }}>
+    <button ref={toggle} type="button" className="chat-toggle" title={open ? '收起聊天' : '房间聊天'}
+      aria-label={`房间聊天${!open && unread ? `，${unread} 条未读` : ''}`} aria-expanded={open}
+      aria-controls="room-chat-panel" onClick={() => setOpen(value => !value)}>
+      <Icon kind="chat" size={25} />
+      {!open && unread > 0 && <b className="chat-unread" aria-hidden="true">{unread > 99 ? '99+' : unread}</b>}
+    </button>
+    {showPreview && <div className="chat-notice-region" aria-live="polite" aria-relevant="additions text" aria-label="新聊天消息"
+      onPointerEnter={() => setHovering(true)} onPointerLeave={() => setHovering(false)} onPointerCancel={() => setHovering(false)}
+      onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+      <ChatNoticeBubble notice={{ ...notice, message }} onOpen={() => setOpen(true)} />
+    </div>}
+    {open && <section ref={panel} tabIndex={-1} className="room-chat" id="room-chat-panel" aria-label="房间聊天" data-testid="room-chat">
+      <header><div><strong>房间聊天</strong><small>{community.connected ? '在线' : '连接中…'}</small></div><button type="button" aria-label="收起聊天" onClick={closeChat}><Icon kind="close" /></button></header>
       <details className="chat-report"><summary>举报 / 联系站长</summary><p><a href={`mailto:${STATIONMASTER_CONTACT}?subject=${encodeURIComponent('运动会举报 '+(room.backendId??'cloudflare')+' '+room.code)}`}>举报 / 联系站长</a> · 请提供服务器、房间码、发送者、时间和原因，勿发送密码或令牌。</p></details>
       <div className="chat-personal"><span>{community.name ?? room.players.find(player => player.id === room.selfId)?.name ?? room.spectators?.find(viewer => viewer.id === room.selfId)?.name}</span>{room.role !== 'spectator' && <button disabled={room.phase === 'lobby'} title={room.phase === 'lobby' ? '开局后可修改一次昵称' : undefined} onClick={onRename}>修改昵称 · {community.renameRemaining ?? room.renameRemaining ?? 1} 次</button>}</div>
       <div className="chat-messages" ref={list} role="log" aria-label="聊天记录" aria-live="polite" aria-relevant="additions" onScroll={() => { const el = list.current; bottom.current = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 36; if (bottom.current) { setNewBelow(false); markRead(); } }}>

@@ -36,10 +36,10 @@ test('explicit economy mode stays selected and is never promoted or silently ove
  assert.equal(monitor.root.current.dataset.quality,'economy');assert.equal(monitor.root.current.dataset.sampleFrameMs,undefined);assert.equal(monitor.automaticChanges(),0);
 });
 test('Board uses only explicit quality and retains its existing DPR and renderer policy',()=>{
- const board=readFileSync('src/client/scene/Board3D.tsx','utf8'),app=readFileSync('src/client/App.tsx','utf8');
+ const board=readFileSync('src/client/scene/Board3D.tsx','utf8'),preferences=readFileSync('src/client/useUiPreferences.ts','utf8');
  assert.ok(!board.includes('automaticLow'));assert.ok(!board.includes('onSlow='));
  assert.ok(!/lowQuality\s*=\s*lowQuality/.test(board));
  assert.ok(board.includes('shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]}'));
  assert.ok(board.includes('antialias: !lowQuality'));assert.ok(board.includes('<AdaptiveQuality lowQuality={lowQuality} root={root} />'));
- assert.ok(app.includes("setting('low-quality', false)"));assert.ok(app.includes("localStorage.setItem('magical-athlete:low-quality', String(lowQuality))"));
+ assert.ok(preferences.includes("setting('low-quality', false)"));assert.ok(preferences.includes("localStorage.setItem('magical-athlete:low-quality', String(lowQuality))"));
 });

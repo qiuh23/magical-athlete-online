@@ -1,3 +1,4 @@
+import { IS_CN_SITE } from './site-edition.js';
 import houseRules from '../../docs/house-rules.md?raw';
 import competitionRules from '../../public/rules/competition.md?raw';
 import eventRules from '../../public/rules/special-events.md?raw';
@@ -10,7 +11,7 @@ import { RuleDocument } from './RuleDocument.js';
 import './rules-content.css';
 
 // Ship the actual public house rules with the app; players never need repository access.
-export function RulesContent({ browser = false }: { browser?: boolean }) {
+export function RulesContent({ browser = false, cnSite = IS_CN_SITE }: { browser?: boolean; cnSite?: boolean }) {
   const [section,setSection]=useState(0),[reference,setReference]=useState(''),id=useId(),panel=useRef<HTMLDivElement>(null);
   const sections=['基础与操作','地图与计分','角色包与人数','特殊赛事'];
   const playerCompetitionRules=competitionRules.slice(competitionRules.indexOf('## 当前可玩'),competitionRules.indexOf('## 来源与资料缺口'));
@@ -27,7 +28,7 @@ export function RulesContent({ browser = false }: { browser?: boolean }) {
       selectSection(next);document.getElementById(`${id}-tab-${next}`)?.focus();
     }}>{name}</button>)}</div>
     <div ref={panel} id={`${id}-content`} role="tabpanel" aria-labelledby={`${id}-tab-${section}`}>
-      {section===0&&<CoreRulesContent browser={browser} />}
+      {section===0&&<CoreRulesContent browser={browser} cnSite={cnSite} />}
       {section===1&&<><h3>七张地图</h3><dl className="map-rule-list">{Object.entries(TRACK_CATALOG).map(([map,info])=><div key={map}><dt>{info.name} · {info.kind}</dt><dd>{info.description}</dd></div>)}</dl><RuleDocument text={playerCompetitionRules} onNavigate={navigate} /><section data-rule-reference="bridges.md"><RuleDocument text={bridgeRules} onNavigate={navigate} /></section></>}
       {section===2&&<>
         <h3>角色包独立选择</h3><p>地图方案不会改变角色包开关。好友房与人机默认仅启用基础角色，练习默认启用基础角色和 Second Wind；三个粉丝包默认关闭。每张角色的完整技能、来源与网页裁定可在角色详情阅读。</p>
@@ -48,19 +49,25 @@ export function RulesContent({ browser = false }: { browser?: boolean }) {
   </div>;
 }
 
-function CoreRulesContent({ browser = false }: { browser?: boolean }) {
+export function CoreRulesContent({ browser = false, cnSite = IS_CN_SITE }: { browser?: boolean; cnSite?: boolean }) {
   const rules = houseRules.split(/\r?\n/).filter(line => line.startsWith('- ')).map(line => line.slice(2));
   return <div className="core-rules">
     <p>默认参加四场经典赛；也可在赛前选择项目自定义的六场或八场。每人每场使用一位尚未出赛的角色，两人模式每人每场两位。实际入座三人时，房主在开局前选择每人单角色或双角色，人数上限大于三人的房间也会提示；三人双角色是本项目变体。总分决定胜负。</p>
     <ol>
-      <li><strong>邀请与准备</strong>：创建房间，把网站链接和房间号发给朋友。朋友打开网站，输入昵称和房间号即可入座，全员准备后由房主开局。</li>
+      <li><strong>邀请与准备</strong>：创建房间，把网站链接和房间号发给朋友。朋友打开网站，输入{cnSite ? '房间号' : '昵称和房间号'}即可入座，全员准备后由房主开局。</li>
       <li><strong>蛇形选秀</strong>：四场双人保留两批选秀，每批每人选四张。三人双角色及六／八场按人数两倍翻牌，顺序和逆序各选一名，下批首选顺延；每人准备场数乘以每场选手数的角色。每张初始角色独一无二。</li>
       <li><strong>暗选再揭示</strong>：单角色模式每场选一位未使用的角色；双角色模式（两人及三人双角色）每场各选两位，并在确认前设置先后行动顺序。本场顺序锁定，下一场重新选择；先完整结算一名选手的回合再进行下一名，掷骰前已确定行动者。其他玩家只能看到你是否选好，直到大家一起揭示。</li>
       <li><strong>掷骰与技能</strong>：轮到选手时，系统先自动处理回合开始能力；有选择就先选技能，完成后再点击掷骰。有人需要做决定时，比赛会等待对应玩家；点击棋子或头像读取完整技能。</li>
       <li><strong>赛道与积分</strong>：默认经典四场依次为温和、狂野、温和、狂野；自定义赛程按所选列表循环。狂野星格得1分，OUPS格绊倒，箭头格按正负提示移动。各场冠亚军得分为3/1、4/2、5/3、6/4；第二位冲线后立即结束当场。全部场次总分相同共享胜利。六场奖励依次为3/1、4/2、4/2、5/3、5/3、6/4，八场为3/1、3/1、4/2、4/2、5/3、5/3、6/4、6/4。</li>
     </ol>
-    <h3>房间交流</h3>
-    <p>左下角“聊天”供本房间选手和观战者交流；收起时新消息逐条从下方加入，旧消息向上移动；电脑最多 5 条、手机最多 3 条，每条停留约 8 秒后消退。未读数量保留，点击即可展开完整聊天记录。大厅、选秀、全部场次和重新连接共用最近 100 条记录，补齐历史不会冒泡。个人信息或比赛菜单可以修改昵称，每局所有场次合计一次；同名自动追加数字，历史聊天保留发送时昵称。</p>
+    {cnSite ? <>
+      <h3>昵称与交流</h3>
+      <p>国内站从固定体育词库随机生成昵称，入场前可点击骰子换一个。重名时系统自动追加数字区分。入场后昵称固定，房间仅提供对局操作，不提供社交消息功能。</p>
+    </> : <>
+      <h3>房间交流</h3>
+      <p>选手和观战者都可以参与房间聊天。收起时，聊天按钮旁显示最新 1 条可点击预览，约 8 秒后消退。悬停或聚焦时暂停计时，弹窗或演出期间自动静默。未读数量保留，点击预览或聊天按钮即可展开完整聊天记录。</p>
+      <p>候场、选秀、各场比赛和重连共享最近 100 条记录，补齐历史不会冒泡。开局后参赛者每局可修改一次昵称，所有场次共用这一次机会。重名时自动追加数字，历史消息保留发送时的昵称。可在聊天面板中选择「举报 / 联系站长」。</p>
+    </>}
     <h3>绊倒后还能做什么？</h3>
     <p>绊倒不会关闭角色能力。它影响的是下一次主移动：轮到该阶段时改为起身，不掷主移动骰，也不按骰子走格。若在本回合主移动开始前倒下，就在本回合用起身替代；已经开始的移动要先完整结算。</p>
     <ul>

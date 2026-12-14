@@ -18,7 +18,7 @@
     text-align: center;
     border-bottom: 1.5px solid var(--ui-gold);
   }
-  html[data-preview-environment="true"] .immersive-race { height: calc(100dvh - var(--preview-notice-height)); }
+  html[data-preview-environment="true"] .immersive-race { height: calc(100vh - var(--preview-notice-height)); height: calc(100dvh - var(--preview-notice-height)); }
 }
 
 @layer responsive {

@@ -8,7 +8,7 @@ import type { UsePresentationResult } from './usePresentation.js';
 export function RaceStatusSlot({
   online, connectionError, reconnect, paused, resume, busy, error, dismissError,
   assetIssue, retryAssets, dismissAssetIssue, qualitySuggestion, continuationNotice,
-  showAction, characterId, status, fullStatus, deadline, presentation, liveTurn,
+  nonBlockingDiagnostics = false, showAction, characterId, status, fullStatus, deadline, presentation, liveTurn,
 }: {
   online: boolean; connectionError: string; reconnect: () => void;
   paused: boolean; resume?: () => void; busy: boolean;
@@ -16,10 +16,21 @@ export function RaceStatusSlot({
   assetIssue: string | null; retryAssets?: () => void; dismissAssetIssue: () => void;
   qualitySuggestion: { visible: boolean; lower: () => void; dismiss: () => void };
   continuationNotice?: (raceChip: RaceVoteChip) => ReactNode; showAction: boolean; characterId?: string;
+  nonBlockingDiagnostics?: boolean;
   status: string; fullStatus?: string; deadline: number | null;
   presentation: Pick<UsePresentationResult, 'playing' | 'paused' | 'fastForward' | 'fastForwardSummary' | 'dismissFastForwardSummary'>; liveTurn: boolean;
 }) {
   const { playing, fastForwardSummary } = presentation;
+  const diagnostic = assetIssue || qualitySuggestion.visible ? <div className="race-status-pill" role="status" data-testid={assetIssue ? 'asset-issue' : 'quality-suggestion'}>
+      <i className="race-status-dot is-gold" aria-hidden="true" />
+      <span className="race-status-copy" title={assetIssue ?? '画面卡顿'}>{assetIssue ?? '画面卡顿'}</span>
+      {assetIssue ? retryAssets && <button type="button" onClick={retryAssets}>重试</button>
+        : <button type="button" onClick={qualitySuggestion.lower}>低画质</button>}
+      <button type="button" className="race-status-close" aria-label={assetIssue ? '关闭素材提示' : '关闭画质建议'}
+        onClick={assetIssue ? dismissAssetIssue : qualitySuggestion.dismiss}>×</button>
+    </div> : null;
+  const secondary = nonBlockingDiagnostics && online && !paused && diagnostic
+    ? <div className="race-status-secondary">{diagnostic}</div> : null;
   let chip: ReactNode;
   let voteChip: RaceVoteChip = 'hidden';
   if (!online) {
@@ -38,15 +49,8 @@ export function RaceStatusSlot({
       <span className="race-status-copy" title={error}>{error}</span>
       <button type="button" className="race-status-close" aria-label="关闭错误提示" onClick={dismissError}>×</button>
     </div>;
-  } else if (assetIssue || qualitySuggestion.visible) {
-    chip = <div className="race-status-pill" role="status" data-testid={assetIssue ? 'asset-issue' : 'quality-suggestion'}>
-      <i className="race-status-dot is-gold" aria-hidden="true" />
-      <span className="race-status-copy" title={assetIssue ?? '画面卡顿'}>{assetIssue ?? '画面卡顿'}</span>
-      {assetIssue ? retryAssets && <button type="button" onClick={retryAssets}>重试</button>
-        : <button type="button" onClick={qualitySuggestion.lower}>低画质</button>}
-      <button type="button" className="race-status-close" aria-label={assetIssue ? '关闭素材提示' : '关闭画质建议'}
-        onClick={assetIssue ? dismissAssetIssue : qualitySuggestion.dismiss}>×</button>
-    </div>;
+  } else if (!nonBlockingDiagnostics && diagnostic) {
+    chip = diagnostic;
   } else if (continuationNotice) {
     voteChip = 'vote';
   } else if (showAction) {
@@ -58,10 +62,11 @@ export function RaceStatusSlot({
         : deadline && <span className="race-status-time">· <Countdown compact deadline={deadline} /></span>}
     </div>;
   }
-  if (!chip && !continuationNotice && !fastForwardSummary) return null;
+  if (!chip && !secondary && !continuationNotice && !fastForwardSummary) return null;
   return <div className="race-status-slot">
     {chip}
     {continuationNotice?.(voteChip)}
+    {secondary}
     {fastForwardSummary && <div className="fast-forward-summary" data-testid="fast-forward-summary" role="status">
       <span className="race-status-copy" title={fastForwardSummary}>{fastForwardSummary}</span>
       <button type="button" className="race-status-close" aria-label="关闭快进摘要" onClick={presentation.dismissFastForwardSummary}>×</button>

@@ -1,7 +1,15 @@
+export function hasUnsavedChanges(panel?: HTMLElement | null): boolean {
+  return !!panel?.querySelector('[data-unsaved="true"]');
+}
+
+export function isSubmittingPanel(panel?: HTMLElement | null): boolean {
+  return !!panel?.querySelector('[data-submitting="true"]');
+}
+
 /** All exits share this guard, including menu shortcuts opening another view. */
 export function canDismissRaceMenu(panel: HTMLElement | null, confirmDiscard: (message: string) => boolean = message => window.confirm(message)) {
-  if (panel?.querySelector('[data-submitting="true"]')) return false;
-  return !panel?.querySelector('[data-unsaved="true"]') || confirmDiscard('放弃未保存的修改？');
+  if (isSubmittingPanel(panel)) return false;
+  return !hasUnsavedChanges(panel) || confirmDiscard('放弃未保存的修改？');
 }
 
 export type RaceMenuDismissReason = 'keyboard' | 'outside';

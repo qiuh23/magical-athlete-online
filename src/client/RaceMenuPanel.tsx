@@ -2,9 +2,10 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './Icons.js';
 import { canDismissRaceMenu, installRaceMenuDismissal } from './race-menu-dismissal.js';
 
-export function RaceMenuPanel({ children, onClose, title = '比赛菜单', toggleSelector = '[data-testid="presentation-settings"]', className }: {
+export function RaceMenuPanel({ children, onClose, requestClose, title = '比赛菜单', toggleSelector = '[data-testid="presentation-settings"]', className }: {
   children: ReactNode;
   onClose: () => void;
+  requestClose?: (panel: HTMLElement | null, afterClose: () => void) => boolean;
   title?: string;
   toggleSelector?: string;
   className?: string;
@@ -12,8 +13,11 @@ export function RaceMenuPanel({ children, onClose, title = '比赛菜单', toggl
   const panel = useRef<HTMLElement>(null), closeButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(true), close = useRef<(restore?: boolean) => boolean>(() => false);
   close.current = (restore = true) => {
+    const finish = () => { restoreFocus.current = restore; onClose(); };
+    if (requestClose) return requestClose(panel.current, finish);
     if (!canDismissRaceMenu(panel.current)) return false;
-    restoreFocus.current = restore; onClose(); return true;
+    finish();
+    return true;
   };
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;

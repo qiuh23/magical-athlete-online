@@ -186,7 +186,7 @@ test('responsive styles give the shared dice slot positive height and keep the s
   const race = readFileSync('src/client/race-ui.css', 'utf8');
   const scene = readFileSync('src/client/scene/scene.css', 'utf8');
   assert.match(scene, /\.dice-spotlight\.is-shared-stage \.dice-stage-slot\s*\{[^}]*min-height: 148px/);
-  assert.match(race, /@media \(max-width: 640px\)(?:(?!@media)[\s\S])*?\.dice-stage-slot\s*\{\s*min-height: clamp\(132px, 20dvh, 172px\)/);
+  assert.match(race, /@media \(max-width: 640px\)(?:(?!@media)[\s\S])*?\.dice-spotlight\.is-shared-stage \.dice-stage-slot\s*\{[^}]*min-height: clamp\(132px, 20dvh, 172px\)/);
   assert.match(race, /\.race-status-pill > button, \.fast-forward-summary > button\s*\{[^}]*height: 26px; min-height: 0/);
   assert.doesNotMatch(race + scene, /\.skip-animation\s*\{[^}]*min-height:\s*38px/);
 });
