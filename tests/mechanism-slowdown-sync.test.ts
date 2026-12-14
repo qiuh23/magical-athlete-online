@@ -113,8 +113,8 @@ test('the runtime passes the resolved shared duration to mechanics, cues, pawn a
     const line = board.split('\n').find(line => line.includes(`<${tag} `));
     assert(line?.includes('durationMs'), `${tag} must receive the shared resolved duration, not a model-only multiplier`);
   }
-  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /<RaceMinimap [\s\S]*?durationMs=\{presentation.durationMs\}/);
+  const race = readFileSync(new URL('../src/client/views/RaceView.tsx', import.meta.url), 'utf8');
+  assert.match(race, /<RaceMinimap\b(?:(?!\/>)[\s\S])*?durationMs=\{presentation.durationMs\}/);
   const hook = readFileSync(new URL('../src/client/usePresentation.ts', import.meta.url), 'utf8');
   assert.match(hook, /const durationMs = beat \? beatDuration\(beat, options\)/);
   assert.match(hook, /beatCompletionTime\(beat,startedAt,durationMs,diceSettledAt\)/);

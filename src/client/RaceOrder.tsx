@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useRef, useState, type CSSProperties } from 'react';
 import type { PlayerView, Racer, RoomView } from '../shared/types.js';
 import { CHARACTERS } from '../shared/characters.js';
 import { Avatar } from './avatars.js';
@@ -9,7 +9,8 @@ import { useStagePopover } from './useStagePopover.js';
 /** Turn sequence focuses on who acts now, who is next, and trip/out states.
  * Cumulative player scores are deduplicated per player and strictly read from
  * the playback-synchronized `room` (`showing`) so future points never spoil. */
-export function RaceOrder({ room, racers, order, activeId, onDetail, defaultOpen = false }: {
+export function RaceOrder({ open: controlledOpen, onOpenChange, room, racers, order, activeId, onDetail, defaultOpen = false }: {
+  open?: boolean; onOpenChange?: (open: boolean) => void;
   room: RoomView; racers: Racer[]; order?: string[]; activeId?: string;
   defaultOpen?: boolean;
   onDetail: (id: string, racerId?: string) => void;
@@ -49,7 +50,12 @@ export function RaceOrder({ room, racers, order, activeId, onDetail, defaultOpen
   }
   playerTotals.sort((a, b) => a.seat - b.seat);
 
-  const [open, setOpen] = useState(defaultOpen);
+  const [localOpen, setLocalOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = useCallback((value: boolean) => {
+    if (controlledOpen === undefined) setLocalOpen(value);
+    onOpenChange?.(value);
+  }, [controlledOpen, onOpenChange]);
   const group = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useStagePopover(open, group, trigger, setOpen);

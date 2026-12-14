@@ -85,7 +85,8 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
         action: stage?.querySelector('.race-corner-br'),
         choice: stage?.querySelector('.race-choice-dock'),
         chat: document.querySelector('.room-community.in-race'),
-        chatPanel: document.querySelector('.room-chat'),
+        chatPanel: document.querySelector('.room-community.in-race .room-chat'),
+        chatNotice: document.querySelector('.room-community.in-race .chat-notice-region'),
       };
       const mounted = new Set(Object.values(elements).filter(element => element != null));
       for (const element of observed) {
@@ -99,7 +100,7 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
         observed.add(element);
       }
       if (!stage) return;
-      const { left, status, right, order, action, choice, chat, chatPanel } = elements;
+      const { left, status, right, order, action, choice, chat, chatPanel, chatNotice } = elements;
       const stageRect = stage.getBoundingClientRect();
       const viewport = intersectHudViewport(stageRect, visualViewport ?? {
         offsetLeft: 0, offsetTop: 0, width: window.innerWidth, height: window.innerHeight,
@@ -119,7 +120,10 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
         ? viewportBottom - (height ? height + 12 : 0)
         : southTop;
       publish('--race-status-bottom', Math.max(northBottom, statusBottom));
-      publish('--race-chat-height', Math.max(chat?.getBoundingClientRect().height ?? 0, chatPanel?.getBoundingClientRect().height ?? 0));
+      // The absolute panel and preview no longer contribute to the trigger's box.
+      const anchor = chat?.getBoundingClientRect();
+      const adjacent = (chatPanel ?? chatNotice)?.getBoundingClientRect();
+      publish('--race-chat-height', anchor ? anchor.bottom - (adjacent?.top ?? anchor.top) : 0);
       publish('--race-tl-width', leftRect?.width ?? 38);
       publish('--race-tr-width', rightRect?.width ?? 148);
       publish('--race-br-width', actionRect?.width ?? 160);

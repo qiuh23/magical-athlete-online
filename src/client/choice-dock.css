@@ -3,7 +3,7 @@
 @layer components {
   .immersive-race .floating-choice.race-choice-dock {
     position: absolute; z-index: var(--z-dock); left: 50%; bottom: var(--race-dock-bottom); transform: translateX(-50%);
-    width: min(520px, calc(100% - 128px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: min(30dvh, 220px); display: flex; flex-direction: column; margin: 0; padding: 0;
+    width: min(520px, calc(100% - 128px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: min(30vh, 220px); max-height: min(30dvh, 220px); display: flex; flex-direction: column; margin: 0; padding: 0;
     overflow: visible; border: 2px solid var(--ui-text); border-radius: var(--radius-lg); background: var(--paper); color: var(--ui-text); box-shadow: var(--shadow-tactile); pointer-events: auto;
   }
   .immersive-race .floating-choice.race-choice-dock button { box-sizing: border-box; min-height: 44px; min-width: 44px; margin: 0; font: inherit; cursor: pointer; touch-action: manipulation; }
@@ -16,16 +16,30 @@
   .immersive-race .floating-choice.race-choice-dock.is-collapsed .choice-dock-heading { height: 44px; }
   .immersive-race .floating-choice.race-choice-dock.is-collapsed .choice-dock-title > strong { display: block; white-space: nowrap; text-overflow: ellipsis; }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-title > small { font-size: 12px; line-height: 15px; color: var(--ui-text-muted); }
+  .choice-commit-badge {
+    display: inline-flex; align-items: center; margin-left: 4px; padding: 0 calc(var(--ui-space) * 1.5);
+    border-radius: var(--radius-pill); font-size: 12px; font-weight: 800; line-height: 1.25; white-space: nowrap;
+  }
+  .choice-commit-badge.is-instant { background: var(--brand-yellow); color: var(--ui-text); border: 1px solid var(--ui-text); }
+  .choice-commit-badge.is-confirm { background: var(--ui-control); color: var(--brand-blue); border: 1px solid var(--brand-blue); }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-body { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 8px 8px; scrollbar-width: thin; }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-options { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px; max-width: none; min-height: 44px; margin: 0; padding: 4px; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: var(--ui-text-muted) transparent; }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-option { display: grid; grid-template-columns: minmax(44px, 1fr) 44px; align-content: start; flex: 0 0 auto; max-width: min(280px, 100%); min-width: 92px; padding: 0; border: 2px solid var(--ui-text); border-radius: var(--radius-md); background: var(--paper); box-shadow: var(--shadow-tactile); overflow: hidden; }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-action { display: flex; align-items: center; justify-content: center; gap: 4px; flex: 0 0 auto; min-height: 52px; max-width: 236px; padding: 4px 8px; border: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--ui-text); color: var(--paper); box-shadow: none; font-size: 14px; line-height: 18px; text-align: left; }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-action:active:not(:disabled) { transform: translate(2px, 2px); }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-action.is-secondary { background: var(--paper); color: var(--ui-text); }
+  .immersive-race .floating-choice.race-choice-dock .choice-dock-route[data-commit-mode="instant"] {
+    gap: 8px; background: var(--brand-yellow); color: var(--ui-text); border: 2px solid var(--ui-text);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-tactile);
+  }
+  .immersive-race .floating-choice.race-choice-dock .choice-dock-route[data-commit-mode="instant"] svg { flex: none; color: inherit; }
+  .immersive-race .floating-choice.race-choice-dock .choice-dock-action[data-commit-mode="preview-confirm"] {
+    color: var(--ui-text); background: var(--paper);
+  }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-option.is-selected { border-color: var(--brand-blue); background: var(--ui-control-hover); box-shadow: 0 0 0 2px var(--brand-yellow), var(--shadow-tactile); }
   .immersive-race .floating-choice.race-choice-dock :is(.choice-dock-option.is-selected .choice-dock-action, .choice-dock-route.is-selected) { background: var(--brand-blue); color: var(--paper); }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-route.is-selected { box-shadow: 0 0 0 2px var(--brand-yellow), var(--shadow-tactile); }
-  .immersive-race .floating-choice.race-choice-dock .choice-dock-confirm-bar { display: flex; flex: 0 0 auto; gap: 8px; align-items: stretch; padding: 4px 8px 8px; border-top: 1px solid var(--ui-border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--paper); }
+  .immersive-race .floating-choice.race-choice-dock .choice-dock-confirm-bar { display: flex; flex: 0 0 auto; gap: 8px; align-items: stretch; padding: 4px 8px 8px; border-top: 1px solid var(--brand-blue); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--ui-control); }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-confirm-submit { flex: 1; padding: 4px 8px; background: var(--brand-blue); color: var(--paper); border: 2px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); min-height: 44px; font-weight: 800; }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-confirm-cancel { padding: 4px 8px; background: var(--paper); color: var(--ui-text); border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); min-height: 44px; }
   .immersive-race .floating-choice.race-choice-dock .choice-dock-confirm-cancel:hover { background: var(--ui-control-hover); }
@@ -64,29 +78,49 @@
   @media (max-width: 640px) {
     .immersive-race .floating-choice.race-choice-dock {
       left: var(--race-left); right: calc(var(--race-right) + 46px); width: auto; max-width: 520px;
-      transform: none; max-height: min(38dvh, 240px);
+      transform: none; max-height: min(38vh, 240px); max-height: min(38dvh, 240px);
     }
   }
   @media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
     html[data-race-chat-open="true"] .immersive-race .floating-choice.race-choice-dock {
-      max-height: min(34dvh, max(120px, calc(100dvh - var(--race-dock-bottom) - var(--race-status-bottom, 54px) - 12px)));
+      max-height: min(100vh * 0.34, max(120px, calc(100vh - var(--race-dock-bottom) - var(--race-status-bottom, 54px) - 12px)));
+      max-height: min(100dvh * 0.34, max(120px, calc(100dvh - var(--race-dock-bottom) - var(--race-status-bottom, 54px) - 12px)));
     }
     html[data-race-chat-open="true"] .immersive-race .floating-choice.race-choice-dock.is-collapsed { max-height: 44px; }
   }
   @media (orientation: landscape) and (max-height: 600px) {
-    .immersive-race .floating-choice.race-choice-dock { max-height: min(40dvh, 170px); }
+    .immersive-race .floating-choice.race-choice-dock { max-height: min(48vh, 182px); max-height: min(48dvh, 182px); }
+    .immersive-race .floating-choice.race-choice-dock .choice-dock-title > strong { -webkit-line-clamp: 1; }
+    .immersive-race .floating-choice.race-choice-dock .choice-dock-confirm-bar { padding-block: 4px; }
     .immersive-race .floating-choice.race-choice-dock .choice-dock-main { display: flex; align-items: center; gap: 4px; }
     .immersive-race .floating-choice.race-choice-dock .choice-dock-context { flex: 0 1 36%; margin: 0; }
     .immersive-race .floating-choice.race-choice-dock .choice-dock-options { flex: 1 1 auto; min-width: 0; }
     .immersive-race .floating-choice.race-choice-dock .choice-dock-action { min-height: 44px; }
     .immersive-race .floating-choice.race-choice-dock.is-collapsed { max-height: 44px; }
   }
-  @media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
-    html[data-race-chat-open="true"] .immersive-race .floating-choice.race-choice-dock {
-      left: max(196px, env(safe-area-inset-left));
-      right: calc(max(12px, env(safe-area-inset-right)) + 52px);
-      width: auto;
-      transform: none;
+  /* A collapsed dock shares the bottom edge with the restored race order. */
+  .immersive-race:has(.race-order-dock) .floating-choice.race-choice-dock.is-collapsed {
+    bottom: calc(var(--race-dock-bottom) + 52px);
+  }
+  @media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
+    body:has(> .room-community.in-race) .immersive-race .floating-choice.race-choice-dock {
+      left: calc(var(--race-left) + 52px); right: calc(var(--race-right) + 48px);
+      transform: none; width: auto;
+    }
+    .immersive-race .floating-choice.race-choice-dock .choice-dock-title > small {
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%;
+    }
+    .immersive-race .floating-choice.race-choice-dock.is-collapsed .choice-dock-heading > .choice-dice-hint { display: none; }
+  }
+  @media (max-width: 640px) and (orientation: portrait) {
+    body:has(> .room-community.in-race.is-open, > .room-community.in-race .chat-notice-region) .immersive-race .floating-choice.race-choice-dock {
+      left: var(--race-left);
+    }
+  }
+  @media (width > 640px) and (max-width: 1024px), (orientation: landscape) and (max-height: 600px) {
+    body:has(> .room-community.in-race.is-open, > .room-community.in-race .chat-notice-region) .immersive-race .floating-choice.race-choice-dock {
+      left: calc(var(--chat-side) + var(--chat-width) + 8px); right: calc(var(--race-right) + 52px);
+      width: auto; max-width: 520px; margin-inline: auto; transform: none;
     }
   }
 }

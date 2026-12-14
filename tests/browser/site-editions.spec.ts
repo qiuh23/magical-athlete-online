@@ -12,10 +12,15 @@ test.afterAll(async()=>{await application.close();for(const key of ['SITE_EDITIO
 test('domestic home ignores forged storage and URL policy and exposes only fixed names and same-site invitation errors',async({page})=>{
  await page.addInitScript(()=>{localStorage.setItem('magical-athlete:name','旧自由昵称绝不可公开');localStorage.setItem('magical-athlete:backend-preference:v1','cloudflare');localStorage.setItem('SITE_EDITION','global');});
  await page.goto(url+'/?SITE_EDITION=global&backend=cloudflare');
- await expect(page.locator('.current-line')).toContainText('已连接');
- const name=await page.locator('.fixed-nickname strong').innerText();expect(SITE_NICKNAMES.map(value=>value.name)).toContain(name);
- await page.getByRole('button',{name:'更换随机昵称',exact:true}).click();await expect(page.locator('.fixed-nickname strong')).not.toHaveText(name);
- await page.getByRole('tab',{name:'创建房间',exact:true}).click();await expect(page.locator('input[name="name"]')).toHaveCount(0);
+ await expect(page.locator('.site-header').getByRole('img',{name:'已连接',exact:true})).toBeVisible();
+ const nickname=page.locator('.home-action-dock .dock-nickname-cn .dock-nickname-value');
+ const names=SITE_NICKNAMES.map(value=>value.name);
+ const name=await nickname.innerText();expect(names).toContain(name);
+ await page.getByRole('button',{name:'更换随机昵称',exact:true}).click();await expect(nickname).not.toHaveText(name);
+ expect(names).toContain(await nickname.innerText());
+ await page.locator('#create-tab').click();
+ await expect(page.getByRole('dialog',{name:'创建房间',exact:true})).toBeVisible();
+ await expect(page.locator('input[name="name"]')).toHaveCount(0);
  await expect(page.locator('.server-choices,input[name="server"],.room-chat')).toHaveCount(0);
  await expect(page.getByText('旧自由昵称绝不可公开',{exact:true})).toHaveCount(0);
  await page.goto(url+'/room/C-ABC234?SITE_EDITION=global');await expect(page.getByText('此邀请不属于当前站点，请向房主确认原始邀请链接。',{exact:true})).toBeVisible();
@@ -36,9 +41,9 @@ test('domestic multiplayer, spectator, refresh and landscape race retain control
   await page.goto(`${url}/room/A-${room.code}${role==='spectator'?'?spectate=1':''}`);await expect(page.getByTestId('board-3d')).toBeVisible();
   await expect(page.locator('.room-chat,.room-community,.chat-toggle,.chat-notice,.chat-notice-region,input[name="name"]')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'更换随机昵称',exact:true})).toHaveCount(0);
-  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,hud:getComputedStyle(document.documentElement).getPropertyValue('--race-hud-height')}));expect(geometry.width).toBeLessThanOrEqual(geometry.viewport+1);expect(geometry.hud).not.toBe('');
+  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,hud:getComputedStyle(document.documentElement).getPropertyValue('--race-status-bottom')}));expect(geometry.width).toBeLessThanOrEqual(geometry.viewport+1);expect(geometry.hud).not.toBe('');
   if(role==='host'){await expect(page.getByTestId('roll-button')).toBeEnabled();await page.getByTestId('roll-button').click();await expect.poll(()=>application.rooms.get(room.code).game.racers[0]!.position).toBeGreaterThan(0);}
-  else await expect(page.getByText('观战中 · 赛况自动同步',{exact:true})).toBeVisible();
+  else { await expect(page.getByTestId('roll-button')).toHaveCount(0); await expect(page.getByTestId('animation-phase')).toContainText('行动'); }
   await page.reload();await expect(page.getByTestId('board-3d')).toBeVisible();expect(application.rooms.get(room.code).game.players[0]!.name).toBe('追风');
   await page.screenshot({path:`test-results/site-editions/cn-landscape-${role}.png`});await context.close();
  }

@@ -1,38 +1,56 @@
 import { CHARACTERS } from '../shared/characters.js';
-import { PASS_OPTION_IDS } from '../shared/choice-preview.js';
 import type { GameAction, RoomView } from '../shared/types.js';
 import { Avatar } from './avatars.js';
 import { Icon } from './Icons.js';
 import { ChoiceAbilityHint } from './ChoiceAbilityHint.js';
 import { choiceVisual, scrollSelectedOption } from './choice-visuals.js';
 import { choiceAction } from './choice-dock.js';
-import { extractOptionRacerId, optionMoveDelta, optionPointCost, requiresChoiceConfirmation } from './choice-interaction.js';
+import { buildDecisionContract, type DecisionContract } from './ui/decision-contract.js';
 import { currentController } from './character-context.js';
 
 /** One horizontal row, not a page of cards. Choosing and inspecting are separate
  * 44px controls; the full authority-provided label remains the accessible name. */
-export function ChoiceOptions({ room, busy, duel, act, onDetail, onExplain, selectedOptionId, onPreselect }: { room: RoomView; busy: boolean; duel: boolean; act: (action: GameAction) => void; onDetail: (id: string, racerId?: string) => void; onExplain: (label: string, number: string) => void; selectedOptionId?: string; onPreselect?: (id: string) => void }) {
+export function ChoiceOptions({ decisionContract, onCollapsedChange, room, busy, duel, act,
+  onDetail, onExplain, selectedOptionId, onPreselect }: {
+  decisionContract?: DecisionContract;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  room: RoomView;
+  busy: boolean;
+  duel: boolean;
+  act: (action: GameAction) => void;
+  onDetail: (id: string, racerId?: string) => void;
+  onExplain: (label: string, number: string) => void;
+  selectedOptionId?: string;
+  onPreselect?: (id: string) => void;
+}) {
   const choice = room.pending;
   if (!choice) return null;
+  const contract = decisionContract ?? buildDecisionContract(room, room.racers, !busy);
+  if (contract && contract.choiceId !== choice.id) return null;
   return <div className="choice-options choice-dock-options" role="group" aria-label="选择选项，横向滑动查看更多">{choice.options.map(option => {
-    const racer = room.racers.find(value => value.id === extractOptionRacerId(option, room.racers));
+    const optContract = contract?.optionById.get(option.id);
+    const racer = room.racers.find(value => value.id === optContract?.targetRacerId);
     const card = CHARACTERS.find(card => card.id === (option.characterId ?? racer?.characterId ?? option.id));
     const owner = racer ? currentController(room, racer) : undefined;
     const visual = card ? undefined : choiceVisual(option);
     const selected = selectedOptionId === option.id;
-    const secondary = option.isPass ?? (PASS_OPTION_IDS.has(option.id) || choice.optional && option.id === 'no');
+    const secondary = optContract?.isPass;
     const number = visual ? option.targetNode ?? visual.number : undefined;
     const unit = option.targetNode !== undefined || /^(?:进入)?第\s*\d+\s*格/.test(option.label) ? '格' : /^下注/.test(option.label) ? '分' : undefined;
-    const cost = optionPointCost(choice, option) ?? (visual?.cost !== undefined ? Number(visual.cost) : undefined);
-    const delta = optionMoveDelta(choice, option);
+    const cost = optContract?.costPoints ?? (visual?.cost !== undefined ? Number(visual.cost) : undefined);
+    const delta = optContract?.moveDelta;
     const remaining = option.remainingSteps ?? visual?.remainingSteps;
-    const allowed = !!choiceAction(room, busy, option.id);
+    // Legacy standalone callers supply only act. A managed preview must have a selection handler.
+    const canPreview = !decisionContract || optContract?.commitMode !== 'preview-confirm' || !!onPreselect;
+    const allowed = canPreview && !!optContract?.actionable && !!choiceAction(room, busy, option.id);
     return <div ref={selected ? scrollSelectedOption : undefined} className={`choice-dock-option ${card ? 'is-character' : visual ? 'is-number' : 'is-text'}${selected ? ' is-selected' : ''}`} key={option.id} data-choice-character={card?.id}>
-      <button type="button" className={`button choice-dock-action ${secondary ? 'is-secondary' : ''}`} data-choice-target={option.id} aria-pressed={selected} aria-label={option.label} title={option.label} disabled={!allowed} onClick={() => {
+      <button type="button" className={`button choice-dock-action ${secondary ? 'is-secondary' : ''}`} data-choice-target={option.id} data-commit-mode={optContract?.commitMode} aria-pressed={selected} aria-label={option.label} title={option.label} disabled={!allowed} onClick={() => {
         const action = choiceAction(room, busy, option.id);
-        if (!action) return;
-        if (onPreselect && requiresChoiceConfirmation(choice, option, room.racers, room.track)) onPreselect(option.id);
-        else act(action);
+        if (!allowed || !action || !optContract) return;
+        if (optContract.commitMode === 'preview-confirm' && onPreselect) {
+          onCollapsedChange?.(false);
+          onPreselect(option.id);
+        } else act(action);
       }}>
         {card && <Avatar id={card.id} />}{duel && <Icon kind="dice" size={22} />}
         <span className="choice-dock-label"><strong>{number !== undefined ? <>{number}{unit && <small>{unit}</small>}</> : option.label}</strong>

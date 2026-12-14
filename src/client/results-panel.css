@@ -1,18 +1,34 @@
 /* Match and round results, score details and final rankings. */
 @layer tokens, base, components, views, responsive;
 @layer views {
+  .results-chrome-bar {
+    position: absolute; top: var(--family-chrome-top); left: var(--race-left); right: var(--race-right); bottom: auto;
+    z-index: var(--z-modal); display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; pointer-events: none;
+  }
+  .results-chrome-bar > :is(.race-corner-tl, .race-corner-tr, .results-chrome-status) {
+    position: static; transform: none; pointer-events: auto; display: flex; align-items: center;
+  }
+  .results-chrome-bar > .results-chrome-status { min-width: 0; max-width: 100%; }
+  .results-chrome-bar > .race-corner-tr { flex: none; gap: 8px; }
+  /* The drawer follows the settlement panel in document order. */
+  .immersive-race:has(.results-chrome-bar) > .race-menu-panel {
+    z-index: var(--z-modal); top: calc(var(--family-chrome-top) + 52px);
+    max-height: calc(100% - var(--family-chrome-top) - 64px - env(safe-area-inset-bottom));
+  }
   .race-results-overlay {
     display: flex; align-items: center; justify-content: center; position: fixed; z-index: var(--z-modal); pointer-events: none;
-    inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    inset: calc(var(--family-chrome-top) + 48px) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
   .results-panel { border: 2px solid var(--ui-text); border-radius: var(--radius-lg); overflow: hidden; background: var(--paper); box-shadow: var(--shadow-2); }
   .race-results-overlay .results-panel { pointer-events: auto; display: flex; flex-direction: column; width: min(850px, 100%); max-height: 100%; padding: 0; margin: 0; overflow: hidden; }
+  .results-panel > :is(.round-results, .final-ranking, details[open]) { min-width: 0; scrollbar-width: thin; }
   .results-title { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 0; background: var(--brand-blue); color: var(--paper); border-bottom: 2px solid var(--ui-text); }
   .results-title > svg { width: 30px; height: 30px; flex: none; color: var(--brand-yellow); transform: rotate(-8deg); }
   .results-title > div { min-width: 0; }
-  .results-title h2 { font-family: var(--font-display); font-size: 22px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+  .results-title h2 { font-family: var(--font-display); font-size: 22px; font-weight: 400; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .results-title p { font-size: 12px; opacity: .92; margin-top: 4px; }
-  .results-panel .round-draw-notice { flex: none; margin: 0; padding: 4px 12px; border-width: 0 0 1px; border-radius: 0; font-size: 12px; line-height: 1.4; }
+  .results-panel .round-draw-notice { flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; padding: 4px 12px; border-width: 0 0 1px; border-radius: 0; font-size: 12px; line-height: 1.4; }
 
   .round-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: stretch; gap: 8px 12px; min-height: 0; padding: 8px 12px; flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; }
   .result-team-header { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--ui-border); font-size: 14px; }
@@ -66,13 +82,20 @@
 
 @layer responsive {
   @media (max-width: 640px) {
+    .results-chrome-bar .room-code-chip.is-compact { padding-inline: 8px; font-size: 12px; letter-spacing: normal; }
+    .results-chrome-bar .room-code-chip.is-compact > svg, .results-chrome-status .race-status-dot,
+    .results-chrome-status .race-status-pill > svg { display: none; }
+    .results-chrome-status .race-status-pill { gap: 4px; white-space: normal; line-height: 1.2; }
+    .results-chrome-status .race-status-pill > button { padding-inline: 8px; }
     .round-results { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .result-racer { grid-template-columns: 22px var(--ui-touch-size) minmax(0, 1fr) auto; padding: 0 4px; }
     .result-racer .avatar { width: 28px; height: 28px; }
   }
   @media (orientation: landscape) and (max-height: 600px) {
-    .race-results-overlay { inset: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    .race-results-overlay { top: calc(var(--family-chrome-top) + 42px); }
+    .results-chrome-bar .room-code-chip.is-compact { min-height: 38px; }
     .results-title { padding: 4px 12px; }
+    .results-title > svg { width: 22px; height: 22px; }
     .results-title > div { display: flex; align-items: baseline; gap: 12px; }
     .results-title h2 { font-size: 16px; }
     .round-results { padding: 4px 12px; gap: 4px 12px; }
@@ -84,6 +107,40 @@
     .final-ranking { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding: 4px 12px; }
     .final-ranking > div { padding: 4px 8px; }
     .results-actions { padding: 4px 12px; }
+    .results-panel :is(.score-audit, .room-config-panel) > summary { min-height: 24px; padding-block: 4px; }
+    .round-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .round-results:has(> :nth-child(9)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .race-results-overlay .results-panel { width: 100%; max-width: 960px; }
+  }
+  @media (max-width: 640px) and (orientation: portrait) {
+    .round-results:has(> :nth-child(9)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px), (orientation: landscape) and (max-height: 600px) {
+    .round-results:has(> :nth-child(9)) { gap: 4px; padding: 4px; }
+    .round-results:has(> :nth-child(9)) .result-racer {
+      grid-template-columns: 20px var(--ui-touch-size) minmax(0, 1fr); gap: 0; padding: 0;
+    }
+    .round-results:has(> :nth-child(9)) .result-racer-name { display: block; }
+    .round-results:has(> :nth-child(9)) .result-racer p { max-width: 100%; }
+    .round-results:has(> :nth-child(9)) .result-row-totals {
+      grid-column: 1 / -1; display: flex; gap: 4px; font-size: 12px; line-height: 1.3;
+      margin: 0 auto; max-width: 100%; overflow-x: auto; scrollbar-width: thin;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .round-results:has(> :nth-child(9)) { row-gap: 0; }
+    .round-results:has(> :nth-child(9)) .result-racer {
+      grid-template-columns: 20px var(--ui-touch-size) minmax(0, 1fr) auto;
+    }
+    .round-results:has(> :nth-child(9)) .result-row-totals {
+      grid-column: auto; display: grid; max-width: 62px; gap: 0;
+    }
+    .round-results:has(> :nth-child(9)) .result-row-totals > * { overflow: hidden; text-overflow: ellipsis; }
+    .results-panel:has(> details[open]) > :is(.round-results, .final-ranking) { max-height: 26vh; max-height: 26dvh; }
+    .results-panel > details[open] { flex: 1 1 auto; }
+  }
+  @media (max-width: 640px) and (orientation: landscape) and (max-height: 600px) {
+    .round-results:has(> :nth-child(9)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 }
 
@@ -97,4 +154,29 @@
   .results-actions .continuation-notice {
     position: static; transform: none; max-width: none; padding: 4px; border: 0; background: transparent; box-shadow: none; font-size: 12px;
   }
+}
+
+@layer responsive {
+  /* Keep the trigger beside the footer. Only the open panel or live preview needs a lane. */
+  body:has(> .room-community.in-race) .results-actions { padding-right: calc(var(--ui-touch-size) + 12px); }
+  body:has(> .room-community.in-race.is-open, > .room-community.in-race .chat-notice-region) .race-results-overlay {
+    right: calc(var(--chat-side) + var(--chat-width) + 12px);
+  }
+  @media (max-width: 1024px), (orientation: landscape) and (max-height: 600px) {
+    body:has(> .room-community.in-race) .results-actions { padding-left: calc(var(--ui-touch-size) + 12px); padding-right: 12px; }
+    body:has(> .room-community.in-race.is-open, > .room-community.in-race .chat-notice-region) .race-results-overlay {
+      left: calc(var(--chat-side) + var(--chat-width) + 12px); right: var(--race-right);
+    }
+  }
+  @media (max-width: 640px) and (orientation: portrait) {
+    body:has(> .room-community.in-race.is-open, > .room-community.in-race .chat-notice-region) .race-results-overlay {
+      left: var(--race-left);
+      bottom: calc(var(--race-dock-bottom) + var(--race-chat-height, 44px) + 12px + var(--chat-keyboard-offset, 0px));
+    }
+    html[data-chat-compact="true"] .results-panel .results-title { flex-shrink: 1; min-height: 0; padding-block: 4px; overflow: hidden; }
+    html[data-chat-compact="true"] .results-panel .results-actions { padding-block: 4px; }
+    html[data-chat-compact="true"] .results-panel :is(.round-draw-notice, .results-title p) { display: none; }
+    html[data-chat-compact="true"] .results-panel > details { flex-shrink: 1; }
+  }
+  body:has(> .room-community.in-race.is-open, > .room-community.in-race .chat-notice-region) .results-actions { padding-inline: 12px; }
 }

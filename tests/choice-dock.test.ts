@@ -91,10 +91,10 @@ test('offered characters remain private and character choices retain inspection 
 });
 
 test('the race mounts only its own choice and the dock never reads another viewer’s private fields', () => {
-  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /const ownChoice = pendingChoice\?\.playerId === room\.selfId && !spectator \? pendingChoice : undefined/);
-  assert.match(app, /\{ownChoice && <ChoiceDock\b/);
-  assert.doesNotMatch(app, /\{pendingChoice && <ChoiceDock\b/);
+  const race = readFileSync(new URL('../src/client/views/RaceView.tsx', import.meta.url), 'utf8');
+  assert.match(race, /const \{ resultsVisible, decisionContract: contract \} = vm/);
+  assert.match(race, /\{contract && <ChoiceDock\b[^>]*decisionContract=\{contract\}/);
+  assert.equal((race.match(/<ChoiceDock\b/g) ?? []).length, 1);
   const view = room({
     ...choice, kind: 'flip-flop',
     get title(): string { throw new Error('private title was read'); },
@@ -173,11 +173,11 @@ test('Race Car confirms a main-move bonus and Snake Eyes shows a wager', () => {
 });
 
 test('cancelling preselection clears the cell picker and the touch header closes it directly', () => {
-  const app = readFileSync(new URL('../src/client/App.tsx', import.meta.url), 'utf8');
+  const race = readFileSync(new URL('../src/client/views/RaceView.tsx', import.meta.url), 'utf8');
   const dock = readFileSync(new URL('../src/client/ChoiceDock.tsx', import.meta.url), 'utf8');
   const board = readFileSync(new URL('../src/client/scene/Board3D.tsx', import.meta.url), 'utf8');
   assert.match(dock, /className="choice-dock-confirm-cancel" onClick=\{\(\) => select\(undefined\)\}/);
-  assert.match(app, /if \(optionId === undefined\) \{\s*setPreselection\(null\);\s*changeCellPicker\(undefined\);/);
+  assert.match(race, /if \(optionId === undefined\) \{\s*setPreselection\(null\);\s*changeCellPicker\(undefined\);/);
   assert.match(board, /<CellPickerHeader node=\{pickerNode\} onClose=\{\(\) => onCellPickerChange\?\.\(undefined\)\}/);
 
   let dismissed = false;
@@ -264,7 +264,7 @@ test('only the actor prefix is shortened; unknown prompt consequences remain com
 test('layout contract caps the dock and keeps action and inspect targets finger-sized', () => {
   const css = readFileSync(new URL('../src/client/choice-dock.css', import.meta.url), 'utf8');
   assert.match(css, /max-height: min\(30dvh, 220px\)/);
-  assert.match(css, /max-height: min\(40dvh, 170px\)/);
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 600px\)\s*\{\s*\.immersive-race \.floating-choice\.race-choice-dock\s*\{[^}]*max-height: min\(48dvh, 182px\)/);
   assert.match(css, /\.is-collapsed \{ height: 44px; max-height: 44px; \}/);
   assert.match(css, /min-height: 44px;\s*min-width: 44px;/);
   assert.match(css, /\.choice-dock-inspect[^}]*width: 44px/);

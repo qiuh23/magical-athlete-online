@@ -82,6 +82,7 @@
       "--ui-text": "#25464c",
       "--ui-text-muted": "#5b7268",
       "--paper": "#fffdf4",
+      "--ui-primary": "#d13425",
       "--brand-yellow": "#ffda27",
       "--brand-red": "#f44735",
       "--brand-blue": "#254de4",
@@ -105,6 +106,7 @@
       "--radius-md": "12px",
       "--radius-lg": "14px",
       "--radius-pill": "999px",
+      "--radius-circle": "50%",
       "--ui-space": "4px",
       "--shadow-1": "0 4px 12px rgba(37, 70, 76, 0.14)",
       "--shadow-2": "0 8px 24px rgba(37, 70, 76, 0.18)",
@@ -121,7 +123,9 @@
       "--duration-1": "120ms",
       "--duration-2": "180ms",
       "--duration-3": "240ms",
-      "--ui-touch-size": "44px"
+      "--ui-touch-size": "44px",
+      "--family-chrome-top": "max(8px, env(safe-area-inset-top))",
+      "--family-chrome-left": "max(16px, env(safe-area-inset-left))"
     },
     "reducedMotion": {
       "query": "(prefers-reduced-motion: reduce)",
@@ -149,7 +153,7 @@
       "name": "胡闹运动会 · 纸面嘉年华",
       "description": "以角色和赛道为主体，用暖纸面、鲜明品牌色、自托管圆润海报字体和偏移硬阴影组织比赛信息。",
       "colors": {
-        "primary": "#f44735",
+        "primary": "#d13425",
         "text": "#25464c",
         "muted": "#5b7268",
         "paper": "#fffdf4",
@@ -242,7 +246,10 @@
       "纸面嘉年华视觉与自托管圆润海报展示字体",
       "四层一屏首页与严格三格浮岛动作坞",
       "全局唯一左上归航芯片与可点击复制房间码牌券",
-      "双频道通知队列与统一轮到你脉冲信号"
+      "RoomShell 贯穿候场、选人、比赛与结算，ResultsChromeBar 保留房间操作",
+      "ToastHost、RaceMoment / AbilityReveal、EventLog 分别承载操作反馈、赛场演出与事件记录",
+      "五层浮层协调，轮到本人时菜单保留草稿并提示切回选择",
+      "海外站聊天按钮固定，单条预览约 8 秒，悬停或聚焦暂停，弹窗和关键演出期间静默"
     ],
     "dos": [
       "界面语义色与字阶圆角使用 ui-theme.css 唯一 token",

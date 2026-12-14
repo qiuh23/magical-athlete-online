@@ -4,10 +4,24 @@ import type { ChatMessage } from '../shared/types.js';
 /** Keep lifetime, capacity and animation costs bounded in one place. */
 export const CHAT_NOTICE_CONFIG = Object.freeze({ desktopLimit: 5, mobileLimit: 3, mobileBreakpoint: 650, lifetimeMs: 8_000, enterMs: 220, exitMs: 220, stackMs: 220 });
 export const CHAT_NOTICE_MS = CHAT_NOTICE_CONFIG.lifetimeMs;
-export interface ChatNotice { message: ChatMessage; createdAt: number; expiresAt: number; leaving: boolean }
+export interface ChatNotice { message: ChatMessage; createdAt: number; expiresAt: number; leaving: boolean; remainingMs?: number }
+
+export function pauseChatNotices(notices: readonly ChatNotice[], now: number): ChatNotice[] {
+  return notices.map(notice => notice.remainingMs !== undefined || notice.leaving || now >= notice.expiresAt
+    ? notice : { ...notice, remainingMs: notice.expiresAt - now });
+}
+
+export function resumeChatNotices(notices: readonly ChatNotice[], now: number): ChatNotice[] {
+  return notices.map(notice => {
+    if (notice.remainingMs === undefined) return notice;
+    const { remainingMs, ...active } = notice;
+    return { ...active, expiresAt: now + remainingMs };
+  });
+}
+
 export function advanceChatNotices(previous: readonly ChatNotice[], now: number, limit: number): ChatNotice[] {
-  return previous.filter(notice => now < notice.expiresAt + CHAT_NOTICE_CONFIG.exitMs)
-    .slice(-limit).map(notice => ({ ...notice, leaving: now >= notice.expiresAt }));
+  return previous.filter(notice => notice.remainingMs !== undefined || now < notice.expiresAt + CHAT_NOTICE_CONFIG.exitMs)
+    .slice(-limit).map(notice => ({ ...notice, leaving: notice.remainingMs === undefined && now >= notice.expiresAt }));
 }
 /** Input contains only the transport's fresh live tail, never history hydration. */
 export function appendChatNotices(previous: readonly ChatNotice[], messages: readonly ChatMessage[], selfId: string, now: number, limit: number): ChatNotice[] {

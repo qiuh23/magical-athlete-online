@@ -18,6 +18,8 @@ export function TrackInfo({ room, queue, onDetails }: { room: RoomView; queue?: 
   const count = Number(!!event) + drawn.length + Number(!!mapLabel);
   if (!count) return null;
   const fixedFaces = drawn.includes('randomness-ceased') ? room.trackState?.twist?.fixedFaces : undefined;
+  const ownFixedFace = fixedFaces?.[room.selfId];
+  const marker = event?.npc?.position ?? event?.trampolines?.[0];
   const faces = room.players.flatMap(player => fixedFaces?.[player.id] === undefined ? [] : [`${player.seat + 1}号 ${fixedFaces[player.id]}点`]);
   const label = [
     '本场赛事与地图',
@@ -28,9 +30,13 @@ export function TrackInfo({ room, queue, onDetails }: { room: RoomView; queue?: 
     drawn.length > 0 && `变化卡：${drawn.map(id => TWIST_CARDS.find(card => card.id === id)?.name ?? id).join('、')}`,
     faces.length > 0 && `本场固定骰点：${faces.join('、')}`,
   ].filter(Boolean).join('，');
-  return <button type="button" className="race-track-toggle" data-testid={event ? 'special-event' : 'track-info'}
+  const hasBadge = ownFixedFace !== undefined || marker !== undefined || faces.length > 0;
+  return <button type="button" className={`race-track-toggle${hasBadge ? ' has-badge' : ''}`} data-testid={event ? 'special-event' : 'track-info'}
     onClick={onDetails} aria-label={label} title={label} aria-haspopup="dialog">
     {event ? <EventArt id={event.id} size={20} /> : drawn[0] ? <EventArt id={drawn[0]} family="twist" size={20} /> : <Icon kind="map" size={18} />}
+    {ownFixedFace !== undefined ? <span className="race-track-badge" aria-hidden="true">骰{ownFixedFace}</span>
+      : marker !== undefined ? <span className="race-track-badge" aria-hidden="true">{marker}格</span>
+      : faces.length > 0 && <span className="race-track-badge" aria-hidden="true">固定骰</span>}
     {count > 1 && <span className="race-track-count" aria-hidden="true">{count}</span>}
   </button>;
 }

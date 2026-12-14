@@ -139,9 +139,11 @@ test('storage denial still prevents repeats across rounds; shallow/hidden screen
   const hidden = hintModule(); hidden.doc.visibilityState = 'hidden'; hidden.signal(); assert.equal(hidden.get().visible, false);
 });
 test('wiring keeps explicit settings, original adaptive-demand fix, reduced motion and fallback guards', () => {
-  const app = readFileSync('src/client/App.tsx', 'utf8'), board = readFileSync('src/client/scene/Board3D.tsx', 'utf8'), status = readFileSync('src/client/RaceStatusSlot.tsx', 'utf8');
-  assert.ok(app.includes('onQualitySuggestion={qualitySuggestion.onSuggestion}'));
-  assert.ok(app.includes("setting('low-quality', false)")); assert.ok(app.includes("localStorage.setItem('magical-athlete:low-quality', String(lowQuality))"));
+  const race = readFileSync('src/client/views/RaceView.tsx', 'utf8');
+  const preferences = readFileSync('src/client/useUiPreferences.ts', 'utf8');
+  const board = readFileSync('src/client/scene/Board3D.tsx', 'utf8'), status = readFileSync('src/client/RaceStatusSlot.tsx', 'utf8');
+  assert.ok(race.includes('onQualitySuggestion={qualitySuggestion.onSuggestion}'));
+  assert.ok(preferences.includes("setting('low-quality', false)")); assert.ok(preferences.includes("localStorage.setItem('magical-athlete:low-quality', String(lowQuality))"));
   assert.ok(board.includes('<AdaptiveQuality lowQuality={lowQuality} root={root} />'));
   assert.ok(board.includes('enabled={!lowQuality && !reducedMotion && !paused && !sceneFailed && !lost'));
   assert.match(status, /assetIssue \|\| qualitySuggestion.visible/);

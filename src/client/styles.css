@@ -41,7 +41,7 @@
   .connection-banner, .error-banner { padding: 12px max(4vw, 16px); background: var(--ui-text); color: var(--paper); font-size: 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .connection-banner button, .error-banner button { border: 0; background: transparent; color: var(--brand-yellow); text-decoration: underline; padding: 0; min-height: var(--ui-touch-size); min-width: var(--ui-touch-size); font-weight: 800; }
   .connection-banner small { font-size: 12px; width: 100%; overflow-wrap: anywhere; }
-  .error-banner { background: var(--brand-red); justify-content: space-between; }
+  .error-banner { background: var(--ui-primary); justify-content: space-between; }
   .error-banner button { font-size: 22px; text-decoration: none; }
 
   .end-room-button, .leave-room-button {
@@ -117,7 +117,7 @@
   .paper-panel p { font-size: 14px; margin: 16px 0; }
   .manual-copy { padding: 24px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; }
   .manual-copy input { width: 100%; border: 2px solid var(--ui-text); border-radius: var(--radius-sm); background: var(--paper); color: var(--ui-text); padding: 12px; font-size: 16px; user-select: all; }
-  .character-modal { padding: 16px 24px 24px; max-height: 75dvh; overflow: auto; }
+  .character-modal { padding: 16px 24px 24px; max-height: 75vh; max-height: 75dvh; overflow: auto; }
   .character-modal > .english-name { text-align: center; margin: 12px 0 24px; font-size: 14px; color: var(--ui-text-muted); }
   .character-modal h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
   .full-ability { font-size: 14px; line-height: 1.85; }
@@ -165,7 +165,7 @@
 @layer views {
   .game-shell { max-width: 1420px; margin: auto; padding: 24px 4vw 0; }
   html[data-view="selection"] .game-shell {
-    max-width: 1280px; width: 100%; min-height: 100dvh; margin: 0 auto;
+    max-width: 1280px; width: 100%; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
     padding: max(8px, env(safe-area-inset-top)) 16px max(8px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column; gap: 8px;
   }
@@ -227,6 +227,8 @@
     border: 1.5px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--ui-control);
     font-size: 12px; font-weight: 800; white-space: nowrap;
   }
+  .selection-blocked-label { flex: none; color: var(--ui-gold-text); font-size: 12px; }
+  #lobby-readiness { min-width: 0; overflow-wrap: anywhere; }
   .selection-turn-pill.your-turn { background: var(--brand-yellow); color: var(--ui-text); }
   .selection-turn-pill > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .selection-turn-pill .countdown { width: 26px; height: 26px; font-size: 14px; }
@@ -262,7 +264,7 @@
 
   /* Persistent Selected Tray & Anchored Duo Selection Slots */
   .sticky-tray-meta { display: flex; flex: 1 1 auto; min-width: 0; }
-  .sticky-tray-meta > .selected-tray { flex: 0 0 auto; width: 100%; }
+  .sticky-tray-meta > .selected-tray { flex: 0 0 auto; width: 100%; flex-wrap: wrap; overflow-x: visible; }
   .selected-tray { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px; }
   .selected-tray-empty { font-size: 12px; font-weight: 700; color: var(--ui-text-muted); white-space: nowrap; }
   .selected-tray-chip { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 4px; border: 1px solid var(--ui-text); border-radius: var(--radius-pill); background: var(--ui-control-hover); }
@@ -271,7 +273,7 @@
   .selected-tray-avatar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   :is(.draft-action, .single-selection-action) .selected-tray-chip { max-width: 100%; }
   .selected-tray-remove { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 1px solid var(--ui-control-border); border-radius: 50%; background: var(--paper); color: var(--ui-text); font-size: 16px; font-weight: 800; line-height: 1; }
-  .selected-tray-remove:hover { background: var(--brand-red); color: var(--paper); border-color: var(--ui-text); }
+  .selected-tray-remove:hover { background: var(--ui-primary); color: var(--paper); border-color: var(--ui-text); }
 
   .duo-selection { --selection-action-bottom: max(4px, env(safe-area-inset-bottom)); }
   .duo-selection-action.sticky-action { display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px 8px; gap: 4px; }
@@ -337,8 +339,8 @@
     .phase-lobby .seat { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px; padding: 8px; min-height: 96px; }
     .phase-lobby .seat-avatar { width: 32px; height: 32px; font-size: 14px; }
     .phase-lobby .seat > div { min-width: 0; }
-    .phase-lobby .ready-badge { grid-column: 2; justify-self: start; }
-    .phase-lobby .seat-kick { grid-column: 1; }
+    .phase-lobby .ready-badge { grid-column: 1 / -1; grid-row: 2; justify-self: start; align-self: center; }
+    .phase-lobby .seat-kick { grid-column: 1 / -1; grid-row: 2; justify-self: end; align-self: center; }
     .phase-lobby .empty-seat { display: flex; gap: 8px; min-height: 68px; }
     .phase-lobby .empty-avatar { width: 28px; height: 28px; font-size: 22px; }
     .lobby-actions { gap: 12px; margin-top: 16px; }

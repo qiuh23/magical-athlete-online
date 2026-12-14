@@ -78,10 +78,14 @@
 }
 
 @layer responsive {
+  /* Custom properties accept unsupported units, so gate the dynamic value explicitly. */
+  @supports (height: 1dvh) {
+    .selection-workspace { --selection-viewport-height: 100vh; --selection-viewport-height: 100dvh; }
+  }
   @media (width > 1024px) and (min-height: 601px) {
     /* Leave room for three card rows, their labels and the stage controls. */
     .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) {
-      --selection-portrait-height: max(88px, calc((100dvh - 224px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 3));
+      --selection-portrait-height: max(88px, calc((var(--selection-viewport-height, 100vh) - 224px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 3));
     }
     .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) .character-stage { max-height: var(--selection-portrait-height); display: grid; place-items: center; }
     .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) .portrait-scene { max-width: calc(var(--selection-portrait-height) - 8px); }
@@ -112,13 +116,14 @@
   }
   @media (orientation: landscape) and (max-height: 600px) {
     .selection-workspace:not(.is-practice) .character-grid:not(.is-horizontal-roster) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .selection-workspace:not(.is-practice) .character-grid { --selection-portrait-height: max(60px, calc((100dvh - 172px) / 2)); }
-    .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) { --selection-portrait-height: max(44px, calc((100dvh - 232px) / 3)); }
+    .selection-workspace:not(.is-practice) .character-grid { --selection-portrait-height: max(60px, calc((var(--selection-viewport-height, 100vh) - 172px) / 2)); }
+    .selection-workspace:not(.is-practice) .character-grid:has(> :nth-child(9)) { --selection-portrait-height: max(44px, calc((var(--selection-viewport-height, 100vh) - 232px) / 3)); }
     .selection-workspace:not(.is-practice) .character-grid .character-stage { max-height: var(--selection-portrait-height); display: grid; place-items: center; }
     .selection-workspace:not(.is-practice) .character-grid .portrait-scene { max-width: calc(var(--selection-portrait-height) - 8px); }
     .selection-workspace:not(.is-practice) .spotlight-stage { width: 64px; height: 64px; }
     .selection-workspace:not(.is-practice) .selection-inspector { max-height: 176px; }
     .selection-workspace:not(.is-practice) .selection-side:has(.sticky-action) .selection-inspector {
+      max-height: min(176px, max(112px, calc(100vh - var(--selection-short-clearance) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
       max-height: min(176px, max(112px, calc(100dvh - var(--selection-short-clearance) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
     }
     .selection-workspace:not(.is-practice) { --selection-short-clearance: 164px; }

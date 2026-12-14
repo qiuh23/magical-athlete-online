@@ -37,5 +37,15 @@ test('normal entry exactly matches audited opt-in nodes, mounts and tree matrice
   const collect=(search:string)=>{Object.assign(globalThis,{window:{location:{search}}});return(Object.keys(TRACKS) as TrackId[]).map(track=>({track,layout:activeMechanismLayout(track),nodes:trackNodeIds(track).map(n=>boardPoint(n,false,track)),compact:trackNodeIds(track).map(n=>boardPoint(n,true,track)),mounts:mechanismPlacements(track).map(p=>p.matrix.elements),trees:environmentTrees(track,{...activeMechanismLayout(track),lowQuality:false}).map(t=>t.matrix.elements)}));};
   try {const explicit=collect('?environment=1&mechanisms=1'),normal=sceneEntryPath('/').split('?')[1]!;assert.equal(environmentEnabled('?'+normal),true);assert.deepEqual(collect('?'+normal),explicit);collect('?environment=0&mechanisms=0');for(const track of Object.keys(TRACKS) as TrackId[])assert.deepEqual(activeMechanismLayout(track),{scale:1,lift:0});}
   finally { if(previous===undefined)delete(globalThis as any).window;else Object.assign(globalThis,{window:previous}); }
-  const app=readFileSync('src/client/App.tsx','utf8'),board=readFileSync('src/client/scene/Board3D.tsx','utf8');assert.ok(app.indexOf('prepareSceneEntry();')<app.indexOf('const Board3D = lazy'));assert.ok(board.startsWith("import './asset-loading.js';"));
+  const app = readFileSync('src/client/App.tsx', 'utf8');
+  const main = readFileSync('src/client/main.tsx', 'utf8');
+  const race = readFileSync('src/client/views/RaceView.tsx', 'utf8');
+  const board = readFileSync('src/client/scene/Board3D.tsx', 'utf8');
+  // Module initialization prepares the URL before main renders App and React invokes the lazy loader.
+  assert.match(main, /import \{ App \} from '\.\/App\.js';[\s\S]*?\.render\(<React\.StrictMode><DeploymentNotice \/><App \/>/);
+  assert.match(app, /^\s*prepareSceneEntry\(\);\s*$/m);
+  assert.match(app, /\{immersive && <RaceView\b/);
+  assert.match(race, /const Board3D = lazy\(\(\) => import\('\.\.\/scene\/Board3D\.js'\)/);
+  assert.doesNotMatch(app + race, /^import (?!type\b)[^\n]*from ['"][^'"]*\/Board3D\.js['"]/m);
+  assert.ok(board.startsWith("import './asset-loading.js';"));
 });

@@ -11,6 +11,7 @@
     color: var(--ui-danger-text);
     font-size: 12px;
     font-weight: 800;
+    white-space: nowrap;
     cursor: pointer;
   }
   .seat-kick:hover:not(:disabled) { background: var(--ui-control-hover); }

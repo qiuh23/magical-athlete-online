@@ -23,7 +23,7 @@
   .selection-track-portals { margin-top: 8px; }
   .selection-track-portals h3 { font-size: 12px; }
   .selection-track-preview .preview-start { background: var(--brand-yellow); }
-  .selection-track-preview .preview-finish { background: var(--brand-red); color: var(--paper); }
+  .selection-track-preview .preview-finish { background: var(--ui-primary); color: var(--paper); }
   .selection-track-preview .preview-twist { background: var(--brand-blue); color: var(--paper); }
   .selection-track-preview .preview-bridge { background: var(--ui-text-muted); color: var(--paper); border: 2px solid var(--paper); outline: 1px solid var(--ui-text-muted); }
 }

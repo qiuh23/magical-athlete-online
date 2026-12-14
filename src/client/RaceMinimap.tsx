@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { TRACKS } from '../shared/tracks.js';
 import type { Racer, RoomView } from '../shared/types.js';
 import { buildChoiceTargetMap, extractOptionNode, extractOptionRacerId, layoutMinimapChoiceNodes } from './choice-interaction.js';
@@ -14,7 +14,8 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 const ease = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const lerp = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
-export function RaceMinimap({ clock, paused, room, racers, active, beat, startedAt, durationMs, reducedMotion, selectedOptionId, choiceBusy, onSelectOption }: {
+export function RaceMinimap({ open: controlledOpen, onOpenChange, deferAutoOpen, clock, paused, room, racers, active, beat, startedAt, durationMs, reducedMotion, selectedOptionId, choiceBusy, onSelectOption }: {
+  deferAutoOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void;
   clock: PresentationClock; paused: boolean; room: RoomView; racers: Racer[]; active?: string;
   beat?: PresentationBeat; startedAt: number; durationMs: number; reducedMotion: boolean;
   selectedOptionId?: string; choiceBusy: boolean; onSelectOption: (optionId: string) => void;
@@ -22,21 +23,26 @@ export function RaceMinimap({ clock, paused, room, racers, active, beat, started
   const targets = buildChoiceTargetMap(room, racers);
   const choiceId = targets.isInteractive && (targets.nodeOptions.size > 0 || targets.racerOptions.size > 0)
     && room.pending?.kind !== 'track-branch' ? room.pending?.id : undefined;
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = useCallback((value: boolean) => {
+    if (controlledOpen === undefined) setLocalOpen(value);
+    onOpenChange?.(value);
+  }, [controlledOpen, onOpenChange]);
   const lastChoice = useRef<string>(undefined);
   const autoOpenedChoices = useRef(new Set<string>());
   const group = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useStagePopover(open, group, trigger, setOpen);
   useEffect(() => {
-    if (choiceId && !autoOpenedChoices.current.has(choiceId)) {
+    if (choiceId && !deferAutoOpen && !autoOpenedChoices.current.has(choiceId)) {
       autoOpenedChoices.current.add(choiceId);
       setOpen(true);
-    } else if (!choiceId && lastChoice.current) {
+    } else if (open && !choiceId && lastChoice.current) {
       setOpen(false);
     }
     lastChoice.current = choiceId;
-  }, [choiceId]);
+  }, [choiceId, deferAutoOpen, open, setOpen]);
   const pickedOption = targets.choice?.options.find(option => option.id === selectedOptionId);
   const targetRacer = pickedOption ? racers.find(racer => racer.id === extractOptionRacerId(pickedOption, racers)) : undefined;
   const targetNode = pickedOption && targets.choice ? extractOptionNode(pickedOption, targets.choice, room.track) : undefined;
