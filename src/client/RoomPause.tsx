@@ -3,6 +3,7 @@ import type { GameAction, RoomView } from '../shared/types.js';
 import { canPausePhase } from '../shared/room-pause.js';
 import { ownerAwayLabel } from '../shared/room-lifecycle.js';
 import './room-pause.css';
+import { FrozenTime } from './Countdown.js';
 import { Icon } from './Icons.js';
 
 export function RoomPauseControl({ room, busy, act, compact = false }: { room: RoomView; busy: boolean; act: (action: GameAction) => void; compact?: boolean }) {
@@ -17,7 +18,8 @@ export function RoomPauseControl({ room, busy, act, compact = false }: { room: R
   </div>;
 }
 
-export function RoomPauseNotice({ room }: { room: RoomView }) {
+export function RoomPauseNotice({ room, busy = false, act }: { room: RoomView; busy?: boolean; act?: (action: GameAction) => void }) {
   if (!room.pause || room.continuation?.stage === 'voting') return null;
-  return <aside className="room-pause-notice" role="status" aria-live="polite" data-testid="room-pause-notice"><span className="pause-notice-symbol" aria-hidden="true">Ⅱ</span><div><strong>房主已暂停对局</strong><p>操作、计时与动画已暂停，等待房主恢复。<br />{room.pause.offlineExpiresAt!==undefined?`本次暂停离线保留截止：${new Date(room.pause.offlineExpiresAt).toLocaleString('zh-CN')}（重连不顺延）`:`房主离线后最多保留 ${ownerAwayLabel(room)}，原浏览器返回可继续。`}</p></div></aside>;
+  const host = room.role !== 'spectator' && room.hostId === room.selfId;
+  return <aside className="room-pause-notice" role="status" aria-live="polite" data-testid="room-pause-notice"><span className="pause-notice-symbol" aria-hidden="true">Ⅱ</span><div><strong>房主已暂停对局</strong> <FrozenTime ms={room.pause.remainingMs} />{room.disconnectProtection && <span> · 掉线保护剩余 {Math.ceil(room.disconnectProtection.remainingMs/1000)} 秒</span>}<p>操作、计时与动画已暂停，等待房主恢复。<br />{room.pause.offlineExpiresAt!==undefined?`本次暂停离线保留截止：${new Date(room.pause.offlineExpiresAt).toLocaleString('zh-CN')}（重连不顺延）`:`房主离线后最多保留 ${ownerAwayLabel(room)}，原浏览器返回可继续。`}</p></div>{host && act && <button type="button" className="room-pause-control is-paused" disabled={busy || !canPausePhase(room.phase) || (!!room.continuation && room.continuation.stage !== 'playing')} onClick={() => act({ type: 'resume' })}><Icon kind="play" />继续对局</button>}</aside>;
 }

@@ -52,7 +52,7 @@ export function LandscapeControl({ className }: { className: string }) {
   return <span className="landscape-control" data-landscape-control><button type="button" className={className} data-screen-direction aria-pressed="false">横屏</button><small className="landscape-help" data-landscape-help role="status" aria-live="polite" hidden /></span>;
 }
 export function ProjectLinks({ settings = false }: { settings?: boolean }) {
-  return <><span>非官方同好项目</span><a href="https://www.cmyk.games/products/magical-athlete" target="_blank" rel="noreferrer">认识 CMYK 原作 ↗</a>{(settings || !IS_CN_SITE) && <details><summary>隐私与举报</summary><p>{IS_CN_SITE ? '本站使用固定随机昵称，不提供玩家聊天、快捷短句或表情交流。' : '昵称和最近100条聊天用于房间互动，随房间业务存档清理；不为六个月网络日志保存全部聊天。'}网络连接来源、时间、房间/成员编号和安全操作记录用于运行安全，保留至少六个日历月；站长处置及指定证据默认90天，依法保全可延长。站长可隐藏消息、处理昵称、限制聊天改名或关闭房间。请勿发布违法信息或他人个人资料。</p><p>举报请发送服务器、房间码、消息编号、时间和原因至 <a href={`mailto:${STATIONMASTER_CONTACT}`}>{STATIONMASTER_CONTACT}</a>。不要提供密码、令牌或证件。身份核验等适用要求仍待属地确认，当前浏览器重连凭据并非实名核验。</p></details>}</>;
+  return <><span>非官方同好项目</span><a href="https://www.cmyk.games/products/magical-athlete" target="_blank" rel="noreferrer">认识 CMYK 原作 ↗</a>{IS_CN_SITE ? settings && <details><summary>隐私说明</summary><p>本站仅使用固定随机昵称。原浏览器保存房间身份，清除站点数据后可能无法恢复座位。请勿分享重连凭据。</p></details> : <details><summary>隐私与举报</summary><p>昵称和最近100条聊天用于房间互动，随房间业务存档清理；不为六个月网络日志保存全部聊天。网络连接来源、时间、房间/成员编号和安全操作记录用于运行安全，保留至少六个日历月；站长处置及指定证据默认90天，依法保全可延长。站长可隐藏消息、处理昵称、限制聊天改名或关闭房间。请勿发布违法信息或他人个人资料。</p><p>举报请发送服务器、房间码、消息编号、时间和原因至 <a href={`mailto:${STATIONMASTER_CONTACT}`}>{STATIONMASTER_CONTACT}</a>。不要提供密码、令牌或证件。身份核验等适用要求仍待属地确认，当前浏览器重连凭据并非实名核验。</p></details>}</>;
 }
 
 export type EntryConnection = 'checking' | 'ready' | 'error';

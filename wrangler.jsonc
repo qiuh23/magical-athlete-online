@@ -6,7 +6,7 @@
   "workers_dev": true,
   "vars": {
     "DUAL_BACKEND_ENABLED": "true",
-    "MULTIPLAYER_ROOM_LIMIT": "14",
+    "MULTIPLAYER_ROOM_LIMIT": "15",
     "PUBLIC_ORIGINS": "https://magical-athlete.qiuh23.workers.dev",
     "BACKENDS_CONFIG_JSON": "{\"siteEdition\":\"global\",\"backends\":[{\"id\":\"cloudflare\",\"origin\":\"\",\"transport\":\"worker\",\"enabled\":true}]}",
     "SITE_EDITION": "global"

@@ -76,7 +76,8 @@ def render_environment(text, target, entries):
         if value not in ("true", "false"):
             raise ValueError(target + " requires an explicit unchanged gate: " + key)
     quota = current.get("MULTIPLAYER_ROOM_LIMIT", "")
-    if not quota.isdigit() or not 0 <= int(quota) <= (14 if target == "production" else 1):
+    production_limit = 14 if current.get("SHARED_PREVIEW_ENABLED") == "true" else 15
+    if not quota.isdigit() or not 0 <= int(quota) <= (production_limit if target == "production" else 1):
         raise ValueError(target + " capacity must retain the existing production/preview reservation")
     if current.get("DUAL_BACKEND_ENABLED") != "true":
         raise ValueError(target + " requires its existing bounded admission configuration")

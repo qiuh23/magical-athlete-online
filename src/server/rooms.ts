@@ -4,18 +4,17 @@ import { secureRandomSeed } from '../shared/random.js';
 import type { ActionEnvelope, ActionReply, CharacterPool, ChatReply, GameMode, Identity, Player, RenameReply, Room, RoomRole, RoomSummary, RoomView } from '../shared/types.js';
 import { appendChat, appendPlayerChat, chatBatch, deduplicateStoredNicknames, uniqueNickname, validateChatSend, validateNickname } from '../shared/chat.js';
 import { immediateRoomAction } from '../shared/automation.js';
-import { projectRoom, reduceRoomAction, setRoomDeadline, updateOwnerPresence } from '../shared/room-core.js';
+import { projectRoom, reduceRoomAction, setRoomDeadline, syncDisconnect, updateOwnerPresence } from '../shared/room-core.js';
 import { createGame, startGame } from '../engine/index.js';
 import { timeoutRoomAction as timeoutAction, LEGACY_RULES_VERSION } from '../engine/runtime.js';
 import { Store } from './store.js';
-import { MAX_SPECTATORS, ROOM_TTL_MS } from '../shared/constants.js';
+import { MAX_SPECTATORS } from '../shared/constants.js';
 import { roomExpiry, type RoomCloseReason, type RoomClosure } from '../shared/room-lifecycle.js';
 import { continuationAction, continuationPaused, offerContinuation, updateContinuation } from '../shared/room-continuation.js';
 import { legacyRoomConfig, legacyPoolForConfig, validateRoomConfigForPlayers, type RoomConfig } from '../shared/room-config.js';
 import { redactChat, type ModerationAction } from '../shared/security.js';
 
 export const PLAYER_COLORS = ['#df3c32','#175bd1','#159269','#b34fa6','#eb8a19','#6d57c7','#008eaa','#77503c'];
-export { ROOM_TTL_MS } from '../shared/constants.js';
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 type PresenceRoom = Room & {hostSeenAt?:number};
 export class Rooms {
@@ -42,7 +41,7 @@ export class Rooms {
       if(room.closedAt===undefined)room.hostLeftAt??=(room as PresenceRoom).hostSeenAt??room.updatedAt;
       updateOwnerPresence(room,false,restoredAt);
       if(roomExpiry(room)<=restoredAt){store.closeRoom({code:room.code,closedAt:room.closedAt??roomExpiry(room),reason:room.closeReason??'host-away'});continue;}
-      if(room.closedAt===undefined){room.game.players.forEach(p => p.connected = !!p.isAI);room.spectators?.forEach(p=>p.connected=false);store.save(room);}
+      if(room.closedAt===undefined){room.game.players.forEach(p => p.connected = !!p.isAI);room.spectators?.forEach(p=>p.connected=false);syncDisconnect(room,restoredAt);store.save(room);}
       this.rooms.set(room.code, room);
     }
   }
@@ -173,6 +172,7 @@ export class Rooms {
     if(!member||(member.connected===connected&&!(original.ownerId===id&&connected&&original.hostLeftAt!==undefined)))return;
     const room=structuredClone(original);(room.game.players.find(p=>p.id===id)??room.spectators!.find(p=>p.id===id)!).connected=connected;
     if(room.ownerId===id){updateOwnerPresence(room,connected,this.now());if(connected)(room as PresenceRoom).hostSeenAt=this.now();}
+    syncDisconnect(room,this.now());
     room.version++;room.updatedAt=this.now(); this.store.save(room); this.rooms.set(code,room);
   }
   leave(identity:Identity):{ok:true;retainIdentity:boolean} {
@@ -183,11 +183,12 @@ export class Rooms {
     else if(retainIdentity)room.game.players.find(p=>p.id===id)!.connected=false;
     else room.game.players=room.game.players.filter(p=>p.id!==id);
     if(room.ownerId===id)updateOwnerPresence(room,false,this.now());
+    syncDisconnect(room,this.now());
     room.version++;room.updatedAt=Date.now();
     if(retainIdentity)this.store.transaction(()=>this.store.save(room));else this.store.removeIdentity(room,id);
     this.rooms.set(room.code,room);return{ok:true,retainIdentity};
   }
-  act(code: string, id: string, envelope: ActionEnvelope, automatic=false): ActionReply {
+  act(code: string, id: string, envelope: ActionEnvelope, automatic=false, now=this.now()): ActionReply {
     const closed=this.closed(code);
     if(closed)return closed.actionId===envelope.actionId&&closed.hostId===id&&envelope.action.type==='close'?{ok:true,duplicate:true,version:closed.version}:{ok:false,error:'房间已关闭。请创建或加入其他房间。',version:closed.version};
     const original=this.get(code); const request=JSON.stringify(envelope.action);
@@ -196,7 +197,7 @@ export class Rooms {
     if(original.closedAt!==undefined) return {ok:false,error:'房间已解散。请创建或加入其他房间。',version:original.version};
     if(original.version!==envelope.expectedVersion&&!(continuationAction(envelope.action)&&envelope.expectedVersion<=original.version)) return {ok:false,error:'画面已更新，请同步后重试。',version:original.version};
     try {
-      const room=reduceRoomAction(original,id,envelope.action,{now:this.now(),rematchSeed:envelope.action.type==='rematch'?secureRandomSeed():0,automatic});
+      const room=reduceRoomAction(original,id,envelope.action,{now,rematchSeed:envelope.action.type==='rematch'?secureRandomSeed():0,automatic});
       if(envelope.action.type==='transfer')(room as PresenceRoom).hostSeenAt=this.now();
       if(room.closedAt!==undefined){this.closePersonal(room,room.closeReason??'dismissed',room.closedAt,envelope.actionId);return{ok:true,version:room.version};}
       const result={ok:true,version:room.version};this.store.commitAction(room,id,envelope.actionId,request,result,envelope.action.type==='kick'?envelope.action.playerId:undefined);this.rooms.set(code,room);return result;
@@ -247,7 +248,7 @@ export class Rooms {
     const updated:string[]=[];
     for(const cached of this.rooms.values()){
       if(this.expire(cached.code,now))continue;
-      const original=this.rooms.get(cached.code)!;
+      let original=this.rooms.get(cached.code)!;
       if(original.closedAt!==undefined)continue;
       if(continuationPaused(original))continue;
       // Persist owner liveness independently of AI turns. After a crash the
@@ -255,15 +256,23 @@ export class Rooms {
       if(original.game.players.some(p=>p.id===original.ownerId&&p.connected)&&now-((original as PresenceRoom).hostSeenAt??0)>=15_000){
         (original as PresenceRoom).hostSeenAt=now;this.store.save(original);
       }
+      if(original.disconnect?.until!==undefined && now>=original.disconnect.until){
+        const room=structuredClone(original);
+        if(syncDisconnect(room,now)){
+          room.version++;room.updatedAt=now;
+          this.store.save(room);this.rooms.set(room.code,room);original=room;
+          updated.push(room.code);
+        }
+      }
       // Local server bots pause when the human leaves; no unattended match
       // consumes their remaining turns while they are disconnected.
-      if((original.mode==='ai'||original.mode==='practice')&&!original.game.players.some(p=>!p.isAI&&p.connected))continue;
+      if((original.mode==='ai'||original.mode==='practice')&&!original.disconnect?.offline&&!original.game.players.some(p=>!p.isAI&&p.connected))continue;
       if(original.pause)continue;
       const immediate=immediateRoomAction(original,now);
       if(!immediate&&(!original.deadline||original.deadline>now))continue;
       const a=immediate??timeoutAction(original.game);if(!a)continue;
-      const result=this.act(original.code,a.playerId,{actionId:randomUUID(),expectedVersion:original.version,action:a.action},!immediate);
-      if(result.ok)updated.push(original.code);
+      const result=this.act(original.code,a.playerId,{actionId:randomUUID(),expectedVersion:original.version,action:a.action},!immediate,now);
+      if(result.ok && updated.at(-1)!==original.code)updated.push(original.code);
     }
     return updated;
   }

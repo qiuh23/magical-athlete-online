@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FrozenTime } from './Countdown.js';
 import { Modal } from './Modal.js';
 import { Icon } from './Icons.js';
 import type { GameAction, RoomView } from '../shared/types.js';
@@ -86,7 +87,7 @@ export function RoomContinuationNotice({room, busy, resultsVisible, modalCount =
     </div></Modal>;
     return raceChip ? <>
       {raceChip !== 'hidden' && <div className="race-status-pill" data-testid={raceChip === 'paused' ? 'room-pause-notice' : 'continuation-vote-status'}>
-        {raceChip === 'paused' ? <><Icon kind="pause" size={16} /><span>已暂停</span></>
+        {raceChip === 'paused' ? <><Icon kind="pause" size={16} /><span>已暂停</span><FrozenTime ms={room.pause?.remainingMs} /></>
           : <span className="race-status-copy" title={summary}>续赛投票 {c.accepted.length}/{c.voters.length}</span>}
         <button ref={resumeButton} type="button" aria-haspopup="dialog" aria-label="查看续赛投票" onClick={() => setDetailsOpen(true)}>投票</button>
       </div>}

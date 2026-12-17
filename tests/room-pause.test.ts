@@ -109,6 +109,7 @@ test('SQLite authority persists pause receipts, rejects a stale skill click, and
     assert(rooms.act(code,state.hostId,envelope).ok);const frozen=structuredClone(rooms.get(code).game);clock.now=100_000;assert.deepEqual(rooms.tick(),[]);assert.deepEqual(rooms.get(code).game,frozen);
     assert(rooms.act(code,state.hostId,envelope).duplicate);assert(!rooms.act(code,state.hostId,{actionId:'old-click',expectedVersion:state.version,action:{type:'choose',choiceId:pending.id,optionId:pending.options[0]!.id}}).ok);
     rooms=new Rooms(store,120,()=>clock.now);state=rooms.get(code);assert(state.pause);assert.deepEqual(state.game.pending,pending);
+    rooms.presence(code,state.hostId,true);state=rooms.get(code);
     const resumed=rooms.act(code,state.hostId,{actionId:'resume-once',expectedVersion:state.version,action:{type:'resume'}});assert(resumed.ok);assert.equal(rooms.get(code).deadline,135_000);
   }finally{store.db.close();}
 });

@@ -1,3 +1,4 @@
+import { IS_CN_SITE } from './site-edition.js';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 const paths = {
@@ -14,7 +15,7 @@ const paths = {
   trophy: <><path d="M7 3h10v6c0 7-10 7-10 0V3zm0 2H3v3q0 5 5 5m9-8h4v3q0 5-5 5m-4 2v6m-5 0h10" /></>,
   people: <><circle cx="9" cy="8" r="3" /><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" /></>,
   bot: <><rect x="5" y="7" width="14" height="14" rx="3" /><path d="M12 3v4M2 12v5m20-5v5M9 17h6" /><circle cx="9" cy="12" r=".6" /><circle cx="15" cy="12" r=".6" /></>,
-  chat: <><path d="M20.5 11a8.5 8.5 0 0 1-8.5 8.5H7L3 22v-6a8.5 8.5 0 1 1 17.5-5Z" /><path d="M7.5 10h9m-9 4h6" /></>,
+  ...(!IS_CN_SITE && { chat: <><path d="M20.5 11a8.5 8.5 0 0 1-8.5 8.5H7L3 22v-6a8.5 8.5 0 1 1 17.5-5Z" /><path d="M7.5 10h9m-9 4h6" /></> }),
   menu: <><path d="M5 6h14M5 12h14M5 18h14" /><circle cx="2" cy="6" r=".5" /><circle cx="2" cy="12" r=".5" /><circle cx="2" cy="18" r=".5" /></>,
   rules: <><path d="M12 5C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 1v16M5 8h4m-4 4h4m6-4h4m-4 4h4" /></>,
   log: <><rect x="5" y="4" width="16" height="17" rx="2" /><path d="M8 2v4M3 9h4m-4 5h4m-4 5h4m4-9h6m-6 5h6" /></>,

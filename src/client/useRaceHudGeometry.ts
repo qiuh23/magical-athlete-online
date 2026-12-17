@@ -1,3 +1,4 @@
+import { IS_CN_SITE } from './site-edition.js';
 import { useLayoutEffect, useState } from 'react';
 
 export interface RaceHudSafeArea {
@@ -53,7 +54,7 @@ export function intersectHudViewport(stage: Rect, viewport: VisualViewportRect):
   return { left, top, width: x(viewport.offsetLeft + viewport.width) - left, height: y(viewport.offsetTop + viewport.height) - top };
 }
 
-const PUBLISHED_VARS = ['--race-status-bottom', '--race-chat-height', '--race-tl-width', '--race-tr-width', '--race-br-width', '--race-status-width'] as const;
+const PUBLISHED_VARS = ['--race-status-bottom', '--race-tl-width', '--race-tr-width', '--race-br-width', '--race-status-width'] as const;
 
 /** Only measure the controls that stay on the board. Popovers are out of flow. */
 export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudSafeArea {
@@ -70,7 +71,7 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
     const observed = new Set<Element>();
     let raf = 0;
 
-    const publish = (name: typeof PUBLISHED_VARS[number], value: number) => {
+    const publish = (name: typeof PUBLISHED_VARS[number] | '--race-chat-height', value: number) => {
       const next = `${Math.ceil(value)}px`;
       if (style.getPropertyValue(name) !== next) style.setProperty(name, next);
     };
@@ -84,9 +85,11 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
         order: stage?.querySelector('.race-order-dock'),
         action: stage?.querySelector('.race-corner-br'),
         choice: stage?.querySelector('.race-choice-dock'),
-        chat: document.querySelector('.room-community.in-race'),
-        chatPanel: document.querySelector('.room-community.in-race .room-chat'),
-        chatNotice: document.querySelector('.room-community.in-race .chat-notice-region'),
+        ...(!IS_CN_SITE && {
+          chat: document.querySelector('.room-community.in-race'),
+          chatPanel: document.querySelector('.room-community.in-race .room-chat'),
+          chatNotice: document.querySelector('.room-community.in-race .chat-notice-region'),
+        }),
       };
       const mounted = new Set(Object.values(elements).filter(element => element != null));
       for (const element of observed) {
@@ -100,7 +103,7 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
         observed.add(element);
       }
       if (!stage) return;
-      const { left, status, right, order, action, choice, chat, chatPanel, chatNotice } = elements;
+      const { left, status, right, order, action, choice } = elements;
       const stageRect = stage.getBoundingClientRect();
       const viewport = intersectHudViewport(stageRect, visualViewport ?? {
         offsetLeft: 0, offsetTop: 0, width: window.innerWidth, height: window.innerHeight,
@@ -116,14 +119,15 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
       const actionRect = action?.getBoundingClientRect();
       const southTop = localY(Math.min(orderRect?.top ?? stageRect.bottom, actionRect?.top ?? stageRect.bottom));
       const height = Math.max(orderRect?.height ?? 0, actionRect?.height ?? 0);
-      const cameraSouthTop = root.dataset.raceChatOpen === 'true' || root.dataset.chatKeyboard === 'true'
+      const cameraSouthTop = !IS_CN_SITE && (root.dataset.raceChatOpen === 'true' || root.dataset.chatKeyboard === 'true')
         ? viewportBottom - (height ? height + 12 : 0)
         : southTop;
       publish('--race-status-bottom', Math.max(northBottom, statusBottom));
-      // The absolute panel and preview no longer contribute to the trigger's box.
-      const anchor = chat?.getBoundingClientRect();
-      const adjacent = (chatPanel ?? chatNotice)?.getBoundingClientRect();
-      publish('--race-chat-height', anchor ? anchor.bottom - (adjacent?.top ?? anchor.top) : 0);
+      if (!IS_CN_SITE) {
+        const anchor = elements.chat?.getBoundingClientRect();
+        const adjacent = (elements.chatPanel ?? elements.chatNotice)?.getBoundingClientRect();
+        publish('--race-chat-height', anchor ? anchor.bottom - (adjacent?.top ?? anchor.top) : 0);
+      }
       publish('--race-tl-width', leftRect?.width ?? 38);
       publish('--race-tr-width', rightRect?.width ?? 148);
       publish('--race-br-width', actionRect?.width ?? 160);
@@ -154,7 +158,7 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
     const rootObserver = new MutationObserver(schedule);
     update();
     mounting.observe(document.body, { childList: true, subtree: true });
-    rootObserver.observe(root, { attributeFilter: ['data-race-chat-open', 'data-chat-keyboard', 'data-chat-compact'] });
+    if (!IS_CN_SITE) rootObserver.observe(root, { attributeFilter: ['data-race-chat-open', 'data-chat-keyboard', 'data-chat-compact'] });
     window.addEventListener('resize', schedule);
     visualViewport?.addEventListener('resize', schedule);
     visualViewport?.addEventListener('scroll', schedule);
@@ -166,6 +170,7 @@ export function useRaceHudGeometry(immersive: boolean, round?: number): RaceHudS
       window.removeEventListener('resize', schedule);
       visualViewport?.removeEventListener('resize', schedule);
       visualViewport?.removeEventListener('scroll', schedule);
+      if (!IS_CN_SITE) style.removeProperty('--race-chat-height');
       for (const name of PUBLISHED_VARS) style.removeProperty(name);
     };
   }, [immersive, round]);

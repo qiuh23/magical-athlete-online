@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
+import { loadWithViteAssets } from './helpers/vite-assets.js';
 import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -204,26 +204,6 @@ const clientSource = (path: string) => readFileSync(new URL('../src/client/' + p
 const noop = () => {};
 
 // Node SSR reads the same Markdown as Vite and skips stylesheets.
-async function loadWithViteAssets<T>(load: () => Promise<T>): Promise<T> {
-  const hooks = registerHooks({
-    resolve(specifier, context, nextResolve) {
-      if (specifier.startsWith('.') && context.parentURL) {
-        if (specifier.endsWith('.css')) return { url: 'data:text/javascript,export%20{}', shortCircuit: true };
-        if (specifier.endsWith('.md?raw')) {
-          const url = new URL(specifier.slice(0, -4), context.parentURL);
-          const source = 'export default ' + JSON.stringify(readFileSync(url, 'utf8'));
-          return { url: 'data:text/javascript,' + encodeURIComponent(source), shortCircuit: true };
-        }
-      }
-      return nextResolve(specifier, context);
-    },
-  });
-  try {
-    return await load();
-  } finally {
-    hooks.deregister();
-  }
-}
 
 test('paused results and finished chrome retain navigation and allow only the host to resume', async () => {
   const { ResultsChromeBar } = await loadWithViteAssets(() => import('../src/client/chrome/RoomShell.js'));
@@ -312,10 +292,10 @@ test('room confirmations render native, labelled dialogs with their own actions'
   const cases = [
     { element: createElement(KickPlayerModal, { ...confirmProps, playerName: '玩家2' }), title: '踢出玩家？', action: '确认踢出', copy: /确认将「玩家2」踢出房间/ },
     { element: createElement(TransferHostModal, { ...confirmProps, playerName: '玩家2' }), title: '转交房主？', action: '确认转交', copy: /确认将房主转交给「玩家2」/ },
-    { element: createElement(LeaveRoomModal, { ...confirmProps, room: memberRoom, roleState: project(memberRoom).roleState, onEnd: noop }), title: '退出房间？', action: '确认退出房间', copy: /退出房间后将离开当前席位/, forbidden: />解散房间<\/button>/ },
+    { element: createElement(LeaveRoomModal, { ...confirmProps, room: memberRoom, roleState: project(memberRoom).roleState, onEnd: noop }), title: '退出房间？', action: '确认退出房间', copy: /退出后座位保留到房间关闭/, forbidden: />解散房间<\/button>/ },
     { element: createElement(LeaveRoomModal, { ...confirmProps, room, roleState: project(room).roleState, onEnd: noop }), title: '退出房间？', action: '解散房间', copy: /退出，保留房间[\s\S]*解散，立即关闭/, extraAction: />确认退出房间<\/button>/ },
     { element: createElement(EndRoomModal, { ...confirmProps, canCloseRoom: true }), title: '解散房间？', action: '解散房间', copy: /所有玩家都会退出/ },
-    { element: createElement(LobbyReturnModal, { lobbyURL: '/lobby/', busy: false, isComputeHost: false, onClose: noop }), title: '返回游戏大厅？', action: '确认返回游戏大厅', copy: /当前房间与座位保留/ },
+    { element: createElement(LobbyReturnModal, { lobbyURL: '/lobby/', busy: false, isComputeHost: false, onClose: noop }), title: '返回游戏大厅？', action: '确认返回游戏大厅', copy: /保留你的本地身份和座位/ },
     { element: createElement(DiscardUnsavedModal, confirmProps), title: '放弃未保存的修改？', action: '放弃修改', copy: /本次修改将不会保存/ },
   ];
   for (const { element, title, action, copy, forbidden, extraAction } of cases) {

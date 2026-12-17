@@ -165,7 +165,7 @@ function AppViews({ app }: { app: AppState }) {
     setMuted: preferences.setMuted, onRules, onSettings: () => setHomeSettingsOpen(true) };
   const selection = showingRoom && { room: showingRoom, vm, act, onDetail, renderBar };
   const game = room && menu && !closed && <>
-    {!immersive && <RoomPauseNotice room={room} />}
+    {!immersive && !isSelecting && <RoomPauseNotice room={room} busy={busy || !online} act={act} />}
     {!immersive && !online && <div className="connection-banner" role="status">
       {vm.connectionState.error || '连接暂时中断，恢复后会自动同步。'}<button onClick={reconnect}>立即重连</button>
     </div>}

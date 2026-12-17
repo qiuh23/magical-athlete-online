@@ -37,7 +37,7 @@ test('release metadata and fixed target settings prevent preview from targeting 
   for(const invalid of [{...preview,target:'production'},{...preview,commit:other},{...preview,runId:124},{...preview,prNumber:24}])assert.throws(()=>validateRelease(invalid,preview));
   const prod={target:'production',commit:sha,runId:123};
   assert.throws(()=>validateRelease({...prod,prNumber:23},prod));
-  assert.equal(deploymentSettings('preview').quota,1);assert.equal(deploymentSettings('production').quota,14);
+  assert.equal(deploymentSettings('preview').quota,1);assert.equal(deploymentSettings('production').quota,15);
   assert.notEqual(deploymentSettings('preview').username,deploymentSettings('production').username);
   assert.notEqual(deploymentSettings('preview').workerName,deploymentSettings('production').workerName);
   assert.throws(()=>deploymentSettings('anything'));

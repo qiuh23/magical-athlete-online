@@ -2,6 +2,7 @@ import { readSiteEdition, validateSiteRegistry, CN_COMMUNICATION_DISABLED } from
 import { publicEventBatch } from '../shared/public-events.js';
 import { chatBatch } from '../shared/chat.js';
 import express from 'express';
+import { admitCreation, CREATE_WINDOW_MS, CREATE_RATE_ERROR } from '../shared/create-rate.js';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { resolve, sep } from 'node:path';
@@ -19,6 +20,7 @@ import { adminTokenConfigured, moderationAction, routeOperation, SECURITY_UNAVAI
 
 const action=z.discriminatedUnion('type',[
   z.object({type:z.literal('kick'),playerId:z.string().uuid()}).strict(),
+  z.object({type:z.literal('resolveDisconnected')}).strict(),
   z.object({type:z.literal('pause')}).strict(),z.object({type:z.literal('resume')}).strict(),
   z.object({type:z.literal('continue-vote'),continuationId:z.string().max(100),continue:z.boolean()}).strict(),
   z.object({type:z.literal('results-seen'),continuationId:z.string().max(100)}).strict(),
@@ -38,7 +40,7 @@ export function createApplication(dbPath=resolve(process.env.DATA_DIR??'data','r
   validateSiteRegistry(process.env.BACKENDS_CONFIG_JSON,siteEdition,'socketio');
   const backendId:BackendId=process.env.BACKEND_ID==='aliyun'||(process.env.BACKEND_ID===undefined&&siteEdition==='cn')?'aliyun':'cloudflare';
   if(process.env.BACKEND_ID&&backendId!==(siteEdition==='cn'?'aliyun':'cloudflare'))throw Error('BACKEND_ID 与 SITE_EDITION 不匹配。');
-  const quota=multiplayerQuota(process.env.DUAL_BACKEND_ENABLED==='true'||backendId==='aliyun',process.env.MULTIPLAYER_ROOM_LIMIT);
+  const quota=multiplayerQuota(process.env.DUAL_BACKEND_ENABLED==='true'||backendId==='aliyun',process.env.MULTIPLAYER_ROOM_LIMIT,process.env.MAX_ACTIVE_ROOMS);
   const store=new Store(dbPath,quota,siteEdition!=='cn'); const rooms=new Rooms(store,Number(process.env.ACTION_TIMEOUT_SECONDS??120),Date.now,siteEdition);
   const app=express(); const http=createServer(app);
   const controlled=process.env.CONTROLLED_VALIDATION==='true'&&['127.0.0.1','::1'].includes(process.env.HOST??'');
@@ -85,7 +87,14 @@ export function createApplication(dbPath=resolve(process.env.DATA_DIR??'data','r
   app.get('/api/health',(_req,res)=>res.json({ok:true,storage:'sqlite',version:'0.1.0',security:store.security.status(),publicAccessEnabled:process.env.PUBLIC_ACCESS_ENABLED==='true',controlledValidation:controlled}));
   app.get('/api/connectivity',(_req,res)=>res.json({...connectivityInfo(backendId),siteEdition}));
   app.get('/api/rooms',(_req,res,next)=>{try{res.json({rooms:rooms.list(),capacity:rooms.capacity()});}catch(e){next(e);}});
-  app.post('/api/rooms',(req,res,next)=>{try{const b=z.object({name:nickname,nicknameId:z.string().optional(),maxPlayers:z.number().int().min(2).max(8).default(8),timeoutSeconds:z.union([z.literal(0),z.number().int().min(30).max(600)]).optional(),mode:z.enum(['multiplayer','practice','ai']).optional(),aiCount:z.number().int().min(1).max(7).optional(),characterPool:z.enum(['original','second-wind','mixed','wurstii','all']).optional(),config:z.unknown().optional().transform(value=>value===undefined?undefined:validateRoomConfig(value)),requestId:z.string().regex(/^[a-zA-Z0-9_-]{16,100}$/).optional()}).strict().parse(req.body);res.status(201).json(rooms.create(b.name,b.maxPlayers,b.timeoutSeconds,b.mode,b.aiCount,b.characterPool,b.config,b.requestId,b.nicknameId));}catch(e){next(e);}});
+  const createWindows = new Map<string, number[]>();
+  app.post('/api/rooms', (req,res,next) => {
+    const ip = req.ip ?? 'unknown', now = Date.now();
+    const window = admitCreation(createWindows.get(ip), now);
+    if (!window) { res.status(429).json({error:CREATE_RATE_ERROR}); return; }
+    createWindows.set(ip, window);
+    next();
+  }, (req,res,next)=>{try{const b=z.object({name:nickname,nicknameId:z.string().optional(),maxPlayers:z.number().int().min(2).max(8).default(8),timeoutSeconds:z.union([z.literal(0),z.number().int().min(30).max(600)]).optional(),mode:z.enum(['multiplayer','practice','ai']).optional(),aiCount:z.number().int().min(1).max(7).optional(),characterPool:z.enum(['original','second-wind','mixed','wurstii','all']).optional(),config:z.unknown().optional().transform(value=>value===undefined?undefined:validateRoomConfig(value)),requestId:z.string().regex(/^[a-zA-Z0-9_-]{16,100}$/).optional()}).strict().parse(req.body);res.status(201).json(rooms.create(b.name,b.maxPlayers,b.timeoutSeconds,b.mode,b.aiCount,b.characterPool,b.config,b.requestId,b.nicknameId));}catch(e){next(e);}});
   app.post('/api/rooms/:code/join',(req,res,next)=>{try{const b=z.object({name:nickname,nicknameId:z.string().optional(),role:z.enum(['player','spectator']).optional()}).strict().parse(req.body);const r=rooms.join(String(req.params.code),b.name,b.role,b.nicknameId);res.status(201).json(r);broadcast(r.identity.roomCode);}catch(e){next(e);}});
   app.post('/api/rooms/:code/resume-status',(req,res,next)=>{try{
     const i=identity.parse(req.body) as Identity;if(i.roomCode!==String(req.params.code).toUpperCase())throw Error('房间身份不匹配。');
@@ -155,6 +164,8 @@ export function createApplication(dbPath=resolve(process.env.DATA_DIR??'data','r
   });
   const timer=setInterval(()=>{try{for(const code of rooms.tick()){broadcast(code);scheduleContinuation(code);}}catch{storageAlert();}},250);timer.unref();
   const cleanup=setInterval(()=>{
+    const cutoff = Date.now() - CREATE_WINDOW_MS;
+    for (const [ip, timestamps] of createWindows) if (timestamps.at(-1)! <= cutoff) createWindows.delete(ip);
     try{store.cleanupCreationReceipts();}catch{storageAlert();}
     try{store.security.cleanup(500,new Set(rooms.rooms.keys()));}catch{console.error('SECURITY_CLEANUP_FAILED: retained records left intact.');}
   },15*60_000);cleanup.unref();

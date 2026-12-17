@@ -90,8 +90,8 @@ test('all cross-player duel slots retain actual controller, private roll, reconn
       const control=s.racers.find(r=>r.id===participant)!.playerId,other=control==='p0'?'p1':'p0',c=s.pending!;
       assert.equal(c.racerId,participant);assert.equal(c.playerId,control);assert.equal(projectRoom(room(s),'p0',projection).pending?.racerId,control==='p0'?participant:undefined);
       assert.equal(projectRoom(room(s),'p1',projection).pending?.racerId,control==='p1'?participant:undefined);
-      assert.equal(automaticAction(s),undefined);const timed=room(s,30);setRoomDeadline(timed,5000);assert.equal(timed.deadline,null);
-      assert.equal(immediateRoomAction(timed,1e9),undefined);assert.throws(()=>reduceRoomAction(timed,control,{type:'choose',choiceId:c.id,optionId:'roll'},{now:5000,rematchSeed:0,automatic:true}),/本人点击/);
+      assert.equal(automaticAction(s),undefined);const timed=room(s,30);setRoomDeadline(timed,5000);assert.equal(timed.deadline,35000);
+      assert.equal(immediateRoomAction(timed,1e9),undefined);assert.throws(()=>reduceRoomAction(timed,control,{type:'choose',choiceId:c.id,optionId:'roll'},{now:5000,rematchSeed:0,automatic:true}),/尚未超时/);
       assert.throws(()=>applyGameAction(s,other,{type:'choose',choiceId:c.id,optionId:'roll'}),/对应玩家/);
       s=JSON.parse(JSON.stringify(s)) as GameState;choose(s,'roll');const count=s.randomLog.length;
       assert.throws(()=>applyGameAction(s,control,{type:'choose',choiceId:c.id,optionId:'roll'}),/已经过期/);assert.equal(s.randomLog.length,count);
