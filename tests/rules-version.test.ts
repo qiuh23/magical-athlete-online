@@ -108,5 +108,5 @@ test('timeout defaults are v3-only and cannot rewrite frozen v2 human-choice tim
  const modern=room().game;modern.phase='race';modern.pending={id:'target',playerId:'p0',racerId:'r0',kind:'hypnotist',title:'选目标',optional:true,context:{},options:[{id:'skip',label:'不使用'}]};
  assert.deepEqual(timeoutRoomAction(modern),{playerId:'p0',action:{type:'choose',choiceId:'target',optionId:'skip'}});
  const old=structuredClone(modern);old.rulesVersion=SECOND_WIND_V2_RULES_VERSION;assert.equal(timeoutRoomAction(old),undefined);
- for(const kind of ['duel-roll','em-cletus-roll']){modern.pending.kind=kind;modern.pending.options=[{id:'roll',label:'投掷'}];assert.equal(timeoutRoomAction(modern),undefined);}
+ for(const kind of ['duel-roll','em-cletus-roll']){modern.pending.kind=kind;modern.pending.options=[{id:'roll',label:'投掷'}];assert.deepEqual(timeoutRoomAction(modern),{playerId:'p0',action:{type:'choose',choiceId:'target',optionId:'roll'}});}
 });

@@ -29,7 +29,7 @@ export function deploymentSettings(target,entries=entryConfiguration) {
   if(entries.production?.cloudflareOrigin===entries.preview?.cloudflareOrigin||entries.production?.aliyunOrigin===entries.preview?.aliyunOrigin)throw Error('Preview origins must remain separate from production.');
   return {workerName:preview?'magical-athlete-preview':'magical-athlete',
     cloudflareOrigin,aliyunOrigin,publicOrigins,
-    quota:preview?1:14,username:preview?'athlete-preview-deploy':'athlete-deploy'};
+    quota:preview?1:process.env.SHARED_PREVIEW_ENABLED==='true'?14:15,username:preview?'athlete-preview-deploy':'athlete-deploy'};
 }
 export function deploymentRegistry(_settings,siteEdition='global') {
   if(!['cn','global'].includes(siteEdition))throw Error('Invalid site edition.');

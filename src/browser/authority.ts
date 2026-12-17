@@ -4,7 +4,7 @@ import { secureRandomSeed, type RandomSeed } from '../shared/random.js';
 import { immediateRoomAction } from '../shared/automation.js';
 import { personalRoom, roomExpiry, roomExpiryMessage } from '../shared/room-lifecycle.js';
 import { timeoutRoomAction as timeoutAction } from '../engine/runtime.js';
-import { createBrowserRoom, projectRoom, reconcileRoster, reduceRoomAction, setRoomDeadline, validateActionEnvelope, validateMetadata } from '../shared/room-core.js';
+import { createBrowserRoom, projectRoom, reconcileRoster, reduceRoomAction, setRoomDeadline, syncDisconnect, validateActionEnvelope, validateMetadata } from '../shared/room-core.js';
 import type { ActionEnvelope, ActionReply, Room, RoomView } from '../shared/types.js';
 import type { RelayMetadata } from '../shared/relay.js';
 
@@ -73,7 +73,7 @@ export class BrowserAuthority {
             const resumed=reconcileRoster(existing.room,meta,now).room;
             // Closing a host page pauses its game. On return, grant a fresh
             // timeout window instead of instantly replaying elapsed deadlines.
-            setRoomDeadline(resumed,now);
+            if(!resumed.disconnect)setRoomDeadline(resumed,now);
             committed={code:meta.code,authorityId:meta.authorityId,room:resumed};
           } else {
             if (!allowCreate || meta.phase!=='lobby') throw Error('主持设备没有这局的本地存档，无法恢复。请用创建房间的原浏览器，或创建新房间。');
@@ -125,7 +125,7 @@ export class BrowserAuthority {
       await this.commit<void>((record,_receipts,save) => {
         const now=this.now();
         const next=reconcileRoster(record.room,meta,now).room;
-        if(resume)setRoomDeadline(next,now);
+        if(resume&&!next.disconnect)setRoomDeadline(next,now);
         save({...record,room:next},undefined);
       });
       this.meta=structuredClone(meta);
@@ -175,9 +175,12 @@ export class BrowserAuthority {
       const cached=this.record.room;
       if(now>=roomExpiry({...cached,hostLeftAt:this.meta.hostLeftAt}))return false;
       if(cached.closedAt!==undefined||cached.pause)return false;
-      if(!immediateRoomAction(cached,now)&&(cached.deadline===null||cached.deadline>now))return false;
+      if((cached.disconnect?.until??Infinity)>now&&!immediateRoomAction(cached,now)&&(cached.deadline===null||cached.deadline>now))return false;
       return this.commit<boolean>((record,receipts,save) => {
         if(record.room.closedAt!==undefined||record.room.pause){save(record,false);return;}
+        if(syncDisconnect(record.room,now)){
+          record.room.version++;record.room.updatedAt=now;save(record,true);return;
+        }
         const immediate=immediateRoomAction(record.room,now);
         if(!immediate && (record.room.deadline===null||record.room.deadline>now)){save(record,false);return;}
         const next=immediate??timeoutAction(record.room.game);

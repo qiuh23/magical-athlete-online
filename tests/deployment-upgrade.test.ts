@@ -27,7 +27,7 @@ for target,port,data,quota,origin in [("production","3000","/var/lib/magical-ath
 
 test('host upgrade refuses mismatched isolation paths, unbounded quota and ambiguous environment assignments',()=>run(String.raw`
 base="HOST=127.0.0.1\nPORT=3000\nDATA_DIR=/var/lib/magical-athlete\nMULTIPLAYER_ROOM_LIMIT=14\nDUAL_BACKEND_ENABLED=true\nPUBLIC_ACCESS_ENABLED=true\nCONTROLLED_VALIDATION=false\n"
-for bad in [base.replace("PORT=3000","PORT=3001"),base.replace("DATA_DIR=/var/lib/magical-athlete","DATA_DIR=/var/lib/wizard-friends"),base.replace("MULTIPLAYER_ROOM_LIMIT=14","MULTIPLAYER_ROOM_LIMIT=15"),base+"PORT=3000\n"]:
+for bad in [base.replace("PORT=3000","PORT=3001"),base.replace("DATA_DIR=/var/lib/magical-athlete","DATA_DIR=/var/lib/wizard-friends"),base.replace("MULTIPLAYER_ROOM_LIMIT=14","MULTIPLAYER_ROOM_LIMIT=16"),base.replace("MULTIPLAYER_ROOM_LIMIT=14","MULTIPLAYER_ROOM_LIMIT=15")+"SHARED_PREVIEW_ENABLED=true\n",base+"PORT=3000\n"]:
  try:m.render_environment(bad,"production",entries)
  except ValueError:pass
  else:raise AssertionError("unsafe existing environment was accepted")

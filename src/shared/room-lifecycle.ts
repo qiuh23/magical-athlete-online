@@ -1,6 +1,9 @@
 import type { GameMode } from './types.js';
 import { CONTINUE_VOTE_MS } from './room-continuation.js';
 
+export const DISCONNECT_GRACE_MS = 30_000;
+export const RECONNECT_MIN_MS = 10_000;
+
 /** All room modes follow the owner's presence, independently of gameplay. */
 export const ROOM_OWNER_AWAY_MS = 30 * 60 * 1000;
 export const PRACTICE_OWNER_AWAY_MS = 10 * 60 * 1000;

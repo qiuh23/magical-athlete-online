@@ -983,13 +983,20 @@ export function applyGameAction(s:GameState,playerId:string,action:GameAction):v
   throw Error('这个操作不适用于当前阶段');
 }
 /** Pure scheduling policy: no mutation, RNG calls, or information reveal. */
-export function automaticAction(s:GameState):{playerId:string;action:GameAction}|undefined {
+export function automaticAction(s:GameState, timeout=false):{playerId:string;action:GameAction}|undefined {
   if(s.mode==='practice'&&s.phase==='draft'&&s.draft)return{playerId:s.players[0]!.id,action:{type:'practice-team',characterIds:s.draft.market.slice(0,matchRaceCount(s))}};
   if(s.phase==='draft'&&s.draft){const id=s.draft.order[s.draft.cursor],card=s.draft.market[0];if(id&&card)return{playerId:id,action:{type:'draft',characterId:card}};}
   if(s.phase==='selection'){const n=racersPerPlayer(s.players.length,s.config);const p=s.players.find(x=>x.selection.length!==n);if(p)return{playerId:p.id,action:{type:'select',characterIds:p.hand.slice(0,n)}};}
   if(s.phase==='results')return{playerId:s.players[0]!.id,action:{type:'next'}};
   if(s.phase!=='race')return;
-  if(s.pending){const c=s.pending;if(!s.players.find(p=>p.id===c.playerId)?.isAI)return;const opt=c.options.find(o=>o.id==='skip')??c.options.find(o=>o.id==='keep')??c.options[0];if(opt)return{playerId:c.playerId,action:{type:'choose',choiceId:c.id,optionId:opt.id}};}
+  if(s.pending){
+    const c=s.pending;
+    if(timeout && (c.kind==='duel-roll'||c.kind==='em-cletus-roll')){
+      if(!c.options.some(option=>option.id==='roll'))return;
+      return {playerId:c.playerId,action:{type:'choose',choiceId:c.id,optionId:'roll'}};
+    }
+    if(!s.players.find(p=>p.id===c.playerId)?.isAI)return;
+    const opt=c.options.find(o=>o.id==='skip')??c.options.find(o=>o.id==='keep')??c.options[0];if(opt)return{playerId:c.playerId,action:{type:'choose',choiceId:c.id,optionId:opt.id}};}
   const immediate=systemAction(s);if(immediate)return immediate;
   const r=racer(s,s.currentRacerId!);if(r&&s.flags.awaitRoll)return{playerId:r.playerId,action:{type:'roll'}};
   return;

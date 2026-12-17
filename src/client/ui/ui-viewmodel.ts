@@ -21,6 +21,12 @@ export type PublicTurnStatus = Readonly<{
   isWaitingPrompt: boolean;
 }>;
 
+export type DisconnectStatus = {
+  seat: number;
+  protection?: RoomView['disconnectProtection'];
+  intervention: boolean;
+};
+
 export type TurnAuthority = Readonly<{
   isMyLiveTurn: boolean;
   isMyActionableTurn: boolean;
@@ -32,6 +38,8 @@ export type TurnAuthority = Readonly<{
   turnKey: string | null;
   ownChoiceKey: string | null;
   deadline: number | null;
+  frozenMs?: number | null;
+  disconnect?: DisconnectStatus;
   publicStatus: PublicTurnStatus;
 }>;
 
@@ -227,7 +235,14 @@ export function projectUiViewModel(input: UiViewModelInput): UiViewModel {
   const isMyActionableTurn = blockedReason === null;
   const decisionContract = room?.phase === 'race' && showingRoom && !isReplaying && !closed && !roleState.isSpectator
     ? buildDecisionContract(room, showingRoom.racers, isMyActionableTurn) : null;
+  const offlineId = room?.disconnectProtection?.playerId ?? room?.disconnectIntervention?.playerId;
+  const offline = room?.players.find(player => player.id === offlineId && !player.connected && !player.isAI);
   const turnAuthority: TurnAuthority = {
+    frozenMs: room?.pause?.remainingMs,
+    disconnect: offline && online && !isVoting && !isReplaying && !paused && room ? {
+      seat: offline.seat + 1, protection: room.disconnectProtection,
+      intervention: roleState.isHost && !!room.disconnectIntervention,
+    } : undefined,
     isMyLiveTurn, isMyActionableTurn,
     canRoll: isMyActionableTurn && action?.kind === 'roll',
     canActInSelection: isMyActionableTurn && isSelecting,

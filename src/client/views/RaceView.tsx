@@ -21,7 +21,7 @@ import { useQualitySuggestion } from '../QualitySuggestion.js';
 import { RaceOrder } from '../RaceOrder.js';
 import { RaceMinimap } from '../RaceMinimap.js';
 import { RaceStatusSlot } from '../RaceStatusSlot.js';
-import { Countdown } from '../Countdown.js';
+import { Countdown, DisconnectNotice } from '../Countdown.js';
 import type { BoardControls, BoardHudState } from '../scene/Board3D.js';
 import { ChoiceDock, type ChoiceDockControls } from '../ChoiceDock.js';
 import { choiceAction } from '../choice-dock.js';
@@ -180,6 +180,8 @@ export function RaceView({ menu, onSaveAndRematch, onOpenEventLog, lobbyURL, onR
       <div className="race-hud-shell" data-testid="race-hud-shell">
         <div className="race-corner-tl"><LobbyReturnChip inRoom compact onConfirmRequest={onRequestLobby} disabled={leavingBusy || !!readPendingCreation()} href={lobbyURL} /></div>
         <RaceStatusSlot online={online} connectionError={connectionError} reconnect={reconnect}
+          frozenMs={vm.turnAuthority.frozenMs}
+          disconnectNotice={<DisconnectNotice status={vm.turnAuthority.disconnect} act={act} busy={leavingBusy} />}
           paused={vm.pauseState.paused} resume={vm.roleState.canResume ? () => void act({ type: 'resume' }) : undefined} busy={leavingBusy}
           error="" dismissError={() => {}} nonBlockingDiagnostics assetIssue={assetIssue}
           retryAssets={assetIssue === '绊倒演出省略' ? undefined : () => boardControls.current?.retryAssets()}

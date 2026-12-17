@@ -223,7 +223,7 @@ export async function enterRoom(code:string|null,data:EntryData):Promise<JoinRep
   if(!reply.identity||!reply.room)throw Error('服务器未返回有效房间，请在原服务器重试。');
   reply.identity={...reply.identity,backendId:id};reply.room={...reply.room,backendId:id};saveIdentity(reply.identity);
   if(!code)sessionStorage.removeItem(PENDING_CREATE_KEY);
-  if(backend.transport==='worker'&&!code)await prepareBrowserRoom((reply as RelayJoinReply).meta);
+  if(!IS_CN_SITE&&backend.transport==='worker'&&!code)await prepareBrowserRoom((reply as RelayJoinReply).meta);
   rememberOwnedRoom(reply.room,reply.identity,true);return reply;
 }
 export type ConnectionState = 'connecting' | 'online' | 'offline' | 'error' | 'closed' | 'expired' | 'kicked';
@@ -239,14 +239,14 @@ export function connectRoom(identity: Identity, onSnapshot: (room: RoomView) => 
   }).catch(()=>{loading=false;if(!disposed)onStatus('error','无法读取服务器部署配置，请重试原房间。');});};
   start();
   const ready=()=>{if(!inner)throw Error('正在连接原房间服务器，请稍后重试。');return inner;};
-  return {get connected(){return inner?.connected??false;},get canClose(){return inner?.canClose??false;},connect(){if(inner)inner.connect();else start();},disconnect(){disposed=true;for(const unsubscribe of unsubscribes.values())unsubscribe();listeners.clear();inner?.disconnect();},emit(event){return inner?.emit(event);},request(envelope){return ready().request(envelope);},acknowledgeEvents(cursor){inner?.acknowledgeEvents?.(cursor);},readEvents(afterId){return ready().readEvents!(afterId);},subscribeCommunity(listener){listeners.add(listener);if(inner){const unsubscribe=inner.subscribeCommunity?.(listener);if(unsubscribe)unsubscribes.set(listener,unsubscribe);}return()=>{listeners.delete(listener);unsubscribes.get(listener)?.();unsubscribes.delete(listener);};},sendChat(message){return ready().sendChat!(message);},rename(request){return ready().rename!(request);}};
+  return {get connected(){return inner?.connected??false;},get canClose(){return inner?.canClose??false;},connect(){if(inner)inner.connect();else start();},disconnect(){disposed=true;for(const unsubscribe of unsubscribes.values())unsubscribe();listeners.clear();inner?.disconnect();},emit(event){return inner?.emit(event);},request(envelope){return ready().request(envelope);},acknowledgeEvents(cursor){inner?.acknowledgeEvents?.(cursor);},readEvents(afterId){return ready().readEvents!(afterId);},...(!IS_CN_SITE && {subscribeCommunity(listener){listeners.add(listener);if(inner){const unsubscribe=inner.subscribeCommunity?.(listener);if(unsubscribe)unsubscribes.set(listener,unsubscribe);}return()=>{listeners.delete(listener);unsubscribes.get(listener)?.();unsubscribes.delete(listener);};},sendChat(message){return ready().sendChat!(message);},rename(request){return ready().rename!(request);}})};
 }
 function connectConfiguredRoom(identity: Identity, onSnapshot: (room: RoomView) => void, onStatus: (state: ConnectionState, message?: string) => void): RoomConnection {
   const backend=getBackend(backendOf(identity)),receive=(room:RoomView)=>onSnapshot({...room,backendId:backend.id});
-  if (backend.transport==='worker') return new BrowserRelayConnection(identity, receive, onStatus, backend);
+  if (!IS_CN_SITE && backend.transport==='worker') return new BrowserRelayConnection(identity, receive, onStatus, backend);
   const socket = io(backend.origin || (typeof location==='undefined' ? 'http://localhost' : location.origin), { auth: wireIdentity(identity), reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 5000, timeout: 10000 });
   const community = new CommunityFeed();
-  const chatSync = () => { socket.timeout(6500).emit('chat-sync', {afterId: 0}, (error: Error | null, reply: {ok: boolean; messages?: RoomView['chat']; latestId?: number}) => { if (!error && reply.ok) community.update({messages: reply.messages, latestId: reply.latestId},'history'); }); };
+  const chatSync = () => { if(IS_CN_SITE)return; socket.timeout(6500).emit('chat-sync', {afterId: 0}, (error: Error | null, reply: {ok: boolean; messages?: RoomView['chat']; latestId?: number}) => { if (!error && reply.ok) community.update({messages: reply.messages, latestId: reply.latestId},'history'); }); };
   if(!IS_CN_SITE){
   socket.on('chat', (payload: {messages: NonNullable<RoomView['chat']>; latestId: number}) => community.update(payload,'live'));
   socket.on('connect', () => { community.update({connected: true}); chatSync(); });
@@ -270,9 +270,10 @@ function connectConfiguredRoom(identity: Identity, onSnapshot: (room: RoomView) 
   socket.on('room-kicked',(event:{code:string})=>{if(event.code===identity.roomCode)finishKicked();});
   socket.on('disconnect', () => { if(kicked)onStatus('kicked');else if (closed) finishClosed(); else onStatus('offline'); });
   socket.on('connect_error', (error: Error & { data?: { code?: string } }) => { if (error.data?.code === 'ROOM_EXPIRED' || /3小时|已过期/.test(error.message)) { expired = true; finishClosed(); } else if (error.data?.code === 'ROOM_CLOSED' || /房间已解散|房间已关闭/.test(error.message)) {if(error.message.includes('房间已关闭'))closedMessage=error.message;finishClosed();} else onStatus('error', error.message); });
-  return { get connected() { return !closed && socket.connected; }, subscribeCommunity: community.subscribe, readEvents,
+  return { get connected() { return !closed && socket.connected; }, readEvents, ...(!IS_CN_SITE && { subscribeCommunity: community.subscribe,
     sendChat(message) { return new Promise((resolve,reject) => socket.timeout(6500).emit('chat-send', message, (error: Error | null, reply: ChatReply) => { if (error) reject(error); else { if (reply.message) community.update({messages: [reply.message]}); resolve(reply); } })); },
     rename(request) { return new Promise((resolve,reject) => socket.timeout(6500).emit('rename', request, (error: Error | null, reply: RenameReply) => { if (error) reject(error); else { if (reply.ok) community.update({name: reply.name, renameRemaining: reply.remaining}); resolve(reply); } })); },
+    }),
     connect() { if (!closed) { if(socket.connected){eventClient.reset();onStatus('online');socket.emit('sync');chatSync();}else socket.connect(); } }, disconnect() { eventClient.reset(); socket.disconnect(); }, acknowledgeEvents(cursor){eventClient.acknowledge(cursor);}, emit(event) { if (!closed) socket.emit(event); }, async request(envelope) { try { return await socketRequest(socket, envelope); } catch (error) { if (closed && envelope.action.type === 'close') return { ok: true }; throw error; } } };
 }
 function socketRequest(socket: Socket, envelope: ActionEnvelope): Promise<ActionReply> {

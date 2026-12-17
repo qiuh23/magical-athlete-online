@@ -1,22 +1,23 @@
 import { assignFixedNickname, migrateCnMembers, migrateCnRoom, requestedNickname, readSiteEdition, validateSiteRegistry, redactLegacyEvent, validateCnLegacyDisplay, CN_COMMUNICATION_DISABLED, CN_NICKNAME_FIXED } from '../shared/site-policy.js';
 import { PUBLIC_EVENT_BATCH_BYTES, validatePublicEventBatch, publicEventBatch } from '../shared/public-events.js';
 import { createBrowserRoom, reconcileRoster, reduceRoomAction, projectRoom, validateActionEnvelope, updateOwnerPresence } from '../shared/room-core.js';
+import { admitCreation, CREATE_WINDOW_MS, CREATE_RATE_ERROR } from '../shared/create-rate.js';
 import { immediateRoomAction } from '../shared/automation.js';
 import { timeoutRoomAction } from '../engine/runtime.js';
 import { secureRandomSeed } from '../shared/random.js';
 import { DurableObject } from 'cloudflare:workers';
-import { CREATION_RECEIPT_TTL_MS, MAX_SPECTATORS, PLAYER_COLORS, ROOM_TTL_MS, RULES_STATUS } from '../shared/constants.js';
+import { CREATION_RECEIPT_TTL_MS, MAX_SPECTATORS, PLAYER_COLORS, RULES_STATUS } from '../shared/constants.js';
 import type { ActionEnvelope, ActionReply, CharacterPool, ChatReply, ChatState, GameMode, Identity, Phase, RenameReply, RoomSummary, RoomView } from '../shared/types.js';
 import { appendChat, appendPlayerChat, chatBatch, deduplicateStoredNicknames, uniqueNickname, validateChatSend, validateNickname } from '../shared/chat.js';
 import type { RelayJoinReply, RelayMetadata, RelayServerMessage } from '../shared/relay.js';
 import { personalRoom, roomExpiry, type RoomClosure, type RoomCloseReason } from '../shared/room-lifecycle.js';
 import { continuationAction, continuationPaused, offerContinuation, updateContinuation } from '../shared/room-continuation.js';
-import { legacyRoomConfig, legacyPoolForConfig, validateRoomConfig, validateRoomConfigForPlayers, MULTIPLAYER_ROOM_LIMIT, ROOM_CAPACITY_MESSAGE, type RoomConfig } from '../shared/room-config.js';
+import { legacyRoomConfig, legacyPoolForConfig, validateRoomConfig, validateRoomConfigForPlayers, ROOM_CAPACITY_MESSAGE, type RoomConfig } from '../shared/room-config.js';
 
 import { connectivityInfo, multiplayerQuota, trustedOrigins } from '../shared/backend-protocol.js';
 import { adminTokenConfigured, moderationAction, redactChat, routeOperation, SECURITY_UNAVAILABLE, type ModerationAction } from '../shared/security.js';
 import { securityAlert, mergeModeration, appendSecurity, securityCall, securityLedgerCleanup, securityLedgerFetch, type ModerationState } from './security-ledger.js';
-interface Env { SITE_EDITION?:string; ROOMS: DurableObjectNamespace<RoomRelay>; ASSETS: Fetcher; PUBLIC_ORIGINS?:string; DUAL_BACKEND_ENABLED?:string; MULTIPLAYER_ROOM_LIMIT?:string; BACKENDS_CONFIG_JSON?:string; SECURITY_ADMIN_TOKEN?:string; SECURITY_MAX_BYTES?:string; SECURITY_TEST_NO_LEDGER?:boolean }
+interface Env { SITE_EDITION?:string; ROOMS: DurableObjectNamespace<RoomRelay>; ASSETS: Fetcher; PUBLIC_ORIGINS?:string; DUAL_BACKEND_ENABLED?:string; MULTIPLAYER_ROOM_LIMIT?:string; MAX_ACTIVE_ROOMS?:string; BACKENDS_CONFIG_JSON?:string; SECURITY_ADMIN_TOKEN?:string; SECURITY_MAX_BYTES?:string; SECURITY_TEST_NO_LEDGER?:boolean }
 interface StoredMember { nicknameId?:string; nicknameBadge?:number; isAI?:boolean; id:string; name:string; seat:number; tokenHash:string; renameUsed?:boolean }
 interface StoredSpectator { nicknameId?:string; nicknameBadge?:number; id:string; name:string; tokenHash:string }
 interface RoomRecord {
@@ -104,7 +105,7 @@ function actionEnvelope(value:unknown):value is ActionEnvelope {
     case 'configure':try{return only(a,['type','config'])&&!!validateRoomConfig(a.config);}catch{return false;}
     case 'ready':return only(a,['type','ready'])&&typeof a.ready==='boolean';
     case 'start':return only(a,['type','threePlayerMode'])&&(a.threePlayerMode===undefined||a.threePlayerMode==='single'||a.threePlayerMode==='double');
-    case 'roll':case 'next':case 'rematch':case 'close':return only(a,['type']);
+    case 'pause':case 'resume':case 'resolveDisconnected':case 'roll':case 'next':case 'rematch':case 'close':return only(a,['type']);
     case 'draft':return only(a,['type','characterId'])&&textId(a.characterId,50);
     case 'practice-team':return only(a,['type','characterIds'])&&Array.isArray(a.characterIds)&&[4,6,8].includes(a.characterIds.length)&&a.characterIds.every(id=>textId(id,50));
     case 'select':return only(a,['type','characterIds'])&&Array.isArray(a.characterIds)&&a.characterIds.length>=1&&a.characterIds.length<=2&&a.characterIds.every(id=>textId(id,50));
@@ -173,6 +174,11 @@ async function handleRequest(request:Request,env:Env):Promise<Response> {
         if(input.config!==undefined)characterPool=legacyPoolForConfig(config);
         const requestId=input.requestId??crypto.randomUUID();if(typeof requestId!=='string'||!/^[a-zA-Z0-9_-]{16,100}$/.test(requestId))throw new HttpError(400,'建房请求编号无效。');
         const payload={name:nickname,...(nicknameId?{nicknameId}:{}),maxPlayers,timeoutSeconds,mode,aiCount,characterPool,config,authorityMode:'worker'},directory=env.ROOMS.get(env.ROOMS.idFromName(DIRECTORY_ID));
+        // Count once per public POST, across isolates and internal collision retries.
+        const key=await sha256(request.headers.get('CF-Connecting-IP')??'local');
+        const rate=await directory.fetch('https://room.internal/directory/create-rate',{method:'POST',body:key});
+        if(!rate.ok)return rate;
+        await rate.body?.cancel();
         for(let attempt=0;attempt<5;attempt++){
           const admission=await directory.fetch('https://room.internal/directory/reserve',{method:'POST',body:JSON.stringify({requestId,request:JSON.stringify(payload),mode})});
           if(!admission.ok)return admission;
@@ -259,7 +265,7 @@ export class RoomRelay extends DurableObject<Env> {
       // Hibernation preserves sockets and their platform ping timestamps. A
       // genuine restart without sockets starts (or preserves) owner absence.
       if(this.record&&this.record.closedAt===undefined)await this.refreshHostPresence(this.record.hostSeenAt===undefined?Date.now():Math.min(Date.now(),this.record.hostSeenAt+AUTHORITY_LEASE_MS));
-      if(this.record?.serverRoom)await this.ensureAlarmNoLaterThan(this.workerNextAt(Date.now()));
+      if(this.record?.serverRoom)await this.broadcastWorker();
     });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));
   }
@@ -317,6 +323,13 @@ export class RoomRelay extends DurableObject<Env> {
     try{const response=await this.env.ROOMS.get(this.env.ROOMS.idFromName(DIRECTORY_ID)).fetch('https://room.internal/directory/'+(listed?'upsert':'remove'),{method:'POST',body:JSON.stringify(listed?this.summary():{code:room.code})});await response.body?.cancel();}catch{}
   }
   private async directory(request:Request,operation:string):Promise<Response> {
+    if(operation==='create-rate'&&request.method==='POST'){
+      const key='create-rate:'+await request.text();
+      const window=admitCreation(await this.ctx.storage.get<number[]>(key));
+      if(!window)return json({error:CREATE_RATE_ERROR},429);
+      await this.ctx.storage.put(key,window);
+      return json({ok:true});
+    }
     if(operation==='reserve'&&request.method==='POST'){
       const input=await request.json() as {requestId:string;request:string;mode:GameMode};
       if(!/^[a-zA-Z0-9_-]{16,100}$/.test(input.requestId)||typeof input.request!=='string'||!['multiplayer','practice','ai'].includes(input.mode))throw new HttpError(400,'建房请求格式无效。');
@@ -327,7 +340,7 @@ export class RoomRelay extends DurableObject<Env> {
         const key='creation:'+input.requestId,prior=await txn.get<RoomReservation>(key);
         if(prior&&receiptCreatedAt(prior,now)+CREATION_RECEIPT_TTL_MS>now){if(prior.request!==input.request)throw new HttpError(409,'同一建房请求编号不能用于不同设置。');reservation=prior;return;}
         const slots=await txn.list<CapacitySlot>({prefix:'capacity:'});
-        if(input.mode==='multiplayer'&&slots.size>=multiplayerQuota(this.env.DUAL_BACKEND_ENABLED==='true',this.env.MULTIPLAYER_ROOM_LIMIT))throw new HttpError(409,ROOM_CAPACITY_MESSAGE);
+        if(input.mode==='multiplayer'&&slots.size>=multiplayerQuota(this.env.DUAL_BACKEND_ENABLED==='true',this.env.MULTIPLAYER_ROOM_LIMIT,this.env.MAX_ACTIVE_ROOMS))throw new HttpError(409,ROOM_CAPACITY_MESSAGE);
         let code:string;do{code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>codeAlphabet[b%codeAlphabet.length]).join('');}while(await txn.get('capacity:'+code)||await txn.get('directory:'+code));
         reservation={...input,code,reservedAt:now,createdAt:now};await txn.put(key,reservation);
         if(input.mode==='multiplayer')await txn.put('capacity:'+code,{code,requestId:input.requestId,reservedAt:reservation.reservedAt,revision:1} satisfies CapacitySlot);
@@ -419,15 +432,29 @@ export class RoomRelay extends DurableObject<Env> {
   private async capacity():Promise<{used:number;limit:number}>{
     let used=0;
     await this.ctx.storage.transaction(async txn=>{await this.importDirectoryCapacity(txn,Date.now());used=(await txn.list({prefix:'capacity:'})).size;});
-    return {used,limit:multiplayerQuota(this.env.DUAL_BACKEND_ENABLED==='true',this.env.MULTIPLAYER_ROOM_LIMIT)};
+    return {used,limit:multiplayerQuota(this.env.DUAL_BACKEND_ENABLED==='true',this.env.MULTIPLAYER_ROOM_LIMIT,this.env.MAX_ACTIVE_ROOMS)};
   }
-  private async scheduleCreationCleanup():Promise<void>{
+  private async scheduleCreationCleanup(hasRateWindow=false):Promise<void>{
     // Also bootstraps legacy directories on their first request after upgrade.
-    if(await this.ctx.storage.getAlarm()===null)await this.ctx.storage.setAlarm(Date.now()+CREATION_CLEANUP_INTERVAL_MS);
+    const scheduled=await this.ctx.storage.getAlarm(),due=Date.now()+CREATION_CLEANUP_INTERVAL_MS;
+    if(scheduled===null||(hasRateWindow&&scheduled>due))await this.ctx.storage.setAlarm(due);
   }
   private async cleanupCreations():Promise<void>{
     const now=Date.now();
     let next=Infinity,startAfter:string|undefined;
+    for(;;){
+      const windows=await this.ctx.storage.list<number[]>({prefix:'create-rate:',limit:100,...(startAfter?{startAfter}:{})});
+      const expired:string[]=[];
+      for(const [key,times] of windows){
+        const expiry=times.at(-1)!+CREATE_WINDOW_MS;
+        if(expiry<=now)expired.push(key);
+        else next=Math.min(next,expiry);
+      }
+      if(expired.length)await this.ctx.storage.delete(expired);
+      if(windows.size<100)break;
+      startAfter=[...windows.keys()].at(-1);
+    }
+    startAfter=undefined;
     for(;;){
       const page=await this.ctx.storage.transaction(async txn=>{
         const entries=await txn.list<RoomReservation>({prefix:'creation:',limit:100,...(startAfter?{startAfter}:{})});
@@ -626,14 +653,15 @@ export class RoomRelay extends DurableObject<Env> {
   }
   private workerNextAt(now:number,state?:import('../shared/types.js').Room):number {
     if(!this.record?.serverRoom)return Number.MAX_SAFE_INTEGER;
-    const room=state??this.workerRoom();
+    // Schedule from persisted clocks. Only a committed tick may consume grace.
+    const room=state??this.record.serverRoom;
     if(continuationPaused(room))return room.continuation!.deadline;
     if(room.continuation?.stage==='playing'&&!room.game.players.some(p=>!p.isAI&&p.connected))return room.continuation.emptySince===undefined?now+10:roomExpiry(room);
     if(room.pause||room.game.phase==='paused'||room.game.flags.workerFault)return Number.MAX_SAFE_INTEGER;
-    if(personalRoom(room)&&!room.continuation&&!room.game.players.some(player=>player.id===room.ownerId&&player.connected))return Number.MAX_SAFE_INTEGER;
+    if(personalRoom(room)&&!room.continuation&&!room.disconnect?.offline&&!room.game.players.some(player=>player.id===room.ownerId&&player.connected))return Number.MAX_SAFE_INTEGER;
     let candidate:ReturnType<typeof immediateRoomAction>;
     try{candidate=immediateRoomAction({...room,updatedAt:now-1_200},now);}catch{return now+1_000;}
-    return Math.min(room.deadline!==null&&timeoutRoomAction(room.game)?Math.max(now+10,room.deadline):Number.MAX_SAFE_INTEGER,candidate?candidate.reason==='system'?now+10:Math.max(now+10,room.updatedAt+1_200):Number.MAX_SAFE_INTEGER);
+    return Math.min(room.disconnect?.until??Number.MAX_SAFE_INTEGER,room.deadline!==null&&timeoutRoomAction(room.game)?Math.max(now+10,room.deadline):Number.MAX_SAFE_INTEGER,candidate?candidate.reason==='system'?now+10:Math.max(now+10,room.updatedAt+1_200):Number.MAX_SAFE_INTEGER);
   }
   private async broadcastWorker():Promise<void> {
     if(!this.record?.serverRoom)return;
@@ -695,13 +723,13 @@ export class RoomRelay extends DurableObject<Env> {
   private async tickWorker(now:number):Promise<void> {
     if(!this.record?.serverRoom)return;
     const room=this.workerRoom();
-    if(updateContinuation(room,now)){
+    if(updateContinuation(room,now)||room.version!==this.record.serverRoom.version){
       if(room.closedAt!==undefined){await this.closePersonal('host-away',now);return;}
       this.record={...this.record,serverRoom:room};await this.ctx.storage.put('room',this.record);await this.broadcastWorker();
     }
     if(continuationPaused(room))return;
     if(room.pause||room.game.phase==='paused'||room.game.flags.workerFault)return;
-    if(personalRoom(room)&&!room.continuation&&!room.game.players.some(player=>player.id===room.ownerId&&player.connected))return;
+    if(personalRoom(room)&&!room.continuation&&!room.disconnect?.offline&&!room.game.players.some(player=>player.id===room.ownerId&&player.connected))return;
     let immediate:ReturnType<typeof immediateRoomAction>,next:ReturnType<typeof timeoutRoomAction>;
     try{immediate=immediateRoomAction(room,now);next=immediate??(room.deadline!==null&&room.deadline<=now?timeoutRoomAction(room.game):undefined);}
     catch(error){const paused=this.workerFault(room,error,{stage:'schedule'});await this.ctx.storage.put('room',{...this.record,serverRoom:paused,phase:paused.game.phase});this.record={...this.record,serverRoom:paused,phase:paused.game.phase};await this.broadcastWorker();return;}
@@ -735,7 +763,7 @@ export class RoomRelay extends DurableObject<Env> {
     return this.run(async()=>{
       try {
         const parts=new URL(request.url).pathname.split('/'),operation=parts[1],code=parts[2];
-        if(operation==='directory'){await this.scheduleCreationCleanup();return await this.directory(request,code??'');}
+        if(operation==='directory'){await this.scheduleCreationCleanup(code==='create-rate');return await this.directory(request,code??'');}
         if(!code||!CODE.test(code))throw new HttpError(400,'房间码格式不正确。');
         if(operation==='moderate'&&request.method==='POST')return await this.moderate(moderationAction(await body(request)));
         if(operation==='creation-result'){
@@ -815,9 +843,11 @@ export class RoomRelay extends DurableObject<Env> {
         if(operation==='leave'&&request.method==='POST'){
           const identity=parseIdentity(await body(request)),person=identity?this.participant(identity.playerId):undefined;
           if(!identity||identity.roomCode!==room.code||!person||!constantEqual(person.tokenHash,await sha256(identity.token))||(identity.role!==undefined&&identity.role!==(this.spectator(person.id)?'spectator':'player')))throw new HttpError(401,'退出凭据无效。');
-          const spectator=!!this.spectator(person.id),retainIdentity=!spectator&&(person.id===room.ownerId||person.id===room.authorityId||room.phase!=='lobby'||!!room.joiningLockId||person.id===room.pendingOwnerTransfer?.targetId||person.id===room.pendingOwnerTransfer?.actorId);
+          const spectator=!!this.spectator(person.id),retainIdentity=!spectator&&(person.id===room.ownerId||(!room.serverRoom&&person.id===room.authorityId)||room.phase!=='lobby'||!!room.joiningLockId||person.id===room.pendingOwnerTransfer?.targetId||person.id===room.pendingOwnerTransfer?.actorId);
           if(!retainIdentity){
             const updated={...room,members:room.members.filter(member=>member.id!==person.id),spectators:(room.spectators??[]).filter(viewer=>viewer.id!==person.id)};
+            // Only legacy browser-hosted rooms need the original creator as authority.
+            if(updated.serverRoom&&updated.authorityId===person.id)updated.authorityId=updated.adminHostId;
             if(updated.pendingClose?.actorId===person.id)delete updated.pendingClose;
             await this.ctx.storage.transaction(async txn=>{await txn.put('room',updated);await txn.delete('view:'+person.id);});
             this.record=updated;this.snapshots.delete(person.id);

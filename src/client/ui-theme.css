@@ -200,7 +200,9 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
   .race-menu-panel .race-menu-shortcuts .button:hover:not(:disabled) { filter: none; background: var(--ui-control-hover); }
   .race-menu-pause-slot { display: flex; min-width: 0; margin: 0 0 12px; }
   .race-menu-pause-slot .room-pause-actions { width: 100%; display: flex; }
-  .race-menu-pause-slot .room-pause-control { width: 100%; min-height: var(--ui-touch-size); gap: 8px; padding: 8px 12px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); background: var(--ui-control); font-size: 14px; font-weight: 700; }
+  .race-menu-pause-slot .room-pause-control { width: 100%; min-height: var(--ui-touch-size); gap: 8px; padding: 8px 12px; border: 1.5px solid var(--ui-text); border-radius: var(--radius-md); box-shadow: var(--shadow-tactile); background: var(--ui-control); color: var(--ui-text); font-size: 14px; font-weight: 700; }
+  .race-menu-pause-slot .room-pause-control.is-paused { background: var(--ui-text); color: var(--paper); }
+  .race-menu-pause-slot .room-pause-control.is-paused:hover:not(:disabled) { background: #34796c; }
   .race-menu-pause-slot .room-pause-description { display: none; }
   .race-menu-panel .race-menu-content > .race-menu-section { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; background: transparent; min-width: 0; }
   .race-menu-panel .race-menu-section > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 4px; list-style: none; font: 700 14px/1.5 var(--ui-font); color: var(--ui-text); }
@@ -278,9 +280,10 @@ html[data-motion="reduce"] { --duration-1: 0ms; --duration-2: 0ms; --duration-3:
     border-radius: var(--radius-sm); box-shadow: var(--shadow-tactile);
   }
   .menu-yield-alert .button:hover:not(:disabled) { background: var(--brand-blue); }
+  html[data-chat-keyboard] { --toast-keyboard-offset: var(--chat-keyboard-offset); }
   .toast-host {
     position: fixed; z-index: var(--z-toast); pointer-events: none; left: 50%; transform: translateX(-50%);
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--chat-keyboard-offset, 0px));
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--toast-keyboard-offset, 0px));
     display: grid; justify-items: center; gap: 8px; width: max-content;
     max-width: min(420px, calc(100vw - 32px)); overflow-wrap: anywhere;
   }

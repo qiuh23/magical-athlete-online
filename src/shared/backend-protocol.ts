@@ -7,8 +7,9 @@ export const connectivityInfo = (backendId: BackendId) => ({ ok: true as const, 
 
 /** Deployment quotas never evict existing rooms. Lower a quota before enabling
  * the second backend, and wait until its occupied count fits the new quota. */
-export function multiplayerQuota(dual: boolean, value?: string): number {
+export function multiplayerQuota(dual: boolean, value?: string, maxActiveRooms?: string): number {
   const maximum = dual ? 15 : 30;
+  value = value?.trim() || maxActiveRooms?.trim();
   if (value === undefined || value === '') return maximum;
   const limit = Number(value);
   if (!Number.isInteger(limit) || limit < 0 || limit > maximum) throw Error(`真人房配额必须为0～${maximum}。`);

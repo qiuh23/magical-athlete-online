@@ -1,4 +1,5 @@
 import type { GameAction, Room } from './types.js';
+import { stopGrace } from './room-pause.js';
 
 export const CONTINUE_VOTE_MS = 60_000;
 export const CONTINUE_RESULTS_MS = 120_000;
@@ -23,6 +24,7 @@ export function offerContinuation(room: Room, now: number): boolean {
     || humans(room).some(p => p.id === (room.ownerId ?? room.hostId))) return false;
   const voters = humans(room).map(p => p.id);
   if (!voters.length) return false;
+  stopGrace(room, now);
   room.continuation = {id: crypto.randomUUID(), round:Math.max(1,room.game.round), stage:'voting', voters, accepted:[], deadline:now + CONTINUE_VOTE_MS, seen:[], remainingMs:room.deadline===null?null:Math.max(0,room.deadline-now)};
   room.deadline = null; room.version++; room.updatedAt = now;
   return true;

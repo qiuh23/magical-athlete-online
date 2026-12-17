@@ -72,15 +72,13 @@ export function publicAbilityState(game:GameState,racer:Racer):PublicAbilityStat
 }
 
 /** Deadline-only policy. Never use this to advance a human choice immediately.
- * Existing manual Duelist rolls remain protected; other decisions follow the
- * public skip/keep/first-legal fallback and are logged by the room reducer. */
+ * Contest rolls use the same legal choice as a click, one participant at a time. */
 export function timeoutRoomAction(game:GameState){
   if(!hasRoomRules(game))return;
   if(![CURRENT_RULES_VERSION,MAPS_RULES_VERSION,SCHEDULE_RULES_VERSION,FAN_V3_RULES_VERSION].includes(rulesVersion(game)))return automaticRoomAction(game);
   const pending=game.pending;
   if(pending){
-    const player=game.players.find(p=>p.id===pending.playerId);
-    if(['duel-roll','em-cletus-roll'].includes(pending.kind)&&!player?.isAI)return;
+    if(['duel-roll','em-cletus-roll'].includes(pending.kind))return current.automaticAction(game,true);
     const option=pending.options.find(o=>o.id==='skip')??pending.options.find(o=>o.id==='keep')??pending.options.find(o=>o.id==='allow')??pending.options[0];
     if(option)return{playerId:pending.playerId,action:{type:'choose' as const,choiceId:pending.id,optionId:option.id}};
   }

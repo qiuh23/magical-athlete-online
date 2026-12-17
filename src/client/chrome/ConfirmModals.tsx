@@ -40,7 +40,9 @@ export function LobbyReturnModal({ lobbyURL, busy, isComputeHost, onClose }: {
   const descriptionId = useId();
   return <Modal title="返回游戏大厅？" busy={busy} descriptionId={descriptionId} onClose={onClose}>
     <div className="end-room-confirm">
-      <p id={descriptionId}>仅暂时返回大厅，当前房间与座位保留，稍后可通过首页继续或原链接回来。若要离开当前席位，请使用「退出房间」。</p>
+      <p id={descriptionId}>返回大厅会保留你的本地身份和座位。房间关闭前，可用原浏览器从首页或原链接回来。</p>
+      <p>好友房和人机房在房主离线后保留 30 分钟。好友房暂停后，从房主首次离线起保留 4 小时，短暂重连不顺延。单人练习离线后保留 10 分钟。</p>
+      <p>选择「退出房间」时，候场大厅的非房主会释放座位。对局开始后退出，座位保留到房间关闭。</p>
       {isComputeHost && <p>你是计算房主，离开此页后对局会等待你返回。</p>}
       <ConfirmActions busy={busy} onClose={onClose} cancel="继续留在房间" disabled={!!readPendingCreation()}
         onConfirm={() => { if (!busy && !readPendingCreation()) location.assign(lobbyURL); }}>确认返回游戏大厅</ConfirmActions>
@@ -84,7 +86,7 @@ export function LeaveRoomModal({ room, roleState, busy, error, onClose, onConfir
         </div>
       </> : <>
         <p id={descriptionId}>{isSpectator ? '离开当前观战房间？' : room.phase === 'lobby'
-          ? '退出房间后将离开当前席位。' : '退出房间后将离开当前席位。对局已经开始，稍后可用原浏览器和房间链接尝试返回。'}</p>
+          ? '退出房间后将释放当前座位。' : '对局已经开始，退出后座位保留到房间关闭。可用原浏览器和房间链接返回。'}</p>
         <ConfirmActions busy={busy} onClose={onClose} cancel="继续留在房间" onConfirm={onConfirm}>{submit}</ConfirmActions>
       </>}
     </div>

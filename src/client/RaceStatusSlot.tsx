@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react';
 import { Avatar } from './avatars.js';
-import { Countdown } from './Countdown.js';
+import { Countdown, FrozenTime } from './Countdown.js';
 import { Icon } from './Icons.js';
 import type { RaceVoteChip } from './RoomContinuation.js';
 import type { UsePresentationResult } from './usePresentation.js';
 
 export function RaceStatusSlot({
-  online, connectionError, reconnect, paused, resume, busy, error, dismissError,
+  online, connectionError, reconnect, paused, resume, busy, error, dismissError, frozenMs, disconnectNotice,
   assetIssue, retryAssets, dismissAssetIssue, qualitySuggestion, continuationNotice,
   nonBlockingDiagnostics = false, showAction, characterId, status, fullStatus, deadline, presentation, liveTurn,
 }: {
   online: boolean; connectionError: string; reconnect: () => void;
+  frozenMs?: number | null; disconnectNotice?: ReactNode;
   paused: boolean; resume?: () => void; busy: boolean;
   error: string; dismissError: () => void;
   assetIssue: string | null; retryAssets?: () => void; dismissAssetIssue: () => void;
@@ -41,7 +42,7 @@ export function RaceStatusSlot({
   } else if (paused) {
     if (continuationNotice) voteChip = 'paused';
     else chip = <div className="race-status-pill" role="status" data-testid="room-pause-notice">
-      <Icon kind="pause" size={16} /><span>已暂停</span>
+      <Icon kind="pause" size={16} /><span>已暂停</span><FrozenTime ms={frozenMs} />
       {resume && <button type="button" disabled={busy} onClick={resume}>继续</button>}
     </div>;
   } else if (error) {
@@ -65,6 +66,7 @@ export function RaceStatusSlot({
   if (!chip && !secondary && !continuationNotice && !fastForwardSummary) return null;
   return <div className="race-status-slot">
     {chip}
+    {online && !paused && !playing && !continuationNotice && disconnectNotice}
     {continuationNotice?.(voteChip)}
     {secondary}
     {fastForwardSummary && <div className="fast-forward-summary" data-testid="fast-forward-summary" role="status">

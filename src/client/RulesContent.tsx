@@ -6,6 +6,10 @@ import bridgeRules from '../../public/rules/bridges.md?raw';
 import wurstiiRules from '../../public/rules/wurstii-a.md?raw';
 import secondWindRules from '../../public/rules/second-wind-verification.md?raw';
 import { useId, useRef, useState } from 'react';
+import { CHARACTERS, type CharacterData } from '../shared/characters.js';
+import { COPY_ABILITY_PROJECT_NOTES } from '../shared/character-info.js';
+import { SECOND_WIND_PROJECT_NOTES } from '../shared/second-wind.js';
+import { TWIST_CARDS } from '../shared/twists.js';
 import { TRACK_CATALOG } from '../shared/competition.js';
 import { RuleDocument } from './RuleDocument.js';
 import './rules-content.css';
@@ -13,7 +17,7 @@ import './rules-content.css';
 // Ship the actual public house rules with the app; players never need repository access.
 export function RulesContent({ browser = false, cnSite = IS_CN_SITE }: { browser?: boolean; cnSite?: boolean }) {
   const [section,setSection]=useState(0),[reference,setReference]=useState(''),id=useId(),panel=useRef<HTMLDivElement>(null);
-  const sections=['基础与操作','地图与计分','角色包与人数','特殊赛事'];
+  const sections=['基础与操作','地图与计分','角色包与人数','特殊赛事','变化卡','角色图鉴'];
   const playerCompetitionRules=competitionRules.slice(competitionRules.indexOf('## 当前可玩'),competitionRules.indexOf('## 来源与资料缺口'));
   function selectSection(index:number){setSection(index);setReference('');panel.current?.closest('.modal-panel')?.scrollTo({top:0});}
   function navigate(file:string){
@@ -45,8 +49,61 @@ export function RulesContent({ browser = false, cnSite = IS_CN_SITE }: { browser
         <details open={reference==='wurstii-a.md'||undefined} data-rule-reference="wurstii-a.md"><summary>Wurstii A：完整卡文与适配</summary><RuleDocument text={wurstiiRules} onNavigate={navigate} /></details>
       </>}
       {section===3&&<RuleDocument text={eventRules} onNavigate={navigate} />}
+      {section===4&&<TwistCatalog />}
+      {section===5&&<CharacterCatalog />}
     </div>
   </div>;
+}
+
+export function TwistCatalog() {
+  return <>
+    <h3>Twisty Twirl {TWIST_CARDS.length} 张变化卡完整目录</h3>
+    <p>首次穿过第 13 格与第 14 格之间的边界时抽卡。与本场事件冲突的卡会跳过，组合限制见「特殊赛事」。</p>
+    <dl className="map-rule-list">{TWIST_CARDS.map(card =>
+      <div key={card.id}><dt>{card.name} · {card.duration}</dt><dd>{card.effect}</dd></div>
+    )}</dl>
+  </>;
+}
+
+const packNames = {
+  original: '基础角色包', 'second-wind': 'Second Wind', 'extra-mile': 'Extra Mile',
+  leaf: 'Leaf’s Fan Expansion', wurstii: 'Wurstii A',
+} satisfies Record<NonNullable<CharacterData['edition']>, string>;
+
+const catalog = CHARACTERS.map(card => {
+  const pack = card.edition ?? 'original';
+  const notes = [card.adaptation, SECOND_WIND_PROJECT_NOTES[card.id], COPY_ABILITY_PROJECT_NOTES[card.id]].filter(Boolean);
+  const keywords = [card.id, card.nameZh, card.nameEn, packNames[pack], card.ability, card.limit, ...notes].join(' ').toLowerCase();
+  return { card, pack, notes, keywords };
+});
+
+export function matchingCharacters(query: string, pack: string) {
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  return catalog.filter(entry => (!pack || pack === entry.pack) && terms.every(term => entry.keywords.includes(term)));
+}
+
+export function CharacterCatalog() {
+  const [query, setQuery] = useState('');
+  const [pack, setPack] = useState('');
+  const matches = matchingCharacters(query, pack);
+  return <>
+    <h3>角色图鉴 · 共 {catalog.length} 位</h3>
+    <div className="rule-catalog-filters">
+      <input type="search" aria-label="搜索角色或技能" placeholder="中文名、英文名、技能或裁定" value={query} onChange={e => setQuery(e.target.value)} />
+      <select aria-label="筛选角色包" value={pack} onChange={e => setPack(e.target.value)}>
+        <option value="">全部角色包</option>
+        {Object.entries(packNames).map(([id,name]) => <option key={id} value={id}>{name}（{catalog.filter(entry => entry.pack === id).length}）</option>)}
+      </select>
+    </div>
+    <p role="status">{matches.length ? `找到 ${matches.length} 位角色，展开查看技能与网页裁定。` : '没有匹配的角色。试试其他关键词或选择全部角色包。'}</p>
+    {matches.map(({card,pack,notes}) => <details key={card.id} data-character={card.id}>
+      <summary>{card.nameZh} · {card.nameEn} <small>{packNames[pack]}</small></summary>
+      <p>{card.ability}</p>
+      {card.limit && <p>次数限制 · {card.limit}</p>}
+      {notes.map(note => <p key={note}>网页适配 · {note}</p>)}
+      {card.example && <p>示例 · {card.example}</p>}
+    </details>)}
+  </>;
 }
 
 export function CoreRulesContent({ browser = false, cnSite = IS_CN_SITE }: { browser?: boolean; cnSite?: boolean }) {
@@ -58,9 +115,14 @@ export function CoreRulesContent({ browser = false, cnSite = IS_CN_SITE }: { bro
       <li><strong>蛇形选秀</strong>：四场双人保留两批选秀，每批每人选四张。三人双角色及六／八场按人数两倍翻牌，顺序和逆序各选一名，下批首选顺延；每人准备场数乘以每场选手数的角色。每张初始角色独一无二。</li>
       <li><strong>暗选再揭示</strong>：单角色模式每场选一位未使用的角色；双角色模式（两人及三人双角色）每场各选两位，并在确认前设置先后行动顺序。本场顺序锁定，下一场重新选择；先完整结算一名选手的回合再进行下一名，掷骰前已确定行动者。其他玩家只能看到你是否选好，直到大家一起揭示。</li>
       <li><strong>掷骰与技能</strong>：轮到选手时，系统先自动处理回合开始能力；有选择就先选技能，完成后再点击掷骰。有人需要做决定时，比赛会等待对应玩家；点击棋子或头像读取完整技能。</li>
-      <li><strong>赛道与积分</strong>：默认经典四场依次为温和、狂野、温和、狂野；自定义赛程按所选列表循环。狂野星格得1分，OUPS格绊倒，箭头格按正负提示移动。各场冠亚军得分为3/1、4/2、5/3、6/4；第二位冲线后立即结束当场。全部场次总分相同共享胜利。六场奖励依次为3/1、4/2、4/2、5/3、5/3、6/4，八场为3/1、3/1、4/2、4/2、5/3、5/3、6/4、6/4。</li>
+      <li><strong>赛道与积分</strong>：默认经典四场依次为温和、狂野、温和、狂野；自定义赛程按所选列表循环。狂野星格得1分，OUPS格绊倒，箭头格按正负提示移动。各场冠亚军得分为3/1、4/2、5/3、6/4；通常第二位冲线后结束当场，先结清已触发的奖励。全部场次总分相同共享胜利。六场奖励依次为3/1、4/2、4/2、5/3、5/3、6/4，八场为3/1、3/1、4/2、4/2、5/3、5/3、6/4、6/4。</li>
     </ol>
-    {cnSite ? <>
+    <h3>哪些情况会改变终局？</h3>
+    <p>单人练习自己冲线即结束。普通比赛场上仅剩一位在赛时，直接补定其名次。倒数领奖要等最后两名确定，计时类特殊赛事可在计时标记到达终点时按进度补定名次。抽到「季终决战」时，前两位冲线者从第二弯道重赛，冠军独得两档奖励。</p>
+    <h3>限时、掉线与暂停</h3>
+    <p>限时房默认每步 120 秒。决斗骰和克莱特斯对抗骰也分别计时，超时由服务器自动代掷，两人都掷完才揭晓。选秀、暗选或比赛轮到的真人离线时，每步累计享有 30 秒掉线保护，操作倒计时冻结。保护用完后继续倒计时，超时执行默认动作。重连时若不足 10 秒，每步最多补足一次。暂停同时冻结操作和掉线保护计时。</p>
+    <p>不限时房不会因掉线自动操作。保护用完后，房主可选择「代为执行默认动作」或「暂停等待」。</p>
+    {IS_CN_SITE || cnSite ? <>
       <h3>昵称与交流</h3>
       <p>国内站从固定体育词库随机生成昵称，入场前可点击骰子换一个。重名时系统自动追加数字区分。入场后昵称固定，房间仅提供对局操作，不提供社交消息功能。</p>
     </> : <>
@@ -81,8 +143,8 @@ export function CoreRulesContent({ browser = false, cnSite = IS_CN_SITE }: { bro
     <p>依据发行商<a href="https://iello.fr/athletes-de-compete-tatillon-repond-a-vos-questions/" target="_blank" rel="noreferrer">FAQ 的绊倒、动作时序与角色说明</a>核对。技能仍须满足时机和合法目标，并非倒地后可任意发动。</p>
     <h3>单人练习与人机对战</h3>
     <p>首页选择“单人练习”，从完整角色牌池中选择本局所需的4／6／8张不同角色，可查看技能、取消和重选。单人每场使用一位角色，自己冲线即结束当场。练习房不进入观战列表。选择“人机对战”可添加1～7位电脑选手；AI会自动选秀、出场、掷骰和响应技能。AI只根据公开赛场和自己的手牌选择，看不到他人的暗选或未来骰子。人机仍使用对应人数的正式流程，7～8人采用下方标注的网页扩展规则。</p>
-    <p>所有类型房间在房主（默认创建者）仍有有效连接时保留，在线闲置不会过期。最后一个房主标签页离开后，由服务器计时，个人练习连续离开 10 分钟、人机与好友房连续离开 30 分钟到期；期间返回取消计时。到期时若对局尚未完成，在线真人选手须在 60 秒内全部同意才续赛，观战者只接收提示。续赛只完成当前这一场，离线席位由 AI 临时代打，回来后可接手；本场结果展示后解散，不能前往下一场或再来一局。有人拒绝、超时未确认、无人在线或已终局则关闭。旧浏览器主持房间仍需房主在期限内返回。房主退出当前页会保留房间；练习与人机房还可确认“解散房间”立即关闭。</p>
-    <p>全站最多同时保留 30 个真人对战房间，等待、比赛、重连与结束后仍有效的房间均占名额；个人练习和独立人机房不占名额。达到上限仍可加入已有房间。</p>
+    <p>所有类型房间在房主（默认创建者）仍有有效连接时保留，在线闲置不会过期。最后一个房主标签页离开后，由服务器计时，个人练习连续离开 10 分钟、人机与普通好友房连续离开 30 分钟到期，期间返回取消计时。暂停中的好友房从本次暂停后房主首次离线起保留 4 小时，短暂重连不顺延。到期时若对局尚未完成，在线真人选手须在 60 秒内全部同意才续赛，观战者只接收提示。续赛只完成当前这一场，离线席位由 AI 临时代打，回来后可接手；本场结果展示后解散，不能前往下一场或再来一局。有人拒绝、超时未确认、无人在线或已终局则关闭。旧浏览器主持房间仍需房主在期限内返回。房主退出当前页会保留房间；练习与人机房还可确认“解散房间”立即关闭。</p>
+    <p>全站最多同时保留 30 个真人对战房间（国内站 15 + 海外站 15 = 30），两站名额独立。等待、比赛、重连与结束后仍有效的房间均占名额；个人练习和独立人机房不占名额。达到上限仍可加入已有房间。</p>
     <p>本项目自定义双角色规则（两人及三人双角色）：每人按暗选时安排的先后顺序行动；下一场由本场得分较少的玩家先行动，同分掷骰决定。黏液怪的减速排除同一玩家控制的全部选手，只影响符合条件的对方选手。此豁免仅用于黏液怪的减速，其他角色仍按各自规则确定目标。</p>
     <h3>镜头与操作</h3>
     <p>镜头起初看自己的棋子，自动观看当前投骰和发动技能的选手；空档停留在最近行动者，不反复回自己，自己的下一回合或回合外技能开始时再跟过去。“总览”始终显示整条赛道，小地图持续显示位置和格数。拖动、双指或滚轮缩放暂停自动跟拍；点击“回到自己”恢复。镜头菜单可关闭“自动观看他人行动”。掷骰、技能和移动按确认顺序播放，之后才显示待选技能和下一场；技能至少保留阅读时间，可手动跳过积压演出。六骰与能力骰公开显示，等待六骰选择或重投时保留结果。点击头像可查看技能和当前控制者。画质、声音、动效、积分和播报在比赛菜单中。</p>

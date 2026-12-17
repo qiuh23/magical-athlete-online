@@ -83,7 +83,7 @@ for(const paused of [true,false])test(`owner returning during voting cancels the
     const receiptId=crypto.randomUUID();assert(e.act(1,vote,undefined,receiptId).ok);const before=structuredClone(e.rooms.get(e.code)),rng=structuredClone(before.game.randomLog);
     e.rooms.presence(e.code,e.host.playerId,true);const returned=e.rooms.get(e.code);
     assert.equal(returned.continuation,undefined);assert.equal(!!returned.pause,paused);assert.deepEqual(returned.game.racers,before.game.racers);assert.deepEqual(returned.game.randomLog,rng);
-    assert.equal(returned.deadline,paused?null:e.clock.now+c.remainingMs!);assert.equal(e.act(2,vote).ok,false);assert(e.act(1,vote,undefined,receiptId).duplicate);assert.equal(e.rooms.get(e.code).continuation,undefined);
+    assert.equal(returned.deadline,paused?null:e.clock.now+Math.max(10_000,c.remainingMs!));assert.equal(e.act(2,vote).ok,false);assert(e.act(1,vote,undefined,receiptId).duplicate);assert.equal(e.rooms.get(e.code).continuation,undefined);
   }finally{e.store.close();}
 });
 

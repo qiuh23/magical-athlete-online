@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import type { GameAction, RoomView } from '../../shared/types.js';
-import { Countdown } from '../Countdown.js';
+import { Countdown, DisconnectNotice, FrozenTime } from '../Countdown.js';
 import { LobbyReturnChip, RoomCodeChip } from '../FamilyChrome.js';
 import { Icon } from '../Icons.js';
 import { readPendingCreation } from '../network.js';
 import { RoomContinuationNotice } from '../RoomContinuation.js';
-import { RoomPauseControl } from '../RoomPause.js';
+import { RoomPauseControl, RoomPauseNotice } from '../RoomPause.js';
 import { IS_CN_SITE } from '../site-edition.js';
 import { useOverlay } from '../ui/overlay-manager.js';
 import type { UiViewModel } from '../ui/ui-viewmodel.js';
@@ -140,6 +140,8 @@ export function SelectionStageBar({ vm, room, lobbyURL, leavingBusy, onRequestLo
       </div>
       {filters && <div className="selection-filter-popover">{filters}</div>}
     </div>
+    <RoomPauseNotice room={room} busy={leavingBusy || !online} act={act} />
+    <DisconnectNotice status={vm.turnAuthority.disconnect} act={act} busy={leavingBusy} />
     {vm.roleState.isSpectator && <RoomSessionNote room={room} />}
     {vm.continuationState.isVoting && <RoomContinuationNotice key={room.continuation?.id} room={room}
       busy={leavingBusy || !online} modalCount={overlay.modalDepth} resultsVisible={false} act={act} />}
@@ -166,7 +168,7 @@ export function ResultsChromeBar({ vm, room, lobbyURL, leavingBusy, onRequestLob
       {!online ? <div className="race-status-pill is-error" role="status">
         <span>重连中</span><button type="button" onClick={reconnect}>重试</button>
       </div> : vm.pauseState.paused && !isVoting ? <div className="race-status-pill" data-testid="room-pause-notice" role="status">
-        <Icon kind="pause" size={16} /><span>已暂停</span>
+        <Icon kind="pause" size={16} /><span>已暂停</span><FrozenTime ms={vm.turnAuthority.frozenMs} />
         {vm.roleState.isHost && <button type="button" disabled={leavingBusy} onClick={() => void act({ type: 'resume' })}>继续</button>}
       </div> : !isVoting && <div className="race-status-pill" role="status"><span>{label}</span></div>}
       {isVoting && <RoomContinuationNotice key={room.continuation?.id} room={room} raceChip={online ? 'vote' : 'hidden'}

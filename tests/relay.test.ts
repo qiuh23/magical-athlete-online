@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import type { ActionEnvelope, Identity, RoomView } from '../src/shared/types.js';
 import { legacyRoomConfig } from '../src/shared/room-config.js';
 import { createMatchPlan, presetCompetition } from '../src/shared/competition.js';
@@ -12,68 +11,7 @@ import type { RelayJoinReply } from '../src/shared/relay.js';
 import { MAX_SPECTATORS } from '../src/shared/constants.js';
 import { PERSONAL_ROOM_AWAY_MS, PAUSED_OWNER_AWAY_MS, ownerAwayMs } from '../src/shared/room-lifecycle.js';
 
-// Exercise the real relay handlers. Only the platform base class, persistent
-// storage, and socket transport are substituted; rule/network logic is not.
-const platformUrl='data:text/javascript,'+encodeURIComponent('export class DurableObject { constructor(ctx, env) { this.ctx=ctx; this.env=env; } }');
-registerHooks({ resolve(specifier,context,nextResolve) {
-  return specifier==='cloudflare:workers' ? {url:platformUrl,shortCircuit:true} : nextResolve(specifier,context);
-} });
-const workerPath=new URL('../src/worker/index.ts',import.meta.url).href;
-const worker=await import(workerPath);
-(globalThis as Record<string,unknown>).WebSocketRequestResponsePair=class { constructor(readonly request:string,readonly response:string){} };
-
-class Socket {
-  readyState=1; attachment:unknown; sent:any[]=[]; closeCode?:number;lastAutoResponseAt:Date|null=null;
-  serializeAttachment(value:unknown){this.attachment=structuredClone(value);}
-  deserializeAttachment(){return structuredClone(this.attachment);}
-  send(value:string){if(this.readyState!==1)throw Error('socket closed');this.sent.push(JSON.parse(value));}
-  close(code:number){this.closeCode=code;this.readyState=3;}
-  clear(){this.sent=[];}
-}
-(globalThis as Record<string,unknown>).WebSocketPair=class {0=new Socket();1=new Socket();};
-class Storage {
-  values=new Map<string,unknown>();alarmAt:number|null=null;failPut?:string;failAlarm=false;
-  async get<T>(key:string):Promise<T|undefined>{return structuredClone(this.values.get(key)) as T|undefined;}
-  async list<T>(options:{prefix:string;limit?:number;startAfter?:string}){return new Map([...this.values.entries()].filter(([key])=>key.startsWith(options.prefix)&&(!options.startAfter||key>options.startAfter)).sort(([a],[b])=>a.localeCompare(b)).slice(0,options.limit??1000).map(([key,value])=>[key,structuredClone(value) as T]));}
-  async put(key:string,value:unknown){if(this.failPut===key){this.failPut=undefined;throw Error('simulated storage write failure');}this.values.set(key,structuredClone(value));}
-  async delete(keys:string|string[]){let removed=0;for(const key of Array.isArray(keys)?keys:[keys])if(this.values.delete(key))removed++;return removed;}
-  async getAlarm(){return this.alarmAt;}
-  async setAlarm(at:number){if(at>Date.UTC(2189,11,31))throw TypeError('This API does not support dates after 2189');if(this.failAlarm){this.failAlarm=false;throw Error('simulated alarm write failure');}this.alarmAt=at;}
-  async deleteAlarm(){this.alarmAt=null;}
-  async deleteAll(){this.values.clear();this.alarmAt=null;}
-  async transaction<T>(callback:(tx:Storage)=>Promise<T>):Promise<T>{
-    const before=structuredClone(this.values),alarm=this.alarmAt;
-    try{return await callback(this);}catch(error){this.values=before;this.alarmAt=alarm;throw error;}
-  }
-}
-class Context {
-  sockets:Socket[]=[];pending:Promise<unknown>[]=[];autoResponse:unknown;
-  constructor(readonly storage=new Storage()){}
-  blockConcurrencyWhile(callback:()=>Promise<unknown>){const pending=callback();this.pending.push(pending);return pending;}
-  getWebSockets(){return this.sockets;}
-  acceptWebSocket(socket:Socket){this.sockets.push(socket);}
-  setWebSocketAutoResponse(value:unknown){this.autoResponse=value;}
-  getWebSocketAutoResponseTimestamp(socket:Socket){return socket.lastAutoResponseAt;}
-  async ready(){await Promise.all(this.pending);}
-}
-async function instance(storage=new Storage(),sockets:Socket[]=[],edition="global"){const ctx=new Context(storage);ctx.sockets=sockets;const relay=new worker.RoomRelay(ctx,{SECURITY_TEST_NO_LEDGER:true,SITE_EDITION:edition});await ctx.ready();return {ctx,relay};}
-async function create(maxPlayers=8){
-  const env=await instance();const response=await env.relay.fetch(new Request('https://room.internal/create/ABC234',{method:'POST',body:JSON.stringify({name:'同名',maxPlayers,timeoutSeconds:120})}));
-  assert.equal(response.status,201);return {...env,created:await response.json() as RelayJoinReply};
-}
-function connect(ctx:Context,acceptedAt=Date.now()){
-  const socket=new Socket();socket.serializeAttachment({connectionId:crypto.randomUUID(),acceptedAt,windowAt:Date.now(),count:0});ctx.acceptWebSocket(socket);return socket;
-}
-async function authenticate(env:Awaited<ReturnType<typeof create>>,identity=env.created.identity,authority=false){
-  const socket=connect(env.ctx);await env.relay.webSocketMessage(socket,JSON.stringify({type:'auth',identity,authority}));return socket;
-}
-async function workerAction(env:Awaited<ReturnType<typeof create>>,socket:Socket,action:import('../src/shared/types.js').GameAction,requestId:string=crypto.randomUUID(),envelope?:ActionEnvelope){
-  await env.relay.webSocketMessage(socket,JSON.stringify({type:'sync',requestId:'get-current'}));
-  const current=socket.sent.filter(message=>message.type==='snapshot').at(-1)?.room as RoomView;
-  const request=envelope??{actionId:crypto.randomUUID(),expectedVersion:current.version,action};
-  await env.relay.webSocketMessage(socket,JSON.stringify({type:'action',requestId,envelope:request}));
-  return {envelope:request,result:socket.sent.findLast(message=>message.type==='ack'&&message.requestId===requestId)?.result};
-}
+import { worker, Context, Socket, Storage, instance, create, connect, authenticate, workerAction, join, namespace, controlledClock, modern } from './helpers/relay-platform.js';
 
 test('Worker manual pause persists through hibernation, freezes alarms/AI, and resumes the same private skill once',async()=>controlledClock(async clock=>{
   let env=await modern('ai');const host=await authenticate(env),id=env.created.identity.playerId;
@@ -91,10 +29,6 @@ test('Worker manual pause persists through hibernation, freezes alarms/AI, and r
   const choice=await workerAction(env,host,{type:'choose',choiceId:pending.id,optionId:'4'});assert(choice.result.ok);assert((await workerAction(env,host,{type:'choose',choiceId:pending.id,optionId:'4'},crypto.randomUUID(),choice.envelope)).result.duplicate);
   current=await env.ctx.storage.get<any>('room');assert.equal(current.serverRoom.game.players.find((p:any)=>p.id===id).score,1);assert.equal(current.serverRoom.game.racers[0].position,4);assert.equal(current.serverRoom.game.randomLog.length,game.randomLog.length);assert.equal(current.serverRoom.pause,undefined);
 }));
-async function join(env:Awaited<ReturnType<typeof create>>){
-  const response=await env.relay.fetch(new Request('https://room.internal/join/ABC234',{method:'POST',body:JSON.stringify({name:'同名'})}));
-  assert.equal(response.status,201);return await response.json() as RelayJoinReply;
-}
 for(const capacity of [3,8])for(const mode of ['single','double'] as const)test(`Worker three-player start: ${capacity} seats, ${mode}, durable choice and duplicate receipt`,async()=>{
   let env=await modern('multiplayer',legacyRoomConfig(),capacity);const members=[env.created,await join(env),await join(env)],peers=[];
   for(const member of members)peers.push(await authenticate(env,member.identity));
@@ -447,15 +381,6 @@ test('expired and missing room WebSocket upgrades deliver a terminal notice rath
   }finally{globalThis.Response=NativeResponse;}
 });
 
-async function namespace(){
-  const instances=new Map<string,{ctx:Context;relay:any}>(),hooks:{before?:(code:string,request:Request)=>Promise<void>;after?:(code:string,request:Request,response:Response)=>Promise<void>}={};
-  const env:any={SITE_EDITION:'global',ASSETS:{fetch:()=>Response.json({siteEdition:'global'})},ROOMS:{idFromName:(code:string)=>code,get:(code:string)=>({fetch:async(input:string|Request,init?:RequestInit)=>{
-    const request=new Request(input,init);await hooks.before?.(code,request);
-    let instance=instances.get(code);if(!instance){const ctx=new Context(),relay=new worker.RoomRelay(ctx,env);instance={ctx,relay};instances.set(code,instance);await ctx.ready();}
-    const response=await instance.relay.fetch(request);await hooks.after?.(code,request,response);return response;
-  }})}};
-  return {env,instances,hooks};
-}
 
 test('stationmaster independently hides Worker chat for online peers, resend, old-room restore and closure while keeping its separate ledger',async()=>{
   const ns=await namespace();ns.env.SECURITY_ADMIN_TOKEN='test_admin_secret_0123456789_ABCDEF';
@@ -546,10 +471,6 @@ test('directory summary refresh cannot resurrect a room removed after the summar
 async function personal(mode:'ai'|'practice'='ai'){
   const env=await instance(),response=await env.relay.fetch(new Request('https://room.internal/create/ABC234',{method:'POST',body:JSON.stringify({name:'房主',mode,aiCount:1,maxPlayers:mode==='practice'?1:2,timeoutSeconds:0})}));
   assert.equal(response.status,201);return{...env,created:await response.json() as RelayJoinReply};
-}
-async function controlledClock(work:(clock:{now:number})=>Promise<void>){
-  const original=Date.now,clock={now:original()};Date.now=()=>clock.now;
-  try{await work(clock);}finally{Date.now=original;}
 }
 test('personal relay closes an unattended room thirty minutes after creation without any browser task',async()=>controlledClock(async clock=>{
   const env=await personal(),code=env.created.identity.roomCode,at=clock.now;
@@ -781,7 +702,7 @@ test('relay closure deletes actual chat history and durable resend receipt; reco
 
 test('global directory admits only one concurrent request at 29, preserves creation idempotence and releases close exactly once',async()=>{
   const ns=await namespace();
-  const createRoom=(requestId=crypto.randomUUID(),mode='multiplayer')=>worker.default.fetch(new Request('https://game.test/api/browser/rooms',{method:'POST',headers:{'CF-Connecting-IP':'capacity-admission'},body:JSON.stringify({name:'容量测试',maxPlayers:2,timeoutSeconds:0,mode,aiCount:1,requestId})}),ns.env);
+  const createRoom=(requestId=crypto.randomUUID(),mode='multiplayer')=>worker.default.fetch(new Request('https://game.test/api/browser/rooms',{method:'POST',headers:{'CF-Connecting-IP':'capacity-admission-'+crypto.randomUUID()},body:JSON.stringify({name:'容量测试',maxPlayers:2,timeoutSeconds:0,mode,aiCount:1,requestId})}),ns.env);
   const created:RelayJoinReply[]=[];
   for(let i=0;i<29;i++){const response=await createRoom();assert.equal(response.status,201);created.push(await response.json() as RelayJoinReply);}
   const attempts=await Promise.all(Array.from({length:10},()=>createRoom()));assert.equal(attempts.filter(response=>response.status===201).length,1);
@@ -828,11 +749,6 @@ test('practice uses ten minutes with multi-tab owner presence and preserved dead
   clock.now=next;await restored.relay.alarm();assert.equal(await restored.ctx.storage.get('room'),undefined);assert.equal((await restored.ctx.storage.get<any>('closed')).closedAt,next);
 }));
 
-async function modern(mode:'multiplayer'|'practice'|'ai'='multiplayer',config=legacyRoomConfig(),maxPlayers=2){
-  const env=await instance();
-  const response=await env.relay.fetch(new Request('https://room.internal/create/ABC234',{method:'POST',body:JSON.stringify({name:'服务端房主',mode,aiCount:1,maxPlayers:mode==='practice'?1:maxPlayers,timeoutSeconds:0,config,authorityMode:'worker'})}));
-  assert.equal(response.status,201);return {...env,created:await response.json() as RelayJoinReply};
-}
 
 test('worker resumes a pre-schedule fan-v3 Leaf-only save through authentication and an actual draft action',async()=>{
   let env=await modern();const guest=await join(env);
@@ -1037,7 +953,7 @@ test('directory returns JSON 400 and 409 across a DO boundary that strips uncaug
   ns.env.ROOMS.get=(code:string)=>{const stub=get(code);return {fetch:async(input:string|Request,init?:RequestInit)=>{try{return await stub.fetch(input,init);}catch{return Response.json({error:'Remote Durable Object exception'},{status:503});}}};};
   const directory=ns.env.ROOMS.get('__room_directory__');
   const invalid=await directory.fetch('https://room.internal/directory/reserve',{method:'POST',body:JSON.stringify({requestId:'short',request:'invalid',mode:'multiplayer'})});assert.equal(invalid.status,400);assert.match((await invalid.json()).error,/建房请求格式/);
-  const createRoom=()=>worker.default.fetch(new Request('https://game.test/api/browser/rooms',{method:'POST',headers:{'CF-Connecting-IP':'cross-do-boundary'},body:JSON.stringify({name:'跨DO容量',maxPlayers:2,timeoutSeconds:0,requestId:crypto.randomUUID()})}),ns.env);
+  const createRoom=()=>worker.default.fetch(new Request('https://game.test/api/browser/rooms',{method:'POST',headers:{'CF-Connecting-IP':'cross-do-boundary-'+crypto.randomUUID()},body:JSON.stringify({name:'跨DO容量',maxPlayers:2,timeoutSeconds:0,requestId:crypto.randomUUID()})}),ns.env);
   for(let index=0;index<30;index++){const response=await createRoom();assert.equal(response.status,201);await response.body?.cancel();}
   const full=await createRoom();assert.equal(full.status,409);assert.deepEqual(await full.json(),{error:'当前实时对战房间已满，请稍后重试。'});
 });
@@ -1127,7 +1043,7 @@ test('worker stale readiness uses the transport retry policy when another player
 });
 
 test('a late room creation cannot revive an abandoned reservation after all thirty slots were reassigned',async()=>controlledClock(async clock=>{
-  const ns=await namespace(),createRoom=()=>worker.default.fetch(new Request('https://game.test/api/browser/rooms',{method:'POST',headers:{'CF-Connecting-IP':'late-reservation-create'},body:JSON.stringify({name:'延迟建房',maxPlayers:2,timeoutSeconds:0,requestId:crypto.randomUUID()})}),ns.env);
+  const ns=await namespace(),createRoom=()=>worker.default.fetch(new Request('https://game.test/api/browser/rooms',{method:'POST',headers:{'CF-Connecting-IP':'late-reservation-create-'+crypto.randomUUID()},body:JSON.stringify({name:'延迟建房',maxPlayers:2,timeoutSeconds:0,requestId:crypto.randomUUID()})}),ns.env);
   const delayed=deferred(),release=deferred();let originalCode:string|undefined;
   ns.hooks.before=async(code,request)=>{if(!originalCode&&new URL(request.url).pathname.startsWith('/create/')){originalCode=code;delayed.resolve();await release.promise;}};
   const original:Promise<Response>=createRoom();await bounded(delayed.promise);clock.now+=60_001;
