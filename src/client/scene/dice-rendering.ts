@@ -1,8 +1,8 @@
 import { BufferGeometry, Euler, Matrix4, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-/** The original raised pip spheres, baked into two draws without changing a vertex,
- * normal, colour or material. All dice share the immutable buffers and materials. */
+/** Raised pip spheres baked into two draws. All dice share the immutable
+ * buffers and the two enamel finishes. */
 export const DICE_PIP_PATTERNS: Record<number, [number, number][]> = {
   1: [[0, 0]], 2: [[-.24, .24], [.24, -.24]], 3: [[-.24, .24], [0, 0], [.24, -.24]],
   4: [[-.24, .24], [.24, .24], [-.24, -.24], [.24, -.24]],
@@ -25,8 +25,8 @@ export function createDicePips() {
   }
   const redGeometry = mergeGeometries(red,false)!, darkGeometry = mergeGeometries(dark,false)!;
   sphere.dispose(); [...red,...dark].forEach(geometry=>geometry.dispose());
-  const redMaterial = new MeshStandardMaterial({color:'#ed6149',roughness:.5});
-  const darkMaterial = new MeshStandardMaterial({color:'#253e50',roughness:.5});
+  const redMaterial = new MeshStandardMaterial({color:'#d93a2b',roughness:.24,metalness:.04});
+  const darkMaterial = new MeshStandardMaterial({color:'#1c3444',roughness:.24,metalness:.04});
   return {redGeometry,darkGeometry,redMaterial,darkMaterial,dispose(){redGeometry.dispose();darkGeometry.dispose();redMaterial.dispose();darkMaterial.dispose();}};
 }
 

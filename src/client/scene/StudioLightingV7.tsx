@@ -6,13 +6,13 @@ import { useEffect, useRef } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSkyEnvironment, SKY_SOURCE_DIRECTIONS } from './sky-environment.mjs';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createStadiumPmrem } from './environment/stadium-pmrem.js';
 
 export type AthleteLightMode = 'day' | 'dusk' | 'night';
 export const ATHLETE_LIGHT_PRESETS = {
-  day: { exposure: 1.25, sky: '#c9e3ff', ground: '#739576', hemi: .60, ambient: .08, env: .18, key: '#fff2dd', keyPower: 4.1, fill: '#b8d8ff', fillPower: .30, keyPosition: [-8, 20, 12] as [number, number, number], shadow: .78 },
-  dusk: { exposure: 1.0, sky: '#abbde4', ground: '#5d715d', hemi: .35, ambient: .06, env: .12, key: '#ffc090', keyPower: 1.55, fill: '#94b4ea', fillPower: .28, keyPosition: [-16, 7, -18] as [number, number, number], shadow: .65 },
-  night: { exposure: 1.15, sky: '#789bd4', ground: '#385268', hemi: .42, ambient: .06, env: .09, key: '#9ebeff', keyPower: 2.0, fill: '#829fd4', fillPower: .20, keyPosition: [8, 16, 10] as [number, number, number], shadow: .68 },
+  day: { exposure: 1.08, sky: '#b8dcff', ground: '#688a64', hemi: .32, ambient: .05, env: .50, key: '#ffebd0', keyPower: 4.1, fill: '#a4cbfa', fillPower: .32, keyPosition: [-8, 20, 12] as [number, number, number], shadow: .84 },
+  dusk: { exposure: .96, sky: '#abbde4', ground: '#5d715d', hemi: .28, ambient: .05, env: .36, key: '#ffba82', keyPower: 1.55, fill: '#89ace8', fillPower: .30, keyPosition: [-16, 7, -18] as [number, number, number], shadow: .72 },
+  night: { exposure: 1.06, sky: '#789bd4', ground: '#385268', hemi: .30, ambient: .05, env: .26, key: '#9cbdff', keyPower: 2.0, fill: '#7898d4', fillPower: .22, keyPosition: [8, 16, 10] as [number, number, number], shadow: .74 },
 };
 /** External, deterministic mode. No Date.now, timers or permanent useFrame loop.
  * Night defaults to moon/sky ambience. stadiumLights requires a visible/established venue-light source.
@@ -65,7 +65,7 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
       colorSpace: gl.outputColorSpace, shadowType: gl.shadowMap.type,
     };
     gl.outputColorSpace = THREE.SRGBColorSpace;
-    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMapping = THREE.AgXToneMapping;
     gl.toneMappingExposure = preset.exposure;
     gl.shadowMap.type = THREE.PCFShadowMap;
     gl.shadowMap.needsUpdate = true;
@@ -73,7 +73,7 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
     return () => {
       // Do not overwrite a setting another owner changed after this effect.
       if (gl.toneMappingExposure === preset.exposure) gl.toneMappingExposure = previous.exposure;
-      if (gl.toneMapping === THREE.ACESFilmicToneMapping) gl.toneMapping = previous.mapping;
+      if (gl.toneMapping === THREE.AgXToneMapping) gl.toneMapping = previous.mapping;
       if (gl.outputColorSpace === THREE.SRGBColorSpace) gl.outputColorSpace = previous.colorSpace;
       if (gl.shadowMap.type === THREE.PCFShadowMap) gl.shadowMap.type = previous.shadowType;
       gl.shadowMap.needsUpdate = true;
@@ -81,23 +81,16 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
     };
   }, [gl, invalidate, preset.exposure]);
 
+  const variant = mode === 'night' ? 'night' : 'day';
   useEffect(() => {
     const previous = { map: scene.environment, intensity: scene.environmentIntensity };
     let target: THREE.WebGLRenderTarget | undefined;
     // Economy mode performs no PMREM work and cannot retain another studio map accidentally.
     if (!lowQuality) {
-      let generator: THREE.PMREMGenerator | undefined;
-      let studio: RoomEnvironment | undefined;
       try {
-        generator = new THREE.PMREMGenerator(gl);
-        studio = new RoomEnvironment();
-        target = generator.fromScene(studio, .06);
+        target = createStadiumPmrem(gl, variant);
       } catch (error) {
-        // Lighting failure must not take down a match. Hemisphere/key remain usable.
         console.warn('[StudioLightingV7] Environment unavailable; using direct lights.', error);
-      } finally {
-        studio?.dispose();
-        generator?.dispose();
       }
     }
     const ownedMap = target?.texture ?? null;
@@ -115,10 +108,10 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
       target?.dispose();
       invalidate();
     };
-  }, [gl, scene, invalidate, lowQuality]);
+  }, [gl, scene, invalidate, lowQuality, variant]);
 
   useEffect(() => {
-    // Preset changes reuse the PMREM target; only lowQuality/gl remount can regenerate it.
+    // Day and dusk share a dome and use different reflection intensities.
     if (scene.environment === ownedEnvironment.current) {
       scene.environmentIntensity = scene.environment && !lowQuality ? preset.env : 0;
     }

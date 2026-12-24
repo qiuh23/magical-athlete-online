@@ -22,7 +22,36 @@ function Die({playback,pips,face,reducedMotion,side=0}:{playback:DiceThrowPlayba
     const spin=side>0?-1:1;
     die.current.rotation.set(final[0]+(reducedMotion?0:spin*remaining*Math.PI*8),final[1]+(reducedMotion?0:spin*remaining*Math.PI*5),final[2]+(reducedMotion?0:spin*remaining*Math.PI*6));
   });
-  return <group ref={die}><RoundedBox args={[1,1,1]} radius={.095} smoothness={3} castShadow receiveShadow><meshStandardMaterial color="#fff9e9" roughness={.3} metalness={.05}/></RoundedBox><mesh geometry={pips.redGeometry} material={pips.redMaterial} dispose={null}/><mesh geometry={pips.darkGeometry} material={pips.darkMaterial} dispose={null}/></group>;
+  return <group ref={die}>
+    <RoundedBox args={[1,1,1]} radius={.115} smoothness={4} castShadow receiveShadow>
+      <meshPhysicalMaterial color="#fff7e2" roughness={.18} metalness={.02}
+        clearcoat={.82} clearcoatRoughness={.12} specularIntensity={.65}/>
+    </RoundedBox>
+    <mesh geometry={pips.redGeometry} material={pips.redMaterial} dispose={null}/>
+    <mesh geometry={pips.darkGeometry} material={pips.darkMaterial} dispose={null}/>
+  </group>;
+}
+
+function SpotlightPool() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    const glow = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    glow.addColorStop(0, 'rgba(255, 244, 212, 0.34)');
+    glow.addColorStop(.55, 'rgba(255, 244, 212, 0.14)');
+    glow.addColorStop(1, 'rgba(255, 244, 212, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 128, 128);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return <mesh position={[0, -.055, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+    <planeGeometry args={[3.96, 3.44]}/>
+    <meshBasicMaterial map={texture} transparent opacity={.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false}/>
+  </mesh>;
 }
 
 /** The shared clock is sampled before every die; result UI and demand mode are
@@ -99,14 +128,18 @@ export function DiceSpotlight({sharedStage,sharedUnavailable=false,rendererReset
   const finalPose = reducedMotion || revealAfterMs === 0 || settled;
   const throwDuration = Math.max(1, revealAfterMs);
   const tray = useMemo(() => <>
-    <ambientLight intensity={1.5}/>
-    <directionalLight position={[-3,8,4]} intensity={3} castShadow shadow-mapSize={[512,512]} shadow-normalBias={.02}/>
+    <ambientLight intensity={.55}/>
+    <hemisphereLight args={['#fff6e4', '#2c4a4c', .65]}/>
+    <directionalLight color="#fff0d2" position={[-3,8,4]} intensity={2.8} castShadow
+      shadow-mapSize={[512,512]} shadow-normalBias={.02} shadow-radius={2.2}/>
+    <directionalLight color="#b8d6ff" position={[4,4,-4]} intensity={.9}/>
     <RoundedBox args={[4.2,.18,3.6]} position={[0,-.15,0]} radius={.2} smoothness={3} receiveShadow>
-      <meshStandardMaterial color="#315c62" roughness={.9}/>
+      <meshPhysicalMaterial color="#275258" roughness={.92} sheen={.52} sheenRoughness={.82} sheenColor="#4e8a8f"/>
     </RoundedBox>
+    <SpotlightPool/>
     {[-1,1].map(side => <group key={side}>
-      <mesh position={[side*2.04,.03,0]}><boxGeometry args={[.1,.3,3.7]}/><meshStandardMaterial color="#e4b569"/></mesh>
-      <mesh position={[0,.03,side*1.78]}><boxGeometry args={[4.1,.3,.1]}/><meshStandardMaterial color="#e4b569"/></mesh>
+      <mesh position={[side*2.04,.03,0]}><boxGeometry args={[.1,.3,3.7]}/><meshPhysicalMaterial color="#d4a460" roughness={.42} clearcoat={.28} clearcoatRoughness={.26}/></mesh>
+      <mesh position={[0,.03,side*1.78]}><boxGeometry args={[4.1,.3,.1]}/><meshPhysicalMaterial color="#d4a460" roughness={.42} clearcoat={.28} clearcoatRoughness={.26}/></mesh>
     </group>)}
   </>, []);
   const dice = useMemo(() => {

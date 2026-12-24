@@ -3,7 +3,7 @@ import { ATHLETE_LIGHT_PRESETS, type AthleteLightMode } from '../StudioLightingV
 const modes=['day','dusk','night'] as const;
 /** Night remains a lit sporting venue. Local white pools do the main work;
  * modest broad fill keeps pawns and idle mechanisms readable between pools. */
-export const VENUE_NIGHT_FLOOR={ambient:.06,hemi:.36,env:.10,keyPower:.42,fillPower:.18} as const;
+export const VENUE_NIGHT_FLOOR={ambient:.05,hemi:.28,env:.28,keyPower:.42,fillPower:.18} as const;
 export const VENUE_LIGHT_ONSET_PHASE=.8;
 /** Keep most daylight fully off, then ease into the existing dusk/night levels. */
 export function venueFixtureNightFactor(value:number){

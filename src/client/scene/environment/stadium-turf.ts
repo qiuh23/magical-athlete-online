@@ -1,4 +1,4 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace, Vector2 } from 'three';
+import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace, Vector2 } from 'three';
 
 /** One authored surface, not a carpet of blade meshes. v3 softens fine grain;
  * archived v2 render evidence describes the previous pixels, not this revision. */
@@ -62,7 +62,16 @@ export function createStadiumTurfTextures() {
 /** Same single PBR draw in both qualities. Economy retains the authored colour
  * and mipmaps, but avoids the additional normal-map sample/derivatives. */
 export function createStadiumTurfMaterial(textures:ReturnType<typeof createStadiumTurfTextures>,lowQuality=false) {
-  const material = new MeshStandardMaterial({color:'#ffffff',map:textures.color,roughness:STADIUM_TURF_ROUGHNESS,metalness:0,normalMap:lowQuality?null:textures.normal,normalScale:new Vector2(STADIUM_TURF_NORMAL_SCALE,STADIUM_TURF_NORMAL_SCALE)});
-  material.name=STADIUM_TURF_REVISION;
+  const surface = {
+    color: '#ffffff', roughness: STADIUM_TURF_ROUGHNESS, metalness: 0,
+    normalScale: new Vector2(STADIUM_TURF_NORMAL_SCALE, STADIUM_TURF_NORMAL_SCALE),
+  };
+  const material = lowQuality
+    ? new MeshStandardMaterial({ ...surface, map:textures.color })
+    : new MeshPhysicalMaterial({
+        ...surface, map: textures.color, normalMap: textures.normal,
+        sheen: .55, sheenRoughness: .78, sheenColor: new Color('#b8dc7c'),
+      });
+  material.name = STADIUM_TURF_REVISION;
   return material;
 }

@@ -2,7 +2,7 @@ import { cheering, crowdTime, spectatorWave, type CrowdMotion } from '../carniva
 import { Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { Group as GroupObject, InstancedMesh, Matrix4, Mesh, Object3D, type Group } from 'three';
+import { Group as GroupObject, InstancedMesh, Matrix4, Mesh, Object3D, type Group, type MeshStandardMaterial } from 'three';
 import { instantiateStadiumModel, STADIUM_ASSET_NAMES, STADIUM_URLS, type StadiumModels, type StadiumAssetName, STADIUM_PLACEMENTS, stadiumDecorPosition, TALL_DECOR } from './models.js';
 
 function LoadedAssets({ children, fallback }: { children: (models: StadiumModels) => ReactNode; fallback: ReactNode }) {
@@ -20,10 +20,21 @@ export function StadiumAssets(props: { children: (models: StadiumModels) => Reac
   return <Suspense fallback={props.fallback}><LoadedAssets {...props} /></Suspense>;
 }
 
-export function StadiumModel({ source, position = [0, 0, 0], rotationY = 0, surfaceColor, triggered = false, gateReversed = false }: {
-  source: Group; position?: [number, number, number]; rotationY?: number; surfaceColor?: string; triggered?: boolean; gateReversed?: boolean;
+export function StadiumModel({ source, position = [0, 0, 0], rotationY = 0, surfaceColor, surfaceFinish, triggered = false, gateReversed = false }: {
+  source: Group; position?: [number, number, number]; rotationY?: number; surfaceColor?: string; surfaceFinish?: Pick<MeshStandardMaterial, 'normalMap' | 'normalScale'>; triggered?: boolean; gateReversed?: boolean;
 }) {
-  const model = useMemo(() => instantiateStadiumModel(source, surfaceColor, gateReversed), [source, surfaceColor, gateReversed]);
+  const model = useMemo(() => {
+    const built = instantiateStadiumModel(source, surfaceColor, gateReversed);
+    if (surfaceFinish) {
+      for (const material of built.owned) {
+        if (material.name.startsWith('tile_surface_')) {
+          material.normalMap = surfaceFinish.normalMap;
+          material.normalScale.copy(surfaceFinish.normalScale);
+        }
+      }
+    }
+    return built;
+  }, [source, surfaceColor, gateReversed, surfaceFinish]);
   useEffect(() => () => model.dispose(), [model]);
   // Consume already-requested frames only. No new animation or invalidate loop.
   useFrame(({ clock }) => { for (const material of model.owned) if (material.name.startsWith('tile_surface_')) material.emissiveIntensity = triggered ? .16 + Math.sin(clock.elapsedTime * 8) * .09 : 0; });

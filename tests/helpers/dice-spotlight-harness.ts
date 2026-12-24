@@ -57,7 +57,15 @@ export function spotlight(options:{count?:number;paired?:boolean;reduced?:boolea
     },
   };
   let scissorTest = false;
-  const pageListeners=new Map<string,Function>(),windowListeners=new Map<string,Function>();const document={hidden:false,addEventListener:(name:string,fn:Function)=>pageListeners.set(name,fn),removeEventListener:(name:string)=>pageListeners.delete(name)};const window={addEventListener:(name:string,fn:Function)=>windowListeners.set(name,fn),removeEventListener:(name:string)=>windowListeners.delete(name)};
+  const poolStops: [number, string][] = [];
+  function createElement(tag: string) {
+    assert.equal(tag, 'canvas');
+    return { getContext: () => ({
+      createRadialGradient: () => ({ addColorStop: (at: number, color: string) => poolStops.push([at, color]) }),
+      fillRect() {},
+    }) };
+  }
+  const pageListeners=new Map<string,Function>(),windowListeners=new Map<string,Function>();const document={createElement,hidden:false,addEventListener:(name:string,fn:Function)=>pageListeners.set(name,fn),removeEventListener:(name:string)=>pageListeners.delete(name)};const window={addEventListener:(name:string,fn:Function)=>windowListeners.set(name,fn),removeEventListener:(name:string)=>windowListeners.delete(name)};
   const scene=new THREE.Scene();let previousDraws=0;scene.onAfterRender=()=>{previousDraws++;};const original=scene.onAfterRender;
   const instance=()=>instances.get(current)!;
   const same=(a:any[]|undefined,b:any[])=>!!a&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
@@ -106,11 +114,11 @@ export function spotlight(options:{count?:number;paired?:boolean;reduced?:boolea
       cancelAnimationFrame: (key: number) => rafs.delete(key),
     });
   }
-  evaluate(readFileSync('src/client/scene/DiceSpotlight.tsx', 'utf8') + '\nexport {Die as TestDie,DiceFrameGate as TestGate};', exports);
+  evaluate(readFileSync('src/client/scene/DiceSpotlight.tsx', 'utf8') + '\nexport {Die as TestDie,DiceFrameGate as TestGate,SpotlightPool as TestPool};', exports);
   if (bridge) evaluate(readFileSync('src/client/scene/BoardDiceLayer.tsx', 'utf8'), layer);
   const clock=new PresentationClock(()=>now),count=options.count??1;
   const props:any={sharedStage:bridge,active:true,beatKey:'roll:1',face:5,faces:count>1?Array.from({length:count},(_,i)=>i+1):undefined,contenders:options.paired?[{racerId:'a',characterId:'coach',name:'A',face:2},{racerId:'b',characterId:'banana',name:'B',face:6}]:undefined,startedAt:0,durationMs:options.paired?3000:count>1?3600:2500,resultReadMs:options.paired?1500:count>1?1800:1000,reducedMotion:!!options.reduced,lowQuality:false,source:'A',onDetail:()=>{},onSettled:(key:string)=>announced.push(key),clock};
-  let tree:any,dieTrees:any[]=[];
+  let tree:any,dieTrees:any[]=[],poolTree:any;
   function mount(name:string,fn:(props:any)=>any,p:any){current=name;cursor=0;if(!instances.has(name))instances.set(name,{slots:[],deps:[],cleanup:new Map()});return fn(p);}
   function walk(node:any,predicate:(node:any)=>boolean,out:any[]=[]){if(!node)return out;if(Array.isArray(node)){node.forEach(n=>walk(n,predicate,out));return out;}if(typeof node!=='object')return out;if(predicate(node))out.push(node);walk(node.props?.children,predicate,out);return out;}
   function remove(name: string) {
@@ -130,6 +138,9 @@ export function spotlight(options:{count?:number;paired?:boolean;reduced?:boolea
       const foreground = boundary?.props.children;
       const diceTree = bridge ? foreground && mount('foreground', foreground.type, foreground.props) : tree;
       if (!foreground) remove('foreground');
+      const pool = walk(diceTree, n => n.type === exports.TestPool)[0];
+      poolTree = pool && mount('pool', pool.type, pool.props);
+      if (!pool) remove('pool');
       const oldDiceCount = dieTrees.length;
       dieTrees = walk(diceTree, n => n.type === exports.TestDie).map((node, index) => {
         const result = mount(`die:${index}`, exports.TestDie, node.props);
@@ -145,6 +156,8 @@ export function spotlight(options:{count?:number;paired?:boolean;reduced?:boolea
   render();
   const tick=(ms:number)=>{now+=ms;for(const [key,timer] of [...timers])if(timer.at<=now){timers.delete(key);timer.fn();}if(dirty)render();};
   return {props,announced,clock,render,bridge,paints,slotRect,tree:()=>tree,dieTrees:()=>dieTrees,canvas:()=>walk(tree,n=>n.type===Canvas)[0],boundary:()=>walk(tree,n=>n.type===SceneBoundary)[0],tick,
+    pool: () => poolTree, poolStops,
+    trayNodes: (type: string) => walk(bridge ? bridge.read()?.children : tree, n => n.type === type),
     hasSlot:()=>walk(tree,node=>node.props?.['data-dice-stage']==='shared').length===1,
     retryRenderer:()=>{
       const fallback = walk(tree, node => node.props?.className === 'dice-renderer-fallback')[0];

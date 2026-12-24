@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BoxGeometry, type BufferGeometry, Color, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Raycaster, TorusGeometry, Vector3 } from 'three';
+import { BoxGeometry, type BufferGeometry, Color, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Raycaster, Texture, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { TRACKS, type TrackId } from '../src/shared/tracks.js';
@@ -16,6 +16,13 @@ import { planCarnivalVenue, venueClearance, whirlyPortalAnchors, type VenueOptio
 import { buildCarnivalBatches } from '../src/client/scene/carnival/CarnivalVenueEnhancements.js';
 import { buildWhirlyAccents } from '../src/client/scene/carnival/WhirlyEnhancements.js';
 import { crowdTime, spectatorWave } from '../src/client/scene/carnival/spectators.js';
+
+function kitLoader() {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  // Override the built-in WebP plugin before it tries to decode via browser APIs.
+  loader.register(() => ({ name: 'EXT_texture_webp', loadTexture: async () => new Texture() }));
+  return loader;
+}
 
 const tracks = Object.keys(TRACKS) as TrackId[];
 const tiers = [
@@ -103,7 +110,7 @@ for (const label of [...tracks, 'home'] as const) test(label + ' has determinist
 });
 
 test('ground props fit the turf, authored island or a single seating deck through their full width', async () => {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const loader = kitLoader();
   const load = async (url: string) => {
     const { scene } = await loader.parseAsync(Uint8Array.from(readFileSync('public' + url)).buffer, '');
     scene.updateMatrixWorld(true);
@@ -270,12 +277,15 @@ test('scalar preload keys match both GLBs and batches preserve source geometry, 
   assert.deepEqual(carnivalPreloadUrls(false), paths.slice(0, 1));
   assert.deepEqual(carnivalPreloadUrls(true), paths);
   for (const path of paths) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const loader = kitLoader();
     const { scene: source } = await loader.parseAsync(Uint8Array.from(readFileSync('public' + path)).buffer, '');
     for (const lowQuality of [false, true]) {
       const { props } = scene(true, () => planCarnivalVenue({ track: 'wild', compact: false, lowQuality, mechanismsActive: true }));
       const kit = buildCarnivalBatches(source, props, lowQuality);
       if (path === paths[0]) assert.equal(kit.root.getObjectByName('carnival-footings'), undefined);
+      const borrowed = new Set<Texture>();
+      let disposed = false;
+      const onDispose = () => { disposed = true; };
       const rest = kit.root.children.map(m => (m as InstancedMesh).instanceMatrix.array.slice());
       kit.sample(.15, true, 0, new Set(['wild:1']));
       let changed = false;
@@ -290,6 +300,17 @@ test('scalar preload keys match both GLBs and batches preserve source geometry, 
         assert.ok(original instanceof Mesh);
         assert.equal(m.geometry, original.geometry);
         assert.notEqual(m.material, original.material);
+        assert.ok(m.material instanceof MeshStandardMaterial && original.material instanceof MeshStandardMaterial);
+        if (original.material.roughnessMap) {
+          assert.equal(m.material.roughness, 1);
+          for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'] as const) {
+            const tex = m.material[key];
+            assert.ok(tex && tex === original.material[key] && tex.anisotropy === 8);
+            borrowed.add(tex);
+          }
+        } else {
+          assert.equal(m.material.roughness, original.material.roughness);
+        }
         if (m.name === 'mech_status_beacon_bulb') {
           const hot = new Color(), idle = new Color();
           m.getColorAt(0, hot); m.getColorAt(1, idle);
@@ -309,7 +330,11 @@ test('scalar preload keys match both GLBs and batches preserve source geometry, 
       }
       kit.sample(undefined, false, 3);
       kit.root.children.forEach((m, i) => assert.deepEqual((m as InstancedMesh).instanceMatrix.array, rest[i]));
+      assert.ok(borrowed.size >= 3);
+      for (const tex of borrowed) tex.addEventListener('dispose', onDispose);
       kit.dispose();
+      for (const tex of borrowed) tex.removeEventListener('dispose', onDispose);
+      assert.equal(disposed, false);
     }
   }
 });
@@ -317,7 +342,7 @@ test('scalar preload keys match both GLBs and batches preserve source geometry, 
 test('kit bounds clear the authored fixtures through 17 samples of each display cycle', async () => {
   const { Box3 } = await import('three');
   const { createDisplayMechanism, DISPLAY_URLS } = await import('../src/client/scene/environment/full-coverage.js');
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const loader = kitLoader();
   const load = (url: string) => loader.parseAsync(Uint8Array.from(readFileSync('public' + url)).buffer, '');
   const bounds = new Map<string, InstanceType<typeof Box3>>();
   for (const url of carnivalPreloadUrls(true)) {

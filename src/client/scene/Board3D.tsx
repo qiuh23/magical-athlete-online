@@ -36,6 +36,7 @@ import { CellPickerHeader, CellPickerProjector, ChoicePreviewArc, ChoiceTileTarg
 import { TwistPieces } from './TwistPieces.js';
 import { isQaTelemetryEnabled } from './qa-telemetry.js';
 import { DiceSpotlight } from './DiceSpotlight.js';
+import { CinematicPostProcessing } from './CinematicPostProcessing.js';
 import { BoardDiceLayer } from './BoardDiceLayer.js';
 import { DiceStageBridge } from './dice-stage-bridge.js';
 import { SceneBoundary } from './SceneBoundary.js';
@@ -361,7 +362,7 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
       <div><small>{!introReady ? '正在载入选手模型' : intro.reducedMotion ? '全体选手就位' : `选手亮相 · ${intro.index + 1} / ${intro.total}`}</small><strong>{intro.racer ? characterName(intro.racer.characterId) : '准备开赛！'}</strong></div>
     </div>}
     <SceneBoundary resetKey={resetKey} retry={retryScene} onFailure={() => setSceneFailed(true)}>
-      <Canvas className="board-webgl" key={resetKey} frameloop={frameloop} orthographic shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]} camera={{ position: [3, 16, 16], near: .1, far: 100, zoom: 35 }} gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.setClearColor('#c4e4d7'); gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.ACESFilmicToneMapping; gl.shadowMap.type = THREE.PCFShadowMap; gl.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); setLost(true); }); gl.domElement.addEventListener('webglcontextrestored', () => setLost(false)); }}>
+      <Canvas className="board-webgl" key={resetKey} frameloop={frameloop} orthographic shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]} camera={{ position: [3, 16, 16], near: .1, far: 100, zoom: 35 }} gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.setClearColor('#c4e4d7'); gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.AgXToneMapping; gl.shadowMap.type = THREE.PCFShadowMap; gl.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); setLost(true); }); gl.domElement.addEventListener('webglcontextrestored', () => setLost(false)); }}>
         {assembly.lightingRig === 'venue-lighting' && <VenueLighting key={`${room.track}:${lightRetry}`} track={room.track} compact={compact} lowQuality={lowQuality} mode={appearanceMode} lightingClock={lightingClock} lightingRunning={lightingRunning} fixturesEnabled={environmentReady} paused={paused} onFailure={lightFailure} boardExtent={boardBounds(room.track,compact)}/>}
         <AdaptiveQuality lowQuality={lowQuality} root={root} />
         <QualitySuggestionMonitor scope={`${room.code}:${room.round}:${room.track}`} enabled={!lowQuality && !reducedMotion && !paused && !sceneFailed && !lost && introReady && (!environmentCandidate || environmentLoad !== 'loading')} onSuggestion={onQualitySuggestion} />
@@ -390,6 +391,7 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
         <PortalLabelProjector track={room.track} compact={compact} labels={portalLabels} root={root}/>
         <ScoreProjector track={room.track} beat={beat} racers={racers} compact={compact} label={scoreLabel} />
         {qaTelemetry && <PerformanceProbe root={root} />}
+        <CinematicPostProcessing cameraMode="orthographic" lowQuality={lowQuality} compact={compact} reducedMotion={reducedMotion} />
         {dice && !sceneFailed && !lost && <BoardDiceLayer bridge={diceStage} key={beat?.key} />}
         <IntroReadiness beat={beat} count={racers.filter(racer=>!racer.eliminated).length} onReady={onIntroReady} root={root} />
       </Canvas>
@@ -451,7 +453,7 @@ function PerformanceProbe({ root }: { root: React.RefObject<HTMLElement | null> 
     const modelReport = setInterval(reportModels, 500);
     scene.onAfterRender = function (...args) {
       previous.apply(this, args);
-      if (root.current) {
+      if (root.current && !scene.overrideMaterial) {
         root.current.dataset.drawCalls = String(gl.info.render.calls); root.current.dataset.triangles = String(gl.info.render.triangles);
         root.current.dataset.renderFrameCount = String(++frameCount.current);
         root.current.dataset.geometries = String(gl.info.memory.geometries);
@@ -563,14 +565,14 @@ function Pawn({ leader, qaTelemetry,actorBounds,physicalContacts,certified,trip,
     } else if (event.delta <= 5) onDetail(racer.characterId, racer.id);
   }}>
     <PawnContact />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .018, 0]}><ringGeometry args={[.31, active ? .43 : .38, 24]} /><meshBasicMaterial color={active ? '#ffda27' : color} side={THREE.DoubleSide} /></mesh>
+    <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .018, 0]}><ringGeometry args={[.31, active ? .43 : .38, 24]} /><meshBasicMaterial color={active ? '#ffda27' : color} side={THREE.DoubleSide} /></mesh>
     {leader && <LeaderCrown paused={paused} reducedMotion={reducedMotion} />}
     <group ref={comic} raycast={() => {}}>
       <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || fallPhase === 'recover')} animation={animation} /></group>
     </group>
-    {active && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .023, 0]}><ringGeometry args={[.46, .49, 32]} /><meshBasicMaterial color="#fff8da" side={THREE.DoubleSide} /></mesh>}
-    {onPick && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .03, 0]} renderOrder={11}><ringGeometry args={[0.45, 0.56, 32]} /><meshBasicMaterial color="#254de4" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}
-    {onPick && choiceSelected && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .032, 0]} renderOrder={11}><ringGeometry args={[0.58, 0.68, 32]} /><meshBasicMaterial color="#ffda27" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}
+    {active && <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .023, 0]}><ringGeometry args={[.46, .49, 32]} /><meshBasicMaterial color="#fff8da" side={THREE.DoubleSide} /></mesh>}
+    {onPick && <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .03, 0]} renderOrder={11}><ringGeometry args={[0.45, 0.56, 32]} /><meshBasicMaterial color="#254de4" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}
+    {onPick && choiceSelected && <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .032, 0]} renderOrder={11}><ringGeometry args={[0.58, 0.68, 32]} /><meshBasicMaterial color="#ffda27" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}
   </group>;
 }
 

@@ -15,8 +15,9 @@ test('toy palette keeps character colours and uses shared, opaque material varia
   assert.ok(satin.color.equals(original.color));
   assert.ok(matte.color.equals(original.color));
   assert.equal(original.roughness, .4, 'cached GLB sources may not be mutated');
-  assert.ok(satin.clearcoat > 0 && satin.clearcoat <= .2);
-  assert.ok(satin.clearcoatRoughness >= .5);
+  assert.equal(satin.clearcoat, .42);
+  assert.equal(satin.clearcoatRoughness, .28);
+  assert.equal(satin.specularIntensity, .52);
   for (const material of [satin, matte]) {
     assert.equal(material.transparent, false);
     assert.equal(material.metalness, 0);
@@ -147,4 +148,42 @@ test('warp opacity clones preserve tiered shader hooks and program cache keys', 
   }
   cache.dispose();
   source.dispose();
+});
+
+test('bind-pose grain, grounding and distinct program variants work with or without material tiers', async () => {
+  const { ShaderLib } = await import('three');
+  const cache = new ToyResourceCache(), keys = new Set<string>();
+  for (const [name, coat, roughness] of [['toy-red', .42, .28], ['toy-sw-paper', .14, .52], ['toy-ink', .36, .26]] as const) {
+    const source = new MeshStandardMaterial({ name });
+    for (const low of [true, false]) for (const tiered of [true, false]) {
+      const material = cache.characterMaterial(source, low, tiered);
+      keys.add(material.customProgramCacheKey());
+      const shader = { ...(low ? ShaderLib.standard : ShaderLib.physical) };
+      Reflect.apply(material.onBeforeCompile, material, [shader]);
+      const { vertexShader: vs, fragmentShader: fs } = shader;
+      assert.match(vs, /vToyLocalPos = position;[\s\S]*#include <skinning_vertex>/);
+      assert.equal(vs.includes('_mat_tier'), tiered);
+      assert.equal(fs.includes('vMatTier'), tiered);
+      assert.match(fs, /smoothstep\(0\.0, 0\.22, vToyLocalPos.y\)[\s\S]*diffuseColor.rgb \*= footAo/);
+      if (low) {
+        assert.doesNotMatch(fs, /toyValueNoise|toyGrain|dFdx|dFdy|toyRim|vToyLocalNormal/);
+      } else {
+        assert.ok(material instanceof MeshPhysicalMaterial);
+        assert.deepEqual([material.clearcoat, material.clearcoatRoughness], [coat, roughness]);
+        assert.match(vs, /vToyLocalNormal = normal;/);
+        assert.match(fs, /toyValueNoise\(vToyLocalPos \* 26\.0\)[\s\S]*toyValueNoise\(vToyLocalPos \* 68\.0\)/);
+        assert.match(fs, /#include <normal_fragment_maps>[\s\S]*dFdx\(toyGrain\), dFdy\(toyGrain\)/);
+        assert.match(fs, /outgoingLight \+=[^;]*toyRim[^;]*toyLuma/);
+        if (tiered) assert.match(fs, /0\.68 : vMatTier >= 0\.35 \? 0\.06 : 0\.42/);
+      }
+    }
+    source.dispose();
+  }
+  assert.equal(keys.size, 12);
+  for (const cap of [true, false]) {
+    const base = cache.baseMaterial('#f45b4c', false, cap);
+    assert.ok(base instanceof MeshPhysicalMaterial);
+    assert.deepEqual([base.clearcoat, base.clearcoatRoughness], cap ? [.16, .48] : [.40, .24]);
+  }
+  cache.dispose();
 });

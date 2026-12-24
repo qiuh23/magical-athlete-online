@@ -2,7 +2,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState,
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createStadiumPmrem } from './stadium-pmrem.js';
 import type { TrackId } from '../../../shared/tracks.js';
 import type { SceneAppearance } from '../../scene-appearance.js';
 import {automaticLightPhase,type RoomLightingClock} from '../../scene-lighting-clock.js';
@@ -12,7 +12,7 @@ import { activeMechanismLayout } from '../mechanisms/layout.js';
 import { FLOODLIGHT_ASSETS, floodlightUrl, buildFloodlightGeometry } from './floodlights.js';
 import { createVenueLightingState, stepVenueLighting, applyVenueSpotState } from './venue-lighting-state.js';
 import type { EnvironmentModels } from './runtime.js';
-import { createFloodlightBeams } from './floodlight-beams.js';
+import { createFloodlightBeams, createStadiumAirMotes } from './floodlight-beams.js';
 import { FLOODLIGHT_COLOR, applyFloodlightColor } from './floodlight-color.js';
 import { venuePoolPhotometry, activeVenuePools, VENUE_POOL_BUDGET } from './floodlight-pools.js';
 import { selectVenueShadowLamps, assignVenueShadowSlots } from './venue-shadow-slots.js';
@@ -25,6 +25,7 @@ export function VenueLighting({track,compact,lowQuality,mode,lightingClock,light
   const state=useRef(createVenueLightingState(mode==='auto'?automaticLightPhase(lightingClock.now()):mode)),factor=useRef({nightFactor:0}),sky=useRef<ReturnType<typeof createSkyEnvironment>|undefined>(undefined);
   const ambient=useRef<THREE.AmbientLight>(null),hemi=useRef<THREE.HemisphereLight>(null),key=useRef<THREE.DirectionalLight>(null),fill=useRef<THREE.DirectionalLight>(null);
   const keyTarget=useMemo(()=>new THREE.Object3D(),[]),ownedEnvironment=useRef<THREE.Texture|null>(null),lastExposure=useRef<number|undefined>(undefined),lastEnvironmentIntensity=useRef<number|undefined>(undefined);
+  const environments = useRef<{ day: THREE.Texture | null; night: THREE.Texture | null }>({ day: null, night: null });
   const extent=Math.max(boardExtent.width,boardExtent.depth)/2+5;
   useEffect(()=>{scene.add(keyTarget);return()=>{scene.remove(keyTarget);};},[scene,keyTarget]);
   useEffect(()=>{
@@ -35,15 +36,37 @@ export function VenueLighting({track,compact,lowQuality,mode,lightingClock,light
   useEffect(()=>{if(mode!=='auto'||!lightingRunning||paused||frameloop!=='demand')return;return scheduleLightingFrames(invalidate,lightingFrameDelay(lowQuality));},[mode,lightingRunning,paused,lowQuality,invalidate,frameloop]);
   useEffect(()=>{
     const previous={exposure:gl.toneMappingExposure,mapping:gl.toneMapping,colorSpace:gl.outputColorSpace,shadowType:gl.shadowMap.type};
-    gl.outputColorSpace=THREE.SRGBColorSpace;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.shadowMap.type=THREE.PCFShadowMap;gl.shadowMap.needsUpdate=true;invalidate();
-    return()=>{if(gl.toneMappingExposure===lastExposure.current)gl.toneMappingExposure=previous.exposure;if(gl.toneMapping===THREE.ACESFilmicToneMapping)gl.toneMapping=previous.mapping;if(gl.outputColorSpace===THREE.SRGBColorSpace)gl.outputColorSpace=previous.colorSpace;if(gl.shadowMap.type===THREE.PCFShadowMap)gl.shadowMap.type=previous.shadowType;};
+    gl.outputColorSpace=THREE.SRGBColorSpace;gl.toneMapping = THREE.AgXToneMapping;gl.shadowMap.type=THREE.PCFShadowMap;gl.shadowMap.needsUpdate=true;invalidate();
+    return()=>{if(gl.toneMappingExposure===lastExposure.current)gl.toneMappingExposure=previous.exposure;if (gl.toneMapping === THREE.AgXToneMapping) gl.toneMapping = previous.mapping;if(gl.outputColorSpace===THREE.SRGBColorSpace)gl.outputColorSpace=previous.colorSpace;if(gl.shadowMap.type===THREE.PCFShadowMap)gl.shadowMap.type=previous.shadowType;};
   },[gl,invalidate]);
-  useEffect(()=>{
-    const previous={map:scene.environment,intensity:scene.environmentIntensity};let target:THREE.WebGLRenderTarget|undefined;
-    if(!lowQuality){let generator:THREE.PMREMGenerator|undefined,studio:RoomEnvironment|undefined;try{generator=new THREE.PMREMGenerator(gl);studio=new RoomEnvironment();target=generator.fromScene(studio,.06);}catch(error){console.warn('[VenueLighting] Environment unavailable; direct lighting retained.',error);}finally{studio?.dispose();generator?.dispose();}}
-    const map=target?.texture??null;ownedEnvironment.current=map;scene.environment=map;scene.environmentIntensity=0;lastEnvironmentIntensity.current=0;invalidate();
-    return()=>{if(scene.environment===map){scene.environment=previous.map;if(scene.environmentIntensity===lastEnvironmentIntensity.current)scene.environmentIntensity=previous.intensity;}if(ownedEnvironment.current===map)ownedEnvironment.current=null;target?.dispose();};
-  },[gl,scene,lowQuality,invalidate]);
+  useEffect(() => {
+    const previous = { map: scene.environment, intensity: scene.environmentIntensity };
+    let dayTarget: THREE.WebGLRenderTarget | undefined, nightTarget: THREE.WebGLRenderTarget | undefined;
+    if (!lowQuality) {
+      try {
+        dayTarget = createStadiumPmrem(gl, 'day');
+        nightTarget = createStadiumPmrem(gl, 'night');
+      } catch (error) {
+        console.warn('[VenueLighting] Environment unavailable; direct lighting retained.', error);
+      }
+    }
+    const day = dayTarget?.texture ?? null, night = nightTarget?.texture ?? day;
+    environments.current = { day, night };
+    scene.environment = ownedEnvironment.current = factor.current.nightFactor >= .45 ? night : day;
+    scene.environmentIntensity = lastEnvironmentIntensity.current = 0;
+    invalidate();
+    return () => {
+      if (scene.environment === ownedEnvironment.current) {
+        scene.environment = previous.map;
+        if (scene.environmentIntensity === lastEnvironmentIntensity.current) scene.environmentIntensity = previous.intensity;
+      }
+      delete scene.userData.__venueNightFactor;
+      ownedEnvironment.current = null;
+      environments.current = { day: null, night: null };
+      dayTarget?.dispose();
+      nightTarget?.dispose();
+    };
+  }, [gl, scene, lowQuality, invalidate]);
   useEffect(()=>{if(!key.current)return;const c=key.current.shadow.camera;c.left=-extent;c.right=extent;c.top=extent;c.bottom=-extent;c.far=Math.max(65,extent*4);c.updateProjectionMatrix();gl.shadowMap.needsUpdate=true;invalidate();},[extent,gl,invalidate]);
   useFrame((_,delta)=>{
     const preset=stepVenueLighting(state.current,mode==='auto'?automaticLightPhase(lightingClock.now()):mode,ready&&fixturesEnabled,delta,paused);factor.current.nightFactor=preset.nightFactor;
@@ -54,7 +77,13 @@ export function VenueLighting({track,compact,lowQuality,mode,lightingClock,light
     if(hemi.current){hemi.current.color.copy(preset.skyColor);hemi.current.groundColor.copy(preset.ground);hemi.current.intensity=preset.hemi;}
     if(fill.current){fill.current.color.copy(preset.fill);fill.current.intensity=preset.fillPower;}
     gl.toneMappingExposure=preset.exposure;lastExposure.current=preset.exposure;
-    if(scene.environment===ownedEnvironment.current){scene.environmentIntensity=scene.environment&&!lowQuality?preset.env:0;lastEnvironmentIntensity.current=scene.environmentIntensity;}
+    scene.userData.__venueNightFactor = preset.nightFactor;
+    if (scene.environment === ownedEnvironment.current) {
+      const { day, night } = environments.current;
+      const map = preset.nightFactor >= 0.45 ? night : day;
+      if (map !== ownedEnvironment.current) scene.environment = ownedEnvironment.current = map;
+      scene.environmentIntensity = lastEnvironmentIntensity.current = map && !lowQuality ? preset.env : 0;
+    }
     // Auto demand frames are bounded by the scoped scheduler; manual catch-up is finite.
     if(preset.active&&!paused&&(mode!=='auto'||!lightingRunning)&&!document.hidden)invalidate();
   },-2);
@@ -71,14 +100,20 @@ function VenueFixtures({track,compact,lowQuality,factor,onReady}:{track:TrackId;
   const selection=useRef<string[]>([]),selectionClock=useRef(1),sample=new THREE.Vector3(),projected=new THREE.Vector3();
   const models=useMemo(()=>Object.fromEntries(FLOODLIGHT_ASSETS.map((name,i)=>[name,loaded[i]!.scene])) as EnvironmentModels,[loaded]);
   const {scale,lift}=activeMechanismLayout(track),options=useMemo(()=>({scale,lift,lowQuality}),[scale,lift,lowQuality]);
-  const [kit,setKit]=useState<{geometry:ReturnType<typeof buildFloodlightGeometry>;spots:{light:THREE.SpotLight;intensity:number}[];beams:ReturnType<typeof createFloodlightBeams>}>();
+  const [kit,setKit]=useState<{geometry:ReturnType<typeof buildFloodlightGeometry>;spots:{light:THREE.SpotLight;intensity:number}[];beams:ReturnType<typeof createFloodlightBeams>;motes?:ReturnType<typeof createStadiumAirMotes>}>();
   useEffect(()=>{
     const geometry=buildFloodlightGeometry(track,models,options),spots=activeVenuePools(geometry.layout,lowQuality).map((lamp,i)=>{
       const photo=venuePoolPhotometry(lamp.receiver,lamp.target,lowQuality),light=new THREE.SpotLight(FLOODLIGHT_COLOR,0,photo.distance,photo.angle,photo.penumbra,photo.decay);light.visible=false;light.name=`local-spot:${lamp.id}`;light.position.copy(lamp.receiver);light.target.position.copy(lamp.target);light.castShadow=i<VENUE_POOL_BUDGET[lowQuality?'economy':'full'].shadows;light.shadow.mapSize.set(compact?512:1024,compact?512:1024);light.shadow.camera.near=.15;light.shadow.camera.far=photo.distance;light.shadow.normalBias=.009;light.shadow.bias=-.00008;light.shadow.radius=1.5;geometry.root.add(light,light.target);return{light,intensity:photo.intensity};
-    });selection.current=[];selectionClock.current=1;applyFloodlightColor(geometry.lenses);const beams=createFloodlightBeams(geometry.layout);geometry.root.add(beams.mesh);setKit({geometry,spots,beams});onReady(true);invalidate();
-    return()=>{onReady(false);spots.forEach(({light})=>light.dispose());beams.dispose();geometry.dispose();};
+    });selection.current=[];selectionClock.current=1;applyFloodlightColor(geometry.lenses);const beams=createFloodlightBeams(geometry.layout);geometry.root.add(beams.mesh);
+    const motes = lowQuality ? undefined : createStadiumAirMotes(geometry.layout);
+    if (motes) geometry.root.add(motes.points);
+    setKit({geometry,spots,beams,motes});onReady(true);invalidate();
+    return()=>{onReady(false);spots.forEach(({light})=>light.dispose());beams.dispose();motes?.dispose();geometry.dispose();};
   },[track,models,options,lowQuality,compact,onReady,invalidate]);
-  useFrame((_,delta)=>{if(!kit)return;
+  useFrame(({clock},delta)=>{if(!kit)return;
+    const { nightFactor } = factor.current;
+    if (nightFactor > 0) kit.beams.setTime(clock.elapsedTime);
+    kit.motes?.update(nightFactor, clock.elapsedTime);
     selectionClock.current+=delta;
     if(!lowQuality&&factor.current.nightFactor>0&&selectionClock.current>=.4){
       selectionClock.current=0;const points:THREE.Vector3[]=[];kit.geometry.root.updateWorldMatrix(true,false);camera.updateWorldMatrix(true,false);

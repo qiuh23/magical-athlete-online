@@ -23,7 +23,8 @@ test('all seven maps preserve budgets and finite variable direct light, not an a
 });
 test('night retains readable nonzero background with daylight and fixture-load failure unchanged',()=>{
  const state=createVenueLightingState('night');let p=stepVenueLighting(state,'night',true,1);for(let i=0;i<30;i++)p=stepVenueLighting(state,'night',true,1);
- assert.ok(p.ambient>=.06&&p.hemi>=.35&&p.keyPower>=.41&&p.fillPower>=.17);assert.ok(p.keyPower<.5);assert.ok(p.env<=.11);assert.equal(p.exposure,1.15);
+ assert.equal(p.ambient,.05);assert.equal(p.hemi,.28);assert.equal(p.env,.28);assert.equal(p.exposure,1.06);
+ assert.ok(Math.abs(p.keyPower-.42)<1e-9);assert.equal(p.fillPower,.18);
  const d=createVenueLightingState('day');assert.equal(stepVenueLighting(d,'day',true,1).keyPower,4.1);
  const f=createVenueLightingState('night');assert.equal(stepVenueLighting(f,'night',false,1).keyPower,2);
 });

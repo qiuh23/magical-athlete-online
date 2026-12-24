@@ -63,7 +63,7 @@ function Marker({ tripContact, clock, track, marker, racers, compact, startedAt,
       particles.current.instanceMatrix.needsUpdate = true;
     }
   });
-  return <group ref={root} position={[point[0] + offset.x, point[1] + .015, point[2] + offset.z]}>
+  return <group userData={{ gtaoExclude: true }} ref={root} position={[point[0] + offset.x, point[1] + .015, point[2] + offset.z]}>
     <group ref={pulse}><mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[.33 * offset.scale + .07, .33 * offset.scale + .13, lowQuality ? 16 : 32]} /><meshBasicMaterial ref={material => { materials.current[0] = material; }} color={color} transparent depthWrite={false} side={DoubleSide} toneMapped={false} /></mesh></group>
     <Billboard position={[0, .4 + 1.2 * offset.scale, 0]}><group ref={badge}>
       <mesh><circleGeometry args={[.34, lowQuality ? 16 : 24]} /><meshBasicMaterial ref={material => { materials.current[1] = material; }} color="#fff9e7" transparent depthWrite={false} toneMapped={false} /></mesh>
@@ -83,7 +83,7 @@ function PathArrow({ clock, track, reversed, mark, compact, startedAt, durationM
     material.current.opacity = reducedMotion ? .8 : .75 * Math.min(1, (1 - t) * 5);
     root.current.visible = reducedMotion || t < 1;
   });
-  return <group ref={root} position={[point[0], point[1] + .016, point[2]]} rotation={[0, Math.atan2(point[0] - previous[0], point[2] - previous[2]), 0]}><mesh rotation={[Math.PI / 2, 0, 0]}><shapeGeometry args={[shape]} /><meshBasicMaterial ref={material} color={trackMovementDistance(track, [mark.previous, mark.position], reversed) < 0 ? '#f56650' : '#43bca0'} transparent depthWrite={false} side={DoubleSide} toneMapped={false} /></mesh></group>;
+  return <group userData={{ gtaoExclude: true }} ref={root} position={[point[0], point[1] + .016, point[2]]} rotation={[0, Math.atan2(point[0] - previous[0], point[2] - previous[2]), 0]}><mesh rotation={[Math.PI / 2, 0, 0]}><shapeGeometry args={[shape]} /><meshBasicMaterial ref={material} color={trackMovementDistance(track, [mark.previous, mark.position], reversed) < 0 ? '#f56650' : '#43bca0'} transparent depthWrite={false} side={DoubleSide} toneMapped={false} /></mesh></group>;
 }
 
 type EffectTime = { clock: PresentationClock; startedAt: number; durationMs: number };
@@ -133,8 +133,8 @@ function FinishConfettiBurst({ track, reversed, compact, lowQuality, venueProps,
     });
     batch.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={mesh} raycast={ignorePointer} args={[undefined, undefined, count]} frustumCulled={false}>
-    <boxGeometry args={[.17, .018, .078]} /><meshBasicMaterial toneMapped={false} />
+  return <instancedMesh userData={{ gtaoExclude: true }} ref={mesh} raycast={ignorePointer} args={[undefined, undefined, count]} receiveShadow={!lowQuality} frustumCulled={false}>
+    <boxGeometry args={[.17, .018, .078]} /><meshStandardMaterial roughness={0.34} metalness={0.14} side={DoubleSide} />
   </instancedMesh>;
 }
 
@@ -166,7 +166,7 @@ function LandingDustPuffs({ anchors, ...time }: EffectTime & Anchors) {
     });
     batch.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={mesh} raycast={ignorePointer} args={[undefined, undefined, anchors.length * 6]} frustumCulled={false}>
+  return <instancedMesh userData={{ gtaoExclude: true }} ref={mesh} raycast={ignorePointer} args={[undefined, undefined, anchors.length * 6]} frustumCulled={false}>
     <sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#fff2d5" roughness={.94} />
   </instancedMesh>;
 }
@@ -219,7 +219,7 @@ function DizzyStarRing({ anchors, tripContact, lowQuality, ...time }: EffectTime
       batch.instanceColor!.needsUpdate = true;
     }
   });
-  return <instancedMesh ref={mesh} raycast={ignorePointer} args={[undefined, undefined, anchors.length * (3 + rays)]} frustumCulled={false}>
+  return <instancedMesh userData={{ gtaoExclude: true }} ref={mesh} raycast={ignorePointer} args={[undefined, undefined, anchors.length * (3 + rays)]} frustumCulled={false}>
     <extrudeGeometry args={[star, bevel]} />
     <meshStandardMaterial roughness={.35} emissive="#6a3800" emissiveIntensity={.32} />
   </instancedMesh>;

@@ -8,7 +8,7 @@ const DICE_STAGE_BACKDROP = new Color('#fffdf4');
 
 export function BoardDiceLayer({ bridge }: { bridge: DiceStageBridge }) {
   const frame = useSyncExternalStore(bridge.subscribe, bridge.read, bridge.read);
-  // Only a visible foreground takes over Fiber's automatic board render.
+  // Only subscribe to the foreground pass while the dice slot is active.
   return frame ? <SceneBoundary resetKey={0} retry={frame.onFailure} fallback={null} onFailure={frame.onFailure}>
     <DiceForeground bridge={bridge} frame={frame} />
   </SceneBoundary> : null;
@@ -48,7 +48,7 @@ function DiceForeground({ bridge, frame }: { bridge: DiceStageBridge; frame: Dic
   }, -1);
 
   useFrame(({ gl }) => {
-    gl.render(scene, camera);
+    if (!scene.userData.__mainRenderAuthority) gl.render(scene, camera);
     const rect = region.current;
     if (!rect) return;
     const aspect = rect.viewport[2] / rect.viewport[3];
@@ -66,6 +66,7 @@ function DiceForeground({ bridge, frame }: { bridge: DiceStageBridge; frame: Dic
     const previousAlpha = hasClearColor ? (gl.getClearColor(previousClear), gl.getClearAlpha()) : 1;
     const scissorTest = gl.getScissorTest(), autoClear = gl.autoClear, exposure = gl.toneMappingExposure;
     try {
+      if (hasRenderTarget) gl.setRenderTarget(null);
       gl.autoClear = false;
       gl.toneMappingExposure = 1;
       gl.setViewport(...rect.viewport);
@@ -82,15 +83,16 @@ function DiceForeground({ bridge, frame }: { bridge: DiceStageBridge; frame: Dic
       frame.onFailure();
       return;
     } finally {
-      if (hasRenderTarget) gl.setRenderTarget(previousTarget, previousCubeFace, previousMipLevel);
       if (hasClearColor) gl.setClearColor(previousClear, previousAlpha);
       gl.setViewport(viewport);
       gl.setScissor(scissor);
       gl.setScissorTest(scissorTest);
       gl.autoClear = autoClear;
       gl.toneMappingExposure = exposure;
+      // Rebind last so an offscreen target keeps its own viewport and scissor.
+      if (hasRenderTarget) gl.setRenderTarget(previousTarget, previousCubeFace, previousMipLevel);
     }
     if (!frame.paused && !gl.getContext().isContextLost() && frame.playback.afterRender()) frame.onRendered();
-  }, 1);
+  }, 2);
   return createPortal(frame.children, foreground);
 }

@@ -36,7 +36,7 @@ function DeckStructure({track,lowQuality}:{track:TrackId;lowQuality:boolean}) {
   return <group name="raised-route">{[kit.pads,kit.roads,kit.supports,kit.trimmedSupports].map((object,i)=><primitive key={i} object={object} dispose={null}/>)}</group>;
 }
 function DeckFinish({track,lowQuality,compact}:{track:TrackId;lowQuality:boolean;compact:boolean}) {
- const kit=useMemo(()=>buildTileFinish(track),[track]);
+ const kit=useMemo(()=>buildTileFinish(track,lowQuality),[track,lowQuality]);
  const labels=useMemo(()=>{const texture=createTileLabelAtlas(kit.labels,{lowQuality,compact});return {...buildTileLabels(kit.labels,texture),texture};},[kit,lowQuality,compact]);
  useEffect(()=>()=>kit.dispose(),[kit]);
  useEffect(()=>()=>{labels.dispose();labels.texture.dispose();},[labels]);

@@ -8,7 +8,7 @@ import { TRACKS } from '../../shared/tracks.js';
 import type { PresentationBeat } from '../presentation.js';
 import { BOARD_CENTER_SPAN, boardPoint, TILE } from './math.js';
 import { buildTileOverlay, drawSpecialTile, specialTileTexture, tileLabelTexture } from './tile-art.js';
-import { tileLabelAtlasCellSize } from './environment/tile-finish.js';
+import { createTrackRubberTextures, tileLabelAtlasCellSize } from './environment/tile-finish.js';
 import { cheering, crowdPose, crowdTime, type CrowdMotion } from './carnival/spectators.js';
 import { CarnivalDetails } from './CarnivalDetails.js';
 import { TopologyStadium } from './TopologyStadium.js';
@@ -75,8 +75,9 @@ function useKit(lowQuality: boolean, refinedTurf = false) {
     // Low quality retains the albedo and sculpture, but avoids derivative-based
     // bump sampling across the large road, turf and base surfaces.
     const bumpMap=lowQuality?null:grain;
+    const trackRubber = lowQuality ? undefined : createTrackRubberTextures();
     return {
-    grain,lawn,...(turfTextures?{turfNormal:turfTextures.normal}:{}),baseContact:baseContactTexture(),course:courseGeometry(),
+    trackRubber,grain,lawn,...(turfTextures?{turfNormal:turfTextures.normal}:{}),baseContact:baseContactTexture(),course:courseGeometry(),
     tile: new RoundedBoxGeometry(1.99, .115, 1.99, 2, .035),
     top: new RoundedBoxGeometry(2.025, .045, 2.025, 3, .02),
     start: new RoundedBoxGeometry(1.99 + START_EXTENSION, .115, 2.65, 2, .035),
@@ -95,11 +96,11 @@ function useKit(lowQuality: boolean, refinedTurf = false) {
     turf: turfTextures ? createStadiumTurfMaterial(turfTextures,lowQuality) : new THREE.MeshStandardMaterial({color:'#fffdf0',map:lawn,roughness:.96,bumpMap,bumpScale:.02}),
     turfShade: new THREE.MeshStandardMaterial({ color: '#e3eabf',map:lawn,roughness:.98,bumpMap,bumpScale:.026 }),
     gold: lowQuality
-      ? new THREE.MeshStandardMaterial({ color: '#f6be43', roughness: .22, metalness: .72 })
-      : new THREE.MeshPhysicalMaterial({ color: '#f6be43', roughness: .22, metalness: .72,clearcoat:.22 }),
+      ? new THREE.MeshStandardMaterial({ color: '#f2be42', roughness: .24, metalness: .78 })
+      : new THREE.MeshPhysicalMaterial({ color: '#f2be42', roughness: .24, metalness: .78, clearcoat: .32, clearcoatRoughness: .22 }),
     ink: new THREE.MeshStandardMaterial({ color: C.ink, roughness: .65 }),
   };}, [lowQuality, refinedTurf]);
-  useEffect(() => () => Object.values(kit).forEach(resource => resource.dispose()), [kit]);
+  useEffect(() => () => Object.values(kit).forEach(resource => resource?.dispose()), [kit]);
   return kit;
 }
 type Kit = ReturnType<typeof useKit>;
@@ -173,6 +174,7 @@ export function buildClassicTileLabels(track: RoomView['track'], reversed: boole
   start.position.set(point[0] - START_EXTENSION / 2, point[1] + .012, point[2]);
   start.rotation.x = -Math.PI / 2;
   start.raycast = () => {};
+  start.userData.gtaoExclude = atlas.mesh.userData.gtaoExclude = true;
   return {
     atlas: atlas.mesh,
     start,
@@ -197,7 +199,7 @@ function IndividualTileLabel({ index, track, reversed }: { index: number; track:
   const texture = useMemo(() => special ? specialTileTexture(special.kind, special.move, index, angle, special.points, special.to) : printTexture(index, reversed), [index, reversed, special, angle]);
   useEffect(() => () => texture.dispose(), [texture]);
   const extended = index === 0;
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[extended ? -START_EXTENSION / 2 : 0, .012, 0]}>
+  return <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[extended ? -START_EXTENSION / 2 : 0, .012, 0]}>
     <planeGeometry args={[extended ? startLabelWidth : 1.91, extended ? startLabelDepth : 1.91]} />
     <meshBasicMaterial map={texture} transparent toneMapped={false} depthWrite={false} {...labelDepthOffset} />
   </mesh>;
@@ -208,12 +210,15 @@ export function DioramaTile({ index, track, reversed = false, triggered, kit, lo
   const special = TRACKS[track].specials[index];
   const point = boardPoint(index, false);
   const color = index === 0 ? reversed ? C.coral : C.darkMint : index === 30 ? reversed ? C.darkMint : C.coral : special?.kind === 'star' ? '#f1c552' : special?.kind === 'trip' ? C.coral : special?.kind === 'arrow' ? (special.move ?? 0) < 0 ? '#b69bd1' : '#74c7af' : '#efd29c';
-  const top = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: .76, roughnessMap: lowQuality?null:kit.grain,bumpMap:lowQuality?null:kit.grain,bumpScale:.012, emissive: color }), [color, kit.grain, lowQuality]);
+  const top = useMemo(() => new THREE.MeshStandardMaterial({
+    color, roughness: .76, roughnessMap: lowQuality ? null : kit.grain, emissive: color,
+    normalMap: kit.trackRubber?.normal ?? null, normalScale: new THREE.Vector2(.38, .38),
+  }), [color, kit.grain, kit.trackRubber, lowQuality]);
   useEffect(() => () => top.dispose(), [top]);
   useFrame(({ clock }) => { top.emissiveIntensity = triggered ? .16 + Math.sin(clock.elapsedTime * 8) * .09 : 0; });
   const extended = index === 0, center = extended ? -START_EXTENSION / 2 : 0;
   return <group position={point}>
-    {models ? <StadiumModel source={models[stadiumTileAsset(index, track)]} position={[center, -.195, 0]} triggered={triggered}
+    {models ? <StadiumModel source={models[stadiumTileAsset(index, track)]} position={[center, -.195, 0]} triggered={triggered} surfaceFinish={top}
       surfaceColor={index === 0 || index === 30 || (special?.kind === 'arrow' && (special.move ?? 0) < 0) ? color : undefined} />
       : <mesh geometry={extended ? kit.startTop : kit.top} material={top} position={[center, -.0225, 0]} receiveShadow dispose={null} />}
     {!hideLabel && <IndividualTileLabel {...{ index, track, reversed }} />}
@@ -230,7 +235,7 @@ function Sign({ text, position, width, kit, coral = false, faceOnly = false }: {
   useEffect(() => () => texture.dispose(), [texture]);
   return <group position={position}>
     {!faceOnly && <Box kit={kit} position={[0, 0, 0]} scale={[width, .48, .18]} material={coral ? kit.coral : kit.ink} />}
-    <mesh position={[0, 0, .096]}><planeGeometry args={[width * .9, .4]} /><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} /></mesh>
+    <mesh userData={{ gtaoExclude: true }} position={[0, 0, .096]}><planeGeometry args={[width * .9, .4]} /><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} /></mesh>
   </group>;
 }
 
@@ -359,7 +364,7 @@ export function DioramaStadium({ compact, labelCompact, track, reversed = false,
 function ClassicDiorama({compact,labelCompact,track,reversed,lowQuality,triggered,showTallDecor,environmentReady,motion}:{motion:CrowdMotion;compact:boolean;labelCompact?:boolean;track:RoomView['track'];reversed:boolean;lowQuality:boolean;triggered:Set<number>;showTallDecor:boolean;environmentReady:boolean}) {
   const kit=useKit(lowQuality,track==='mild');
   return <group rotation={[0, compact ? -Math.PI / 2 : 0, 0]}>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[.12,-.923,0]}><planeGeometry args={[WIDTH*1.07,DEPTH*1.21]}/><meshBasicMaterial map={kit.baseContact} transparent depthWrite={false} toneMapped={false}/></mesh>
+    <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI/2,0,0]} position={[.12,-.923,0]}><planeGeometry args={[WIDTH*1.07,DEPTH*1.21]}/><meshBasicMaterial map={kit.baseContact} transparent depthWrite={false} toneMapped={false}/></mesh>
     <mesh geometry={kit.plinth} position={[0, -.62, 0]} material={kit.wood} castShadow receiveShadow dispose={null} />
     <mesh geometry={kit.band} position={[0, -.265, 0]} material={kit.dark} castShadow receiveShadow dispose={null} />
     <mesh geometry={kit.deck} position={[0, -.07, 0]} material={kit.plastic} receiveShadow dispose={null} />

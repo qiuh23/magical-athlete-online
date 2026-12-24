@@ -1,4 +1,9 @@
-import {BufferGeometry,Float32BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,BoxGeometry,Color,Vector3,TorusGeometry,CanvasTexture} from 'three';
+import {
+  BoxGeometry, BufferGeometry, CanvasTexture, Color, DataTexture, Float32BufferAttribute,
+  Group, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, NoColorSpace, Object3D, PlaneGeometry, RepeatWrapping, TorusGeometry,
+  Vector2, Vector3,
+} from 'three';
 import type {TrackId,TrackSpace} from '../../../shared/tracks.js';
 import {TRACKS} from '../../../shared/tracks.js';
 import {nextTrackNodes} from '../../../shared/track-topology.js';
@@ -8,10 +13,82 @@ const themes={normal:['#f6e1b7','#386961'],punch:['#b5dbc5','#175d4b'],back:['#d
 const pairColors=['#329bc2','#aa77b9','#dc8c54','#62a15e','#c97498','#718aca'];
 export function tileTheme(s?:TrackSpace,node=0){const key=!s?'normal':s.kind==='arrow'?(s.move??1)<0?'back':'punch':s.kind==='star'?(s.points??1)<0?'loss':'gain':s.kind;return{key,face:themes[key][0],rim:s?.kind==='warp'?pairColors[[3,7,10,18,20,24].indexOf(Math.min(node,s.to??node))]??themes.warp[1]:themes[key][1]};}
 export function tileCaption(s?:TrackSpace){return !s?'':s.kind==='arrow'?`${(s.move??1)>0?'+':''}${s.move??1}`:s.kind==='star'?`${(s.points??1)>0?'+':''}${s.points??1}`:s.kind==='warp'?`↔ ${s.to}`:'!';}
+
+const rubberSize = 256;
+let rubberPixels: { normal: Uint8Array; roughness: Uint8Array } | undefined;
+
+function trackRubberPixels() {
+  if (rubberPixels) return rubberPixels;
+  const size = rubberSize, height = new Float32Array(size * size);
+  const normal = new Uint8Array(size * size * 4), roughness = new Uint8Array(normal.length);
+  let seed = 725;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  // Wrap both the staggered rubber chips and their slopes across the repeat seam.
+  const index = (x: number, y: number) => ((y + size) % size) * size + (x + size) % size;
+  for (let y = 0; y < size; y += 4) for (let x = 0; x < size; x += 4) {
+    const cx = x + (y % 8 ? 2 : 0) + random() * 2 - 1, cy = y + random() * 2 - 1;
+    const rx = 1.6 + random() * 1.3, ry = 1.6 + random() * 1.3, lift = .55 + random() * .45;
+    for (let j = Math.ceil(cy - ry); j <= cy + ry; j++) for (let i = Math.ceil(cx - rx); i <= cx + rx; i++) {
+      const radiusSq = ((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2;
+      const k = index(i, j);
+      height[k] = Math.max(height[k], lift * (1 - radiusSq));
+    }
+  }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const k = index(x, y), i = k * 4;
+    const dx = (height[index(x - 1, y)] - height[index(x + 1, y)]) * .5;
+    const dy = (height[index(x, y - 1)] - height[index(x, y + 1)]) * .5;
+    const scale = 127.5 / Math.sqrt(1 + dx * dx + dy * dy);
+    normal[i] = Math.round(127.5 + dx * scale);
+    normal[i + 1] = Math.round(127.5 + dy * scale);
+    normal[i + 2] = Math.round(127.5 + scale);
+    // Worn chip tops are smoother than the recessed binder.
+    const r = Math.round(244 - 26 * height[k] - 8 * random());
+    roughness[i] = roughness[i + 1] = roughness[i + 2] = r;
+    normal[i + 3] = roughness[i + 3] = 255;
+  }
+  return rubberPixels = { normal, roughness };
+}
+
+/** Only CPU pixels are shared. Each mounted course owns its two texture handles. */
+export function createTrackRubberTextures() {
+  const pixels = trackRubberPixels();
+  const texture = (data: Uint8Array, name: string) => {
+    const t = new DataTexture(data, rubberSize, rubberSize);
+    t.name = name;
+    t.colorSpace = NoColorSpace;
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.repeat.set(3, 3);
+    t.magFilter = LinearFilter;
+    t.minFilter = LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+    return t;
+  };
+  const normal = texture(pixels.normal, 'track-rubber-normal');
+  const roughness = texture(pixels.roughness, 'track-rubber-roughness');
+  return { normal, roughness, dispose() { normal.dispose(); roughness.dispose(); } };
+}
+
 /** Full running surface plus molded perimeter cues. Center remains flat/open
  * for eight seats. No old cropped symbol textures and no extra asset download. */
-export function buildTileFinish(track:TrackId){
- const nodes=trackNodeIds(track),root=new Group(),plane=new PlaneGeometry(1.76,1.76),unit=new BoxGeometry(1,1,1),ring=new TorusGeometry(.77,.026,6,32),faceMaterial=new MeshStandardMaterial({roughness:.94,metalness:0}),rimMaterial=new MeshStandardMaterial({roughness:.5,metalness:.24}),faces=new InstancedMesh(plane,faceMaterial,nodes.length),rims=new InstancedMesh(unit,rimMaterial,nodes.length*4),accents=new InstancedMesh(unit,rimMaterial,nodes.length*12),portals=new InstancedMesh(ring,rimMaterial,nodes.length);
+export function buildTileFinish(track: TrackId, lowQuality = false) {
+ const rubber = lowQuality ? undefined : createTrackRubberTextures();
+ const faceMaterial = new MeshStandardMaterial({
+   roughness: .94, metalness: 0, normalMap: rubber?.normal ?? null,
+   normalScale: new Vector2(.42, .42), roughnessMap: rubber?.roughness ?? null,
+ });
+ const rimMaterial = new MeshStandardMaterial({ roughness: .42, metalness: .28 });
+ const nodes = trackNodeIds(track), root = new Group();
+ const plane = new PlaneGeometry(1.76, 1.76), unit = new BoxGeometry(1, 1, 1), ring = new TorusGeometry(.77, .026, 6, 32);
+ const faces = new InstancedMesh(plane, faceMaterial, nodes.length);
+ const rims = new InstancedMesh(unit, rimMaterial, nodes.length * 4);
+ const accents = new InstancedMesh(unit, rimMaterial, nodes.length * 12);
+ const portals = new InstancedMesh(ring, rimMaterial, nodes.length);
  const dummy=new Object3D(),color=new Color(),labels:{node:number;caption:string;p:number[];special?:TrackSpace;angle:number}[]=[];let accentCount=0,portalCount=0;
  const set=(mesh:InstancedMesh,index:number,p:number[],scale:number[],rotation:number[],hex:string)=>{dummy.position.fromArray(p);dummy.scale.fromArray(scale);dummy.rotation.set(...rotation as[number,number,number]);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,color.set(hex));};
  nodes.forEach((node,i)=>{const p=boardPoint(node,false,track),s=TRACKS[track].specials[node],theme=tileTheme(s,node);set(faces,i,[p[0],p[1]+.007,p[2]],[1,1,1],[-Math.PI/2,0,0],theme.face);
@@ -29,7 +106,13 @@ export function buildTileFinish(track:TrackId){
  });
  accents.count=accentCount;portals.count=portalCount;faces.name='complete-running-surfaces';rims.name='continuous-tile-rims';accents.name='molded-direction-hazard-rails';portals.name='paired-portal-ring-rims';
  for(const mesh of [faces,rims,accents,portals]){mesh.receiveShadow=true;mesh.raycast=()=>{};mesh.computeBoundingSphere();root.add(mesh);}
- return{root,labels,dispose(){[faces,rims,accents,portals].forEach(m=>m.dispose());[plane,unit,ring].forEach(g=>g.dispose());faceMaterial.dispose();rimMaterial.dispose();}};
+ return { root, labels, dispose() {
+   [faces, rims, accents, portals].forEach(mesh => mesh.dispose());
+   [plane, unit, ring].forEach(geometry => geometry.dispose());
+   faceMaterial.dispose();
+   rimMaterial.dispose();
+   rubber?.dispose();
+ }};
 }
 /** One atlas and one draw call for every number + concise result label. Text is
  * engraved into a consistent rim panel, not a replacement for the machine. */

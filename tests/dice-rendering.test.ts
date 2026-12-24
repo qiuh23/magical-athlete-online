@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import * as THREE from 'three';
 import {createDicePips,DiceThrowPlayback} from '../src/client/scene/dice-rendering.js';
 import { spotlight } from './helpers/dice-spotlight-harness.js';
 import {beatCompletionTime,diceResultReadMs,type PresentationBeat} from '../src/client/presentation.js';
 
 const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
-test('merged pips retain every original sphere vertex, normal, index and colour',()=>{
+test('merged enamel pips retain every original sphere vertex, normal and index',()=>{
   const kit=createDicePips(),sphere=new THREE.SphereGeometry(.065,12,8);
   // Independent reference is the pre-optimization JSX, including face orientation.
   const patterns:Record<number,number[][]>={1:[[0,0]],2:[[-.24,.24],[.24,-.24]],3:[[-.24,.24],[0,0],[.24,-.24]],4:[[-.24,.24],[.24,.24],[-.24,-.24],[.24,-.24]],5:[[-.24,.24],[.24,.24],[0,0],[-.24,-.24],[.24,-.24]],6:[[-.24,.26],[.24,.26],[-.24,0],[.24,0],[-.24,-.26],[.24,-.26]]};
@@ -21,8 +20,8 @@ test('merged pips retain every original sphere vertex, normal, index and colour'
     offsets[name]+=sphere.attributes.position!.count;reference.dispose();
   }
   assert.equal(offsets.red,sphere.attributes.position!.count);assert.equal(offsets.dark,20*sphere.attributes.position!.count);
-  assert.equal(kit.redMaterial.color.getHexString(),'ed6149');assert.equal(kit.darkMaterial.color.getHexString(),'253e50');
-  for(const m of [kit.redMaterial,kit.darkMaterial]){assert.equal(m.roughness,.5);assert.equal(m.metalness,0);assert.equal(m.transparent,false);}
+  assert.equal(kit.redMaterial.color.getHexString(),'d93a2b');assert.equal(kit.darkMaterial.color.getHexString(),'1c3444');
+  for(const m of [kit.redMaterial,kit.darkMaterial]){assert.equal(m.roughness,.24);assert.equal(m.metalness,.04);assert.equal(m.transparent,false);}
   kit.dispose();sphere.dispose();
 });
 
@@ -66,11 +65,57 @@ test('renderer failure still reveals authority-confirmed numbers without a succe
   const h=spotlight();h.boundary().props.onFailure();h.render();h.tick(1500);assert.equal(h.tree().props['data-up-face'],5);h.raf();h.raf();assert.deepEqual(h.announced,['roll:1']);h.unmount();
 });
 
-test('render quality, tray, light and result timing remain unchanged; geometry batching is the only draw reduction',()=>{
+test('ivory dice and felt tray retain renderer settings and two batched pip meshes per die',()=>{
   const h=spotlight({count:6}),canvas=h.canvas().props;assert.equal(canvas.shadows,true);assert.deepEqual([...canvas.dpr],[1,1.5]);assert.equal(canvas.gl.antialias,true);assert.equal(canvas.gl.alpha,true);
   assert.deepEqual([...canvas.camera.position],[3.7,6.5,5]);assert.equal(canvas.camera.fov,38);
-  const source=readFileSync('src/client/scene/DiceSpotlight.tsx','utf8');for(const preserved of ['intensity={1.5}','intensity={3}','shadow-mapSize={[512,512]}','shadow-normalBias={.02}','radius={.095} smoothness={3}','color="#fff9e9" roughness={.3} metalness={.05}','color="#315c62" roughness={.9}'])assert.ok(source.includes(preserved),preserved);
-  assert.equal(6*22+5,137);assert.equal(h.dieTrees().reduce((n,die)=>n+die.props.children.length,5),23);h.unmount();
+  const [ambient] = h.trayNodes('ambientLight'), [hemi] = h.trayNodes('hemisphereLight');
+  const [key, rim] = h.trayNodes('directionalLight');
+  assert.equal(ambient.props.intensity, .55);
+  assert.deepEqual([...hemi.props.args], ['#fff6e4', '#2c4a4c', .65]);
+  assert.deepEqual([key.props.color, key.props.intensity, ...key.props.position], ['#fff0d2', 2.8, -3, 8, 4]);
+  assert.deepEqual([rim.props.color, rim.props.intensity, ...rim.props.position], ['#b8d6ff', .9, 4, 4, -4]);
+  assert.equal(key.props.castShadow, true);
+  assert.deepEqual([...key.props['shadow-mapSize']], [512,512]);
+  assert.equal(key.props['shadow-normalBias'], .02);
+  assert.equal(key.props['shadow-radius'], 2.2);
+  const [felt, ...rails] = h.trayNodes('meshPhysicalMaterial').map(node => node.props);
+  assert.deepEqual([felt.color, felt.roughness, felt.sheen, felt.sheenRoughness, felt.sheenColor], ['#275258', .92, .52, .82, '#4e8a8f']);
+  assert.equal(rails.length, 4);
+  for (const rail of rails) assert.deepEqual([rail.color, rail.roughness, rail.clearcoat, rail.clearcoatRoughness], ['#d4a460', .42, .28, .26]);
+  for (const die of h.dieTrees()) {
+    const box = die.props.children[0].props, body = box.children.props;
+    assert.deepEqual([box.radius, box.smoothness, box.children.type], [.115, 4, 'meshPhysicalMaterial']);
+    assert.deepEqual([body.color, body.roughness, body.metalness, body.clearcoat, body.clearcoatRoughness, body.specularIntensity], ['#fff7e2', .18, .02, .82, .12, .65]);
+  }
+  // Five original tray meshes plus the new light pool and three meshes per die.
+  assert.equal(6*22+5,137);
+  assert.equal(h.dieTrees().reduce((n,die)=>n+die.props.children.length,5),23);
+  assert.equal(h.pool().type, 'mesh');
+  h.unmount();
+});
+
+test('one warm pool texture per tray survives rerenders and is disposed on removal', () => {
+  for (const shared of [false, true]) {
+    const h = spotlight({ shared });
+    const pool = h.pool().props, material = pool.children[1].props;
+    assert.equal(pool.position[1], -.055);
+    assert.equal(material.depthWrite, false);
+    assert.equal(material.blending, THREE.AdditiveBlending);
+    assert.ok(material.map instanceof THREE.CanvasTexture);
+    assert.deepEqual(h.poolStops, [[0, 'rgba(255, 244, 212, 0.34)'], [.55, 'rgba(255, 244, 212, 0.14)'], [1, 'rgba(255, 244, 212, 0)']]);
+    let disposals = 0;
+    material.map.addEventListener('dispose', () => disposals++);
+    h.render();
+    assert.equal(h.pool().props.children[1].props.map, material.map);
+    assert.equal(disposals, 0);
+    if (shared) {
+      h.props.active = false;
+      h.render();
+      assert.equal(disposals, 1);
+    }
+    h.unmount();
+    assert.equal(disposals, 1);
+  }
 });
 
 for(const kind of ['lost','never-draws','stalled-after-first'] as const)test(`${kind}: bounded numeric fallback without a terminal GPU frame`,()=>{

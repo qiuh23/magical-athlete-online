@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {BOARD_CENTER_SPAN,TILE} from '../src/client/scene/math.js';
-import {LinearFilter,LinearMipmapLinearFilter,NoColorSpace,RepeatWrapping,SRGBColorSpace} from 'three';
+import {LinearFilter,LinearMipmapLinearFilter,MeshPhysicalMaterial,NoColorSpace,RepeatWrapping,SRGBColorSpace} from 'three';
 import {stadiumTurfPixels,stadiumMowDirection,createStadiumTurfTextures,createStadiumTurfMaterial,STADIUM_TURF_SIZE,STADIUM_TURF_BANDS,STADIUM_TURF_REVISION} from '../src/client/scene/environment/stadium-turf.js';
 
 const [width,height]=STADIUM_TURF_SIZE;
@@ -42,9 +42,11 @@ test('runtime wraps share cached pixels but own GPU resources; mips suppress dis
  // Two RGBA8 maps plus a complete mip chain remain under 2.7 MiB.
  assert.ok(width*height*4*2*4/3<2.7*1024*1024);
 });
-test('one opaque standard material receives real lights; economy omits the normal texture',()=>{
+test('opaque flocked turf receives real lights and economy omits sheen and normals',()=>{
  const textures=createStadiumTurfTextures();const full=createStadiumTurfMaterial(textures),low=createStadiumTurfMaterial(textures,true);
- for(const material of [full,low]){assert.equal(material.type,'MeshStandardMaterial');assert.equal(material.name,STADIUM_TURF_REVISION);assert.equal(material.map,textures.color);assert.equal(material.color.getHexString(),'ffffff');assert.equal(material.emissive.getHex(),0);assert.equal(material.metalness,0);assert.equal(material.roughness,.92);assert.equal(material.transparent,false);assert.equal(material.alphaTest,0);assert.equal(material.bumpMap,null);assert.equal(material.roughnessMap,null);assert.equal(material.toneMapped,true);}
+ assert.equal(full.type,'MeshPhysicalMaterial');assert.ok(full instanceof MeshPhysicalMaterial && full.sheen>0);
+ assert.equal(low.type,'MeshStandardMaterial');
+ for(const material of [full,low]){assert.equal(material.name,STADIUM_TURF_REVISION);assert.equal(material.map,textures.color);assert.equal(material.color.getHexString(),'ffffff');assert.equal(material.emissive.getHex(),0);assert.equal(material.metalness,0);assert.equal(material.roughness,.92);assert.equal(material.transparent,false);assert.equal(material.alphaTest,0);assert.equal(material.bumpMap,null);assert.equal(material.roughnessMap,null);assert.equal(material.toneMapped,true);}
  assert.equal(full.normalMap,textures.normal);assert.equal(low.normalMap,null);assert.deepEqual(full.normalScale.toArray(),[.62,.62]);full.dispose();low.dispose();textures.color.dispose();textures.normal.dispose();
 });
 test('Mild keeps a continuous field even while legacy decorative assets are unavailable',async()=>{

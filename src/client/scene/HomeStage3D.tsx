@@ -1,7 +1,8 @@
 import './asset-loading.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Color, Group, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, PerspectiveCamera, Vector3 } from 'three';
+import * as THREE from 'three';
+import { CinematicPostProcessing } from './CinematicPostProcessing.js';
 import { CarnivalVenueEnhancements } from './carnival/CarnivalVenueEnhancements.js';
 import { LeaderCrown } from './carnival/LeaderCrown.js';
 import { DioramaStadium } from './DioramaStadium.js';
@@ -51,11 +52,11 @@ function subscribeMotion(update: () => void) {
 }
 
 function FinishConfetti({ time, frame }: { time: RefObject<number>; frame: RefObject<Frame> }) {
-  const mesh = useRef<InstancedMesh>(null);
-  const transform = useMemo(() => new Object3D(), []);
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const transform = useMemo(() => new THREE.Object3D(), []);
   useLayoutEffect(() => {
     const target = mesh.current!;
-    for (let i = 0; i < particleCount; i++) target.setColorAt(i, new Color(confettiColors[i % confettiColors.length]));
+    for (let i = 0; i < particleCount; i++) target.setColorAt(i, new THREE.Color(confettiColors[i % confettiColors.length]));
     target.instanceColor!.needsUpdate = true;
   }, []);
   useFrame(() => {
@@ -74,14 +75,14 @@ function FinishConfetti({ time, frame }: { time: RefObject<number>; frame: RefOb
     }
     target.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh raycast={()=>{}} ref={mesh} args={[undefined, undefined, particleCount]} position={finish} visible={false} frustumCulled={false}>
-    <boxGeometry args={[.12, .035, .07]} /><meshBasicMaterial toneMapped={false} />
+  return <instancedMesh userData={{ gtaoExclude: true }} receiveShadow raycast={()=>{}} ref={mesh} args={[undefined, undefined, particleCount]} position={finish} visible={false} frustumCulled={false}>
+    <boxGeometry args={[.12, .035, .07]} /><meshStandardMaterial roughness={0.34} metalness={0.14} side={THREE.DoubleSide} />
   </instancedMesh>;
 }
 
 // One upright crown follows the sampled leader without re-rendering the squad.
 function ShowcaseCrown({ frame, paused, reduceMotion }: Pick<Props, 'paused' | 'reduceMotion'> & { frame: RefObject<Frame> }) {
-  const anchor = useRef<Group>(null);
+  const anchor = useRef<THREE.Group>(null);
   useFrame(() => {
     const runner = frame.current.racers.find(r => r.leading);
     if (!anchor.current) return;
@@ -96,8 +97,8 @@ function ShowcaseCrown({ frame, paused, reduceMotion }: Pick<Props, 'paused' | '
 function Runner({ index, frame, dragged, characterId, paused, reduceMotion, lowQuality, hovered, onDetail, onHover }: Pick<Props, 'paused' | 'reduceMotion' | 'lowQuality' | 'hovered' | 'onDetail' | 'onHover'> & {
   index: number; frame: RefObject<Frame>; dragged: RefObject<boolean>; characterId: string;
 }) {
-  const group = useRef<Group>(null);
-  const halo = useRef<MeshBasicMaterial>(null);
+  const group = useRef<THREE.Group>(null);
+  const halo = useRef<THREE.MeshBasicMaterial>(null);
   const initial = frame.current.racers[index];
   const [animation, setAnimation] = useState<ShowcaseAnimation>(initial.animation);
   const lastAnimation = useRef(animation);
@@ -144,7 +145,7 @@ function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
     }
     invalidate();
   }, [squad, reduceMotion, invalidate, onTicker]);
-  const target = useMemo(() => new Vector3(), []);
+  const target = useMemo(() => new THREE.Vector3(), []);
   const cameraDistance = useRef(0);
   const framing = useMemo(() => showcaseFraming(layout, size.width, size.height), [layout, size.width, size.height]);
   const manual = useRef({ yaw: 0, pitch: 0, zoom: 1, until: 0, swing: 0 });
@@ -178,15 +179,15 @@ function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
       const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
       if (Math.hypot(dx, dy) >= 6) dragged.current = true;
       if (!dragged.current) return;
-      manual.current.yaw = MathUtils.clamp(pointer.yaw - dx * .005, -.72, .72);
-      manual.current.pitch = MathUtils.clamp(pointer.pitch + dy * .003, -.14, .18);
+      manual.current.yaw = THREE.MathUtils.clamp(pointer.yaw - dx * .005, -.72, .72);
+      manual.current.pitch = THREE.MathUtils.clamp(pointer.pitch + dy * .003, -.14, .18);
       manual.current.until = performance.now() + 6000;
       invalidate();
     };
     const end = (e: PointerEvent) => { if (pointer?.id === e.pointerId) pointer = undefined; };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      manual.current.zoom = MathUtils.clamp(manual.current.zoom * Math.exp(MathUtils.clamp(e.deltaY, -180, 180) * .001), .85, 1.25);
+      manual.current.zoom = THREE.MathUtils.clamp(manual.current.zoom * Math.exp(THREE.MathUtils.clamp(e.deltaY, -180, 180) * .001), .85, 1.25);
       manual.current.until = performance.now() + 6000;
       invalidate();
     };
@@ -204,7 +205,7 @@ function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
   }, [gl, paused, invalidate]);
 
   useLayoutEffect(() => {
-    if (!(camera instanceof PerspectiveCamera) || !size.width || !size.height) return;
+    if (!(camera instanceof THREE.PerspectiveCamera) || !size.width || !size.height) return;
     camera.fov = framing.fov;
     // Offset the projection centre to reserve the measured canvas proportions
     // for the dock, without raising the camera or shrinking the toys.
@@ -230,22 +231,22 @@ function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
     const damping = 1 - Math.exp(-dt * 6);
     if (!cameraDistance.current || reduceMotion) target.fromArray(state.focusPoint);
     else {
-      target.x = MathUtils.lerp(target.x, state.focusPoint[0], damping);
-      target.z = MathUtils.lerp(target.z, state.focusPoint[2], damping);
+      target.x = THREE.MathUtils.lerp(target.x, state.focusPoint[0], damping);
+      target.z = THREE.MathUtils.lerp(target.z, state.focusPoint[2], damping);
     }
     const m = manual.current;
     const automatic = now > m.until && !paused && !reduceMotion;
     if (automatic) {
       m.yaw *= 1 - damping * .4;
       m.pitch *= 1 - damping * .4;
-      m.zoom = MathUtils.lerp(m.zoom, 1, damping * .4);
+      m.zoom = THREE.MathUtils.lerp(m.zoom, 1, damping * .4);
     }
-    m.swing = MathUtils.lerp(m.swing, automatic ? .055 * Math.sin(t * Math.PI / 12) : 0, reduceMotion ? 1 : damping);
+    m.swing = THREE.MathUtils.lerp(m.swing, automatic ? .055 * Math.sin(t * Math.PI / 12) : 0, reduceMotion ? 1 : damping);
     const yaw = .34 + m.yaw + m.swing, elevation = .61 + m.pitch;
     const fit = showcaseFitDistance(state.racers, target, yaw, elevation, framing);
     const desired = Math.max(fit * 1.08, framing.restDistance) * m.zoom;
     const distance = !cameraDistance.current || reduceMotion ? Math.max(fit, desired) :
-      Math.max(fit, MathUtils.lerp(cameraDistance.current, desired, damping * .55));
+      Math.max(fit, THREE.MathUtils.lerp(cameraDistance.current, desired, damping * .55));
     cameraDistance.current = distance;
     camera.position.set(target.x + distance * Math.cos(elevation) * Math.sin(yaw), target.y + distance * Math.sin(elevation),
       target.z + distance * Math.cos(elevation) * Math.cos(yaw));
@@ -271,8 +272,14 @@ export default function HomeStage3D(props: Props) {
   const reduceMotion = props.reduceMotion || systemReduceMotion;
   return <Canvas className="home-stage-canvas" shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]}
     gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }}
+    onCreated={({ gl }) => {
+      gl.outputColorSpace = THREE.SRGBColorSpace;
+      gl.toneMapping = THREE.AgXToneMapping;
+      gl.shadowMap.type = THREE.PCFShadowMap;
+    }}
     frameloop={paused || reduceMotion ? 'demand' : 'always'} camera={{ fov: compact ? 42 : 34, near: .2, far: 160 }}>
     {homeAssembly.lightingRig === 'studio-day' && <StudioLightingV7 compact={compact} lowQuality={lowQuality} mode="day" stadiumLights={false} boardExtent={extent} />}
+    <CinematicPostProcessing cameraMode="perspective" lowQuality={lowQuality} compact={compact} reducedMotion={reduceMotion} />
     <Performance {...props} reduceMotion={reduceMotion} layout={layout} />
   </Canvas>;
 }

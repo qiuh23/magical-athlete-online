@@ -7,13 +7,15 @@ export function PawnContact() {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
     const ctx = canvas.getContext('2d')!, gradient = ctx.createRadialGradient(32, 32, 12, 32, 32, 32);
-    gradient.addColorStop(0, 'rgba(26,65,52,.26)'); gradient.addColorStop(1, 'rgba(26,65,52,0)');
+    gradient.addColorStop(0, 'rgba(22, 48, 42, 0.38)');
+    gradient.addColorStop(.5, 'rgba(22, 48, 42, 0.16)');
+    gradient.addColorStop(1, 'rgba(22, 48, 42, 0)');
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, 64, 64);
     const value = new THREE.CanvasTexture(canvas); value.colorSpace = THREE.SRGBColorSpace; return value;
   }, []);
   useEffect(() => () => texture.dispose(), [texture]);
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[.035, .009, -.025]}>
-    <planeGeometry args={[.9, .9]} /><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+  return <mesh name="PawnContact" userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[.035, .009, -.025]}>
+    <planeGeometry args={[1.02, 1.02]} /><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
   </mesh>;
 }
 

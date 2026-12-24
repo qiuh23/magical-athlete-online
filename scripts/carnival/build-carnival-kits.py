@@ -1,10 +1,11 @@
 """Run /opt/homebrew/bin/blender -b -t 6 --factory-startup --python-exit-code 1 -P scripts/carnival/build-carnival-kits.py
 Then run node scripts/carnival/compress-carnival-kits.mjs. Units are metres.
 Blender (right, back, up) becomes glTF (right, up, forward)."""
-from math import sin, cos, pi, tau, sqrt, radians, cosh
+from math import sin, cos, pi, tau, radians, cosh, ceil
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,23 +17,128 @@ PALETTE = dict(red='f44735', yellow='ffda27', blue='254de4', mint='59b898',
                pink='f6a8d0', cream='fffdf4', ink='25464c', go='38d67a',
                leaf='68b048', lime='8cd05a', mat='f5ead4', coral='ee6850',
                wood='d8b282', oak='c79d68', gold='f2be42', steel='9fb0b5')
-FINISH = dict(mat=(.71, 0), coral=(.70, 0), wood=(.56, 0), oak=(.56, 0),
-              gold=(.28, .68), steel=(.34, .62))
+METALS = {'gold': .78, 'steel': .72}
+
+
+def linear(hex_color):
+    rgb = [x / 255 for x in bytes.fromhex(hex_color)]
+    return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055)**2.4 for x in rgb) + (1,)
+
+
+def enamel(name):
+    # Dedicated untextured runtime targets, distinct from lacquer of the same hue.
+    mat = bpy.data.materials.new(name)
+    rgba = linear(PALETTE['yellow' if name == 'beacon_lens' else name])
+    mat.diffuse_color = rgba
+    inputs = mat.node_tree.nodes['Principled BSDF'].inputs
+    inputs['Base Color'].default_value = rgba
+    inputs['Roughness'].default_value = .22
+    inputs['Coat Weight'].default_value = .45
+    inputs['Coat Roughness'].default_value = .16
+    return mat
 
 
 def material(name):
-    if name in bpy.data.materials:
-        return bpy.data.materials[name]
-    m = bpy.data.materials.new(name)
-    key = 'yellow' if name == 'beacon_lens' else name
-    rgb = [x / 255 for x in bytes.fromhex(PALETTE[key])]
-    rgba = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055)**2.4 for x in rgb] + [1]
-    rough, metal = FINISH.get(key, (.36, 0))
-    m.diffuse_color, m.roughness, m.metallic = rgba, rough, metal
-    shader = m.node_tree.nodes.get('Principled BSDF')
-    for socket, value in [('Base Color', rgba), ('Roughness', rough), ('Metallic', metal)]:
-        shader.inputs[socket].default_value = value
-    return m
+    key = 'Workshop ' + name
+    if key in bpy.data.materials:
+        return bpy.data.materials[key]
+    mat = bpy.data.materials.new(key)
+    rgba = linear(PALETTE[name])
+    mat.diffuse_color = rgba
+    tree = mat.node_tree
+    shader = tree.nodes['Principled BSDF']
+    shader.location = (380, 300)
+    tree.nodes['Material Output'].location = (720, 300)
+
+    def node(kind, x, y):
+        n = tree.nodes.new('ShaderNode' + kind)
+        n.location = (x, y)
+        return n
+
+    def feed(socket, value):
+        if isinstance(value, bpy.types.NodeSocket):
+            tree.links.new(value, socket)
+        else:
+            socket.default_value = value
+
+    def remap(value, low, high, x, y, limits=(0, 1)):
+        n = node('MapRange', x, y)
+        n.clamp = True
+        feed(n.inputs['Value'], value)
+        n.inputs['From Min'].default_value, n.inputs['From Max'].default_value = limits
+        n.inputs['To Min'].default_value = low
+        n.inputs['To Max'].default_value = high
+        return n.outputs['Result']
+
+    def mix(factor, a, b, x, y):
+        n = node('Mix', x, y)
+        n.data_type = 'RGBA'
+        feed(n.inputs[0], factor)
+        feed(n.inputs[6], a)
+        feed(n.inputs[7], b)
+        return n.outputs[2]
+
+    wood = name in ('wood', 'oak')
+    metal = name in METALS
+    soft = name in ('mat', 'coral')
+    coords = node('TexCoord', -1760, 0).outputs['Object']
+    stretch = node('VectorMath', -1540, -250)
+    stretch.operation = 'MULTIPLY'
+    feed(stretch.inputs[0], coords)
+    stretch.inputs[1].default_value = ((3.4, 1.2, .22) if wood else
+                                       (.09, 1.6, 5.5) if metal else (1, 1, 1))
+
+    def noise(vector, scale, y):
+        n = node('TexNoise', -1320, y)
+        feed(n.inputs['Vector'], vector)
+        n.inputs['Scale'].default_value = scale
+        n.inputs['Detail'].default_value = 3.2 if (wood or metal) else 2.5
+        n.inputs['Roughness'].default_value = .60 if (wood or metal) else .56
+        return n.outputs['Fac']
+
+    clouds = noise(coords, 7, 400)
+    grain = noise(stretch.outputs['Vector'], 24 if wood else 96 if metal else 95 if soft else 65, -80)
+    if wood:
+        wave = node('TexWave', -1320, -530)
+        wave.wave_type = 'BANDS'
+        wave.bands_direction = 'X'
+        feed(wave.inputs['Vector'], stretch.outputs['Vector'])
+        wave.inputs['Scale'].default_value = 8.5
+        wave.inputs['Distortion'].default_value = 5.5
+        wave.inputs['Detail'].default_value = 3.5
+        grain = mix(.55, grain, wave.outputs['Fac'], -1090, -370)
+
+    # Break up the ridge mask at two scales. Keep the original pigment at mid-grain.
+    tooth = mix(.82 if (wood or metal) else .62, clouds, grain, -880, 30)
+    curvature = node('NewGeometry', -1310, 940).outputs['Pointiness']
+    ridge = remap(curvature, 0, .26 if metal else .15, -1060, 880, (.5, .63))
+    wear = mix(ridge, (0, 0, 0, 1), tooth, -810, 750)
+    ao = node('AmbientOcclusion', -830, 440)
+    ao.samples, ao.inside = 16, False
+    ao.inputs['Distance'].default_value = .14
+    shadow = remap(ao.outputs['AO'], .28, 0, -600, 450)
+    depth = .34 if wood else .14 if metal else .08
+    dark = tuple(c * (1 - depth) for c in rgba[:3]) + (1,)
+    light = tuple(min(1, c * (1 + depth)) for c in rgba[:3]) + (1,)
+    pigment = mix(tooth, dark, light, -580, 130)
+    polished = mix(wear, pigment, linear('ffefbf' if wood or name == 'gold' else 'fffdf4'), -340, 450)
+    feed(shader.inputs['Base Color'], mix(shadow, polished, linear('1f3338'), -80, 450))
+    shader.inputs['Metallic'].default_value = METALS.get(name, 0)
+    lo, hi = (.38, .68) if wood else (.17, .40) if metal else (.62, .78) if soft else (.28, .44)
+    texture = mix(wear, tooth, (0, 0, 0, 1), -570, -190)
+    rough = remap(texture, lo, hi, -320, -100, (.22, .78))
+    if metal:
+        pits = remap(ao.outputs['AO'], 1, 0, -340, 830, (0, .85))
+        rough = mix(pits, rough, (.50, .50, .50, 1), 0, 20)
+    feed(shader.inputs['Roughness'], rough)
+    shader.inputs['Coat Weight'].default_value = .03 if soft else .22
+    shader.inputs['Coat Roughness'].default_value = .28
+    bump = node('Bump', -40, -300)
+    bump.inputs['Strength'].default_value = .42 if wood else .28 if (metal or soft) else .18
+    bump.inputs['Distance'].default_value = .0038 if wood else .0014 if (metal or soft) else .0009
+    feed(bump.inputs['Height'], grain)
+    feed(shader.inputs['Normal'], bump.outputs['Normal'])
+    return mat
 
 
 def start(name):
@@ -57,7 +163,7 @@ def part(name, verts, faces, color, pos=(0, 0, 0), axis=UP, bevel=0, segments=1,
     obj.rotation_quaternion = Vector(UP).rotation_difference(Vector(axis).normalized())
     slots = list(dict.fromkeys(colors or [color]))
     for key in slots:
-        mesh.materials.append(material(key))
+        mesh.materials.append(enamel(key) if name == BULB or name == 'Lens' else material(key))
     for f in mesh.polygons:
         f.use_smooth = bool(smooth is True or (smooth and f.index < smooth))
         if colors:
@@ -180,13 +286,14 @@ def lights():
          (.058,.66),(.072,.69),(.103,.71),(.103,.74)],12)
     for h in (.225,.645):
         disc('Ferrule','gold',h,.078,.038)
-    box('Signal case','ink',(0,0,1.084),(.397,.236,.77),.07,2)
+    box('Signal case','ink',(0,0,1.084),(.397,.236,.77),.07,3)
     box('Back inlay','mint',(0,.117,1.084),(.294,.026,.637),.012,1)
     for z,c in zip((1.318,1.086,.854),('red','yellow','go')):
         turn('Recess','steel',(0,-.112,z),[(.107,0),(.111,.016),(.106,.027),
             (.092,.027),(.088,.018),(.088,0)],16, FRONT,True,
             ['steel','steel','steel','ink','ink','ink'])
-        ball('Lens',c,(0,-.137,z),(.089,.089,.045),14,6,FRONT)
+        lens = ball('Lens',c,(0,-.137,z),(.089,.089,.045),14,6,FRONT)
+        lens.name = lens.data.name = 'prop_start_light_' + c
         # Overhanging curved half-shell with a rolled leading lip.
         v, f = [], []
         for r,d in [(.107,.011),(.121,.011),(.121,.104),(.116,.11),(.107,.106)]:
@@ -201,14 +308,14 @@ def lights():
         part('Sun visor',v,f,'ink',smooth=50)
     for s in (-1,1):
         for z in (.78,1.386):
-            ball('Screw','gold',(s*.149,-.118,z),.015,7,4)
+            ball('Screw','gold',(s*.149,-.118,z),.015,6,3)
     disc('Button','gold',1.46,.061,.025,.006)
     ball('Finial','gold',(0,0,1.506),.048)
 
 
 def cannon():
     start('prop_confetti_cannon')
-    box('Sled','oak',(0,0,.043),(.46,.51,.086),.036,2)
+    box('Sled','oak',(0,0,.043),(.46,.51,.086),.036,3)
     box('Deck','mat',(0,0,.105),(.426,.47,.071),.026,1)
     for s in (-1,1):
         box('Cheek','wood',(s*.162,.028,.263),(.058,.275,.326),.026,2)
@@ -275,7 +382,7 @@ def parasol():
         a = tau*i/8 + pi/8
         tube('Spoke','oak',[(0,0,1.48),(.34*cos(a),.34*sin(a),1.617),
                             (.751*cos(a),.751*sin(a),1.457)],.012,5,UP)
-        ball('Grommet','gold',(.775*cos(a),.775*sin(a),1.402),.022,6,4)
+        ball('Grommet','gold',(.775*cos(a),.775*sin(a),1.402),.022,6,3)
     disc('Cap','gold',1.764,.085,.047)
     ball('Ball top','yellow',(0,0,1.836),.061,12)
 
@@ -301,17 +408,20 @@ def bunting():
         flag.rotation_quaternion = Matrix.Rotation(-x/3.83,4,'Y').to_quaternion() @ flag.rotation_quaternion
         for s in (-1,1):
             xx = x+s*.123
-            ball('Eyelet','gold',(xx,-.016,height(xx)-.036),.015,6,3)
+            ball('Eyelet','gold',(xx,-.016,height(xx)-.036),.015,5,3)
 
 
 def trophy():
     start('prop_trophy_stand')
     for c,h,r,d,b in [('ink',0,.363,.108,.024),('cream',.095,.327,.113,.022),
                       ('gold',.19,.309,.032,.009),('coral',.214,.301,.083,.026)]:
-        turn('Octagonal tier',c,(0,0,h),[(r-b,0),(r,b),(r,d-b),(r-b,d)],8,phase=pi/8,flat=True)
-    box('Nameplate','gold',(0,-.302,.151),(.207,.019,.073),.009)
+        # Two facets around each turned lip, retaining the octagonal flats.
+        q = b * (1 - cos(pi/4))
+        turn('Octagonal tier', c, (0,0,h), [(r-b,0), (r-q,q), (r,b), (r,d-b),
+             (r-q,d-q), (r-b,d)], 8, phase=pi/8, flat=True)
+    box('Nameplate','gold',(0,-.302,.151),(.207,.019,.073),.009,2)
     for x in (-.078,.078):
-        ball('Pin','ink',(x,-.313,.151),.009,7,4)
+        ball('Pin','ink',(x,-.313,.151),.009,6,3)
     turn('Pedestal','gold',(0,0,0),[(.155,.292),(.166,.305),(.166,.335),(.136,.35),
         (.121,.38),(.068,.417),(.049,.477),(.05,.552),(.103,.606)],16)
     disc('Stem enamel','ink',.463,.06,.052,.009)
@@ -348,7 +458,7 @@ def shrub():
             r = [.042,.065,.065][i%3]
             outline.append((r*cos(t),r*sin(t)))
         plate('Blossom',c,p,outline,.032,.008,a)
-        ball('Pollen','cream',p+.019*a,(.027,.027,.017),7,4,a)
+        ball('Pollen','cream',p+.019*a,(.027,.027,.017),6,3,a)
 
 
 def speaker():
@@ -362,7 +472,7 @@ def speaker():
     for z in (1.089,1.125,1.161):
         box('Louvre','ink',(0,-.13,z),(.111,.012,.013),.005)
     for s in (-1,1):
-        ball('Button','red' if s<0 else 'mint',(s*.04,-.131,1.049),.016,8,4)
+        ball('Button','red' if s<0 else 'mint',(s*.04,-.131,1.049),.016,7,3)
     box('Yoke','mint',(0,0,1.441),(.296,.148,.136),.035,2)
     for s in (-1,1):
         axis = Vector((s*.277,-.928,.28)).normalized()
@@ -417,7 +527,7 @@ def tiles():
 def crown():
     start('prop_leader_crown')
     ball('Velvet cap','red',(0,0,.099),(.149,.149,.104),16,7)
-    turn('Coronet','gold',(0,0,0),[(.145,0),(.16,.009),(.16,.029),(.15,.036),(.154,.08),
+    turn('Coronet','gold',(0,0,0),[(.145,0),(.155,.003),(.16,.009),(.16,.029),(.15,.036),(.154,.08),
         (.164,.086),(.164,.105),(.153,.111),(.136,.1),(.136,.012)],25,closed=True)
     # Five flared peaks, with a rolled edge along the undulating rim.
     v,f = [],[]
@@ -462,7 +572,7 @@ def gears():
         for i in range(5 if teeth==10 else 4):
             a = phase+tau*i/(5 if teeth==10 else 4)
             xy = (x+.065*k*cos(a),-.020)
-            ball('Recess','ink',(*xy,z+.065*k*sin(a)),(.009*k,.003,.009*k),7,3)
+            ball('Recess','ink',(*xy,z+.065*k*sin(a)),(.009*k,.003,.009*k),6,3)
 
 
 def warning():
@@ -513,7 +623,7 @@ def spring():
 def beacon():
     start('mech_status_beacon')
     disc('Gasket','ink',0,.108,.034,.008,16)
-    turn('Brass housing','gold',(0,0,0),[(.101,.026),(.111,.038),(.111,.063),
+    turn('Brass housing','gold',(0,0,0),[(.101,.026),(.108,.030),(.111,.038),(.111,.063),(.108,.070),
         (.103,.074),(.096,.074),(.096,.088),(.09,.094)],16)
     turn(BULB,'beacon_lens',(0,0,0),[(.081,.086),(.081,.155),(.078,.177),(.069,.198),
          (.056,.214),(.035,.226),(.014,.231)],18)
@@ -521,46 +631,315 @@ def beacon():
         a = pi/4+i*pi/2
         tube('Guard','gold',[(r*cos(a),r*sin(a),z) for r,z in [
             (.093,.065),(.093,.155),(.09,.183),(.078,.21),(.057,.229),(.027,.242)]],.007,6,(sin(a),-cos(a),0))
-        ball('Rivet','steel',(.109*cos(a),.109*sin(a),.05),.01,7,4)
+        ball('Rivet','steel',(.109*cos(a),.109*sin(a),.05),.01,6,3)
     disc('Cage cap','gold',.232,.039,.021, .005,12)
     ball('Pilot','red',(0,0,.253),(.021,.021,.009),9,4)
+
+
+def select(objects):
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+
+
+def prepare(group):
+    # Preserve the editable modifiers and source shaders in a hidden subcollection.
+    pieces = [obj for obj in group.objects if obj.type == 'MESH']
+    dg = bpy.context.evaluated_depsgraph_get()
+    bottom = min((obj.matrix_world @ v.co).z for obj in pieces
+                 for v in obj.evaluated_get(dg).data.vertices)
+    originals = bpy.data.collections.new(group.name + ' workshop')
+    group.children.link(originals)
+    originals.hide_render = originals.hide_viewport = True
+    copies = []
+    for obj in pieces:
+        obj.location.z -= bottom
+        if obj.name == BULB or obj.name.startswith('prop_start_light_'):
+            continue
+        copy = obj.copy()
+        copy.data = obj.data.copy()
+        group.objects.link(copy)
+        copies.append(copy)
+        originals.objects.link(obj)
+        group.objects.unlink(obj)
+    bpy.context.view_layer.update()
+    select(copies)
+    bpy.ops.object.convert(target='MESH')
+    bpy.ops.object.join()
+    shell = bpy.context.object
+    shell.name = shell.data.name = group.name + '_shell'
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    # Freeze the same diagonals for baking and tangent reconstruction in Three.
+    tri = shell.modifiers.new('Atlas topology', 'TRIANGULATE')
+    if hasattr(tri, 'keep_custom_normals'):
+        tri.keep_custom_normals = True
+    bpy.ops.object.modifier_apply(modifier=tri.name)
+    shell.data.uv_layers.new(name='UVMap')
+    return shell
+
+
+def uv_conflicts(triangles):
+    """Find positive-area overlaps, including folds within one projected island."""
+    def cross(a, b, c):
+        return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+
+    def separated(a, b):
+        # Counterclockwise triangles may share an edge or a vertex.
+        return any(all(cross(a[i-1], a[i], p) <= 0 for p in b) for i in range(3))
+
+    cells, bad = {}, []
+    for index, tri in enumerate(triangles.tolist()):
+        area = cross(*tri)
+        if not area:
+            bad.append(index)
+            continue
+        if area < 0:
+            tri.reverse()
+        xs, ys = zip(*tri)
+        keys = [(x, y) for x in range(min(xs) >> 15, (max(xs) >> 15) + 1)
+                for y in range(min(ys) >> 15, (max(ys) >> 15) + 1)]
+        if any(not separated(tri, other) and not separated(other, tri)
+               for key in keys for other in cells.get(key, ())):
+            bad.append(index)
+        else:
+            for key in keys:
+                cells.setdefault(key, []).append(tri)
+    return bad
+
+
+def unwrap(shells, size):
+    select(shells)
+    settings = bpy.context.scene.tool_settings
+    sync = settings.use_uv_select_sync
+    settings.use_uv_select_sync = True
+    bpy.ops.object.mode_set(mode='EDIT')
+    try:
+        bpy.ops.mesh.select_all(action='SELECT')
+        # Apply the gutter once, in the shared pack below.
+        if 'FINISHED' not in bpy.ops.uv.smart_project(angle_limit=radians(66), island_margin=0):
+            raise RuntimeError('Smart UV projection failed')
+        if 'FINISHED' not in bpy.ops.uv.pack_islands(margin=.012, margin_method='ADD', shape_method='CONVEX'):
+            raise RuntimeError('Kit UV packing failed')
+    finally:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        settings.use_uv_select_sync = sync
+
+    # Use an exactly representable grid so coincident chart edges stay coincident.
+    arrays = []
+    for shell in shells:
+        uv = np.empty(len(shell.data.loops)*2, dtype=np.float32)
+        shell.data.uv_layers.active.uv.foreach_get('vector', uv)
+        arrays.append(uv.reshape(-1, 3, 2))
+    uv = np.concatenate(arrays).astype(np.float64)
+    if not np.isfinite(uv).all():
+        raise ValueError('Non-finite atlas UV')
+    uv -= uv.min(axis=(0, 1))
+    if uv.max() == 0:
+        raise ValueError('Empty UV projection')
+    uv /= uv.max()
+    grid = 1 << 22
+    # Move any folded slivers to individual cells above the main layout.
+    cols, rows = (size-8)//6, 0
+    while True:
+        if rows*6 > size*.25:
+            raise ValueError('Too many folded faces to preserve atlas density')
+        packed = np.rint((4 + uv*(size-8-rows*6))*grid/size).astype(np.int64)
+        bad = uv_conflicts(packed)
+        if len(bad) <= cols*rows:
+            break
+        rows = ceil(len(bad)/cols)
+    for i, face in enumerate(bad):
+        corner = (4 + 6*(i % cols), size - 4 - 6*rows + 6*(i//cols))
+        packed[face] = (np.array([(1, 1), (5, 1), (1, 5)]) + corner)*(grid//size)
+    if packed.min() < 0 or packed.max() > grid or (bad and uv_conflicts(packed)):
+        raise ValueError('Invalid shared atlas')
+    start = 0
+    for shell, array in zip(shells, arrays):
+        coords = (packed[start:start+len(array)] / grid).astype(np.float32)
+        shell.data.uv_layers.active.uv.foreach_set('vector', coords.ravel())
+        shell.data.update()
+        start += len(array)
+    print('UV faces', len(packed), 'repaired', len(bad), flush=True)
+
+
+def bake_pass(materials, image, kind, channel=None):
+    targets, overrides = [], []
+    try:
+        for mat in materials:
+            tree = mat.node_tree
+            nodes = tree.nodes
+            if channel:
+                surface = nodes['Material Output'].inputs['Surface']
+                original = surface.links[0].from_socket
+                source = original.node.inputs[channel]
+                emit = nodes.new('ShaderNodeEmission')
+                overrides.append((tree, surface, original, emit))
+                emit.inputs['Strength'].default_value = 1.0
+                if source.is_linked:
+                    tree.links.new(source.links[0].from_socket, emit.inputs['Color'])
+                else:
+                    value = source.default_value
+                    emit.inputs['Color'].default_value = (value,)*3 + (1,) if channel == 'Metallic' else value
+                tree.links.new(emit.outputs[0], surface)
+            for node in nodes:
+                node.select = False
+            tex = nodes.new('ShaderNodeTexImage')
+            targets.append((nodes, tex))
+            tex.image = image
+            nodes.active = tex
+            tex.select = True
+        bpy.context.view_layer.update()
+        print('Baking', image.name, flush=True)
+        result = bpy.ops.object.bake(
+            type=kind, use_clear=True, margin=8, margin_type='EXTEND', target='IMAGE_TEXTURES',
+            normal_space='TANGENT', normal_r='POS_X', normal_g='POS_Y', normal_b='POS_Z',
+        )
+        if 'FINISHED' not in result:
+            raise RuntimeError('Bake failed: ' + image.name)
+    finally:
+        for tree, surface, original, emit in overrides:
+            tree.nodes.remove(emit)
+            tree.links.new(original, surface)
+        for nodes, tex in targets:
+            nodes.remove(tex)
+
+
+def bake_atlas(kit, shells, size):
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 32
+    scene.world = bpy.data.worlds.new('Local contact shadows')
+    scene.world.light_settings.distance = .14
+    bake = scene.render.bake
+    bake.target = 'IMAGE_TEXTURES'
+    bake.use_selected_to_active = False
+    bake.use_clear = True
+    bake.margin = 8
+    bake.normal_space = 'TANGENT'
+    bake.normal_r, bake.normal_g, bake.normal_b = 'POS_X', 'POS_Y', 'POS_Z'
+
+    def image(label):
+        img = bpy.data.images.new(kit + '-' + label, width=size, height=size, alpha=False)
+        img.colorspace_settings.name = 'sRGB' if label == 'Albedo' else 'Non-Color'
+        return img
+
+    albedo, normal, orm = image('Albedo'), image('Normal'), image('ORM')
+    pixels = np.empty(size * size * 4, dtype=np.float32)
+    channels = np.ones((size * size, 4), dtype=np.float32)
+    proxy = None
+    try:
+        # Move the placement parents, so even the unselected lenses travel with their housings.
+        for index, shell in enumerate(shells):
+            shell.parent.location.x = index * 3.0
+        bpy.context.view_layer.update()
+        # A single throwaway target makes clearing and 8px dilation global per pass.
+        # Otherwise one object's padding can overwrite a neighbour's baked texels.
+        select(shells)
+        bpy.ops.object.duplicate(linked=False)
+        bpy.ops.object.join()
+        proxy = bpy.context.object
+        for shell in shells:
+            shell.hide_render = True
+        materials = list(dict.fromkeys(proxy.data.materials))
+        bake_pass(materials, albedo, 'EMIT', 'Base Color')
+        bake_pass(materials, normal, 'NORMAL')
+        for i, (label, kind) in enumerate((('AO', 'AO'), ('Roughness', 'ROUGHNESS'), ('Metallic', 'EMIT'))):
+            tmp = image(label)
+            bake_pass(materials, tmp, kind, 'Metallic' if kind == 'EMIT' else None)
+            tmp.pixels.foreach_get(pixels)
+            channels[:, i] = pixels[::4]
+            if not np.isfinite(pixels).all() or not channels[:, i].any():
+                raise ValueError('Empty or invalid bake: ' + tmp.name)
+            bpy.data.images.remove(tmp)
+    finally:
+        for shell in shells:
+            shell.hide_render = False
+            shell.parent.location = (0, 0, 0)
+        if proxy is not None:
+            bpy.data.objects.remove(proxy, do_unlink=True)
+        bpy.context.view_layer.update()
+    orm.pixels.foreach_set(channels.ravel())
+    orm.update()
+    for img in (albedo, orm, normal):
+        img.pixels.foreach_get(pixels)
+        if not np.isfinite(pixels).all() or not pixels[::4].any():
+            raise ValueError('Empty or invalid bake: ' + img.name)
+        img.pack()
+    return albedo, orm, normal
+
+
+def atlas_material(name, albedo, orm, normal):
+    mat = bpy.data.materials.new(name)
+    tree = mat.node_tree
+    shader = tree.nodes['Principled BSDF']
+    inputs = shader.inputs
+    inputs['Roughness'].default_value = inputs['Metallic'].default_value = 1.0
+    inputs['Coat Weight'].default_value = .22
+    inputs['Coat Roughness'].default_value = .28
+
+    def texture(img, y):
+        tex = tree.nodes.new('ShaderNodeTexImage')
+        tex.location = (-820, y)
+        tex.image = img
+        return tex.outputs['Color']
+
+    tree.links.new(texture(albedo, 500), inputs['Base Color'])
+    split = tree.nodes.new('ShaderNodeSeparateColor')
+    split.mode = 'RGB'
+    split.location = (-460, 100)
+    tree.links.new(texture(orm, 100), split.inputs[0])
+    tree.links.new(split.outputs['Green'], inputs['Roughness'])
+    tree.links.new(split.outputs['Blue'], inputs['Metallic'])
+    group = bpy.data.node_groups.new('glTF Material Output', 'ShaderNodeTree')
+    group.interface.new_socket(name='Occlusion', in_out='INPUT', socket_type='NodeSocketFloat')
+    group.nodes.new('NodeGroupInput')
+    output = tree.nodes.new('ShaderNodeGroup')
+    output.node_tree = group
+    output.location = (-220, 410)
+    tree.links.new(split.outputs['Red'], output.inputs['Occlusion'])
+    bump = tree.nodes.new('ShaderNodeNormalMap')
+    bump.location = (-440, -300)
+    bump.inputs['Strength'].default_value = .85
+    tree.links.new(texture(normal, -300), bump.inputs['Color'])
+    tree.links.new(bump.outputs['Normal'], inputs['Normal'])
+    return mat
 
 
 def finish(kit):
     bpy.context.view_layer.update()
     groups = list(bpy.context.scene.collection.children)
-    dg = bpy.context.evaluated_depsgraph_get()
-    for group in groups:
-        # Bake the ground correction into children; never shift the placement node.
-        pieces = [o for o in group.objects if o.type == 'MESH']
-        bottom = min((o.matrix_world @ v.co).z for o in pieces
-                     for v in o.evaluated_get(dg).data.vertices)
-        for o in pieces:
-            o.location.z -= bottom
-        group.hide_viewport = group != groups[0]
-        group.hide_render = group.hide_viewport
-    bpy.context.view_layer.update()
-    bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE / (kit+'.blend')), compress=True)
-    for group in groups:
-        group.hide_viewport = group.hide_render = False
-    bpy.context.view_layer.update()
-    # Evaluate modifiers and combine only the export copy. Keep the pulse target isolated.
-    for group in groups:
-        bpy.ops.object.select_all(action='DESELECT')
-        pieces = [o for o in group.objects if o.type == 'MESH' and o.name != BULB]
-        for o in pieces:
-            o.select_set(True)
-        bpy.context.view_layer.objects.active = pieces[0]
-        bpy.ops.object.convert(target='MESH')
-        bpy.ops.object.join()
-        obj = bpy.context.object
-        obj.name = obj.data.name = group.name+'_shell'
-        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        print('Triangles',group.name,sum(len(f.vertices)-2 for o in group.objects
-              if o.type=='MESH' for f in o.data.polygons))
-    bpy.ops.export_scene.gltf(filepath=str(STAGE/(kit+'.glb')),export_format='GLB',
-        export_yup=True,export_texcoords=False,export_normals=True,export_animations=False,
-        export_cameras=False,export_lights=False,export_materials='EXPORT')
+    shells = [prepare(group) for group in groups]
+    props = kit == 'carnival-props-kit'
+    size = 1024 if props else 512
+    triangles = sum(len(face.vertices)-2 for group in groups for obj in group.objects
+                    if obj.type == 'MESH' for face in obj.data.polygons)
+    print(kit, triangles, 'triangles', flush=True)
+    if triangles >= (22000 if props else 6500):
+        raise ValueError('Triangle budget exceeded: ' + kit)
+    unwrap(shells, size)
+    images = bake_atlas(kit, shells, size)
+    atlas = atlas_material('carnival_pbr_atlas' if props else 'mechanism_pbr_atlas', *images)
+    for shell in shells:
+        shell.data.materials.clear()
+        shell.data.materials.append(atlas)
+        for face in shell.data.polygons:
+            face.material_index = 0
+    select([obj for group in groups for obj in group.objects])
+    result = bpy.ops.export_scene.gltf(
+        filepath=str(STAGE / (kit + '.glb')), use_selection=True, export_format='GLB',
+        export_yup=True, export_texcoords=True, export_normals=True, export_tangents=False,
+        export_image_format='WEBP', export_image_quality=86,
+        export_meshopt_compression_enable=True, export_meshopt_extension='EXT_meshopt_compression',
+        export_animations=False, export_cameras=False, export_lights=False, export_materials='EXPORT',
+    )
+    if 'FINISHED' not in result:
+        raise RuntimeError('glTF export failed: ' + kit)
+    select([shells[0]])
+    for group in groups[1:]:
+        group.hide_viewport = group.hide_render = True
+    bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE / (kit + '.blend')), compress=True)
 
 
 if __name__ == '__main__':

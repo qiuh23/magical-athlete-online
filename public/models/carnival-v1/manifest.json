@@ -6,48 +6,67 @@
   "assets": [
     {
       "file": "carnival-props-kit.glb",
-      "sha256": "eaa248ccc374bc5851da739d8ed28ad65460b24e5e27350bf38141a6afc95ec0",
-      "bytes": 236076,
-      "triangles": 21700,
+      "sha256": "e3fab352cb056a5d02316f174225f5aaee97605d3f6da422ec1770ea81101f55",
+      "bytes": 1113536,
+      "triangles": 21712,
       "bounds": {
         "min": [
-          -1.7338600158691406,
-          -0.000010159168036899535,
-          -0.8057922262073228
+          -1.7333984375,
+          0,
+          -0.8056640625
         ],
         "max": [
-          1.7338601350784302,
-          1.8969999551773071,
-          0.8057922262073228
+          1.7333984375,
+          1.8974609375,
+          0.8056640625
         ]
       },
       "pivotY": 0,
+      "images": [
+        {
+          "name": "carnival-props-kit-Normal",
+          "mimeType": "image/webp",
+          "bufferView": 4,
+          "width": 1024,
+          "height": 1024,
+          "bytes": 55912
+        },
+        {
+          "name": "carnival-props-kit-ORM",
+          "mimeType": "image/webp",
+          "bufferView": 5,
+          "width": 1024,
+          "height": 1024,
+          "bytes": 292980
+        },
+        {
+          "name": "carnival-props-kit-Albedo",
+          "mimeType": "image/webp",
+          "bufferView": 6,
+          "width": 1024,
+          "height": 1024,
+          "bytes": 236884
+        }
+      ],
       "parts": [
         {
           "name": "prop_bunting_strand",
           "pivotY": 0,
           "bounds": {
             "min": [
-              -1.7338600158691406,
-              -0.0000062285880600976284,
-              -0.1338745076128018
+              -1.7333984375,
+              0,
+              -0.1337890625
             ],
             "max": [
-              1.7338601350784302,
-              1.6050062476615463,
-              0.1338745076128018
+              1.7333984375,
+              1.60546875,
+              0.1337890625
             ]
           },
-          "triangles": 2344,
+          "triangles": 2288,
           "meshes": [
-            "prop_bunting_strand_shell_1",
-            "prop_bunting_strand_shell_2",
-            "prop_bunting_strand_shell_3",
-            "prop_bunting_strand_shell_4",
-            "prop_bunting_strand_shell_5",
-            "prop_bunting_strand_shell_6",
-            "prop_bunting_strand_shell_7",
-            "prop_bunting_strand_shell_8"
+            "prop_bunting_strand_shell"
           ]
         },
         {
@@ -55,29 +74,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.23550298047552512,
+              -0.235595703125,
               0,
-              -0.3070267046857085
+              -0.30712890625
             ],
             "max": [
-              0.23550298047552512,
-              0.7903647422790527,
-              0.436157843010446
+              0.235595703125,
+              0.79052734375,
+              0.43603515625
             ]
           },
-          "triangles": 2640,
+          "triangles": 2720,
           "meshes": [
-            "prop_confetti_cannon_shell_1",
-            "prop_confetti_cannon_shell_2",
-            "prop_confetti_cannon_shell_3",
-            "prop_confetti_cannon_shell_4",
-            "prop_confetti_cannon_shell_5",
-            "prop_confetti_cannon_shell_6",
-            "prop_confetti_cannon_shell_7",
-            "prop_confetti_cannon_shell_8",
-            "prop_confetti_cannon_shell_9",
-            "prop_confetti_cannon_shell_10",
-            "prop_confetti_cannon_shell_11"
+            "prop_confetti_cannon_shell"
           ]
         },
         {
@@ -85,23 +94,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.8799088597297668,
-              -0.000010159168036899535,
-              -0.2357250856190204
+              -0.8798828125,
+              0,
+              -0.23583984375
             ],
             "max": [
-              0.8799088597297668,
-              0.39001017466524457,
-              0.15649723577790253
+              0.8798828125,
+              0.39013671875,
+              0.156494140625
             ]
           },
           "triangles": 1244,
           "meshes": [
-            "prop_corner_bumper_shell_1",
-            "prop_corner_bumper_shell_2",
-            "prop_corner_bumper_shell_3",
-            "prop_corner_bumper_shell_4",
-            "prop_corner_bumper_shell_5"
+            "prop_corner_bumper_shell"
           ]
         },
         {
@@ -109,23 +114,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.1883091926574707,
-              -0.0000010275652851943207,
-              -0.16399746802734544
+              -0.1883544921875,
+              0,
+              -0.1639404296875
             ],
             "max": [
-              0.1883091926574707,
-              0.2580010139754262,
-              0.19672494796203782
+              0.1883544921875,
+              0.258056640625,
+              0.19677734375
             ]
           },
-          "triangles": 1892,
+          "triangles": 1942,
           "meshes": [
-            "prop_leader_crown_shell_1",
-            "prop_leader_crown_shell_2",
-            "prop_leader_crown_shell_3",
-            "prop_leader_crown_shell_4",
-            "prop_leader_crown_shell_5"
+            "prop_leader_crown_shell"
           ]
         },
         {
@@ -133,25 +134,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.8057922262073228,
+              -0.8056640625,
               0,
-              -0.8057922262073228
+              -0.8056640625
             ],
             "max": [
-              0.8057922262073228,
-              1.8969999551773071,
-              0.8057922262073228
+              0.8056640625,
+              1.8974609375,
+              0.8056640625
             ]
           },
-          "triangles": 2072,
+          "triangles": 1976,
           "meshes": [
-            "prop_parasol_shell_1",
-            "prop_parasol_shell_2",
-            "prop_parasol_shell_3",
-            "prop_parasol_shell_4",
-            "prop_parasol_shell_5",
-            "prop_parasol_shell_6",
-            "prop_parasol_shell_7"
+            "prop_parasol_shell"
           ]
         },
         {
@@ -159,25 +154,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.2413057709018912,
+              -0.2412109375,
               0,
-              -0.22308843521453073
+              -0.22314453125
             ],
             "max": [
-              0.2413057709018912,
-              1.6682912111282349,
-              0.25117324976302313
+              0.2412109375,
+              1.66796875,
+              0.2509765625
             ]
           },
-          "triangles": 2272,
+          "triangles": 2232,
           "meshes": [
-            "prop_speaker_post_shell_1",
-            "prop_speaker_post_shell_2",
-            "prop_speaker_post_shell_3",
-            "prop_speaker_post_shell_4",
-            "prop_speaker_post_shell_5",
-            "prop_speaker_post_shell_6",
-            "prop_speaker_post_shell_7"
+            "prop_speaker_post_shell"
           ]
         },
         {
@@ -185,26 +174,22 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.21000130059324934,
+              -0.2099609375,
               0,
-              -0.1750046098377702
+              -0.175048828125
             ],
             "max": [
-              0.21000130059324934,
-              1.5540001392364502,
-              0.22000461162590954
+              0.2099609375,
+              1.5537109375,
+              0.22021484375
             ]
           },
-          "triangles": 2922,
+          "triangles": 2930,
           "meshes": [
-            "prop_start_light_shell_1",
-            "prop_start_light_shell_2",
-            "prop_start_light_shell_3",
-            "prop_start_light_shell_4",
-            "prop_start_light_shell_5",
-            "prop_start_light_shell_6",
-            "prop_start_light_shell_7",
-            "prop_start_light_shell_8"
+            "prop_start_light_go",
+            "prop_start_light_red",
+            "prop_start_light_shell",
+            "prop_start_light_yellow"
           ]
         },
         {
@@ -212,22 +197,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.1600155532360077,
-              -0.000002337357208212487,
-              -0.07299763695868522
+              -0.1600341796875,
+              0,
+              -0.072998046875
             ],
             "max": [
-              0.16312867403030396,
-              0.23100234355609128,
-              0.07299763695868522
+              0.1630859375,
+              0.23095703125,
+              0.072998046875
             ]
           },
           "triangles": 288,
           "meshes": [
-            "prop_tile_boost_shell_1",
-            "prop_tile_boost_shell_2",
-            "prop_tile_boost_shell_3",
-            "prop_tile_boost_shell_4"
+            "prop_tile_boost_shell"
           ]
         },
         {
@@ -235,21 +217,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.12000253286699164,
+              -0.1199951171875,
               0,
-              -0.12000253286699164
+              -0.1199951171875
             ],
             "max": [
-              0.12000253286699164,
-              0.33799999952316284,
-              0.12000253286699164
+              0.1199951171875,
+              0.337890625,
+              0.1199951171875
             ]
           },
           "triangles": 500,
           "meshes": [
-            "prop_tile_hazard_shell_1",
-            "prop_tile_hazard_shell_2",
-            "prop_tile_hazard_shell_3"
+            "prop_tile_hazard_shell"
           ]
         },
         {
@@ -257,22 +237,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.14800000190734863,
-              -0.000001188107822847062,
-              -0.0729995431631388
+              -0.14794921875,
+              0,
+              -0.072998046875
             ],
             "max": [
-              0.14800000190734863,
-              0.2222765942300305,
-              0.0729995431631388
+              0.14794921875,
+              0.2222900390625,
+              0.072998046875
             ]
           },
           "triangles": 384,
           "meshes": [
-            "prop_tile_star_shell_1",
-            "prop_tile_star_shell_2",
-            "prop_tile_star_shell_3",
-            "prop_tile_star_shell_4"
+            "prop_tile_star_shell"
           ]
         },
         {
@@ -280,23 +257,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.13076993785829247,
+              -0.1307373046875,
               0,
-              -0.1239978050415788
+              -0.1240234375
             ],
             "max": [
-              0.13197441361875237,
-              0.38600000739097595,
-              0.1239978050415788
+              0.1318359375,
+              0.38623046875,
+              0.1240234375
             ]
           },
           "triangles": 776,
           "meshes": [
-            "prop_tile_warp_shell_1",
-            "prop_tile_warp_shell_2",
-            "prop_tile_warp_shell_3",
-            "prop_tile_warp_shell_4",
-            "prop_tile_warp_shell_5"
+            "prop_tile_warp_shell"
           ]
         },
         {
@@ -304,26 +277,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.416609525680542,
-              -8.89640297263572e-7,
-              -0.321042774654826
+              -0.41650390625,
+              0,
+              -0.321044921875
             ],
             "max": [
-              0.4102083444595337,
-              0.727170880179848,
-              0.3750416323914135
+              0.41015625,
+              0.72705078125,
+              0.375
             ]
           },
-          "triangles": 2162,
+          "triangles": 2072,
           "meshes": [
-            "prop_toy_shrub_shell_1",
-            "prop_toy_shrub_shell_2",
-            "prop_toy_shrub_shell_3",
-            "prop_toy_shrub_shell_4",
-            "prop_toy_shrub_shell_5",
-            "prop_toy_shrub_shell_6",
-            "prop_toy_shrub_shell_7",
-            "prop_toy_shrub_shell_8"
+            "prop_toy_shrub_shell"
           ]
         },
         {
@@ -331,66 +297,86 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.3454813329862145,
+              -0.345703125,
               0,
-              -0.3353636537585001
+              -0.33544921875
             ],
             "max": [
-              0.3454813329862145,
-              1.065999984741211,
-              0.3353636537585001
+              0.345703125,
+              1.06640625,
+              0.33544921875
             ]
           },
-          "triangles": 2204,
+          "triangles": 2360,
           "meshes": [
-            "prop_trophy_stand_shell_1",
-            "prop_trophy_stand_shell_2",
-            "prop_trophy_stand_shell_3",
-            "prop_trophy_stand_shell_4",
-            "prop_trophy_stand_shell_5"
+            "prop_trophy_stand_shell"
           ]
         }
       ]
     },
     {
       "file": "mechanism-accents-kit.glb",
-      "sha256": "cedaf8c66d5d9efeb4d9f73323bce046d47596fffab22696761d592f7a44285b",
-      "bytes": 68196,
-      "triangles": 6360,
+      "sha256": "5fbbeb50bdbdbeb3b726163f544fc2d39b2aab628ecaa166a5d667628dab6dcd",
+      "bytes": 290232,
+      "triangles": 6316,
       "bounds": {
         "min": [
-          -0.28999999165534973,
-          -0.0000018952599424443273,
-          -0.28999999165534973
+          -0.2900390625,
+          0,
+          -0.2900390625
         ],
         "max": [
-          0.28999999165534973,
-          0.26243361618019534,
-          0.28999999165534973
+          0.2900390625,
+          0.262451171875,
+          0.2900390625
         ]
       },
       "pivotY": 0,
+      "images": [
+        {
+          "name": "mechanism-accents-kit-Normal",
+          "mimeType": "image/webp",
+          "bufferView": 4,
+          "width": 512,
+          "height": 512,
+          "bytes": 12480
+        },
+        {
+          "name": "mechanism-accents-kit-ORM",
+          "mimeType": "image/webp",
+          "bufferView": 5,
+          "width": 512,
+          "height": 512,
+          "bytes": 58924
+        },
+        {
+          "name": "mechanism-accents-kit-Albedo",
+          "mimeType": "image/webp",
+          "bufferView": 6,
+          "width": 512,
+          "height": 512,
+          "bytes": 41440
+        }
+      ],
       "parts": [
         {
           "name": "mech_gear_cluster",
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.1829887181520462,
-              -0.0000013985822339412923,
-              -0.02150127683521553
+              -0.1829833984375,
+              0,
+              -0.021514892578125
             ],
             "max": [
-              0.18183280527591705,
-              0.26243361618019534,
-              0.05583416131080433
+              0.181884765625,
+              0.262451171875,
+              0.05584716796875
             ]
           },
-          "triangles": 1568,
+          "triangles": 1532,
           "meshes": [
-            "mech_gear_cluster_shell_1",
-            "mech_gear_cluster_shell_2",
-            "mech_gear_cluster_shell_3"
+            "mech_gear_cluster_shell"
           ]
         },
         {
@@ -398,21 +384,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.28999999165534973,
-              2.6351798823598394e-7,
-              -0.28999999165534973
+              -0.2900390625,
+              0,
+              -0.2900390625
             ],
             "max": [
-              0.28999999165534973,
-              0.09099974208484837,
-              0.28999999165534973
+              0.2900390625,
+              0.0909423828125,
+              0.2900390625
             ]
           },
           "triangles": 1760,
           "meshes": [
-            "mech_hazard_collar_shell_1",
-            "mech_hazard_collar_shell_2",
-            "mech_hazard_collar_shell_3"
+            "mech_hazard_collar_shell"
           ]
         },
         {
@@ -420,20 +404,19 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.1509985725795884,
-              -0.0000018952599424443273,
-              -0.15800000727176666
+              -0.1510009765625,
+              0,
+              -0.157958984375
             ],
             "max": [
-              0.1509985725795884,
-              0.20000189824017467,
-              0.15800000727176666
+              0.15087890625,
+              0.2001953125,
+              0.157958984375
             ]
           },
           "triangles": 1854,
           "meshes": [
-            "mech_spring_collar_shell_1",
-            "mech_spring_collar_shell_2"
+            "mech_spring_collar_shell"
           ]
         },
         {
@@ -441,23 +424,20 @@
           "pivotY": 0,
           "bounds": {
             "min": [
-              -0.11099838019581547,
+              -0.11102294921875,
               0,
-              -0.11099838019581547
+              -0.11102294921875
             ],
             "max": [
-              0.11099838019581547,
-              0.2619999945163727,
-              0.11099838019581547
+              0.11083984375,
+              0.26220703125,
+              0.11102294921875
             ]
           },
-          "triangles": 1178,
+          "triangles": 1170,
           "meshes": [
             "mech_status_beacon_bulb",
-            "mech_status_beacon_shell_1",
-            "mech_status_beacon_shell_2",
-            "mech_status_beacon_shell_3",
-            "mech_status_beacon_shell_4"
+            "mech_status_beacon_shell"
           ]
         }
       ]
