@@ -3,7 +3,7 @@
   "nameZh": "巴基兔",
   "node": "toy_wurstii-bucky-ohare",
   "model": "/models/wurstii/wurstii-bucky-ohare.glb",
-  "portrait": "/avatars/wurstii/wurstii-bucky-ohare.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-bucky-ohare.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-bucky-ohare.blend",
   "bytes": 57540,
   "triangles": 5072,

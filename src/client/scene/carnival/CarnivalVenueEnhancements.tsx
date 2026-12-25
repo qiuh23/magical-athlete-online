@@ -1,3 +1,4 @@
+import { useShadowCaster } from '../shadow-cache.js';
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -134,6 +135,7 @@ function Kit(props: Props & { entries: VenueProp[]; index: 0 | 1 }) {
   const { entries, index, lowQuality, beat, activeAnchors } = props;
   const { scene } = useGLTF(CARNIVAL_KIT_URLS[index]);
   const kit = useMemo(() => buildCarnivalBatches(scene, entries, lowQuality), [scene, entries, lowQuality]);
+  useShadowCaster(kit);
   useEffect(() => () => kit.dispose(), [kit]);
   useFrame(({ clock, frameloop }) => {
     const waveTime = crowdTime(props, frameloop, clock.elapsedTime);

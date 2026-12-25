@@ -3,7 +3,7 @@
   "nameZh": "奥拉夫",
   "node": "toy_wurstii-olaf",
   "model": "/models/wurstii/wurstii-olaf.glb",
-  "portrait": "/avatars/wurstii/wurstii-olaf.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-olaf.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-olaf.blend",
   "bytes": 66612,
   "triangles": 6608,

@@ -16,16 +16,18 @@ test('Wurstii ships exactly the 30 implemented roles, with portraits and editabl
   const ids = WURSTII_CHARACTERS.map(c => c.id).sort();
   assert.deepEqual(manifest.models.map((m: { id: string }) => m.id).sort(), ids);
   assert.deepEqual((await readdir(folder)).filter(f => f.endsWith('.glb')).map(f => f.slice(0, -4)).sort(), [...ids, ...ids.map(id => id + '-economy')].sort());
-  assert.deepEqual((await readdir(new URL('../public/avatars/wurstii/', import.meta.url))).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)).sort(), ids);
+  assert.deepEqual((await readdir(new URL('../art/source-avatars/wurstii/', import.meta.url))).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)).sort(), ids);
   for (const model of manifest.models) {
     const thumb=await readFile(new URL(`../public/avatars/wurstii-small/${model.id}.webp`,import.meta.url));
     assert.equal(thumb.subarray(8,12).toString(),'WEBP');assert(thumb.length<15000,'small avatar byte budget');
     assert.equal(model.nameZh, WURSTII_CHARACTERS.find(c => c.id === model.id)?.nameZh);
     assert.equal(model.model, `/models/wurstii/${model.id}.glb`);
-    assert.equal(model.portrait, `/avatars/wurstii/${model.id}.png`);
+    assert.equal(model.portrait, `art/source-avatars/wurstii/${model.id}.png`);
+    assert.equal(model.avatar, `/avatars/wurstii/${model.id}.svg`);
+    assert.ok((await stat(new URL(`../public${model.avatar}`, import.meta.url))).isFile());
     assert.equal(model.node, `toy_${model.id}`);
     assert.ok((await stat(new URL(`../${model.editableSource}`, import.meta.url))).size > 50_000);
-    const png = await readFile(new URL(`../public${model.portrait}`, import.meta.url));
+    const png = await readFile(new URL(`../${model.portrait}`, import.meta.url));
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16), 1024); assert.equal(png.readUInt32BE(20), 1024);
     assert.equal(png[25], 6, 'RGBA, retaining transparent background');

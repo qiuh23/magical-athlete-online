@@ -3,7 +3,7 @@
   "nameZh": "食人花",
   "node": "toy_wurstii-piranha-plant",
   "model": "/models/wurstii/wurstii-piranha-plant.glb",
-  "portrait": "/avatars/wurstii/wurstii-piranha-plant.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-piranha-plant.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-piranha-plant.blend",
   "bytes": 47740,
   "triangles": 3400,

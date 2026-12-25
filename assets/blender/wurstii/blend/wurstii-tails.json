@@ -3,7 +3,7 @@
   "nameZh": "塔尔斯",
   "node": "toy_wurstii-tails",
   "model": "/models/wurstii/wurstii-tails.glb",
-  "portrait": "/avatars/wurstii/wurstii-tails.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-tails.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-tails.blend",
   "bytes": 56264,
   "triangles": 4696,

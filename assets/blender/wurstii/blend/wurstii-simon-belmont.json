@@ -3,7 +3,7 @@
   "nameZh": "西蒙·贝尔蒙特",
   "node": "toy_wurstii-simon-belmont",
   "model": "/models/wurstii/wurstii-simon-belmont.glb",
-  "portrait": "/avatars/wurstii/wurstii-simon-belmont.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-simon-belmont.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-simon-belmont.blend",
   "bytes": 50576,
   "triangles": 4556,

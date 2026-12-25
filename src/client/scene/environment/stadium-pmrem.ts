@@ -78,3 +78,37 @@ export function createStadiumPmrem(gl: THREE.WebGLRenderer, variant: 'day' | 'ni
     generator.dispose();
   }
 }
+
+type DomeVariant = 'day' | 'night';
+const sharedDomes = new WeakMap<THREE.WebGLRenderer, Partial<Record<DomeVariant, THREE.WebGLRenderTarget>>>();
+
+/** Borrowed for the lifetime of the renderer, including parked intervals. */
+export function getSharedStadiumPmrem(gl: THREE.WebGLRenderer, variant: DomeVariant) {
+  let domes = sharedDomes.get(gl);
+  if (!domes) {
+    domes = {};
+    sharedDomes.set(gl, domes);
+  }
+  return domes[variant] ??= createStadiumPmrem(gl, variant);
+}
+
+export function releaseSharedStadiumPmrem(gl: THREE.WebGLRenderer) {
+  const domes = sharedDomes.get(gl);
+  if (!domes) return;
+  sharedDomes.delete(gl);
+  domes.day?.dispose();
+  domes.night?.dispose();
+}
+
+/** Installed once by the canvas owner. Scene switches keep the cache alive. */
+export function observeStadiumRenderer(gl: THREE.WebGLRenderer) {
+  const lost = (event: Event) => {
+    event.preventDefault();
+    releaseSharedStadiumPmrem(gl);
+  };
+  gl.domElement.addEventListener('webglcontextlost', lost);
+  return () => {
+    gl.domElement.removeEventListener('webglcontextlost', lost);
+    releaseSharedStadiumPmrem(gl);
+  };
+}

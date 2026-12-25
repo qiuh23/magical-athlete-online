@@ -3,7 +3,7 @@
   "nameZh": "巴特·辛普森",
   "node": "toy_wurstii-bart-simpson",
   "model": "/models/wurstii/wurstii-bart-simpson.glb",
-  "portrait": "/avatars/wurstii/wurstii-bart-simpson.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-bart-simpson.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-bart-simpson.blend",
   "bytes": 53880,
   "triangles": 4140,

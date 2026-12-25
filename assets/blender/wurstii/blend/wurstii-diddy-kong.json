@@ -3,7 +3,7 @@
   "nameZh": "迪迪刚",
   "node": "toy_wurstii-diddy-kong",
   "model": "/models/wurstii/wurstii-diddy-kong.glb",
-  "portrait": "/avatars/wurstii/wurstii-diddy-kong.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-diddy-kong.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-diddy-kong.blend",
   "bytes": 63588,
   "triangles": 5676,

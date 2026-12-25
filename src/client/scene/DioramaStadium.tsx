@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { createStadiumTurfTextures, createStadiumTurfMaterial } from './environment/stadium-turf.js';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -13,8 +13,8 @@ import { cheering, crowdPose, crowdTime, type CrowdMotion } from './carnival/spe
 import { CarnivalDetails } from './CarnivalDetails.js';
 import { TopologyStadium } from './TopologyStadium.js';
 import { getMapAssembly } from './environment/map-assembly.js';
-import { StadiumAssets, StadiumModel, StadiumDecor } from './stadium/StadiumAssets.js';
-import { isClassicStadium, stadiumTileAsset, type StadiumModels } from './stadium/models.js';
+import { StadiumCoreAssets, StadiumModel, StadiumDecor, InstancedTrackTiles } from './stadium/StadiumAssets.js';
+import { isClassicStadium, stadiumTileAsset, type StadiumCoreAssetName, type StadiumCoreModels } from './stadium/models.js';
 
 const C = { mint: '#84c6b1', darkMint: '#438674', cream: '#f3e3c4', coral: '#ee785e', ink: '#285e55', wood: '#cda77b', gold: '#edbc55' };
 const WIDTH = BOARD_CENTER_SPAN.width + TILE * 1.95;
@@ -206,7 +206,7 @@ function IndividualTileLabel({ index, track, reversed }: { index: number; track:
 }
 
 /** Reused geometry, shallow moulded caps and printed ink; the route remains the engine's route. */
-export function DioramaTile({ index, track, reversed = false, triggered, kit, lowQuality, models, hideLabel = false }: { index: number; track: RoomView['track']; reversed?: boolean; triggered: boolean; kit: Kit; lowQuality: boolean; models?: StadiumModels; hideLabel?: boolean }) {
+export function DioramaTile({ index, track, reversed = false, triggered, kit, lowQuality, models, hideLabel = false }: { index: number; track: RoomView['track']; reversed?: boolean; triggered: boolean; kit: Kit; lowQuality: boolean; models?: StadiumCoreModels; hideLabel?: boolean }) {
   const special = TRACKS[track].specials[index];
   const point = boardPoint(index, false);
   const color = index === 0 ? reversed ? C.coral : C.darkMint : index === 30 ? reversed ? C.darkMint : C.coral : special?.kind === 'star' ? '#f1c552' : special?.kind === 'trip' ? C.coral : special?.kind === 'arrow' ? (special.move ?? 0) < 0 ? '#b69bd1' : '#74c7af' : '#efd29c';
@@ -218,7 +218,7 @@ export function DioramaTile({ index, track, reversed = false, triggered, kit, lo
   useFrame(({ clock }) => { top.emissiveIntensity = triggered ? .16 + Math.sin(clock.elapsedTime * 8) * .09 : 0; });
   const extended = index === 0, center = extended ? -START_EXTENSION / 2 : 0;
   return <group position={point}>
-    {models ? <StadiumModel source={models[stadiumTileAsset(index, track)]} position={[center, -.195, 0]} triggered={triggered} surfaceFinish={top}
+    {models ? <StadiumModel source={models[stadiumTileAsset(index, track) as StadiumCoreAssetName]} position={[center, -.195, 0]} triggered={triggered} surfaceFinish={top}
       surfaceColor={index === 0 || index === 30 || (special?.kind === 'arrow' && (special.move ?? 0) < 0) ? color : undefined} />
       : <mesh geometry={extended ? kit.startTop : kit.top} material={top} position={[center, -.0225, 0]} receiveShadow dispose={null} />}
     {!hideLabel && <IndividualTileLabel {...{ index, track, reversed }} />}
@@ -371,9 +371,9 @@ function ClassicDiorama({compact,labelCompact,track,reversed,lowQuality,triggere
     <Box kit={kit} position={[0, .11, 0]} scale={[WIDTH - .55, .08, DEPTH-.55]} material={kit.turf} shadow={false} />
     <mesh geometry={kit.course} material={kit.dark} position={[0,.19,0]} receiveShadow castShadow dispose={null}/>
     {isClassicStadium(track) && !lowQuality
-      ? <StadiumAssets fallback={<ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion}} />}>
+      ? <StadiumCoreAssets loadDecor={!environmentReady} fallback={<ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion}} />}>
           {models => <ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion,models}} />}
-        </StadiumAssets>
+        </StadiumCoreAssets>
       : <ClassicContents {...{kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion}} />}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.925, 0]} receiveShadow><planeGeometry args={isClassicStadium(track) ? [WIDTH, DEPTH] : [240, 240]} /><meshStandardMaterial color="#e3dcca" roughness={1} /></mesh>
   </group>;
@@ -381,11 +381,11 @@ function ClassicDiorama({compact,labelCompact,track,reversed,lowQuality,triggere
 
 
 function ClassicContents({kit,track,reversed,lowQuality,compact,labelCompact,triggered,showTallDecor,environmentReady,motion,models}: {
-  motion:CrowdMotion; kit:Kit; track:RoomView['track']; reversed:boolean; lowQuality:boolean; compact:boolean; labelCompact?:boolean; triggered:Set<number>; showTallDecor:boolean; environmentReady:boolean; models?:StadiumModels;
+  motion:CrowdMotion; kit:Kit; track:RoomView['track']; reversed:boolean; lowQuality:boolean; compact:boolean; labelCompact?:boolean; triggered:Set<number>; showTallDecor:boolean; environmentReady:boolean; models?:StadiumCoreModels;
 }) {
   return <>
     {environmentReady ? null : models ? <>
-      <StadiumDecor models={models} showTallDecor={showTallDecor} {...motion}/>
+      <Suspense fallback={null}><StadiumDecor showTallDecor={showTallDecor} {...motion} /></Suspense>
       {[false,true].map(finish => {
         const point=boardPoint(finish?30:0,false), isFinish=finish!==reversed;
         const position:[number,number,number]=[point[0]-(finish?0:START_EXTENSION/2),-.12,point[2]-1.52];
@@ -403,7 +403,7 @@ function ClassicContents({kit,track,reversed,lowQuality,compact,labelCompact,tri
       <Gate kit={kit} reversed={reversed}/><Gate finish kit={kit} reversed={reversed}/><CourseDetails kit={kit} lowQuality={lowQuality} motion={motion}/>
     </>}
     {track==='twisty-twirl' && <CarnivalDetails lowQuality={lowQuality} reversed={reversed}/>}
-    {Array.from({length:31},(_,index)=><DioramaTile key={index} {...{index,track,reversed,kit,lowQuality,models}} triggered={triggered.has(index)} hideLabel />)}
+    <InstancedTrackTiles {...{kit, track, reversed, lowQuality, models, triggered}} />
     <ClassicTileLabels {...{ track, reversed, lowQuality }} compact={labelCompact ?? compact} />
   </>;
 }

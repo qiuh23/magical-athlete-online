@@ -1,6 +1,7 @@
 import { BoxGeometry, CanvasTexture, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CHARACTER_BY_ID } from '../../shared/characters.js';
+import { assetUrl } from '../assets/asset-url.js';
 
 const portraitAliases = new Map([['bite-mark-were', 'bite-mark'], ['hog-knight-hog', 'hog-knight']]);
 const portraitId = (id: string) => portraitAliases.get(id) ?? id;
@@ -78,7 +79,7 @@ export function createStandeePortrait(characterId: string) {
           texture.needsUpdate = true;
           listeners.forEach(listener => listener());
         };
-        image.src = url;
+        image.src = assetUrl(url);
       }
     }
   }

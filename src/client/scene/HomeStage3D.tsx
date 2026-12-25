@@ -1,6 +1,9 @@
 import './asset-loading.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { StageSlot } from './PersistentStageHost.js';
+import { markShadowDirty } from './shadow-cache.js';
+import { scheduleLightingFrames } from './environment/lighting-demand.js';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CinematicPostProcessing } from './CinematicPostProcessing.js';
 import { CarnivalVenueEnhancements } from './carnival/CarnivalVenueEnhancements.js';
@@ -24,6 +27,7 @@ interface Props {
   onDetail: (id: string) => void;
   onHover: (id: string | null) => void;
   onTicker: (ticker: ShowcaseTicker) => void;
+  onFailure?: () => void;
   onUnavailable: () => void;
   onReady: () => void;
 }
@@ -90,7 +94,7 @@ function ShowcaseCrown({ frame, paused, reduceMotion }: Pick<Props, 'paused' | '
     if (runner) anchor.current.position.fromArray(runner.position);
   });
   return <group ref={anchor} visible={false} raycast={() => {}}>
-    <LeaderCrown paused={paused} reducedMotion={reduceMotion} />
+    <LeaderCrown showcase paused={paused} reducedMotion={reduceMotion} />
   </group>;
 }
 
@@ -131,6 +135,10 @@ function Runner({ index, frame, dragged, characterId, paused, reduceMotion, lowQ
 function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
   const { squad, paused, reduceMotion, layout, onUnavailable, onReady, onTicker } = props;
   const { gl, camera, size, invalidate } = useThree();
+  useEffect(() => {
+    if (!paused && !reduceMotion) return scheduleLightingFrames(invalidate, 1000 / 30);
+  }, [paused, reduceMotion, invalidate]);
+  useLayoutEffect(() => { invalidate(); }, [props.hovered, invalidate]);
   const time = useRef(0);
   const previousFrameAt = useRef<number | null>(null);
   useLayoutEffect(() => { previousFrameAt.current = null; }, [paused, reduceMotion]);
@@ -214,7 +222,8 @@ function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
     return () => { camera.clearViewOffset(); };
   }, [camera, framing, size.width, size.height, invalidate]);
 
-  useFrame((_, delta) => {
+  useFrame(({ scene }, delta) => {
+    if (!paused && !reduceMotion) markShadowDirty(scene);
     const dt = Math.min(delta, .08);
     const now = performance.now();
     if (!paused && !reduceMotion) {
@@ -267,19 +276,13 @@ function Performance(props: Props & { layout: ReturnType<typeof viewport> }) {
 export default function HomeStage3D(props: Props) {
   const layout = useSyncExternalStore(subscribeViewport, viewport);
   const compact = layout === 'compact';
-  const { lowQuality, paused } = props;
+  const { lowQuality } = props;
   const systemReduceMotion = useSyncExternalStore(subscribeMotion, systemMotion);
   const reduceMotion = props.reduceMotion || systemReduceMotion;
-  return <Canvas className="home-stage-canvas" shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]}
-    gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }}
-    onCreated={({ gl }) => {
-      gl.outputColorSpace = THREE.SRGBColorSpace;
-      gl.toneMapping = THREE.AgXToneMapping;
-      gl.shadowMap.type = THREE.PCFShadowMap;
-    }}
-    frameloop={paused || reduceMotion ? 'demand' : 'always'} camera={{ fov: compact ? 42 : 34, near: .2, far: 160 }}>
+  return <StageSlot mode="home" lowQuality={lowQuality} compact={compact} frameloop="demand"
+    onFailure={props.onFailure ?? props.onUnavailable} retry={props.onFailure ?? props.onUnavailable}>
     {homeAssembly.lightingRig === 'studio-day' && <StudioLightingV7 compact={compact} lowQuality={lowQuality} mode="day" stadiumLights={false} boardExtent={extent} />}
     <CinematicPostProcessing cameraMode="perspective" lowQuality={lowQuality} compact={compact} reducedMotion={reduceMotion} />
     <Performance {...props} reduceMotion={reduceMotion} layout={layout} />
-  </Canvas>;
+  </StageSlot>;
 }

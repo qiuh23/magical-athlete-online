@@ -2,7 +2,9 @@ import './asset-loading.js';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useState, useSyncExternalStore, useImperativeHandle, type Ref } from 'react';
 import {MechanismActorBounds} from './mechanisms/actor-bounds.js';
 import { useGLTF } from '@react-three/drei';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useShadowCaster } from './shadow-cache.js';
+import { StageSlot } from './PersistentStageHost.js';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Racer, RoomView } from '../../shared/types.js';
 import { TRACKS, type TrackId } from '../../shared/tracks.js';
@@ -362,8 +364,11 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
       <div><small>{!introReady ? '正在载入选手模型' : intro.reducedMotion ? '全体选手就位' : `选手亮相 · ${intro.index + 1} / ${intro.total}`}</small><strong>{intro.racer ? characterName(intro.racer.characterId) : '准备开赛！'}</strong></div>
     </div>}
     <SceneBoundary resetKey={resetKey} retry={retryScene} onFailure={() => setSceneFailed(true)}>
-      <Canvas className="board-webgl" key={resetKey} frameloop={frameloop} orthographic shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]} camera={{ position: [3, 16, 16], near: .1, far: 100, zoom: 35 }} gl={{ antialias: !lowQuality, alpha: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.setClearColor('#c4e4d7'); gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.AgXToneMapping; gl.shadowMap.type = THREE.PCFShadowMap; gl.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); setLost(true); }); gl.domElement.addEventListener('webglcontextrestored', () => setLost(false)); }}>
+      <StageSlot mode="race" resetKey={resetKey} retry={retryScene} onFailure={() => setSceneFailed(true)}
+        onLost={setLost} frameloop={frameloop} lowQuality={lowQuality} compact={compact}>
         {assembly.lightingRig === 'venue-lighting' && <VenueLighting key={`${room.track}:${lightRetry}`} track={room.track} compact={compact} lowQuality={lowQuality} mode={appearanceMode} lightingClock={lightingClock} lightingRunning={lightingRunning} fixturesEnabled={environmentReady} paused={paused} onFailure={lightFailure} boardExtent={boardBounds(room.track,compact)}/>}
+        <BoardShadowChanges signature={JSON.stringify([room.trackState, beat?.key, cameraReset, environmentLoad, mechanismLoad,
+          padLoad, showTallDecor, paused, reducedMotion, racers.map(r => [r.id, r.position, r.characterId, r.tripped, r.eliminated, r.flags])])} />
         <AdaptiveQuality lowQuality={lowQuality} root={root} />
         <QualitySuggestionMonitor scope={`${room.code}:${room.round}:${room.track}`} enabled={!lowQuality && !reducedMotion && !paused && !sceneFailed && !lost && introReady && (!environmentCandidate || environmentLoad !== 'loading')} onSuggestion={onQualitySuggestion} />
         <CameraRig paused={paused} track={room.track} racers={racers} compact={compact} reset={cameraReset} choiceFramingKey={framedChoiceId} focus={focus} reducedMotion={reducedMotion} onManual={() => { intro.skip(); setChoiceOverridden(true); setManualCamera(true); }} root={root} safeArea={hudSafeArea} onExploringChange={onExploringChange} />
@@ -394,7 +399,7 @@ export function Board3D({ ref, autoWatch = true, interactive = true, onHudStateC
         <CinematicPostProcessing cameraMode="orthographic" lowQuality={lowQuality} compact={compact} reducedMotion={reducedMotion} />
         {dice && !sceneFailed && !lost && <BoardDiceLayer bridge={diceStage} key={beat?.key} />}
         <IntroReadiness beat={beat} count={racers.filter(racer=>!racer.eliminated).length} onReady={onIntroReady} root={root} />
-      </Canvas>
+      </StageSlot>
     </SceneBoundary>
     {route && <RouteButtons route={route} buttons={routeButtons} disabled={choiceBusy} onChoose={selectTarget} selectedOptionId={selectedOptionId} />}
     {pickerNode !== undefined && <div ref={cellPicker} className="board-cell-picker" role="group" aria-label={`第${pickerNode}格的可选选手`}>
@@ -434,11 +439,35 @@ function IntroReadiness({beat,count,onReady,root}:{beat?:PresentationBeat;count:
   return null;
 }
 
+function BoardShadowChanges({ signature }: { signature: string }) {
+  useShadowCaster(signature);
+  return null;
+}
+
 function PerformanceProbe({ root }: { root: React.RefObject<HTMLElement | null> }) {
   const { gl, scene } = useThree();
   const frameCount = useRef(0);
+  useLayoutEffect(() => {
+    scene.userData.__frameStats = { beauty: 0 };
+    return () => { delete scene.userData.__frameStats; gl.info.autoReset = true; };
+  }, [gl, scene]);
+  useFrame(() => {
+    gl.info.autoReset = false;
+    gl.info.reset();
+    scene.userData.__frameStats.beauty = 0;
+  }, -3);
+  useFrame(() => {
+    const data = root.current?.dataset;
+    if (!data) return;
+    data.drawCalls = String(gl.info.render.calls);
+    data.beautyDrawCalls = String(scene.userData.__frameStats.beauty);
+    data.triangles = String(gl.info.render.triangles);
+    data.renderFrameCount = String(++frameCount.current);
+    data.geometries = String(gl.info.memory.geometries);
+    data.textures = String(gl.info.memory.textures);
+    data.programs = String(gl.info.programs?.length ?? 0);
+  }, 3);
   useEffect(() => {
-    const previous = scene.onAfterRender;
     // Model readiness is diagnostic metadata, not a per-frame rendering task.
     // In an eight-client room, keep graph walks off the animation hot path.
     const reportModels = () => {
@@ -451,20 +480,18 @@ function PerformanceProbe({ root }: { root: React.RefObject<HTMLElement | null> 
     };
     reportModels();
     const modelReport = setInterval(reportModels, 500);
-    scene.onAfterRender = function (...args) {
-      previous.apply(this, args);
-      if (root.current && !scene.overrideMaterial) {
-        root.current.dataset.drawCalls = String(gl.info.render.calls); root.current.dataset.triangles = String(gl.info.render.triangles);
-        root.current.dataset.renderFrameCount = String(++frameCount.current);
-        root.current.dataset.geometries = String(gl.info.memory.geometries);
-        root.current.dataset.textures = String(gl.info.memory.textures);
-        root.current.dataset.programs = String(gl.info.programs?.length ?? 0);
-      }
-    };
-    return () => { clearInterval(modelReport); scene.onAfterRender = previous; };
+    return () => clearInterval(modelReport);
   }, [gl, scene, root]);
   return null;
 }
+function writeLabelPosition(label: HTMLSpanElement, last: { x: number; y: number }, x: number, y: number) {
+  if (!Number.isFinite(last.x) || Math.abs(x - last.x) >= .25 || Math.abs(y - last.y) >= .25) {
+    label.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    last.x = x;
+    last.y = y;
+  }
+}
+
 function Pawn({ leader, qaTelemetry,actorBounds,physicalContacts,certified,trip,sculptureReaders,punch,paused, clock, racer, racers, room, compact, beat, startedAt, durationMs, lowQuality, reducedMotion, active, onDetail, labels, onPick, choiceSelected }: { leader: boolean; qaTelemetry: boolean; actorBounds:MechanismActorBounds;physicalContacts:boolean;certified:CertifiedTripController;trip:TripController;sculptureReaders:React.RefObject<Map<string,()=>boolean>>;punch:PunchController;paused: boolean; clock: PresentationClock; racer: Racer; racers: Racer[]; room: RoomView; compact: boolean; beat?: PresentationBeat; startedAt: number; durationMs: number; lowQuality: boolean; reducedMotion: boolean; active: boolean; onDetail: (id: string, racerId?: string) => void; labels: React.RefObject<Map<string, HTMLSpanElement>>; onPick?: () => void; choiceSelected: boolean }) {
   const root = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null);
   const protectedGeometry=certified.geometry(racer.id);
@@ -480,14 +507,34 @@ function Pawn({ leader, qaTelemetry,actorBounds,physicalContacts,certified,trip,
     comic.current.scale.setScalar(1);
     comic.current.rotation.z = 0;
   }, [beat?.key, certifiedBind, reducedMotion]);
-  const captureKey=useRef('');
-  const captureGeneration=useRef(0);
-  useEffect(()=>{captureKey.current='';captureGeneration.current++;return()=>{captureGeneration.current++;captureKey.current='';certified.actors.delete(racer.id);};},[certified,racer.id]);
-  useFrame(()=>{if(!body.current||!certifiedBind)return;const ids:string[]=[];body.current.traverse(n=>ids.push(n.uuid));const key=JSON.stringify([certifiedBind,modelQuality,racer.flags,ids]);if(key===captureKey.current)return;captureKey.current=key;certified.actors.delete(racer.id);if(!certifiedBind)return;const snapshot=captureActorGeometry(body.current);if(!snapshot||snapshot.requiresSkeletonFreeze)return;const current=key,generation=captureGeneration.current;void actorGeometryFingerprint(snapshot).then(hash=>{if(captureGeneration.current===generation&&captureKey.current===current){if(certifiedBind)certified.acceptActor(racer.id,hash,snapshot.vertices);invalidate();}}).catch(()=>{});},-2);
+  const bodyRevision = useRef(0);
+  const lastCapture = useRef(-1);
+  const onSculptureChange = useCallback(() => { bodyRevision.current++; }, []);
+  const flagsKey = useMemo(() => JSON.stringify(racer.flags), [racer.flags]);
+  useLayoutEffect(onSculptureChange, [modelQuality, flagsKey, onSculptureChange]);
+  useLayoutEffect(() => {
+    onSculptureChange();
+    return () => { onSculptureChange(); certified.actors.delete(racer.id); };
+  }, [certified, racer.id, onSculptureChange]);
+  useFrame(() => {
+    const object = body.current;
+    const revision = bodyRevision.current;
+    if (!object || !certifiedBind || lastCapture.current === revision) return;
+    lastCapture.current = revision;
+    certified.actors.delete(racer.id);
+    const snapshot = captureActorGeometry(object);
+    if (!snapshot || snapshot.requiresSkeletonFreeze) return;
+    void actorGeometryFingerprint(snapshot).then(hash => {
+      if (bodyRevision.current !== revision || body.current !== object) return;
+      certified.acceptActor(racer.id, hash, snapshot.vertices);
+      invalidate();
+    }).catch(() => {});
+  }, -2);
   useEffect(()=>body.current?actorBounds.bind(racer.id,body.current):undefined,[actorBounds,racer.id]);
   const opacity=useMemo(()=>new PawnOpacity(),[]);useEffect(()=>()=>opacity.restore(),[opacity]);
   useEffect(()=>{const key=`${racer.id}:${lowQuality}`;const read=()=>{let ready=false;root.current?.traverse(object=>{if(object.userData.racerMainSculpture){const sculpture=object.children.find(child=>child.userData.sculptureState);ready=!!sculpture?.visible&&sculpture.userData.sculptureState==='ready';}});return ready;};sculptureReaders.current.set(key,read);return()=>{if(sculptureReaders.current.get(key)===read)sculptureReaders.current.delete(key);};},[racer.id,lowQuality,sculptureReaders]);
   const { camera, size, invalidate } = useThree(); const projection = useMemo(() => new THREE.Vector3(), []);
+  const lastLabel = useRef({ element: undefined as HTMLSpanElement | undefined, x: NaN, y: NaN, visible: '', opacity: '' });
   const owner = room.players.find(p => p.id === racer.playerId);
   const color = owner?.color ?? '#ffcf50';
   const motion = beat?.motions.find(m => m.racerId === racer.id);
@@ -552,11 +599,23 @@ function Pawn({ leader, qaTelemetry,actorBounds,physicalContacts,certified,trip,
       comic.current.rotation.z = pose.wobbleZ;
     }
     const fading=!!motion&&mechanismsEnabled()&&beat?.kind==='warp'&&beat.cause==='track-whirl'&&warpNeedsOpacity(warpMode,reducedMotion);
-    if(fading)opacity.apply(root.current,warpTransitionOpacity(warpMode,t));else opacity.restore();
+    const fadeOpacity = fading ? warpTransitionOpacity(warpMode,t) : undefined;
+    if(fadeOpacity !== undefined)opacity.apply(root.current,fadeOpacity);else opacity.restore();
     const label = labels.current.get(racer.id);
-    if(label)label.style.opacity=fading?String(warpTransitionOpacity(warpMode,t)):'';
+    if (lastLabel.current.element !== label) lastLabel.current = { element: label, x: NaN, y: NaN, visible: '', opacity: '' };
     if (label && qaTelemetry) { label.dataset.warpMode=warpMode;label.dataset.modelReady=String(sculptureReaders.current.get(`${racer.id}:${lowQuality}`)?.()===true);label.dataset.worldX = x.toFixed(4); label.dataset.worldY = y.toFixed(4); label.dataset.worldZ = z.toFixed(4); }
-    if (label) { root.current.updateWorldMatrix(true, false); projection.set(0, .19, .34).applyMatrix4(root.current.matrixWorld).project(camera); label.style.transform = `translate(${(projection.x + 1) * size.width / 2}px,${(1 - projection.y) * size.height / 2}px) translate(-50%,-50%)`; label.style.visibility = projection.z < -1 || projection.z > 1 ? 'hidden' : 'visible'; }
+    if (label) {
+      root.current.updateWorldMatrix(true, false);
+      projection.set(0, .19, .34).applyMatrix4(root.current.matrixWorld).project(camera);
+      const px = (projection.x + 1) * size.width / 2;
+      const py = (1 - projection.y) * size.height / 2;
+      const vis = projection.z < -1 || projection.z > 1 ? 'hidden' : 'visible';
+      const nextOpacity = fadeOpacity === undefined ? '' : String(fadeOpacity);
+      const last = lastLabel.current;
+      writeLabelPosition(label, last, px, py);
+      if (vis !== last.visible) { label.style.visibility = vis; last.visible = vis; }
+      if (nextOpacity !== last.opacity) { label.style.opacity = nextOpacity; last.opacity = nextOpacity; }
+    }
   });
   return <group ref={root} position={[from[0] + offset.x, from[1] + .005, from[2] + offset.z]} scale={offset.scale} onClick={event => {
     event.stopPropagation();
@@ -568,7 +627,7 @@ function Pawn({ leader, qaTelemetry,actorBounds,physicalContacts,certified,trip,
     <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .018, 0]}><ringGeometry args={[.31, active ? .43 : .38, 24]} /><meshBasicMaterial color={active ? '#ffda27' : color} side={THREE.DoubleSide} /></mesh>
     {leader && <LeaderCrown paused={paused} reducedMotion={reducedMotion} />}
     <group ref={comic} raycast={() => {}}>
-      <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || fallPhase === 'recover')} animation={animation} /></group>
+      <group ref={body} position={[0, 0, 0]}><ToyCharacter presentation={toyPresentation} paused={paused} characterId={racer.characterId} color={color} lowQuality={modelQuality} form={typeof racer.flags.form === 'string' ? racer.flags.form : undefined} mount={typeof racer.flags.hogOwnerId === 'string'} motionEnabled={!displayTrip&&!certifiedBind&&!warpBind&&!trip.protects(racer.id)&&!punch.protects(racer.id)&&!reducedMotion && (!racer.tripped || fallPhase === 'recover')} animation={animation} onSculptureChange={onSculptureChange} /></group>
     </group>
     {active && <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .023, 0]}><ringGeometry args={[.46, .49, 32]} /><meshBasicMaterial color="#fff8da" side={THREE.DoubleSide} /></mesh>}
     {onPick && <mesh userData={{ gtaoExclude: true }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .03, 0]} renderOrder={11}><ringGeometry args={[0.45, 0.56, 32]} /><meshBasicMaterial color="#254de4" depthTest={false} depthWrite={false} toneMapped={false} /></mesh>}
@@ -578,7 +637,16 @@ function Pawn({ leader, qaTelemetry,actorBounds,physicalContacts,certified,trip,
 
 function ScoreProjector({ track, beat, racers, compact, label }: { beat?: PresentationBeat; racers: Racer[]; compact: boolean; track: TrackId; label: React.RefObject<HTMLSpanElement | null> }) {
   const { camera, size } = useThree(); const projected = useMemo(() => new THREE.Vector3(), []);
-  useFrame(() => { const racer = racers.find(r => r.id === beat?.source); if (!label.current || !racer || !beat || !['score', 'finish'].includes(beat.kind)) return; const point = pawnWorldPoint(racer, racers, racer.position, compact, track); projected.set(point[0], point[1] + 2.28, point[2]).project(camera); label.current.style.transform = `translate(${(projected.x + 1) * size.width / 2}px,${(1 - projected.y) * size.height / 2}px) translate(-50%,-50%)`; });
+  const lastLabel = useRef({ element: null as HTMLSpanElement | null, x: NaN, y: NaN });
+  const racer = racers.find(r => r.id === beat?.source);
+  useFrame(() => {
+    const element = label.current;
+    if (lastLabel.current.element !== element) lastLabel.current = { element, x: NaN, y: NaN };
+    if (!element || !racer || (beat?.kind !== 'score' && beat?.kind !== 'finish')) return;
+    const point = pawnWorldPoint(racer, racers, racer.position, compact, track);
+    projected.set(point[0], point[1] + 2.28, point[2]).project(camera);
+    writeLabelPosition(element, lastLabel.current, (projected.x + 1) * size.width / 2, (1 - projected.y) * size.height / 2);
+  });
   return null;
 }
 

@@ -3,7 +3,7 @@
   "nameZh": "法尔科",
   "node": "toy_wurstii-falco-lombardi",
   "model": "/models/wurstii/wurstii-falco-lombardi.glb",
-  "portrait": "/avatars/wurstii/wurstii-falco-lombardi.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-falco-lombardi.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-falco-lombardi.blend",
   "bytes": 49700,
   "triangles": 3728,

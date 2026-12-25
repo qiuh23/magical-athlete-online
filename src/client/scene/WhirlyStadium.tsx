@@ -1,6 +1,7 @@
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { Mesh, type Group } from 'three';
+import { useShadowCaster } from './shadow-cache.js';
 import { WHIRLY_MODEL_URL } from './whirly-model.js';
 
 interface Props { compact: boolean; lowQuality: boolean; fallback: ReactNode }
@@ -16,6 +17,7 @@ function WhirlyModel({ scene, compact, lowQuality }: Omit<Props, 'fallback'> & {
     });
     return instance;
   }, [scene, lowQuality]);
+  useShadowCaster(model);
   return <group rotation={[0, compact ? -Math.PI / 2 : 0, 0]}>
     <primitive object={model} dispose={null} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.925, 0]} receiveShadow>

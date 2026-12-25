@@ -3,7 +3,7 @@
   "nameZh": "杰森",
   "node": "toy_wurstii-jason-vorhees",
   "model": "/models/wurstii/wurstii-jason-vorhees.glb",
-  "portrait": "/avatars/wurstii/wurstii-jason-vorhees.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-jason-vorhees.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-jason-vorhees.blend",
   "bytes": 48872,
   "triangles": 3944,

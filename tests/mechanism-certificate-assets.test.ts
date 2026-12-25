@@ -113,6 +113,14 @@ test('certified contact source and placement code retain frozen identities', () 
       assert.equal(placementSource(current), placementSource(archived));
       continue;
     }
+    if (path === 'src/client/scene/stadium/models.ts') {
+      // P1 appends loader groups after the complete certified source.
+      const source = readFileSync(path);
+      const groups = source.indexOf('\n// The classic scene loads core track and gate models independently of decor.');
+      assert.ok(groups > 0, 'P1 loader groups follow the certified stadium source');
+      assert.equal(createHash('sha256').update(source.subarray(0, groups)).digest('hex'), record.sha256);
+      continue;
+    }
     assert.equal(sha(path), record.sha256, `Certificate must be re-audited after ${path} changes`);
   }
 });

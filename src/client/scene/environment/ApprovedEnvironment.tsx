@@ -1,3 +1,4 @@
+import { markShadowDirty, useShadowCaster } from '../shadow-cache.js';
 import { cheering, crowdTime, type CrowdMotion } from '../carnival/spectators.js';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
@@ -29,12 +30,16 @@ export function ApprovedEnvironment(props: Props) {
 }
 function EnvironmentAssets({ track, compact, lowQuality, reversed=false, onReady, onFailure, ...motion }: Props) {
   const names = useMemo(() => mapEnvironmentAssets(track), [track]);
+  const mapUrls = useMemo(() => names.map(environmentUrl), [names]);
   // Two fixed hooks: common resources survive map switches, map assets are lazy.
-  const common = useGLTF(COMMON_URLS), mapParts = useGLTF(names.map(environmentUrl));
+  useGLTF.preload(COMMON_URLS);
+  useGLTF.preload(mapUrls);
+  const common = useGLTF(COMMON_URLS), mapParts = useGLTF(mapUrls);
   const models = useMemo(() => Object.fromEntries([...COMMON_ASSETS.map((name, i) => [name, common[i]!.scene]), ...names.map((name, i) => [name, mapParts[i]!.scene])]) as EnvironmentModels, [common, mapParts, names]);
   const { scale, lift } = activeMechanismLayout(track), { camera, invalidate } = useThree();
   const options = useMemo(() => ({ scale, lift, lowQuality, reversed }), [scale, lift, lowQuality, reversed]);
   const [kit, setKit] = useState<EnvironmentGeometry>();
+  useShadowCaster(kit);
   // Build inside the effect: StrictMode cleanup releases exactly its own kit,
   // and its second setup builds a fresh kit instead of reusing disposed buffers.
   useEffect(() => {
@@ -55,11 +60,17 @@ function EnvironmentAssets({ track, compact, lowQuality, reversed=false, onReady
   const visibility = useMemo(() => environmentTreeVisibility(track, options, compact), [track, options, compact]);
   const previousCamera = useRef<Matrix4 | undefined>(undefined), previousKit = useRef<EnvironmentGeometry | undefined>(undefined);
   useEffect(() => { previousCamera.current = undefined; }, [visibility]);
-  useFrame(({clock,frameloop}) => {
+  const previousHidden = useRef(new Set<string>());
+  useFrame(({clock,frameloop,scene}) => {
     kit?.wave(crowdTime(motion,frameloop,clock.elapsedTime),cheering(motion));
     if (!kit || (previousKit.current === kit && previousCamera.current?.equals(camera.matrixWorld))) return;
     previousKit.current = kit; previousCamera.current = camera.matrixWorld.clone();
-    setEnvironmentTreeVisibility(kit, visibility(camera, kit.trees));
+    const hidden = visibility(camera, kit.trees);
+    if (hidden.size !== previousHidden.current.size || [...hidden].some(name => !previousHidden.current.has(name))) {
+      markShadowDirty(scene);
+    }
+    previousHidden.current = hidden;
+    setEnvironmentTreeVisibility(kit, hidden);
   });
   // The five approved light templates are not recovered. Keep existing unified
   // day/night lighting; no floating replacement fixtures or new permanent RAF.

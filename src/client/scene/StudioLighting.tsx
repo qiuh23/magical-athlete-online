@@ -20,7 +20,7 @@ export function PawnContact() {
 }
 
 /** Read-only frame-cost telemetry. Demand frames measure time between requested
- * renders (including the 20 Hz day/night clock), not GPU frame throughput.
+ * renders (including the bounded day/night clock), not GPU frame throughput.
  * Quality and content are controlled only by the user's explicit setting. */
 export function AdaptiveQuality({ lowQuality, root }: { lowQuality: boolean; root: React.RefObject<HTMLElement | null> }) {
   const sample = useRef({ frames: 0, slow: 0, elapsed: 0 });

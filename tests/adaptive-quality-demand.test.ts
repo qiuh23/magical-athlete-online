@@ -35,11 +35,14 @@ test('explicit economy mode stays selected and is never promoted or silently ove
  const monitor=mountQuality(true);monitor.step('demand',.05,90);monitor.step('always',.05,90);
  assert.equal(monitor.root.current.dataset.quality,'economy');assert.equal(monitor.root.current.dataset.sampleFrameMs,undefined);assert.equal(monitor.automaticChanges(),0);
 });
-test('Board uses only explicit quality and retains its existing DPR and renderer policy',()=>{
+test('Board uses only explicit quality and uses the shared budget and renderer policy',()=>{
  const board=readFileSync('src/client/scene/Board3D.tsx','utf8'),preferences=readFileSync('src/client/useUiPreferences.ts','utf8');
  assert.ok(!board.includes('automaticLow'));assert.ok(!board.includes('onSlow='));
  assert.ok(!/lowQuality\s*=\s*lowQuality/.test(board));
- assert.ok(board.includes('shadows={!lowQuality} dpr={lowQuality ? 1 : [1, compact ? 1.25 : 1.5]}'));
- assert.ok(board.includes('antialias: !lowQuality'));assert.ok(board.includes('<AdaptiveQuality lowQuality={lowQuality} root={root} />'));
+ const host=readFileSync('src/client/scene/PersistentStageHost.tsx','utf8');
+ assert.match(board, /<StageSlot mode="race"[^>]*[\s\S]*?lowQuality=\{lowQuality\} compact=\{compact\}/);
+ assert.ok(host.includes('gl.shadowMap.enabled = !lowQuality'));
+ assert.ok(host.includes('computeBudgetedDpr(') && host.includes('dpr={dpr}'));
+ assert.ok(host.includes('antialias: !lowQuality'));assert.ok(board.includes('<AdaptiveQuality lowQuality={lowQuality} root={root} />'));
  assert.ok(preferences.includes("setting('low-quality', false)"));assert.ok(preferences.includes("localStorage.setItem('magical-athlete:low-quality', String(lowQuality))"));
 });

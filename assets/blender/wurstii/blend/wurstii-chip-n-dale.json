@@ -3,7 +3,7 @@
   "nameZh": "奇奇与蒂蒂",
   "node": "toy_wurstii-chip-n-dale",
   "model": "/models/wurstii/wurstii-chip-n-dale.glb",
-  "portrait": "/avatars/wurstii/wurstii-chip-n-dale.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-chip-n-dale.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-chip-n-dale.blend",
   "bytes": 67088,
   "triangles": 7192,

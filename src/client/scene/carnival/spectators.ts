@@ -19,7 +19,9 @@ export function overtaking(track: TrackId, beat: PresentationBeat | undefined, r
   return detectOvertakeBeat(beat, racers, track, reversed);
 }
 export function crowdTime(motion: CrowdMotion, loop: string, elapsed: number) {
-  if (loop !== 'always' || motion.paused || motion.reducedMotion) return undefined;
+  // Only Home supplies the live showcase frame ref. Idle race frames stay at rest.
+  const showcase = loop === 'demand' && typeof motion.celebrating === 'object';
+  if ((loop !== 'always' && !showcase) || motion.paused || motion.reducedMotion) return undefined;
   // Even accelerated beats get a complete wave and both cannon kicks.
   return motion.celebrationProgress?.() ?? elapsed;
 }

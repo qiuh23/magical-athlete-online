@@ -36,7 +36,7 @@ test('invalid storage fails open as a day start; saved phase is bounded and stor
 test('scoped demand scheduling is bounded, cancellable, and never a new animation RAF',()=>{
  for(const low of [false,true]){const jobs=new Map<number,()=>void>(),delays:number[]=[],cancelled:number[]=[];let id=0,frames=0;
  const stop=scheduleLightingFrames(()=>frames++,lightingFrameDelay(low),(fn,ms)=>{delays.push(ms);jobs.set(++id,fn);return id;},v=>{cancelled.push(v as number);jobs.delete(v as number);});
- for(let i=0;i<5;i++){const [key,fn]=jobs.entries().next().value!;jobs.delete(key);fn();}assert.equal(frames,5);assert.ok(delays.every(d=>d===(low?100:50)));const stale=[...jobs.values()][0]!;stop();stale();assert.equal(frames,5);assert.equal(jobs.size,0);assert.equal(cancelled.length,1);}
+ for(let i=0;i<5;i++){const [key,fn]=jobs.entries().next().value!;jobs.delete(key);fn();}assert.equal(frames,5);assert.ok(delays.every(d=>d===(low?500:250)));const stale=[...jobs.values()][0]!;stop();stale();assert.equal(frames,5);assert.equal(jobs.size,0);assert.equal(cancelled.length,1);}
  const source=readFileSync('src/client/scene/environment/VenueLighting.tsx','utf8');assert.match(source,/mode!=='auto'\|\|!lightingRunning\|\|paused\|\|frameloop!=='demand'/);assert.doesNotMatch(source,/requestAnimationFrame|setInterval/);
 });
 test('actual sky source and main-light input share every continuous phase; missing fixtures never force a reset',()=>{

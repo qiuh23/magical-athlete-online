@@ -3,7 +3,7 @@
   "nameZh": "鲤鱼王",
   "node": "toy_wurstii-magikarp",
   "model": "/models/wurstii/wurstii-magikarp.glb",
-  "portrait": "/avatars/wurstii/wurstii-magikarp.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-magikarp.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-magikarp.blend",
   "bytes": 45260,
   "triangles": 3656,

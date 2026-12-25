@@ -30,7 +30,7 @@ for (const [pack, characters] of packs) {
   for (const model of manifest.models) {
     if (!characters.some(c => c.id === model.id)) continue;
     // Portrait publication must not replace previews from the 3D asset pipeline.
-    model.modelPreview ??= pack === 'wurstii' ? model.portrait : `/models/${pack}/avatars/${model.id}.png`;
+    model.modelPreview ??= `/models/${pack}/avatars/${model.id}.png`;
     model.avatar = `/avatars/${pack}/${model.id}.svg`;
     model.avatarStyle = 'flat-cartoon-svg';
   }

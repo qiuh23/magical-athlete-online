@@ -1,3 +1,4 @@
+import { useShadowCaster } from '../shadow-cache.js';
 import {Component,Suspense,useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {useGLTF} from '@react-three/drei';
 import {useFrame,useThree} from '@react-three/fiber';
@@ -231,6 +232,7 @@ function KindModel(props: ModelProps & { asset: ModelAsset }) {
   return <MountedKind {...props} kit={kit}/>;
 }
 function MountedKind({kit,variant,report,recovery,outlets,beat,clock,startedAt,durationMs,paused,reducedMotion,physicalVisible}:ModelProps & {kit:KindKit}){
+ useShadowCaster(kit);
  const invalidate=useThree(s=>s.invalidate),playback=useMemo(()=>new MechanismPlayback(),[]);
  useEffect(()=>{
   for(const item of kit.active)if(item.outlet)outlets?.set(item.placement.anchor.id,item.outlet);

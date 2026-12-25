@@ -189,7 +189,7 @@ export function Home({ code, onBackend, onBusy, onConnection, onEnter, onResume,
         <SceneBoundary resetKey={0} retry={handleFailure} onFailure={handleFailure} fallback={null}>
           <Suspense fallback={null}><HomeStage3D squad={showcaseSquad} lowQuality={preferences.lowQuality}
             reduceMotion={preferences.reduceMotion} paused={stagePaused || availability === 'lost'} hovered={hovered}
-            onDetail={onDetail} onHover={setHovered} onTicker={setTicker} onReady={handleReady} onUnavailable={handleLost} /></Suspense>
+            onDetail={onDetail} onHover={setHovered} onTicker={setTicker} onReady={handleReady} onUnavailable={handleLost} onFailure={handleFailure} /></Suspense>
         </SceneBoundary>
       </div>}
       {showing3D ? <><div className="stage-scrim-top" /><div className="stage-scrim-bottom" /></> :

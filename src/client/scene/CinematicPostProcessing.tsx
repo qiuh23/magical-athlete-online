@@ -8,6 +8,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+import { halfFloatContext, RENDER_TIERS, resolveQualityTier, selectSafeMsaaSamples, type QualityTier } from './render-budget.js';
+export { probeSafeMsaaSamples } from './render-budget.js';
+
 type Props = {
   cameraMode: 'orthographic' | 'perspective';
   lowQuality: boolean;
@@ -73,23 +76,35 @@ class StadiumGtaoPass extends GTAOPass {
   }
 }
 
-function halfFloatContext(gl: THREE.WebGLRenderer) {
-  const context = gl.getContext();
-  if (!gl.capabilities.isWebGL2 || !('getInternalformatParameter' in context)) return null;
-  return context.getExtension('EXT_color_buffer_half_float') || context.getExtension('EXT_color_buffer_float')
-    ? context : null;
+export function applyHalfResBloomSetSize(bloom: UnrealBloomPass) {
+  const resize = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => resize(Math.max(1, Math.floor(w * .5)), Math.max(1, Math.floor(h * .5)));
 }
 
-export function probeSafeMsaaSamples(gl: THREE.WebGLRenderer): number {
-  try {
-    const ctx = halfFloatContext(gl);
-    if (!ctx) return 0;
-    const samples: Int32Array = ctx.getInternalformatParameter(ctx.RENDERBUFFER, ctx.RGBA16F, ctx.SAMPLES);
-    const maxSamples = Math.max(0, ...samples);
-    return Number.isInteger(maxSamples) ? Math.min(4, maxSamples) : 0;
-  } catch {
-    return 0;
+// r186 RenderPass writes its *read* argument. Adapt it to normal write/swap
+// semantics so the next pass sees the resolved HDR texture in readBuffer.
+class BeautyPass extends RenderPass {
+  override needsSwap = true;
+  override render(...[gl, write, read, delta, mask]: Parameters<RenderPass['render']>) {
+    const stats = this.scene.userData.__frameStats;
+    const before = stats && gl.info.render.calls;
+    super.render(gl, read, write, delta, mask);
+    if (stats) stats.beauty = gl.info.render.calls - before;
   }
+}
+
+export function renderComposerFrame(composer: EffectComposer) {
+  composer.writeBuffer = composer.renderTarget1;
+  composer.readBuffer = composer.renderTarget2;
+  composer.render();
+}
+
+export function resizeComposer(composer: EffectComposer, width: number, height: number, dpr: number) {
+  // r186 setPixelRatio calls setSize itself. Commit the whole tuple together.
+  const internal = composer as EffectComposer & { _width: number; _height: number; _pixelRatio: number };
+  if (internal._width === width && internal._height === height && internal._pixelRatio === dpr) return;
+  internal._pixelRatio = dpr;
+  composer.setSize(width, height);
 }
 
 /** All grading happens in linear HDR. OutputPass alone applies AgX and sRGB. */
@@ -157,24 +172,35 @@ export function disposeComposerGraph(composer: EffectComposer, renderTarget = co
   composer.dispose();
 }
 
-function createComposerGraph(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, mode: Props['cameraMode']) {
+export function createComposerGraph(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera,
+  mode: Props['cameraMode'], tier: QualityTier, compact: boolean, physicalPixels: number) {
+  if (tier === 'smooth') return null;
   if (!halfFloatContext(gl)) return null;
   const renderTarget = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType, samples: probeSafeMsaaSamples(gl),
+    type: THREE.HalfFloatType, depthBuffer: true, samples: selectSafeMsaaSamples(gl, physicalPixels, tier),
   });
   let composer: EffectComposer | undefined;
   try {
     composer = new EffectComposer(gl, renderTarget);
-    composer.addPass(new RenderPass(scene, camera));
+    const clone = composer.renderTarget2;
+    composer.readBuffer = composer.renderTarget2 = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType, samples: 0, depthBuffer: false,
+    });
+    clone.dispose();
+    composer.addPass(new BeautyPass(scene, camera));
     const gtao = new StadiumGtaoPass(scene, camera, 1, 1);
     applyHalfResGtaoSetSize(gtao);
     composer.addPass(gtao);
+    const gtaoSamples = compact ? 8 : RENDER_TIERS[tier].gtao;
+    gtao.updateGtaoMaterial({ samples: gtaoSamples });
+    gtao.updatePdMaterial({ samples: RENDER_TIERS[tier].pd });
     if (mode === 'orthographic') {
       gtao.gtaoMaterial.fragmentShader = patchOrthographicGtaoShader(gtao.gtaoMaterial.fragmentShader);
       gtao.gtaoMaterial.needsUpdate = true;
     }
     gtao.blendIntensity = .58;
     const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .05, .30, 2.25);
+    applyHalfResBloomSetSize(bloom);
     composer.addPass(bloom);
     const grade = new CinematicGradePass();
     composer.addPass(grade);
@@ -185,6 +211,28 @@ function createComposerGraph(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera
     else renderTarget.dispose();
     throw error;
   }
+}
+
+export function scheduleSceneWarmup(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  let cancelled = false, raf: number | undefined, idle: number | undefined;
+  const compile = () => {
+    if (cancelled) return;
+    try {
+      if (!gl.getContext().isContextLost()) void gl.compileAsync?.(scene, camera)?.catch(() => {});
+    } catch { /* Optional on unsupported drivers and test renderers. */ }
+  };
+  const schedule = () => {
+    if (cancelled) return;
+    if (typeof requestIdleCallback === 'function') idle = requestIdleCallback(compile, { timeout: 500 });
+    else compile();
+  };
+  if (typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(schedule);
+  else void Promise.resolve().then(schedule);
+  return () => {
+    cancelled = true;
+    if (raf !== undefined && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+    if (idle !== undefined && typeof cancelIdleCallback === 'function') cancelIdleCallback(idle);
+  };
 }
 
 /** Priority 1 owns every main frame, including economy and GPU fallback frames.
@@ -198,25 +246,45 @@ export function CinematicPostProcessing({ cameraMode, lowQuality, compact, reduc
     return () => { delete scene.userData.__mainRenderAuthority; };
   }, [scene]);
 
+  const tier = resolveQualityTier({ ...size, devicePixelRatio: dpr, lowQuality, compact });
+  const pixels = size.width * size.height * dpr * dpr;
+  const overThreshold = pixels > RENDER_TIERS[tier].msaa4;
+  const dimensions = useRef({ size, dpr, pixels });
+  useLayoutEffect(() => { dimensions.current = { size, dpr, pixels }; }, [size, dpr, pixels]);
+
   useLayoutEffect(() => {
-    if (lowQuality) return;
-    try {
-      graph.current = createComposerGraph(gl, scene, camera, cameraMode);
-    } catch (error) {
-      console.warn('[CinematicPostProcessing] Setup failed, using direct rendering.', error);
-    }
-    return () => {
+    let cancelWarmup: (() => void) | undefined;
+    const dispose = () => {
+      cancelWarmup?.();
       if (graph.current) disposeComposerGraph(graph.current.composer);
       graph.current = null;
     };
-  }, [gl, scene, camera, cameraMode, lowQuality]);
+    const rebuild = () => {
+      dispose();
+      const current = dimensions.current;
+      try {
+        graph.current = createComposerGraph(gl, scene, camera, cameraMode, tier, compact, current.pixels);
+        if (graph.current) resizeComposer(graph.current.composer, current.size.width, current.size.height, current.dpr);
+      } catch (error) {
+        dispose();
+        console.warn('[CinematicPostProcessing] Setup failed, using direct rendering.', error);
+      }
+      cancelWarmup = scheduleSceneWarmup(gl, scene, camera);
+      invalidate();
+    };
+    rebuild();
+    gl.domElement.addEventListener?.('webglcontextrestored', rebuild);
+    return () => {
+      gl.domElement.removeEventListener?.('webglcontextrestored', rebuild);
+      dispose();
+    };
+  }, [gl, scene, camera, cameraMode, tier, compact, overThreshold, invalidate]);
 
   useLayoutEffect(() => {
     if (graph.current) {
       const { composer } = graph.current;
       try {
-        composer.setPixelRatio(gl.getPixelRatio());
-        composer.setSize(size.width, size.height);
+        resizeComposer(composer, size.width, size.height, dpr);
       } catch (error) {
         graph.current = null;
         disposeComposerGraph(composer);
@@ -224,7 +292,7 @@ export function CinematicPostProcessing({ cameraMode, lowQuality, compact, reduc
       }
     }
     invalidate();
-  }, [gl, scene, camera, cameraMode, lowQuality, size.width, size.height, dpr, invalidate]);
+  }, [size.width, size.height, dpr, invalidate]);
 
   useFrame(() => {
     const current = graph.current;
@@ -238,7 +306,7 @@ export function CinematicPostProcessing({ cameraMode, lowQuality, compact, reduc
         bloom.strength = THREE.MathUtils.lerp(.05, .13, night);
         grade.uniforms.uNightFactor.value = night;
         grade.uniforms.uTilt.value = !compact && !reducedMotion;
-        composer.render();
+        renderComposerFrame(composer);
         return;
       } catch (error) {
         graph.current = null;
@@ -249,7 +317,10 @@ export function CinematicPostProcessing({ cameraMode, lowQuality, compact, reduc
         console.warn('[CinematicPostProcessing] Pass failed, using direct rendering.', error);
       }
     }
+    const stats = scene.userData.__frameStats;
+    const before = stats && gl.info.render.calls;
     gl.render(scene, camera);
+    if (stats) stats.beauty = gl.info.render.calls - before;
   }, 1);
   return null;
 }

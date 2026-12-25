@@ -3,7 +3,7 @@
   "nameZh": "朱盖木",
   "node": "toy_wurstii-lakitu",
   "model": "/models/wurstii/wurstii-lakitu.glb",
-  "portrait": "/avatars/wurstii/wurstii-lakitu.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-lakitu.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-lakitu.blend",
   "bytes": 61308,
   "triangles": 5132,

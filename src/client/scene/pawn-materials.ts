@@ -115,46 +115,87 @@ function toySurface(source: MeshStandardMaterial, lowQuality: boolean, tiered: b
 }
 
 /** Cache ownership is independent of mounted racers, like useGLTF's geometry cache. */
+type ResourceReleases = (() => void)[];
+
+class ResourceLru<Value> {
+  private readonly entries = new Map<string, { value: Value; refs: number }>();
+
+  constructor(private readonly limit: number, private readonly disposeValue: (value: Value) => void) {}
+
+  get(key: string, create: () => Value, releases?: ResourceReleases): Value {
+    const entry = this.entries.get(key) ?? { value: create(), refs: 0 };
+    this.refresh(key, entry);
+    if (releases) {
+      entry.refs++;
+      let released = false;
+      releases.push(() => {
+        if (released || this.entries.get(key) !== entry) return;
+        released = true;
+        entry.refs--;
+        this.refresh(key, entry);
+        this.trim();
+      });
+    }
+    this.trim(key);
+    return entry.value;
+  }
+
+  private refresh(key: string, entry: { value: Value; refs: number }) {
+    this.entries.delete(key);
+    this.entries.set(key, entry);
+  }
+
+  private trim(currentKey?: string) {
+    for (const [key, entry] of this.entries) {
+      if (this.entries.size <= this.limit) break;
+      if (entry.refs || key === currentKey) continue;
+      this.entries.delete(key);
+      this.disposeValue(entry.value);
+    }
+  }
+
+  dispose() {
+    this.entries.forEach(entry => this.disposeValue(entry.value));
+    this.entries.clear();
+  }
+}
+
 export class ToyResourceCache {
-  private palette = new WeakMap<MeshStandardMaterial, Map<string, MeshStandardMaterial>>();
-  private materials = new Set<MeshStandardMaterial>();
+  private readonly sourceIds = new WeakMap<MeshStandardMaterial, number>();
+  private nextSourceId = 0;
+  private readonly palette: ResourceLru<MeshStandardMaterial>;
   private bases = new Map<boolean, { body: LatheGeometry; cap: LatheGeometry }>();
   private outlines = new Map<boolean, LatheGeometry>();
   private outlineMaterials = new Map<boolean, MeshStandardMaterial>();
-  private ownership = new Map<string, MeshStandardMaterial>();
+  private readonly ownership = new ResourceLru<MeshStandardMaterial>(24, material => material.dispose());
 
   private standeeShapes?: ReturnType<typeof createStandeeGeometry>;
   private standeePaper?: MeshStandardMaterial;
-  private standeeTrims = new Map<string, ReturnType<typeof createStandeeTrim>>();
-  private standeePortraits = new Map<string, ReturnType<typeof createStandeePortrait>>();
+  private readonly standeeTrims = new ResourceLru<ReturnType<typeof createStandeeTrim>>(24, ({ foot, rim }) => { foot.dispose(); rim.dispose(); });
+  private readonly standeePortraits: ResourceLru<ReturnType<typeof createStandeePortrait>>;
 
-  standee(characterId: string, color: string) {
+  constructor({ maxPortraits = 24, maxMaterials = 96 }: { maxPortraits?: number; maxMaterials?: number } = {}) {
+    this.palette = new ResourceLru(Math.max(1, maxMaterials), material => material.dispose());
+    this.standeePortraits = new ResourceLru(Math.max(1, maxPortraits), portrait => portrait.dispose());
+  }
+
+  // Live consumers pass a release list from their layout effect. Entries are
+  // pinned before trimming, and shared resources stay pinned until the last release.
+  standee(characterId: string, color: string, releases?: ResourceReleases) {
     this.standeeShapes ??= createStandeeGeometry();
     this.standeePaper ??= new MeshStandardMaterial({ color: '#fff8ea', roughness: .72 });
-    let trim = this.standeeTrims.get(color);
-    if (!trim) {
-      trim = createStandeeTrim(color);
-      this.standeeTrims.set(color, trim);
-    }
-    let portrait = this.standeePortraits.get(characterId);
-    if (!portrait) {
-      portrait = createStandeePortrait(characterId);
-      this.standeePortraits.set(characterId, portrait);
-    }
+    const trim = this.standeeTrims.get(color, () => createStandeeTrim(color), releases);
+    const portrait = this.standeePortraits.get(characterId, () => createStandeePortrait(characterId), releases);
     return { geometry: this.standeeShapes, paper: this.standeePaper, trim, portrait };
   }
 
-  characterMaterial(source: MeshStandardMaterial, lowQuality: boolean, tiered = false) {
-    let variants = this.palette.get(source);
-    if (!variants) { variants = new Map(); this.palette.set(source, variants); }
-    const key = `${lowQuality}:${tiered}`;
-    let material = variants.get(key);
-    if (!material) {
-      material = toySurface(source, lowQuality, tiered);
-      variants.set(key, material);
-      this.materials.add(material);
+  characterMaterial(source: MeshStandardMaterial, lowQuality: boolean, tiered = false, releases?: ResourceReleases) {
+    let id = this.sourceIds.get(source);
+    if (id === undefined) {
+      id = this.nextSourceId++;
+      this.sourceIds.set(source, id);
     }
-    return material;
+    return this.palette.get(`${id}:${lowQuality}:${tiered}`, () => toySurface(source, lowQuality, tiered), releases);
   }
 
   baseGeometry(lowQuality: boolean) {
@@ -187,43 +228,38 @@ export class ToyResourceCache {
     if (!material) {
       material = new MeshStandardMaterial({ name: 'ownership-ink', color: '#1e242b', roughness: .58, metalness: .05 });
       this.outlineMaterials.set(lowQuality, material);
-      this.materials.add(material);
     }
     return material;
   }
 
-  baseMaterial(color: string, lowQuality: boolean, cap = false) {
+  baseMaterial(color: string, lowQuality: boolean, cap = false, releases?: ResourceReleases) {
     const key = `${cap ? 'cap' : color}:${lowQuality}`;
-    let material = this.ownership.get(key);
-    if (!material) {
-      material = lowQuality ? new MeshStandardMaterial() : new MeshPhysicalMaterial({ clearcoat: cap ? .16 : .40, clearcoatRoughness: cap ? .48 : .24, specularIntensity: .65 });
+    return this.ownership.get(key, () => {
+      const material = lowQuality ? new MeshStandardMaterial() : new MeshPhysicalMaterial({ clearcoat: cap ? .16 : .40, clearcoatRoughness: cap ? .48 : .24, specularIntensity: .65 });
       material.color.set(cap ? '#fff6df' : color);
       material.roughness = cap ? .66 : .5;
       material.metalness = 0;
       material.name = `ownership-${key}`;
-      this.ownership.set(key, material);
-      this.materials.add(material);
-    }
-    return material;
+      return material;
+    }, releases);
   }
 
   /** Only the cache owner may release shared resources; never dispose GLB inputs. */
   dispose() {
-    this.materials.forEach(material => material.dispose());
+    this.palette.dispose();
+    this.ownership.dispose();
     this.bases.forEach(({ body, cap }) => { body.dispose(); cap.dispose(); });
     this.outlines.forEach(geometry => geometry.dispose());
+    this.outlineMaterials.forEach(material => material.dispose());
     this.outlines.clear();
     this.outlineMaterials.clear();
-    this.materials.clear(); this.bases.clear(); this.ownership.clear();
-    this.palette = new WeakMap();
+    this.bases.clear();
     if (this.standeeShapes) Object.values(this.standeeShapes).forEach(geometry => geometry.dispose());
     this.standeePaper?.dispose();
-    this.standeeTrims.forEach(({ foot, rim }) => { foot.dispose(); rim.dispose(); });
-    this.standeePortraits.forEach(portrait => portrait.dispose());
+    this.standeeTrims.dispose();
+    this.standeePortraits.dispose();
     this.standeeShapes = undefined;
     this.standeePaper = undefined;
-    this.standeeTrims.clear();
-    this.standeePortraits.clear();
   }
 }
 

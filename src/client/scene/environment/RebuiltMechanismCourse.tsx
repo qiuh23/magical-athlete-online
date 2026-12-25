@@ -15,7 +15,7 @@ import { MECHANISM_PAD_SIZE } from '../mechanisms/layout.js';
 import { mechanismPadUrl } from '../mechanisms/models.js';
 import { deckSupportBottom } from '../mechanisms/static-support.js';
 import { isNaturalMap } from './layout.js';
-import { StadiumAssets, StadiumDecor } from '../stadium/StadiumAssets.js';
+import { StadiumDecor } from '../stadium/StadiumAssets.js';
 
 /** Raised, open-sided run deck. A 1.43 m lift lets the supplied 1.45 m feet
  * land at Y=.20 on the existing ground; no moving assembly is distorted. */
@@ -25,7 +25,7 @@ export function RebuiltMechanismCourse({track,compact,lowQuality,showTallDecor,o
     <DeckStructure track={track} lowQuality={lowQuality}/>
     <PadBoundary onFailure={onPadFailure}><Suspense fallback={null}><ApprovedDeckPads track={track} lowQuality={lowQuality} onReady={onPadReady}/></Suspense></PadBoundary>
     <DeckFinish {...{track,lowQuality,compact}}/>
-    {track==='wild'&&!environmentReady&&<Suspense fallback={null}><StadiumAssets fallback={null}>{models=><StadiumDecor models={models} showTallDecor={showTallDecor} infieldOnly/>}</StadiumAssets></Suspense>}
+    {track==='wild'&&!environmentReady&&<Suspense fallback={null}><StadiumDecor showTallDecor={showTallDecor} infieldOnly/></Suspense>}
   </group>;
 }
 function DeckStructure({track,lowQuality}:{track:TrackId;lowQuality:boolean}) {

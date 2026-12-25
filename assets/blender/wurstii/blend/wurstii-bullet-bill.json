@@ -3,7 +3,7 @@
   "nameZh": "炮弹刺客",
   "node": "toy_wurstii-bullet-bill",
   "model": "/models/wurstii/wurstii-bullet-bill.glb",
-  "portrait": "/avatars/wurstii/wurstii-bullet-bill.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-bullet-bill.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-bullet-bill.blend",
   "bytes": 55340,
   "triangles": 4782,

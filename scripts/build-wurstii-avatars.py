@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
-source = root / 'public/avatars/wurstii'
+source = root / 'art/source-avatars/wurstii'
 target = root / 'public/avatars/wurstii-small'
 target.mkdir(exist_ok=True)
 original_bytes = optimized_bytes = 0

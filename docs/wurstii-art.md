@@ -7,7 +7,7 @@
 | 内容 | 路径 | 说明 |
 | --- | --- | --- |
 | 当前二维头像30张 | `src/client/wurstii-portraits.tsx`、`public/avatars/wurstii/*.svg` | 原创路径与平涂形状，`pnpm build:avatars` 从同一组件导出 |
-| 立绘30张 | `public/avatars/wurstii/*.png` | 1024×1024 RGBA，同一模型的 Eevee 全身渲染，非二维手绘 |
+| 立绘30张 | `art/source-avatars/wurstii/*.png` | 1024×1024 RGBA，同一模型的 Eevee 全身渲染，非二维手绘 |
 | 模型30个 | `public/models/wurstii/*.glb` | 自包含、顶点色、每角色一个材质绘制，无外部纹理 |
 | 索引 | `public/models/wurstii/manifest.json` | ID、中文名、路径、根节点、包围盒、面数与动画名 |
 | Blender源30份 | `assets/blender/wurstii/blend/*.blend` | 原样保留 Dots 交付文件；制作环境报告为 Blender 4.3.2 |

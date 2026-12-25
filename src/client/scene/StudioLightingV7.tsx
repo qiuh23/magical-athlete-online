@@ -2,11 +2,12 @@
  * Keep the original PawnContact and AdaptiveQuality exports and Canvas policy.
  * API checked against the project's r186 / R3F 9.8 source; run repository tests before use.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSkyEnvironment, SKY_SOURCE_DIRECTIONS } from './sky-environment.mjs';
-import { createStadiumPmrem } from './environment/stadium-pmrem.js';
+import { markShadowDirty, useShadowCache } from './shadow-cache.js';
+import { getSharedStadiumPmrem } from './environment/stadium-pmrem.js';
 
 export type AthleteLightMode = 'day' | 'dusk' | 'night';
 export const ATHLETE_LIGHT_PRESETS = {
@@ -21,11 +22,18 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
   compact: boolean; lowQuality: boolean; mode?: AthleteLightMode; stadiumLights?: boolean; boardExtent?:{width:number;depth:number;x:number;z:number};
 }) {
   const { gl, scene, camera, invalidate } = useThree();
+  const sun = useShadowCache([compact, lowQuality, mode, stadiumLights, boardExtent?.width, boardExtent?.depth, boardExtent?.x, boardExtent?.z].join('|'));
+  const [restored, setRestored] = useState(0);
+  useEffect(() => {
+    const restore = () => setRestored(n => n + 1);
+    gl.domElement.addEventListener('webglcontextrestored', restore);
+    return () => gl.domElement.removeEventListener('webglcontextrestored', restore);
+  }, [gl]);
   const shadowExtent=boardExtent?Math.max(boardExtent.width,boardExtent.depth)/2+5:21;
   const keyTarget=useRef(new THREE.Object3D());
   useEffect(()=>{scene.add(keyTarget.current);return()=>{scene.remove(keyTarget.current);};},[scene]);
   const keyLight = useRef<THREE.DirectionalLight | null>(null);
-  useEffect(()=>{const shadow=keyLight.current?.shadow;if(shadow){const c=shadow.camera;c.left=-shadowExtent;c.right=shadowExtent;c.top=shadowExtent;c.bottom=-shadowExtent;c.far=boardExtent?Math.max(65,shadowExtent*4):65;c.updateProjectionMatrix();gl.shadowMap.needsUpdate=true;invalidate();}},[shadowExtent,boardExtent,gl,invalidate]);
+  useEffect(()=>{const shadow=keyLight.current?.shadow;if(shadow){const c=shadow.camera;c.left=-shadowExtent;c.right=shadowExtent;c.top=shadowExtent;c.bottom=-shadowExtent;c.far=boardExtent?Math.max(65,shadowExtent*4):65;c.updateProjectionMatrix();markShadowDirty(scene);invalidate();}},[shadowExtent,!!boardExtent,scene,invalidate]);
   const sky = useRef<ReturnType<typeof createSkyEnvironment> | null>(null);
   useEffect(() => {
     const controller = createSkyEnvironment({ THREE, scene, camera,
@@ -50,7 +58,8 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
     if (keyLight.current) {
       keyTarget.current.position.set(boardExtent?.x??0,0,boardExtent?.z??0);
       keyLight.current.target=keyTarget.current;
-      keyLight.current.position.copy(controller.getLightingState().direction)
+      sun.current.copy(controller.getLightingState().direction);
+      keyLight.current.position.copy(sun.current)
         .multiplyScalar(boardExtent?Math.max(Math.hypot(...preset.keyPosition),shadowExtent*2):Math.hypot(...preset.keyPosition)).add(keyTarget.current.position);
     }
   });
@@ -68,7 +77,7 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
     gl.toneMapping = THREE.AgXToneMapping;
     gl.toneMappingExposure = preset.exposure;
     gl.shadowMap.type = THREE.PCFShadowMap;
-    gl.shadowMap.needsUpdate = true;
+    markShadowDirty(scene);
     invalidate();
     return () => {
       // Do not overwrite a setting another owner changed after this effect.
@@ -76,10 +85,10 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
       if (gl.toneMapping === THREE.AgXToneMapping) gl.toneMapping = previous.mapping;
       if (gl.outputColorSpace === THREE.SRGBColorSpace) gl.outputColorSpace = previous.colorSpace;
       if (gl.shadowMap.type === THREE.PCFShadowMap) gl.shadowMap.type = previous.shadowType;
-      gl.shadowMap.needsUpdate = true;
+      markShadowDirty(scene);
       invalidate();
     };
-  }, [gl, invalidate, preset.exposure]);
+  }, [gl, scene, invalidate, preset.exposure]);
 
   const variant = mode === 'night' ? 'night' : 'day';
   useEffect(() => {
@@ -88,7 +97,7 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
     // Economy mode performs no PMREM work and cannot retain another studio map accidentally.
     if (!lowQuality) {
       try {
-        target = createStadiumPmrem(gl, variant);
+        target = getSharedStadiumPmrem(gl, variant);
       } catch (error) {
         console.warn('[StudioLightingV7] Environment unavailable; using direct lights.', error);
       }
@@ -105,10 +114,9 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
         scene.environmentIntensity = previous.intensity;
       }
       if (ownedEnvironment.current === ownedMap) ownedEnvironment.current = null;
-      target?.dispose();
       invalidate();
     };
-  }, [gl, scene, invalidate, lowQuality, variant]);
+  }, [gl, scene, invalidate, lowQuality, variant, restored]);
 
   useEffect(() => {
     // Day and dusk share a dome and use different reflection intensities.
@@ -116,7 +124,7 @@ export function StudioLightingV7({ compact, lowQuality, mode = 'day', stadiumLig
       scene.environmentIntensity = scene.environment && !lowQuality ? preset.env : 0;
     }
     invalidate();
-  }, [gl, scene, lowQuality, preset.env, mode, stadiumLights, invalidate]);
+  }, [gl, scene, lowQuality, preset.env, mode, stadiumLights, invalidate, restored]);
 
   return <>
     <ambientLight intensity={preset.ambient} />

@@ -1,6 +1,7 @@
 import './asset-loading.js';
 import { useGLTF } from '@react-three/drei';
 import { characterModelUrl } from './expansion-models.js';
+import { characterGltfLru } from './gltf-lru.js';
 import type { TrackId } from '../../shared/tracks.js';
 import { environmentUrl } from './environment/layout.js';
 import { COMMON_ASSETS, getMapAssembly } from './environment/map-assembly.js';
@@ -43,3 +44,8 @@ export function racerPreloadUrls(characterIds: readonly string[], lowQuality: bo
 /** Drei's supported preload API populates the exact parsed GLTF cache used by
  * the real scene. No hidden Canvas, scene assembly, GPU upload, or animation. */
 export function preloadRacetrackGroup(group: RacetrackAssetGroup) { useGLTF.preload(group); }
+
+export function preloadRacer(url: string) {
+  preloadRacetrackGroup(url);
+  characterGltfLru.touch(url);
+}

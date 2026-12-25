@@ -32,6 +32,7 @@ import { useRacetrackPreload } from './useRacetrackPreload.js';
 import { useRoomSession } from './useRoomSession.js';
 import { useSceneLightingClock } from './useSceneLightingClock.js';
 import { useUiPreferences } from './useUiPreferences.js';
+import { PersistentStageProvider } from './scene/persistent-stage-context.js';
 import { HomeView } from './views/HomeView.js';
 import { LobbyView } from './views/LobbyView.js';
 import { RaceView } from './views/RaceView.js';
@@ -101,7 +102,7 @@ export function App() {
     <OverlayProvider roomKey={roomKey}
       ownChoice={vm.decisionContract ? { choiceId: vm.decisionContract.choiceId, label: vm.decisionContract.title } : null}
       renderModal={(entry, close) => <AppModal app={app} entry={entry} close={close} />}>
-      <AppViews app={app} />
+      <PersistentStageProvider><AppViews app={app} /></PersistentStageProvider>
     </OverlayProvider>
   </PublicEventConnection>;
 }

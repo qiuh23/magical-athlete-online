@@ -3,7 +3,7 @@
   "nameZh": "洛克福德",
   "node": "toy_wurstii-rockford",
   "model": "/models/wurstii/wurstii-rockford.glb",
-  "portrait": "/avatars/wurstii/wurstii-rockford.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-rockford.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-rockford.blend",
   "bytes": 53424,
   "triangles": 4412,

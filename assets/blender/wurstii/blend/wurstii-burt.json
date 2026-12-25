@@ -3,7 +3,7 @@
   "nameZh": "伯特",
   "node": "toy_wurstii-burt",
   "model": "/models/wurstii/wurstii-burt.glb",
-  "portrait": "/avatars/wurstii/wurstii-burt.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-burt.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-burt.blend",
   "bytes": 55904,
   "triangles": 5140,

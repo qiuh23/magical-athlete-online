@@ -3,7 +3,7 @@
   "nameZh": "霍吉",
   "node": "toy_wurstii-hoagie",
   "model": "/models/wurstii/wurstii-hoagie.glb",
-  "portrait": "/avatars/wurstii/wurstii-hoagie.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-hoagie.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-hoagie.blend",
   "bytes": 53852,
   "triangles": 5048,

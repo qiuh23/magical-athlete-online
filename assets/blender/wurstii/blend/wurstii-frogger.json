@@ -3,7 +3,7 @@
   "nameZh": "过河蛙",
   "node": "toy_wurstii-frogger",
   "model": "/models/wurstii/wurstii-frogger.glb",
-  "portrait": "/avatars/wurstii/wurstii-frogger.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-frogger.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-frogger.blend",
   "bytes": 54348,
   "triangles": 5048,

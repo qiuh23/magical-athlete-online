@@ -3,7 +3,7 @@
   "nameZh": "游戏与观看先生",
   "node": "toy_wurstii-mr-game-and-watch",
   "model": "/models/wurstii/wurstii-mr-game-and-watch.glb",
-  "portrait": "/avatars/wurstii/wurstii-mr-game-and-watch.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-mr-game-and-watch.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-mr-game-and-watch.blend",
   "bytes": 36648,
   "triangles": 1942,

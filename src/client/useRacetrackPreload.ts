@@ -18,13 +18,16 @@ export function useRacetrackPreload(room: RoomView | null, lowQuality: boolean) 
     const cancelImport = browserIdle(() => {
       void import('./scene/preload-racetrack-assets.js').then(module => {
         if (cancelled || !canPreload(connection)) return;
+        const racerUrls = new Set(module.racerPreloadUrls(racers ? racers.split(',') : [], lowQuality));
         const groups = [
-          ...module.racerPreloadUrls(racers ? racers.split(',') : [], lowQuality),
+          ...racerUrls,
           ...(track ? module.racetrackAssetGroups(track, lowQuality, search) : []),
           ...module.carnivalPreloadUrls(mechanisms),
         ];
         cancelRequests = schedulePreload(groups, group => {
-          if (canPreload(connection)) module.preloadRacetrackGroup(group);
+          if (!canPreload(connection)) return;
+          if (typeof group === 'string' && racerUrls.has(group)) module.preloadRacer(group);
+          else module.preloadRacetrackGroup(group);
         }, browserIdle);
       }).catch(() => { /* Foreground scene retains its normal load/retry path. */ });
     });

@@ -3,7 +3,7 @@
   "nameZh": "枯骨龟",
   "node": "toy_wurstii-dry-bones",
   "model": "/models/wurstii/wurstii-dry-bones.glb",
-  "portrait": "/avatars/wurstii/wurstii-dry-bones.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-dry-bones.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-dry-bones.blend",
   "bytes": 53208,
   "triangles": 4062,

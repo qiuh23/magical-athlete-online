@@ -3,7 +3,7 @@
   "nameZh": "莉齐",
   "node": "toy_wurstii-lizzie",
   "model": "/models/wurstii/wurstii-lizzie.glb",
-  "portrait": "/avatars/wurstii/wurstii-lizzie.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-lizzie.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-lizzie.blend",
   "bytes": 49404,
   "triangles": 3976,

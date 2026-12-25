@@ -3,7 +3,7 @@
   "nameZh": "威利博士",
   "node": "toy_wurstii-dr-wily",
   "model": "/models/wurstii/wurstii-dr-wily.glb",
-  "portrait": "/avatars/wurstii/wurstii-dr-wily.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-dr-wily.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-dr-wily.blend",
   "bytes": 51932,
   "triangles": 4672,

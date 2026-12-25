@@ -59,3 +59,20 @@ export function stadiumDecorPosition(placement:typeof STADIUM_PLACEMENTS[number]
  if(mechanismCandidate&&['athlete_bleachers.glb','athlete_spectators_strip.glb'].includes(placement.asset))p[2]+=.25;
  return p;
 }
+
+// The classic scene loads core track and gate models independently of decor.
+export const STADIUM_CORE_ASSET_NAMES = [
+  'athlete_start_platform', 'athlete_tile_coral', 'athlete_tile_gold', 'athlete_tile_mint',
+  'athlete_tile_neutral', 'athlete_start_gate', 'athlete_finish_gate',
+] as const satisfies readonly StadiumAssetName[];
+export type StadiumCoreAssetName = typeof STADIUM_CORE_ASSET_NAMES[number];
+export type StadiumDecorAssetName = Exclude<StadiumAssetName, StadiumCoreAssetName>;
+const coreAssets = new Set<StadiumAssetName>(STADIUM_CORE_ASSET_NAMES);
+export const STADIUM_DECOR_ASSET_NAMES = STADIUM_ASSET_NAMES.filter(
+  (name): name is StadiumDecorAssetName => !coreAssets.has(name),
+);
+export type StadiumCoreModels = Pick<StadiumModels, StadiumCoreAssetName>;
+export type StadiumDecorModels = Pick<StadiumModels, StadiumDecorAssetName>;
+const stadiumUrl = (name: StadiumAssetName) => `/models/stadium-v7/${name}.glb`;
+export const STADIUM_CORE_URLS = STADIUM_CORE_ASSET_NAMES.map(stadiumUrl);
+export const STADIUM_DECOR_URLS = STADIUM_DECOR_ASSET_NAMES.map(stadiumUrl);

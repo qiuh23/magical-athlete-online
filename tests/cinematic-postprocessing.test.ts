@@ -4,6 +4,8 @@ import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 import * as THREE from 'three';
+import * as renderBudget from '../src/client/scene/render-budget.js';
+import { markShadowDirty } from '../src/client/scene/shadow-cache.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -203,7 +205,7 @@ test('beams and 110 soft motes share the fixture volume and never enter GTAO', (
 
 // Execute both shipping useFrame subscriptions with real Three.js passes. Only
 // the React lifecycle, R3F scheduler and GPU-facing renderer are simulated.
-function stage(options: { standalone?: boolean; lowQuality?: boolean; perspective?: boolean; compact?: boolean;
+function stage(options: { telemetry?: boolean; standalone?: boolean; lowQuality?: boolean; perspective?: boolean; compact?: boolean;
   reducedMotion?: boolean; failNormals?: boolean; noHdr?: boolean; lost?: boolean; failSetup?: boolean; failResize?: boolean } = {}) {
   const scene = new THREE.Scene(), overlay = new THREE.Group(), hidden = new THREE.Group();
   overlay.userData.gtaoExclude = hidden.userData.gtaoExclude = true;
@@ -221,11 +223,16 @@ function stage(options: { standalone?: boolean; lowQuality?: boolean; perspectiv
   let scissorTest = false, alpha = .8, invalidations = 0;
   let target: THREE.WebGLRenderTarget | null = null;
   let composer: EffectComposer | undefined;
+  const dataset: Record<string,string> = {};
+  const info = {
+    autoReset: true, render: { calls: 0, triangles: 0 }, memory: { geometries: 5, textures: 7 }, programs: [{}],
+    reset() { this.render.calls = this.render.triangles = 0; },
+  };
   const gl = {
-    capabilities: { isWebGL2: true }, getContext: () => ctx, getPixelRatio: () => 1.5,
+    info, capabilities: { isWebGL2: true }, getContext: () => ctx, getPixelRatio: () => 1.5,
     toneMapping: THREE.AgXToneMapping, outputColorSpace: THREE.SRGBColorSpace,
     autoClear: true, toneMappingExposure: 1.06, shadowMap: { autoUpdate: true },
-    domElement: { getBoundingClientRect: () => size },
+    domElement: Object.assign(new EventTarget(), { getBoundingClientRect: () => size }),
     getSize: (v: THREE.Vector2) => v.set(800, 600),
     getRenderTarget: () => target, setRenderTarget: (next: typeof target) => { target = next; },
     getClearColor: (v: THREE.Color) => v.copy(color), getClearAlpha: () => alpha,
@@ -237,6 +244,9 @@ function stage(options: { standalone?: boolean; lowQuality?: boolean; perspectiv
     getScissorTest: () => scissorTest, setScissorTest: (value: boolean) => { scissorTest = value; },
     clear: (...flags: boolean[]) => { if (scissorTest && !target) clears.push(flags); },
     render(object: THREE.Object3D) {
+      if (info.autoReset) info.reset();
+      info.render.calls++;
+      info.render.triangles += object === scene ? 100 : object instanceof THREE.Scene ? 20 : 2;
       if (object === scene) {
         visibility.push([overlay.visible, hidden.visible]);
         if (scene.overrideMaterial) {
@@ -254,8 +264,10 @@ function stage(options: { standalone?: boolean; lowQuality?: boolean; perspectiv
   const cleanup: (() => void)[] = [];
   const dependencies: Record<string, unknown> = {
     three: THREE,
+    './render-budget.js': renderBudget,
     react: {
       useRef: (current: unknown) => ({ current }), useMemo: (fn: Function) => fn(),
+      useEffect: (effect: () => void | (() => void)) => { const done = effect(); if (done) cleanup.push(done); },
       useLayoutEffect: (effect: () => void | (() => void)) => { const done = effect(); if (done) cleanup.push(done); },
     },
     '@react-three/fiber': {
@@ -286,6 +298,15 @@ function stage(options: { standalone?: boolean; lowQuality?: boolean; perspectiv
       console: { warn: (message: string) => warnings.push(message) } });
     return exports;
   }
+  if (options.telemetry) {
+    const board = readFileSync('src/client/scene/Board3D.tsx', 'utf8');
+    const probe = board.slice(board.indexOf('function PerformanceProbe('), board.indexOf('function Pawn('));
+    const code = ts.transpileModule(probe + '\nPerformanceProbe({ root: { current: { dataset } } });', {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    vm.runInNewContext(code, { ...dependencies.react as object, ...dependencies['@react-three/fiber'] as object,
+      dataset, setInterval: () => 1, clearInterval: () => {} });
+  }
   // Intentionally mount in reverse order to verify scheduler priority.
   load('BoardDiceLayer', '\nexport { DiceForeground };').DiceForeground({
     bridge: { slotRef: { current: { getBoundingClientRect: () => ({ left: 60, top: 100, width: 300, height: 180 }) } } },
@@ -298,7 +319,7 @@ function stage(options: { standalone?: boolean; lowQuality?: boolean; perspectiv
   const snapshot = () => [viewport.toArray(), scissor.toArray(), scissorTest, gl.autoClear, gl.toneMappingExposure,
     color.getHex(), alpha, target, gl.shadowMap.autoUpdate, scene.overrideMaterial, overlay.visible, hidden.visible, invalidations];
   return {
-    draws, scene, visibility, warnings, clears, snapshot, gl, composer: () => composer!,
+    dataset, draws, scene, visibility, warnings, clears, snapshot, gl, composer: () => composer!,
     priorities: frames.map(f => f.priority), frame: () => frames.forEach(f => f.run(state)),
     unmount: () => cleanup.reverse().forEach(done => done()),
   };
@@ -394,7 +415,7 @@ test('venue switches cached domes at the fixture threshold and restores both sce
     const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera();
     const original = new THREE.Texture();
     scene.environment = original;
-    const gl = { toneMapping: THREE.NoToneMapping, toneMappingExposure: .9, shadowMap: { type: THREE.BasicShadowMap } };
+    const gl = { domElement: new EventTarget(), toneMapping: THREE.NoToneMapping, toneMappingExposure: .9, shadowMap: { type: THREE.BasicShadowMap } };
     const targets: Record<string, THREE.WebGLRenderTarget> = {};
     const releases: (() => number)[] = [], cleanup: (() => void)[] = [];
     let phase = 0, step!: (s: object, delta: number) => void;
@@ -413,7 +434,8 @@ test('venue switches cached domes at the fixture threshold and restores both sce
       '../sky-environment.mjs': { SKY_SOURCE_DIRECTIONS, createSkyEnvironment },
       '../../scene-lighting-clock.js': { automaticLightPhase: () => phase },
       './venue-lighting-state.js': venueState,
-      './stadium-pmrem.js': { createStadiumPmrem: (_gl: unknown, mode: string) => {
+      '../shadow-cache.js': { markShadowDirty, useShadowCache: () => ({ current: new THREE.Vector3() }) },
+      './stadium-pmrem.js': { getSharedStadiumPmrem: (_gl: unknown, mode: string) => {
         assert.ok(!targets[mode], 'no PMREM regeneration');
         const target = new THREE.WebGLRenderTarget();
         releases.push(watchDisposal(target));
@@ -440,7 +462,50 @@ test('venue switches cached domes at the fixture threshold and restores both sce
     assert.equal(gl.toneMapping, THREE.NoToneMapping);
     assert.equal(gl.toneMappingExposure, .9);
     assert.equal('__venueNightFactor' in scene.userData, false);
+    releases.forEach(count => assert.equal(count(), 0, 'borrowed domes survive scene cleanup'));
+    Object.values(targets).forEach(target => target.dispose());
     releases.forEach(count => assert.equal(count(), 1));
     original.dispose();
+  }
+});
+
+test('restoring WebGL replaces both composer targets once and removes the listener on cleanup', () => {
+  const h = stage();
+  const original = h.composer();
+  const disposed = [original.renderTarget1, original.renderTarget2].map(watchDisposal);
+  h.gl.domElement.dispatchEvent(new Event('webglcontextrestored'));
+  const restored = h.composer();
+  assert.notEqual(restored, original);
+  assert.deepEqual(disposed.map(count => count()), [1, 1]);
+  assert.equal(restored.renderTarget1.width, 1200);
+  h.frame();
+  assert.deepEqual(h.draws, ['beauty', 'normals', 'output', 'dice']);
+  h.unmount();
+  h.gl.domElement.dispatchEvent(new Event('webglcontextrestored'));
+  assert.equal(h.composer(), restored);
+});
+
+test('QA counters reset once before the board, capture beauty separately and include the priority-2 dice', () => {
+  for (const lowQuality of [false, true]) {
+    const h = stage({ telemetry: true, lowQuality });
+    assert.deepEqual(h.priorities, [-3,-1,1,2,3]);
+    for (let frame = 1; frame <= 2; frame++) {
+      h.frame();
+      const { calls, triangles } = h.gl.info.render;
+      assert.equal(h.gl.info.autoReset, false);
+      assert.equal(h.dataset.renderFrameCount, String(frame));
+      assert.equal(h.dataset.beautyDrawCalls, '1');
+      assert.equal(h.dataset.drawCalls, String(calls));
+      assert.equal(h.dataset.triangles, String(triangles));
+      if (lowQuality) assert.deepEqual([calls, triangles], [2,120]);
+      else {
+        assert.ok(calls > 3);
+        assert.equal(triangles, 220 + 2 * (calls - 3));
+      }
+      assert.deepEqual([h.dataset.geometries, h.dataset.textures, h.dataset.programs], ['5','7','1']);
+    }
+    h.unmount();
+    assert.equal(h.gl.info.autoReset, true);
+    assert.equal(h.scene.userData.__frameStats, undefined);
   }
 });

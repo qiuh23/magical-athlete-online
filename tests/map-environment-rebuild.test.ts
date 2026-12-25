@@ -37,11 +37,15 @@ test('environment is explicit default-off, only current map and rebuilt LOD2 are
     assert.ok(names.every(n => !n.endsWith('_furniture') && n !== 'officials_kiosk' && n !== 'official_rostrum'));
   }
   const component = readFileSync('src/client/scene/environment/ApprovedEnvironment.tsx', 'utf8'), board = readFileSync('src/client/scene/Board3D.tsx', 'utf8');
-  assert.doesNotMatch(component, /useGLTF\.preload|requestAnimationFrame|setInterval/);
+  assert.doesNotMatch(component, /requestAnimationFrame|setInterval/);
+  const assets = component.slice(component.indexOf('function EnvironmentAssets('));
+  assert.doesNotMatch(component.slice(0, -assets.length), /useGLTF\.preload/);
+  assert.equal([...assets.matchAll(/useGLTF\.preload\(/g)].length, 2);
   assert.match(board, /environmentCandidate&&<ApprovedEnvironment/);
   assert.match(component, /useGLTF\.clear\(COMMON_URLS\)/); assert.match(component, /useGLTF\.clear\(mapEnvironmentAssets\(track\)\.map\(environmentUrl\)\)/);
   assert.match(component, /const names = useMemo\(\(\) => mapEnvironmentAssets\(track\), \[track\]\)/);
-  assert.match(component, /mapParts = useGLTF\(names\.map\(environmentUrl\)\)/);
+  assert.match(assets, /const mapUrls = useMemo\(\(\) => names\.map\(environmentUrl\), \[names\]\)/);
+  assert.match(assets, /useGLTF\.preload\(COMMON_URLS\);\s*useGLTF\.preload\(mapUrls\);\s*const common = useGLTF\(COMMON_URLS\), mapParts = useGLTF\(mapUrls\)/);
   assert.match(readFileSync('src/client/scene/asset-loading.ts', 'utf8'), /setURLModifier\(assetUrl\)/);
 });
 

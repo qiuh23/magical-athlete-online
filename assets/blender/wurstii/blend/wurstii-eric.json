@@ -3,7 +3,7 @@
   "nameZh": "埃里克",
   "node": "toy_wurstii-eric",
   "model": "/models/wurstii/wurstii-eric.glb",
-  "portrait": "/avatars/wurstii/wurstii-eric.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-eric.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-eric.blend",
   "bytes": 61848,
   "triangles": 5788,

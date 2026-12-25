@@ -3,7 +3,7 @@
   "nameZh": "耀西",
   "node": "toy_wurstii-yoshi",
   "model": "/models/wurstii/wurstii-yoshi.glb",
-  "portrait": "/avatars/wurstii/wurstii-yoshi.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-yoshi.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-yoshi.blend",
   "bytes": 51296,
   "triangles": 4462,

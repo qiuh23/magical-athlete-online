@@ -1,3 +1,4 @@
+import { useShadowCaster } from './shadow-cache.js';
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -5,6 +6,7 @@ import { AnimationMixer, LoopOnce, LoopRepeat, Mesh, MeshStandardMaterial, type 
 import { toyResources } from './pawn-materials.js';
 import { AssetRecovery } from './asset-recovery.js';
 import { characterModelUrl } from './expansion-models.js';
+import { characterGltfLru } from './gltf-lru.js';
 import { standeeLayout } from './loading-standee.js';
 import { cloneToyModel, disposeToyModel, resolveCharacterSource } from './toy-model-instance.js';
 import { characterArchetype, evaluateSemanticPose, isSemanticIntent, toSculptClipName, type PawnAnimationIntent } from './pawn-motion-semantics.js';
@@ -21,6 +23,7 @@ export interface ToyCharacterProps {
   animation?: PawnAnimationIntent;
   motionEnabled?: boolean;
   presentation?: ToyPresentation;
+  onSculptureChange?: () => void;
 }
 
 const createRecovery = (url: string) => new AssetRecovery({
@@ -52,9 +55,9 @@ class ModelBoundary extends Component<{ recovery: AssetRecovery; revision: numbe
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function FailedToy({ characterId, color, castShadow, revision, recovery }: { characterId: string; color: string; castShadow: boolean; revision: number; recovery: AssetRecovery }) {
+function FailedToy({ characterId, color, castShadow, revision, recovery, onSculptureChange }: { characterId: string; color: string; castShadow: boolean; revision: number; recovery: AssetRecovery; onSculptureChange?: () => void }) {
   useEffect(() => { recovery.failure(); }, [revision, recovery]);
-  return <LoadingToy characterId={characterId} color={color} castShadow={castShadow} failed />;
+  return <LoadingToy characterId={characterId} color={color} castShadow={castShadow} onSculptureChange={onSculptureChange} failed />;
 }
 
 function CharacterAsset({ revision, recovery, characterId, color, url, rootName, ...props }: ToyCharacterProps & { revision: number; recovery: AssetRecovery; url: string; rootName?: string }) {
@@ -67,12 +70,12 @@ function CharacterAsset({ revision, recovery, characterId, color, url, rootName,
     const asset = useGLTF(url); scene = asset.scene; animations = asset.animations;
   } catch (error) {
     if (error && typeof (error as { then?: unknown }).then === 'function') throw error;
-    return <FailedToy characterId={characterId} color={color} castShadow={!!props.castShadow} revision={revision} recovery={recovery} />;
+    return <FailedToy characterId={characterId} color={color} castShadow={!!props.castShadow} revision={revision} recovery={recovery} onSculptureChange={props.onSculptureChange} />;
   }
   return <CharacterModel characterId={characterId} scene={scene} animations={animations} recovery={recovery} url={url} rootName={rootName} color={color} {...props} />;
 }
 
-function CharacterModel({ paused = false, scene, recovery, url, characterId, color, lowQuality = false, castShadow = !lowQuality, rootName, animations, animation = 'idle', motionEnabled = true, presentation }: ToyCharacterProps & { scene: Group; recovery: AssetRecovery; url: string; rootName?: string; animations: AnimationClip[] }) {
+function CharacterModel({ paused = false, scene, recovery, url, characterId, color, lowQuality = false, castShadow = !lowQuality, rootName, animations, animation = 'idle', motionEnabled = true, presentation, onSculptureChange }: ToyCharacterProps & { scene: Group; recovery: AssetRecovery; url: string; rootName?: string; animations: AnimationClip[] }) {
   const { source, expectedRoot } = useMemo(() => resolveCharacterSource(scene, characterId, rootName), [scene, characterId, rootName]);
   useEffect(() => {
     if (source) {
@@ -94,14 +97,32 @@ function CharacterModel({ paused = false, scene, recovery, url, characterId, col
         object.castShadow = castShadow;
         object.receiveShadow = !lowQuality;
         object.frustumCulled = true;
-        const hasMatTier = Boolean(object.geometry.attributes._mat_tier);
-        object.material = Array.isArray(object.material)
-          ? object.material.map(material => material instanceof MeshStandardMaterial ? toyResources.characterMaterial(material, lowQuality, hasMatTier) : material)
-          : object.material instanceof MeshStandardMaterial ? toyResources.characterMaterial(object.material, lowQuality, hasMatTier) : object.material;
       }
     });
     return instance;
   }, [source, castShadow, lowQuality, motionEnabled]);
+  useLayoutEffect(() => {
+    if (!model) return;
+    const releases: (() => void)[] = [];
+    const restoreMaterials: (() => void)[] = [];
+    model.traverse(object => {
+      if (!(object instanceof Mesh)) return;
+      const original = object.material;
+      const tiered = Boolean(object.geometry.attributes._mat_tier);
+      const surface = (material: MeshStandardMaterial) => toyResources.characterMaterial(material, lowQuality, tiered, releases);
+      object.material = Array.isArray(original)
+        ? original.map(material => material instanceof MeshStandardMaterial ? surface(material) : material)
+        : original instanceof MeshStandardMaterial ? surface(original) : original;
+      restoreMaterials.push(() => { object.material = original; });
+    });
+    onSculptureChange?.();
+    return () => {
+      onSculptureChange?.();
+      restoreMaterials.forEach(restore => restore());
+      releases.forEach(release => release());
+    };
+  }, [model, lowQuality, onSculptureChange]);
+  useShadowCaster(model);
   const mixer = useMemo(() => model && motionEnabled ? new AnimationMixer(model) : null, [model, motionEnabled]);
   const presentationRef = useRef(presentation); presentationRef.current = presentation;
   const synchronized = useRef<ToyPresentationPlayback | undefined>(undefined);
@@ -129,19 +150,27 @@ function CharacterModel({ paused = false, scene, recovery, url, characterId, col
     if (presentationRef.current) { synchronized.current?.sample(presentationRef.current); return; }
     if (!paused && mixer && animations.length) mixer.update(Math.min(delta, .1));
   });
-  if (!model) return <LoadingToy characterId={characterId} color={color} castShadow={castShadow} failed fallbackReason="missing-root" expectedRoot={expectedRoot} />;
+  if (!model) return <LoadingToy characterId={characterId} color={color} castShadow={castShadow} onSculptureChange={onSculptureChange} failed fallbackReason="missing-root" expectedRoot={expectedRoot} />;
   // Source geometry belongs to useGLTF; satin palette variants to toyResources.
   return <primitive object={model} dispose={null} />;
 }
 
-function LoadingToy({ characterId, color, castShadow, failed = false, fallbackReason = 'load-error', expectedRoot }: { characterId: string; color: string; castShadow: boolean; failed?: boolean; fallbackReason?: 'load-error' | 'missing-root'; expectedRoot?: string }) {
+function LoadingToy({ characterId, color, castShadow, failed = false, fallbackReason = 'load-error', expectedRoot, onSculptureChange }: { characterId: string; color: string; castShadow: boolean; failed?: boolean; fallbackReason?: 'load-error' | 'missing-root'; expectedRoot?: string; onSculptureChange?: () => void }) {
   const [timedOut, setTimedOut] = useState(false);
-  const { geometry, paper, trim, portrait } = toyResources.standee(characterId, color);
+  const [resources, setResources] = useState<ReturnType<typeof toyResources.standee>>();
   const invalidate = useThree(state => state.invalidate);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const releases: (() => void)[] = [];
+    const standee = toyResources.standee(characterId, color, releases);
+    setResources(standee);
+    const unsubscribe = standee.portrait.subscribe(invalidate);
     invalidate();
-    return portrait.subscribe(() => invalidate());
-  }, [portrait, invalidate]);
+    return () => { unsubscribe(); releases.forEach(release => release()); };
+  }, [characterId, color, invalidate]);
+  useLayoutEffect(() => {
+    onSculptureChange?.();
+    return onSculptureChange;
+  }, [failed, timedOut, onSculptureChange]);
   useEffect(()=>{
     if(failed)return;
     // A never-settling loader can use the visible fallback after a bounded
@@ -153,6 +182,12 @@ function LoadingToy({ characterId, color, castShadow, failed = false, fallbackRe
     ? { sculptureState: 'failed', fallbackReason, ...(expectedRoot === undefined ? {} : { expectedRoot }) }
     : timedOut ? { sculptureState: 'failed', fallbackReason: 'load-timeout' } : { sculptureState: 'pending' };
   return <group name="procedural-racer-fallback" userData={userData}>
+    {resources && <StandeeMeshes {...resources} castShadow={castShadow} />}
+  </group>;
+}
+
+function StandeeMeshes({ geometry, paper, trim, portrait, castShadow }: ReturnType<typeof toyResources.standee> & { castShadow: boolean }) {
+  return <>
     <mesh position={standeeLayout.foot} geometry={geometry.foot} material={trim.foot} castShadow={castShadow} dispose={null} />
     <mesh position={standeeLayout.rim} geometry={geometry.rim} material={trim.rim} castShadow={castShadow} dispose={null} />
     <mesh position={standeeLayout.plaque} geometry={geometry.plaque} material={paper} castShadow={castShadow} dispose={null} />
@@ -160,15 +195,19 @@ function LoadingToy({ characterId, color, castShadow, failed = false, fallbackRe
       <mesh position={standeeLayout.front} geometry={geometry.portrait} material={portrait.material} dispose={null} />
       <mesh position={standeeLayout.back} rotation={[0, Math.PI, 0]} geometry={geometry.portrait} material={portrait.material} dispose={null} />
     </>}
-  </group>;
+  </>;
 }
 
 /** Original toy sculptures: +Y up, +Z face, ground pivot at zero. */
-function Sculpture({ paused,characterId, color, lowQuality = false, castShadow = !lowQuality, url, rootName, animation, motionEnabled, presentation }: ToyCharacterProps & {url: string; rootName?: string}) {
+function Sculpture({ paused,characterId, color, lowQuality = false, castShadow = !lowQuality, url, rootName, animation, motionEnabled, presentation, onSculptureChange }: ToyCharacterProps & {url: string; rootName?: string}) {
   const recovery = recoveryFor(url);
   const revision = useSyncExternalStore(recovery.subscribe, recovery.snapshot, recovery.snapshot);
-  const fallback = <LoadingToy characterId={characterId} color={color} castShadow={castShadow} />;
-  return <ModelBoundary key={url} recovery={recovery} revision={revision} fallback={<LoadingToy characterId={characterId} color={color} castShadow={castShadow} failed />}><Suspense fallback={fallback}><CharacterAsset paused={paused} url={url} rootName={rootName} revision={revision} recovery={recovery} characterId={characterId} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} /></Suspense></ModelBoundary>;
+  useEffect(() => {
+    characterGltfLru.acquire(url);
+    return () => characterGltfLru.release(url);
+  }, [url]);
+  const fallback = <LoadingToy characterId={characterId} color={color} castShadow={castShadow} onSculptureChange={onSculptureChange} />;
+  return <ModelBoundary key={url} recovery={recovery} revision={revision} fallback={<LoadingToy characterId={characterId} color={color} castShadow={castShadow} onSculptureChange={onSculptureChange} failed />}><Suspense fallback={fallback}><CharacterAsset paused={paused} url={url} rootName={rootName} revision={revision} recovery={recovery} characterId={characterId} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} onSculptureChange={onSculptureChange} /></Suspense></ModelBoundary>;
 }
 
 function applySculpturePose(group: Group | null, pose: ReturnType<typeof evaluateSemanticPose>, y: number, scale: number) {
@@ -178,9 +217,17 @@ function applySculpturePose(group: Group | null, pose: ReturnType<typeof evaluat
   group.scale.set(pose.scaleX * scale, pose.scaleY * scale, pose.scaleZ * scale);
 }
 
-export function ToyCharacter({ paused,characterId, color, lowQuality = false, castShadow = !lowQuality, form, mount, animation, motionEnabled, presentation }: ToyCharacterProps) {
+export function ToyCharacter({ paused,characterId, color, lowQuality = false, castShadow = !lowQuality, form, mount, animation, motionEnabled, presentation, onSculptureChange }: ToyCharacterProps) {
   const main = useRef<Group>(null);
   const hog = useRef<Group>(null);
+  const base = useRef<Mesh>(null);
+  const cap = useRef<Mesh>(null);
+  useLayoutEffect(() => {
+    const releases: (() => void)[] = [];
+    base.current!.material = toyResources.baseMaterial(color, lowQuality, false, releases);
+    cap.current!.material = toyResources.baseMaterial(color, lowQuality, true, releases);
+    return () => releases.forEach(release => release());
+  }, [color, lowQuality]);
   const elapsed = useRef(0);
   const hadPose = useRef(false);
   const archetype = characterArchetype(characterId);
@@ -209,13 +256,13 @@ export function ToyCharacter({ paused,characterId, color, lowQuality = false, ca
   const modelId = characterId === 'bite-mark' && form === 'were-mouth' ? 'bite-mark-were' : characterId;
   const url = characterModelUrl(modelId, lowQuality);
   return <group name={`racer-model-${characterId}`} userData={{racerModel:true}}>
-    <mesh geometry={geometry.body} material={toyResources.baseMaterial(color, lowQuality)} receiveShadow={!lowQuality} castShadow={castShadow} dispose={null} />
+    <mesh ref={base} geometry={geometry.body} receiveShadow={!lowQuality} castShadow={castShadow} dispose={null} />
     <mesh geometry={toyResources.baseOutlineGeometry(lowQuality)} material={toyResources.baseOutlineMaterial(lowQuality)} dispose={null} />
-    <mesh geometry={geometry.cap} material={toyResources.baseMaterial(color, lowQuality, true)} receiveShadow={!lowQuality} dispose={null} />
-    {mount && <group position={[0, .164, 0]} ref={hog}><Sculpture paused={paused} characterId="hog-knight-hog" rootName="toy_hog-knight-hog" url={characterModelUrl("hog-knight-hog", lowQuality)} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} /></group>}
+    <mesh ref={cap} geometry={geometry.cap} receiveShadow={!lowQuality} dispose={null} />
+    {mount && <group position={[0, .164, 0]} ref={hog}><Sculpture paused={paused} characterId="hog-knight-hog" rootName="toy_hog-knight-hog" url={characterModelUrl("hog-knight-hog", lowQuality)} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} onSculptureChange={onSculptureChange} /></group>}
     <group ref={main} position={[0, .164 + (mount ? .34 : 0), mount ? -.07 : 0]} scale={mount ? .7 : 1} userData={{racerMainSculpture:true}}>
-      {url ? <Sculpture paused={paused} url={url} rootName={`toy_${modelId}`} characterId={characterId} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} />
-        : <LoadingToy characterId={characterId} color={color} castShadow={castShadow} failed fallbackReason="missing-root" />}
+      {url ? <Sculpture paused={paused} url={url} rootName={`toy_${modelId}`} characterId={characterId} color={color} lowQuality={lowQuality} castShadow={castShadow} animation={animation} motionEnabled={motionEnabled} presentation={presentation} onSculptureChange={onSculptureChange} />
+        : <LoadingToy characterId={characterId} color={color} castShadow={castShadow} onSculptureChange={onSculptureChange} failed fallbackReason="missing-root" />}
     </group>
   </group>;
 }

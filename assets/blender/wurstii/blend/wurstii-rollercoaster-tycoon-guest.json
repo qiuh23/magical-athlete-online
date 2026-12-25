@@ -3,7 +3,7 @@
   "nameZh": "过山车乐园游客",
   "node": "toy_wurstii-rollercoaster-tycoon-guest",
   "model": "/models/wurstii/wurstii-rollercoaster-tycoon-guest.glb",
-  "portrait": "/avatars/wurstii/wurstii-rollercoaster-tycoon-guest.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-rollercoaster-tycoon-guest.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-rollercoaster-tycoon-guest.blend",
   "bytes": 51240,
   "triangles": 4752,

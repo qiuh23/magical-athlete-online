@@ -3,7 +3,7 @@
   "nameZh": "马力欧",
   "node": "toy_wurstii-mario",
   "model": "/models/wurstii/wurstii-mario.glb",
-  "portrait": "/avatars/wurstii/wurstii-mario.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-mario.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-mario.blend",
   "bytes": 75792,
   "triangles": 7560,

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { extname, join, relative, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
 // Public, self-contained media only. Never include configuration, HTML, code,
@@ -29,6 +29,8 @@ export function publicAssets(directory: string) {
 
 export function publicAssetPlugin(): Plugin {
   let assets: ReturnType<typeof publicAssets>;
+  let outputDirectory: string;
+  let copiesPublicDirectory: boolean;
   return {
     name: 'content-addressed-public-media',
     apply: 'build',
@@ -36,11 +38,29 @@ export function publicAssetPlugin(): Plugin {
       assets = publicAssets(resolve(config.root ?? '.', 'public'));
       return { define: { __PUBLIC_ASSET_URLS__: JSON.stringify(assets.urls) } };
     },
+    configResolved(config) {
+      outputDirectory = resolve(config.root, config.build.outDir);
+      copiesPublicDirectory = !!config.publicDir && config.build.copyPublicDir;
+    },
     generateBundle() {
       for (const [fileName, source] of assets.files) this.emitFile({ type: 'asset', fileName, source });
       // Diagnostic manifest, not a mutable runtime dependency. Each JS bundle
       // embeds its own map so an old tab cannot select new deployment bytes.
       this.emitFile({ type: 'asset', fileName: 'asset-manifest.json', source: JSON.stringify({ version: 1, urls: assets.urls }, null, 2) + '\n' });
+    },
+    writeBundle(_options, bundle) {
+      if (!copiesPublicDirectory) return;
+      for (const [logical, hashed] of Object.entries(assets.urls)) {
+        // CSS fonts and the implicit browser favicon also have fixed URLs.
+        if (logical.startsWith('/fonts/') || logical === '/favicon.svg' || !bundle[hashed.slice(1)]) continue;
+        const copy = join(outputDirectory, logical.slice(1));
+        rmSync(copy, { force: true });
+        for (let directory = dirname(copy); directory !== outputDirectory; directory = dirname(directory)) {
+          if (!existsSync(directory)) continue;
+          if (readdirSync(directory).length) break;
+          rmdirSync(directory);
+        }
+      }
     },
   };
 }

@@ -3,7 +3,7 @@
   "nameZh": "蓬蓬海鹦",
   "node": "toy_wurstii-fluffin-puffins",
   "model": "/models/wurstii/wurstii-fluffin-puffins.glb",
-  "portrait": "/avatars/wurstii/wurstii-fluffin-puffins.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-fluffin-puffins.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-fluffin-puffins.blend",
   "bytes": 71768,
   "triangles": 6760,

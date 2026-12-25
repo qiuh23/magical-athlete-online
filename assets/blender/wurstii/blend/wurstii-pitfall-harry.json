@@ -3,7 +3,7 @@
   "nameZh": "探险家哈利",
   "node": "toy_wurstii-pitfall-harry",
   "model": "/models/wurstii/wurstii-pitfall-harry.glb",
-  "portrait": "/avatars/wurstii/wurstii-pitfall-harry.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-pitfall-harry.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-pitfall-harry.blend",
   "bytes": 53060,
   "triangles": 4480,

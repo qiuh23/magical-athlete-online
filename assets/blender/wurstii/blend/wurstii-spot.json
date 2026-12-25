@@ -3,7 +3,7 @@
   "nameZh": "斯波特",
   "node": "toy_wurstii-spot",
   "model": "/models/wurstii/wurstii-spot.glb",
-  "portrait": "/avatars/wurstii/wurstii-spot.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-spot.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-spot.blend",
   "bytes": 41144,
   "triangles": 3256,

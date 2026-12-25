@@ -6,8 +6,11 @@ import { spotlight } from './helpers/dice-spotlight-harness.js';
 
 test('the board owns one Canvas and the shared DOM spotlight publishes only a slot', () => {
   const board = readFileSync('src/client/scene/Board3D.tsx', 'utf8');
-  assert.equal(board.match(/<Canvas\b/g)?.length, 1);
-  assert.match(board, /<Canvas\b[\s\S]+<BoardDiceLayer bridge=\{diceStage\}[\s\S]+<\/Canvas>/);
+  const host = readFileSync('src/client/scene/PersistentStageHost.tsx', 'utf8');
+  assert.equal(host.match(/<Canvas\b/g)?.length, 1);
+  assert.doesNotMatch(board, /<Canvas\b/);
+  assert.equal(board.match(/<StageSlot\b/g)?.length, 1);
+  assert.match(board, /<StageSlot\b[\s\S]+<BoardDiceLayer bridge=\{diceStage\}[\s\S]+<\/StageSlot>/);
   assert.match(board, /<DiceSpotlight sharedStage=\{diceStage\}/);
   const h = spotlight({ shared: true });
   assert.equal(h.canvas(), undefined);

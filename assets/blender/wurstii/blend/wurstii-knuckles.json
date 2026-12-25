@@ -3,7 +3,7 @@
   "nameZh": "纳克鲁斯",
   "node": "toy_wurstii-knuckles",
   "model": "/models/wurstii/wurstii-knuckles.glb",
-  "portrait": "/avatars/wurstii/wurstii-knuckles.png",
+  "portrait": "art/source-avatars/wurstii/wurstii-knuckles.png",
   "editableSource": "assets/blender/wurstii/blend/wurstii-knuckles.blend",
   "bytes": 53808,
   "triangles": 4388,

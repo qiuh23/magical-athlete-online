@@ -1,23 +1,57 @@
+import { useShadowCaster } from '../shadow-cache.js';
+import { buildTrackTiles, type TileKit } from './track-tiles.js';
+import type { TrackId } from '../../../shared/tracks.js';
 import { cheering, crowdTime, spectatorWave, type CrowdMotion } from '../carnival/spectators.js';
-import { Suspense, useEffect, useMemo, type ReactNode } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { Group as GroupObject, InstancedMesh, Matrix4, Mesh, Object3D, type Group, type MeshStandardMaterial } from 'three';
-import { instantiateStadiumModel, STADIUM_ASSET_NAMES, STADIUM_URLS, type StadiumModels, type StadiumAssetName, STADIUM_PLACEMENTS, stadiumDecorPosition, TALL_DECOR } from './models.js';
+import { instantiateStadiumModel, STADIUM_CORE_ASSET_NAMES, STADIUM_CORE_URLS, STADIUM_DECOR_ASSET_NAMES, STADIUM_DECOR_URLS, type StadiumCoreModels, type StadiumDecorModels, type StadiumDecorAssetName, type StadiumModels, STADIUM_PLACEMENTS, stadiumDecorPosition, TALL_DECOR } from './models.js';
 
-function LoadedAssets({ children, fallback }: { children: (models: StadiumModels) => ReactNode; fallback: ReactNode }) {
-  let sources: ReturnType<typeof useGLTF>[];
-  try { sources = useGLTF(STADIUM_URLS); }
+export function InstancedTrackTiles({ kit, track, reversed, lowQuality, models, triggered }: {
+  kit: TileKit; track: TrackId; reversed: boolean; lowQuality: boolean; models?: StadiumCoreModels; triggered: ReadonlySet<number>;
+}) {
+  const batch = useMemo(() => buildTrackTiles(kit, track, reversed, lowQuality, models), [kit, track, reversed, lowQuality, models]);
+  useLayoutEffect(() => { batch.setTriggered(triggered); }, [batch, triggered]);
+  useEffect(() => () => batch.dispose(), [batch]);
+  useFrame(({ clock }) => batch.sample(clock.elapsedTime));
+  return <primitive object={batch.root} dispose={null} />;
+}
+
+function useStadiumModels<Name extends string>(names: readonly Name[], urls: string[]) {
+  let sources: ReturnType<typeof useGLTF>[] | undefined;
+  try { sources = useGLTF(urls); }
   catch (error) {
     if (error && typeof (error as { then?: unknown }).then === 'function') throw error;
-    // A missing decorative model must never remove the playable track.
-    return fallback;
   }
-  const models = Object.fromEntries(STADIUM_ASSET_NAMES.map((name, index) => [name, sources[index]!.scene])) as StadiumModels;
-  return <group name="stadium-v9-models">{children(models)}</group>;
+  const models = useMemo(() => sources && Object.fromEntries(names.map((name, index) => [name, sources[index]!.scene])) as Record<Name, Group>, [names, sources]);
+  useShadowCaster(models);
+  return models;
 }
-export function StadiumAssets(props: { children: (models: StadiumModels) => ReactNode; fallback: ReactNode }) {
-  return <Suspense fallback={props.fallback}><LoadedAssets {...props} /></Suspense>;
+type StadiumCoreProps = { children: (models: StadiumCoreModels) => ReactNode; fallback: ReactNode };
+function StadiumCore({ children, fallback }: StadiumCoreProps) {
+  const models = useStadiumModels(STADIUM_CORE_ASSET_NAMES, STADIUM_CORE_URLS);
+  return models ? <group name="stadium-v9-models">{children(models)}</group> : fallback;
+}
+export function StadiumCoreAssets(props: StadiumCoreProps & { loadDecor: boolean }) {
+  useGLTF.preload(STADIUM_CORE_URLS);
+  if (props.loadDecor) useGLTF.preload(STADIUM_DECOR_URLS);
+  return <Suspense fallback={props.fallback}><StadiumCore {...props} /></Suspense>;
+}
+
+type StadiumProps = { children: (models: StadiumModels) => ReactNode; fallback: ReactNode };
+function LoadedStadium({ children, fallback }: StadiumProps) {
+  const core = useStadiumModels(STADIUM_CORE_ASSET_NAMES, STADIUM_CORE_URLS);
+  const decor = useStadiumModels(STADIUM_DECOR_ASSET_NAMES, STADIUM_DECOR_URLS);
+  const models = useMemo(() => core && decor && { ...core, ...decor }, [core, decor]);
+  return models ? <group name="stadium-v9-models">{children(models)}</group> : fallback;
+}
+
+/** The certified mechanism scene consumes the original combined interface. */
+export function StadiumAssets(props: StadiumProps) {
+  useGLTF.preload(STADIUM_CORE_URLS);
+  useGLTF.preload(STADIUM_DECOR_URLS);
+  return <Suspense fallback={props.fallback}><LoadedStadium {...props} /></Suspense>;
 }
 
 export function StadiumModel({ source, position = [0, 0, 0], rotationY = 0, surfaceColor, surfaceFinish, triggered = false, gateReversed = false }: {
@@ -41,14 +75,24 @@ export function StadiumModel({ source, position = [0, 0, 0], rotationY = 0, surf
   return <primitive object={model.object} position={position} rotation={[0, rotationY, 0]} dispose={null} />;
 }
 
-/** Repeated rails/flags share draws by source primitive, not one draw per prop. */
-export function StadiumDecor({ models, showTallDecor, infieldOnly=false, ...motion }: CrowdMotion & { models: StadiumModels; showTallDecor: boolean; infieldOnly?:boolean }) {
+type DecorProps = CrowdMotion & { showTallDecor: boolean; infieldOnly?: boolean };
+function LoadedDecor(props: DecorProps) {
+  const models = useStadiumModels(STADIUM_DECOR_ASSET_NAMES, STADIUM_DECOR_URLS);
+  return models ? <group name={props.infieldOnly ? 'stadium-v9-models' : 'stadium-v9-decor'}><ResolvedDecor models={models} {...props} /></group> : null;
+}
+
+/** Repeated rails/flags share draws by source primitive. */
+export function StadiumDecor({ models, ...props }: DecorProps & { models?: StadiumDecorModels }) {
+  return models ? <ResolvedDecor models={models} {...props} /> : <LoadedDecor {...props} />;
+}
+
+function ResolvedDecor({ models, showTallDecor, infieldOnly=false, ...motion }: DecorProps & { models: StadiumDecorModels }) {
   return <>{decorGroups.filter(([name])=>!infieldOnly||!['athlete_rail_corner','athlete_rail_straight','athlete_pennant'].includes(name)).map(([name, placements]) => TALL_DECOR.has(name) && !showTallDecor ? null
     : <InstancedDecor key={name} source={models[name]} placements={placements} mechanismCandidate={infieldOnly} {...motion}/>)}</>;
 }
-const byAsset = new Map<StadiumAssetName, typeof STADIUM_PLACEMENTS>();
+const byAsset = new Map<StadiumDecorAssetName, typeof STADIUM_PLACEMENTS>();
 for (const placement of STADIUM_PLACEMENTS) {
-  const name = placement.asset.replace('.glb', '') as StadiumAssetName;
+  const name = placement.asset.replace('.glb', '') as StadiumDecorAssetName;
   const placements = byAsset.get(name) ?? []; placements.push(placement); byAsset.set(name, placements);
 }
 const decorGroups = [...byAsset];

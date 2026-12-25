@@ -45,7 +45,7 @@ pnpm exec playwright test -c playwright.relay.config.ts tests/relay-browser/solo
 
 实际证据：
 
-- [20 秒连续技能跟拍、回位与总览演示](../public/demo/immersive.webm)，录自默认速度的浏览器相机专项；为便于观看，截取并压缩为 1152×800。
+- [20 秒连续技能跟拍、回位与总览演示](../art/demo/immersive.webm)，录自默认速度的浏览器相机专项；为便于观看，截取并压缩为 1152×800。
 - [桌面技能演出](qa/immersive-desktop.png)、[手机自己的视角](qa/immersive-mobile.png)、[手机单人练习](qa/immersive-practice-mobile.png)。
 - [手机技能选择优先与深色标题](qa/immersive-mobile-choice.png)、[整格特殊图案与全赛道总览](qa/immersive-special-tiles.png)。
 - [人机四场总成绩](qa/immersive-ai-final.png)、[四场结构化结果与时长](qa/immersive-ai-result.json)。

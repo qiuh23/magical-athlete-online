@@ -6,7 +6,7 @@ import type { RoomView } from '../src/shared/types.js';
 import { CHARACTER_IDS } from '../src/shared/characters.js';
 import { characterModelUrl } from '../src/client/scene/expansion-models.js';
 import { canPreload, upcomingRacers, upcomingTrack, schedulePreload } from '../src/client/racetrack-preload.js';
-import { racetrackAssetGroups, racerPreloadUrls, preloadRacetrackGroup } from '../src/client/scene/preload-racetrack-assets.js';
+import { racetrackAssetGroups, racerPreloadUrls, preloadRacetrackGroup, preloadRacer } from '../src/client/scene/preload-racetrack-assets.js';
 import { createMatchPlan, presetCompetition } from '../src/shared/competition.js';
 import { COMMON_ASSETS, environmentUrl, isNaturalMap, mapEnvironmentAssets } from '../src/client/scene/environment/layout.js';
 import { FLOODLIGHT_ASSETS, floodlightUrl } from '../src/client/scene/environment/floodlights.js';
@@ -166,7 +166,7 @@ test('Drei reuses preloaded scalar character keys and loads no unrelated origina
     return new Response(new Uint8Array(readFileSync('public' + url.pathname)));
   };
   try {
-    for (const url of urls) preloadRacetrackGroup(url);
+    for (const url of urls) preloadRacer(url);
     for (const id of ['coach', 'hare']) {
       const url = characterModelUrl(id, true);
       try { useGLTF(url); } catch (pending) {
@@ -174,7 +174,7 @@ test('Drei reuses preloaded scalar character keys and loads no unrelated origina
         else throw pending;
       }
       assert.equal(useGLTF(url).scene.children[0]!.name, 'toy_' + id);
-      preloadRacetrackGroup(url);
+      preloadRacer(url);
     }
     assert.deepEqual(requests.sort(), [...urls].sort());
   } finally {
